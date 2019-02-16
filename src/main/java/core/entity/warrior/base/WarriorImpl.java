@@ -33,7 +33,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 import static api.enums.EventType.*;
 import static core.system.error.GameErrors.*;
 
-// TODO добавить поддержку ограничения оружия по допустимому списку
 @Component
 @Scope(value = ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
@@ -99,10 +98,20 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
   @Override
   public Result<Artifact<Warrior>> attachArtifact(Artifact<Warrior> artifact) {
     Result<Artifact<Warrior>> result;
+    if (!artifact.getOwnerTypeForArtifact().equals(OwnerTypeEnum.WARRIOR)) {
+      // "В игре %s воин '%s %s' игрока %s не может взять артефакт '%s'. Артефактом может владеть %s
+      ResultImpl.fail(ARTIFACT_WRONG_TYPE_FOR_WARRIOR.getError(
+              getContext().getGameName()
+              , warriorBaseClass.getTitle()
+              , title
+              , getOwner().getId()
+              , artifact.getTitle()
+              , artifact.getOwnerTypeForArtifact().getTitle()));
+    }
     if (artifacts.get(artifact.getTitle()) != null) {
       // уже есть такой артефакт. даем ошибку
       // "В игре %s. воин '%s %s' игрока '%s' уже владеет артефактом '%s'."
-      result = ResultImpl.fail(ARTIFACT_ALREADY_EXISTS.getError(
+      result = ResultImpl.fail(ARTIFACT_WARRIOR_ALREADY_HAS_IT.getError(
               getContext().getGameName()
               , warriorBaseClass.getTitle()
               , title
@@ -452,6 +461,22 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
                     )
             )
     );
+
+    //Применения артефактов игрока
+    getOwner().getArtifacts()
+            // переберем все артефакты
+            .peak(playerArtifacts -> playerArtifacts.stream()
+                    // все способности артефакта
+                    .forEach(playerArtifact -> playerArtifact.getAbilities().stream()
+                            // направленные на свои юниты
+                            .filter(ability -> ability.getTargetType().equals(TargetTypeEnum.ALLIED_WARRIOR)
+                                    // фильтр по фазе
+                                    && ability.getActivePhase().contains(playerPhaseType))
+                            // сформировать влияния для воина
+                            .forEach(fineAbility -> fineAbility.buildForTarget(this).stream()
+                                    // применить каждое из влияний
+                                    .forEach(influencer -> influencer.applyToWarrior(InfluenceResultImpl.forPositive(this)))))
+            );
   }
   //===================================================================================================
 

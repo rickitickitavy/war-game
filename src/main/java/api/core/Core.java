@@ -125,9 +125,42 @@ public interface Core {
   Result<Class<? extends Artifact<Warrior>>> findArtifactForWarrior(String artifactName);
 
   /**
-   * Ищет базовый класс артефакта для воина по его названию
+   * Ищет базовый класс артефакта для игрока по его названию
    * @param artifactName
    * @return
    */
-//  Result<Class<? extends Artifact<Weapon>>> findArtifactForWarrior(String artifactName);
+  Result<Class<? extends Artifact<Player>>> findArtifactForPlayer(String artifactName);
+
+  /**
+   * Зарегистрировать базовый класс воина
+   *
+   * @param className
+   * @param warriorBaseClass
+   */
+  void registerWarriorBaseClass(String className, Class<? extends WarriorBaseClass> warriorBaseClass);
+
+  /**
+   * Зарегистрировать базовый класс оружия
+   *
+   * @param className
+   * @param weaponClass
+   */
+  void registerWeaponClass(String className, Class<? extends Weapon> weaponClass);
+
+  /**
+   * Зарегистрировать базовый класс артефакта для юнита (воина)
+   *
+   * @param className
+   * @param artifactClass
+   */
+  void registerArtifactForWarriorClass(String className, Class<? extends Artifact> artifactClass);
+
+  /**
+   * Зарегистрировать базовый класс артефакта для игрока
+   *
+   * @param className
+   * @param artifactClass
+   */
+  void registerArtifactForPlayerClass(String className, Class<? extends Artifact> artifactClass);
+
 }

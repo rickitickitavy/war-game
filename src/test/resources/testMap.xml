@@ -28,4 +28,9 @@
             </bottomRightConner>
         </startZone>
     </playerStartZones>
+    <artifactRules>
+        <maxStartCount>2</maxStartCount>
+        <maxStartCost>300</maxStartCost>
+        <additionalArtifactRoundNumbers>4,6,8</additionalArtifactRoundNumbers>
+    </artifactRules>
 </map>

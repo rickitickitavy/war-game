@@ -223,6 +223,20 @@ public class EventLogger {
                 , event.getSource(Artifact.class).getTitle()));
         break;
       }
+      case ARTIFACT_TAKEN_BY_PLAYER:
+      case ARTIFACT_DROPPED_BY_PLAYER:
+        // "В игре '%s' игрок '%s'  взял/выбросил артефакт %s"
+        logger.info(event.getEventType().getFormattedMessage(
+                event.getSourceContext().getGameName()
+                , event.getSource(Player.class).getId()
+                , event.getSource(Artifact.class).getTitle()));
+        break;
+      case  ARTIFACT_PLAYER_LIMIT_WAS_INCREASED:
+        // "В игре '%s' всем игрокам увеличено доступное кол-во артефаков до %s."
+        logger.info(event.getEventType().getFormattedMessage(
+                event.getSourceContext().getGameName()
+                , String.valueOf(event.getSource(Integer.class))));
+        break;
       case GAME_CONTEXT_CREATED: {
         //   "Создание контекста '%s'. %s"
         logger.info(event.getEventType().getFormattedMessage(event.getSourceContext().getContextId()

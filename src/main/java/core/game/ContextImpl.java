@@ -64,7 +64,6 @@ public class ContextImpl implements Context {
   private boolean hidden;
   private final AtomicBoolean gameRan = new AtomicBoolean(false);
   protected final AtomicBoolean deleting = new AtomicBoolean(false);
-  protected final AtomicInteger roundsCount = new AtomicInteger(0);
 
   //===================================================================================================
   //===================================================================================================
@@ -138,7 +137,6 @@ public class ContextImpl implements Context {
     fireGameEvent(new EventImpl(this, causeEvent, eventType, source, params));
   }
   //===================================================================================================
-
 
   @Override
   public LevelMap getLevelMap() {
@@ -271,16 +269,8 @@ public class ContextImpl implements Context {
     subscribeEvent(this::checkForStartGame, PLAYER_CHANGED_ITS_READY_TO_PLAY_STATUS, PLAYER_CONNECTED
             , PLAYER_DISCONNECTED, PLAYER_RECONNECTED, GAME_CONTEXT_REMOVED);
 
-    // попишемся на событие прохода хода игроков по кругу
-    subscribeEvent(this::incFullRoundsCounter, ROUND_FULL);
-
     // сообщение кинем, что контекст создался
     fireGameEvent(null, GAME_CONTEXT_CREATED, new EventDataContainer(ResultImpl.success(this), getContextCreator()), null);
-  }
-  //===================================================================================================
-
-  private void incFullRoundsCounter(Event event) {
-    roundsCount.incrementAndGet();
   }
   //===================================================================================================
 
@@ -288,7 +278,7 @@ public class ContextImpl implements Context {
   public Result<Integer> getRoundsCount() {
     return ifGameDeleting(false)
             .map(context -> context.ifGameRan(true)
-                    .map(fineContext -> ResultImpl.success(roundsCount.get())));
+                    .map(fineContext -> ResultImpl.success(levelMap.getRoundsCount())));
   }
   //===================================================================================================
 

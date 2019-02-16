@@ -14,6 +14,7 @@ import org.springframework.test.context.support.AnnotationConfigContextLoader;
 import org.springframework.util.Assert;
 import tests.abstracts.AbstractMapTest;
 import tests.config.TestContextConfiguration;
+import tests.test.artifact.TestArtifactCapitansSabreForPlayer;
 import tests.test.artifact.TestArtifactHealinFialForPlayer;
 import tests.test.artifact.TestArtifactHugeHummerForPlayer;
 import tests.test.artifact.TestArtifactRainbowArrowForWarrior;
@@ -137,6 +138,15 @@ public class ArtifactTest extends AbstractMapTest {
     // даем третий артефакт. Должен быть отказ так как стартовый набор позволяет иметь 2 артефакта
     artifactForPlayerResult = gameWrapper.giveArtifactToPlayer(gameContext, player1, TestArtifactHugeHummerForPlayer.CLASS_NAME);
     Assert.isTrue(artifactForPlayerResult.isFail(ARTIFACT_ARTIFACT_QUANTITY_HAS_BEEN_EXCEEDED), "Игрок 1 смог взять третий артефакт");
+
+    // на этом переходе должен расшириться димит на артефакты
+    // переходы хода к игроку 2
+    assertSuccess(gameWrapper.nextTurn(gameContext, player1));
+    // переходы хода к игроку 1
+    assertSuccess(gameWrapper.nextTurn(gameContext, player2));
+
+    // даем третий артефакт. Должен быть успех так как лимит расширен до 3-х артефактов
+    assertSuccess(gameWrapper.giveArtifactToPlayer(gameContext, player1, TestArtifactCapitansSabreForPlayer.CLASS_NAME));
 
     assertSuccess(gameWrapper.getCore().removeGameContext(gameContext));
   }

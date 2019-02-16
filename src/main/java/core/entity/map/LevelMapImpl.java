@@ -32,6 +32,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
 
 import static api.enums.EventType.*;
@@ -61,6 +62,7 @@ public class LevelMapImpl implements LevelMap {
   private int maxArtifactsCountPerPlayer;
   private int maxStartArtifactsCostPerPlayer;
   private List<Integer> gameRoundNumbersWhenNewArtifactForPlayerAvailable = new ArrayList<>(10);
+  protected final AtomicInteger roundsCount = new AtomicInteger(0);
 
   private GameProcessData gameProcessData;
 
@@ -420,8 +422,24 @@ public class LevelMapImpl implements LevelMap {
    */
   private Result<Player> switchToNextPlayerTurn() {
     if (gameProcessData.indexOfPlayerOwnsTheTurn.incrementAndGet() >= gameProcessData.frozenListOfPlayers.size()) {
+      // полный круг прошел
       gameProcessData.indexOfPlayerOwnsTheTurn.set(0);
+      // счетчик кругов
+      roundsCount.incrementAndGet();
+      // сообщение о полном круге
       context.fireGameEvent(null, ROUND_FULL, new EventDataContainer(this), null);
+      // если есть номера кругов, на которых добавляется кол-во артефактов, то добавим
+      if (gameRoundNumbersWhenNewArtifactForPlayerAvailable.size() > 0) {
+        int curRound = roundsCount.get();
+        // есть круги
+        gameRoundNumbersWhenNewArtifactForPlayerAvailable.stream().filter(fRound -> fRound == curRound)
+                .findFirst().ifPresent(foundRound -> {
+          maxArtifactsCountPerPlayer++;
+          gameRoundNumbersWhenNewArtifactForPlayerAvailable.remove(foundRound);
+          // сообщение
+          context.fireGameEvent(null, ARTIFACT_PLAYER_LIMIT_WAS_INCREASED, new EventDataContainer((Integer)maxArtifactsCountPerPlayer), null);
+        });
+      }
     }
     return getPlayerOwnsThisTurn();
   }
@@ -602,6 +620,12 @@ public class LevelMapImpl implements LevelMap {
                     , player.findContext().getResult().getContextId()
                     , player.getId()
                     , args.length > 0 ? args[0] : "")));
+  }
+  //===================================================================================================
+
+  @Override
+  public Integer getRoundsCount() {
+    return roundsCount.get();
   }
   //===================================================================================================
 

@@ -51,6 +51,7 @@ public enum EventType {
   , ARTIFACT_DROPPED_BY_WARRIOR("В игре '%s' воин '%s %s' игрока '%s' выбросил артефакт %s")
   , ARTIFACT_TAKEN_BY_PLAYER("В игре '%s' игрок '%s' взял артефакт %s")
   , ARTIFACT_DROPPED_BY_PLAYER("В игре '%s' игрок '%s' выбросил артефакт %s")
+  , ARTIFACT_PLAYER_LIMIT_WAS_INCREASED("В игре '%s' всем игрокам увеличено доступное кол-во артефаков до %s.")
 
   , GAME_CONTEXT_CREATE("Создание контекста игры '%s' игроком '%s'. %s")
   , GAME_CONTEXT_CREATED("Создание контекста игры '%s' игроком '%s'. %s")

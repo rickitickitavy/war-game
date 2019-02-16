@@ -312,5 +312,10 @@ public interface LevelMap {
    */
   Result<Player> ifPlayerOwnsThisTurn(Player player, String... args);
 
+  /**
+   * Вернуть кол-во кругов игры. Сколько раз по кругу сходили все игроки
+   * @return
+   */
+  Integer getRoundsCount();
 
 }

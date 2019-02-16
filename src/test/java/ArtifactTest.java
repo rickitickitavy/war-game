@@ -15,11 +15,10 @@ import org.springframework.util.Assert;
 import tests.abstracts.AbstractMapTest;
 import tests.config.TestContextConfiguration;
 import tests.test.artifact.TestArtifactHealinFialForPlayer;
+import tests.test.artifact.TestArtifactHugeHummerForPlayer;
 import tests.test.artifact.TestArtifactRainbowArrowForWarrior;
 
-import static core.system.error.GameErrors.ARTIFACT_CAN_NOT_TAKE_AT_THIS_TURN;
-import static core.system.error.GameErrors.ARTIFACT_PLAYER_ALREADY_HAS_IT;
-import static core.system.error.GameErrors.ARTIFACT_WARRIOR_ALREADY_HAS_IT;
+import static core.system.error.GameErrors.*;
 
 /**
  * Проверка подписывания и отписывания от событий.
@@ -86,11 +85,11 @@ public class ArtifactTest extends AbstractMapTest {
               }
             });
 
-    // переходы ходом опять до воина 1
+    // переходы хода к игроку 2
     assertSuccess(gameWrapper.nextTurn(gameContext, player1));
     // проверим, что артефакт еще работает. см расчет выше
     Assert.isTrue(warriorImpl1p1.getAttributes().getLuckRangeAtack() == 36, "Добавленный артефакт после перехода хода перестал действовать");
-    // и опять ходит первый игрок
+    // переходы хода к игроку 1
     assertSuccess(gameWrapper.nextTurn(gameContext, player2));
 
     // проверим, что артефакт еще работает. см расчет выше
@@ -99,6 +98,7 @@ public class ArtifactTest extends AbstractMapTest {
     // дадим игроку 1 артефакт лечения воинов
     Result<Artifact<Player>> artifactForPlayerResult = gameWrapper.giveArtifactToPlayer(gameContext, player1, TestArtifactHealinFialForPlayer.CLASS_NAME);
     assertSuccess(artifactForPlayerResult);
+    String artifact1p1 = artifactForPlayerResult.getResult().getId();
 
     // Еще раз дадим игроку 1 артефакт лечения воинов. Не должно выйти так как можно только 1 артефакт за ход добавлять
     artifactForPlayerResult = gameWrapper.giveArtifactToPlayer(gameContext, player1, TestArtifactHealinFialForPlayer.CLASS_NAME);
@@ -106,13 +106,13 @@ public class ArtifactTest extends AbstractMapTest {
 
     warriorImpl1p1.getAttributes().setHealth(10);
 
-    // переходы ходом опять до воина 1
+    // переходы хода к игроку 2
     assertSuccess(gameWrapper.nextTurn(gameContext, player1));
 
     // здоровье первому воину игрока 1 не должно добавиться
     Assert.isTrue(warriorImpl1p1.getAttributes().getHealth() == 10, "Артифакт выполнил лечение не в тот момент");
 
-    // и опять ходит первый игрок
+    // переходы хода к игроку 1
     assertSuccess(gameWrapper.nextTurn(gameContext, player2));
 
     // Теперь здоровье первому воину игрока 1 должно добавиться так как этот артифакт работает раз в круг
@@ -122,6 +122,21 @@ public class ArtifactTest extends AbstractMapTest {
     // И снова дадим игроку 1 артефакт лечения воинов. Не должно выйти так как можно только 1 артефакт такой уже есть
     artifactForPlayerResult = gameWrapper.giveArtifactToPlayer(gameContext, player1, TestArtifactHealinFialForPlayer.CLASS_NAME);
     Assert.isTrue(artifactForPlayerResult.isFail(ARTIFACT_PLAYER_ALREADY_HAS_IT), "Игрок 1 смог взять два одинаковых артефакта");
+
+    // даем другой артефакт. Должно получиться так как стартовый набор позволяет иметь 2 артефакта
+    artifactForPlayerResult = gameWrapper.giveArtifactToPlayer(gameContext, player1, TestArtifactHugeHummerForPlayer.CLASS_NAME);
+    assertSuccess(artifactForPlayerResult);
+    String artifact2p1 = artifactForPlayerResult.getResult().getId();
+    Assert.isTrue(gameWrapper.getCore().findUserByName(player1).getResult().getArtifacts().getResult().size() == 2, "У игрока не 2 артифакта,как должно быть");
+
+    // переходы хода к игроку 2
+    assertSuccess(gameWrapper.nextTurn(gameContext, player1));
+    // переходы хода к игроку 1
+    assertSuccess(gameWrapper.nextTurn(gameContext, player2));
+
+    // даем третий артефакт. Должен быть отказ так как стартовый набор позволяет иметь 2 артефакта
+    artifactForPlayerResult = gameWrapper.giveArtifactToPlayer(gameContext, player1, TestArtifactHugeHummerForPlayer.CLASS_NAME);
+    Assert.isTrue(artifactForPlayerResult.isFail(ARTIFACT_ARTIFACT_QUANTITY_HAS_BEEN_EXCEEDED), "Игрок 1 смог взять третий артефакт");
 
     assertSuccess(gameWrapper.getCore().removeGameContext(gameContext));
   }

@@ -380,7 +380,6 @@ public class LevelMapImpl implements LevelMap {
   }
   //===================================================================================================
 
-  // TODO ПЕРЕДЕЛАТЬ по слоям. Метод уже есть у юнита!!!
   public Result<Coords> getWarriorSOriginCoords(Warrior warrior) {
     // ищем в списке юнитов, задействованных ы этом ходу наш юнит
     return !warrior.isTouchedAtThisTurn() || warrior.isMoveLocked() || !warrior.isRollbackAvailable()
@@ -402,7 +401,6 @@ public class LevelMapImpl implements LevelMap {
   }
   //===================================================================================================
 
-  //TODO переделать по слоям
   @Override
   public Result<List<Influencer>> getWarriorSInfluencers(Player player, String warriorId) {
     return player.findWarriorById(warriorId)

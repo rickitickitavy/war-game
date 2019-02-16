@@ -10,7 +10,9 @@ import api.game.wraper.GameWrapper;
 import core.entity.map.GameRulesImpl;
 import core.game.CoreImpl;
 import org.springframework.util.Assert;
+import tests.test.artifact.TestArtifactCapitansSabreForPlayer;
 import tests.test.artifact.TestArtifactHealinFialForPlayer;
+import tests.test.artifact.TestArtifactHugeHummerForPlayer;
 import tests.test.artifact.TestArtifactRainbowArrowForWarrior;
 import tests.test.warrior.TestSkeleton;
 import tests.test.warrior.TestViking;
@@ -54,7 +56,10 @@ public abstract class AbstractMapTest {
     gameWrapper.getCore().registerWeaponClass(TestSword.CLASS_NAME, TestSword.class);
 
     gameWrapper.getCore().registerArtifactForWarriorClass(TestArtifactRainbowArrowForWarrior.CLASS_NAME, TestArtifactRainbowArrowForWarrior.class);
+
     gameWrapper.getCore().registerArtifactForPlayerClass(TestArtifactHealinFialForPlayer.CLASS_NAME, TestArtifactHealinFialForPlayer.class);
+    gameWrapper.getCore().registerArtifactForPlayerClass(TestArtifactHugeHummerForPlayer.CLASS_NAME, TestArtifactHugeHummerForPlayer.class);
+    gameWrapper.getCore().registerArtifactForPlayerClass(TestArtifactCapitansSabreForPlayer.CLASS_NAME, TestArtifactCapitansSabreForPlayer.class);
 
     Result<Player> playerResult = gameWrapper.login(player1Name);
     assertSuccess(playerResult);

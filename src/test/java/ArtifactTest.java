@@ -21,7 +21,6 @@ import static core.system.error.GameErrors.ARTIFACT_CAN_NOT_TAKE_AT_THIS_TURN;
 import static core.system.error.GameErrors.ARTIFACT_PLAYER_ALREADY_HAS_IT;
 import static core.system.error.GameErrors.ARTIFACT_WARRIOR_ALREADY_HAS_IT;
 
-// TODO тест на то, чтобы давать не свой тип артефакта
 /**
  * Проверка подписывания и отписывания от событий.
  */

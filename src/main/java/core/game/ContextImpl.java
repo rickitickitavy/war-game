@@ -324,8 +324,6 @@ public class ContextImpl implements Context {
   }
   //===================================================================================================
 
-
-  // TODO not implemented. !!!!!!!   correct it
   @Override
   public Result<Context> ifNewWarriorSCoordinatesAreAvailable(Warrior warrior, Coords newCoords) {
     return ResultImpl.success(this);
@@ -367,7 +365,6 @@ public class ContextImpl implements Context {
   }
   //===================================================================================================
 
-  // TODO перевести все поиски пользователя на этот метод
   @Override
   public Result<Player> findUserByName(String userName) {
     return Optional.ofNullable(getLevelMap().getPlayer(userName))

@@ -33,7 +33,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 import static api.enums.EventType.*;
 import static core.system.error.GameErrors.*;
 
-// TODO добавить поддержку ограничения оружия по допустимому списку
 @Component
 @Scope(value = ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {

@@ -172,7 +172,6 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
   }
   //===================================================================================================
 
-  // TODO этот метод должен вызываться со слоя карты. Карта не должна двигать юнит сама
   @Override
   public Result<Warrior> moveWarriorTo(Warrior warrior, Coords to) {
     return warrior.moveWarriorTo(to);
@@ -293,8 +292,6 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
         return (Result<Player>) ResultImpl.fail(warriorResult.getError());
       }
 
-    // TODO применить артефакты и способности игрока
-
     // Отправим сообщение о завершении хода
     getContext().fireGameEvent(null, PLAYER_LOOSE_TURN, new EventDataContainer(this), null);
 
@@ -317,11 +314,10 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
 
   @Override
   public Result<InfluenceResult> innerAttachToAttackToWarrior(InfluenceResult attackResult) {
-    return ResultImpl.success(attackResult); // TODO добавить сбор с артефактов всяких полезностей
+    return ResultImpl.success(attackResult); //
   }
   //===================================================================================================
 
-  // TODO сделать УМИРАНИЕ юнита
   @Override
   public Result<InfluenceResult> defenceWarrior(InfluenceResult attackResult) {
     // возможность воину отбить удары и / или ослабить воздействие вредных влияний

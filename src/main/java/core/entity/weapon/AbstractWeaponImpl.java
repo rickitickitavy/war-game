@@ -251,8 +251,6 @@ public abstract class AbstractWeaponImpl extends AbstractOwnerImpl<Warrior> impl
   }
   //===================================================================================================
 
-  // TODO Учесть кол-во потраченных единиц действия.
-  // TODO разбить единицы действия по 2м (только двум !!!) рукам
   @Override
   public Result<InfluenceResult> attack(Warrior targetWarrior) {
 

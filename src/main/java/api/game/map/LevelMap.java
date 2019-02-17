@@ -164,6 +164,14 @@ public interface LevelMap {
   Result<Artifact<Player>> giveArtifactToPlayer(Player player, Class<? extends Artifact<Player>> artifactClass);
 
   /**
+   * бросить артефакт игроком
+   * @param player
+   * @param player
+   * @return
+   */
+  Result<Artifact<Player>> dropArtifactByPlayer(Player player, String artifactInstanceId);
+
+  /**
    * Найти оружие по его id
    * @param player
    * @param warriorId

@@ -431,6 +431,46 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
   //===================================================================================================
 
   @Override
+  public Result<Artifact<Player>> dropArtifact(String artifactInstanceId) {
+    // для начала найдем артефакт
+    return findPlayersArtifactById(artifactInstanceId)
+            .map(playerArtifact -> {
+              Result<Artifact<Player>> result;
+              // проверим, что в этот круг игрок не брал артифакт
+              if (artifactWasDroppedOrTakenAtThisRound) {
+                //"В игре %s игрок %s не может в этом ходу взять артефакт '%s'. Надо дождаться следующего хода"
+                result = ResultImpl.fail(ARTIFACT_CAN_NOT_DROP_AT_THIS_TURN.getError(
+                        getContext().getGameName()
+                        , title
+                        , playerArtifact.toString()));
+              } else {
+                // Можно его выкинуть
+                artifacts.remove(playerArtifact.getTitle());
+                // признак, что действие с артефактами не доступно в этом ходе
+                artifactWasDroppedOrTakenAtThisRound = true;
+                // сообщение
+                getContext().fireGameEvent(null, ARTIFACT_TAKEN_BY_PLAYER
+                        , new EventDataContainer(this, playerArtifact), null);
+                result = ResultImpl.success(playerArtifact);
+              }
+              return result;
+            });
+  }
+  //===================================================================================================
+
+  @Override
+  public Result<Artifact<Player>> findPlayersArtifactById(String artifactId) {
+    Optional<Artifact<Player>> foundArtifactOptional = artifacts.values().stream()
+            .filter(playerArtifact -> playerArtifact.getId().equals(artifactId))
+            .findFirst();
+    return foundArtifactOptional.isPresent()
+            ? ResultImpl.success(foundArtifactOptional.get())
+            // "В игре %s у игрока %s не имеет артефакта с id '%s'"
+            : ResultImpl.fail(ARTIFACT_NOT_FOUND_BY_PLAYER.getError(getContext().getGameName(), title, artifactId));
+  }
+  //===================================================================================================
+
+  @Override
   public Result<List<Artifact<Player>>> getArtifacts() {
     return ResultImpl.success(new ArrayList(artifacts.values()));
   }

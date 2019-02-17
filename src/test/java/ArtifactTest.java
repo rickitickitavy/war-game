@@ -148,6 +148,29 @@ public class ArtifactTest extends AbstractMapTest {
     // даем третий артефакт. Должен быть успех так как лимит расширен до 3-х артефактов
     assertSuccess(gameWrapper.giveArtifactToPlayer(gameContext, player1, TestArtifactCapitansSabreForPlayer.CLASS_NAME));
 
+    // Пробуем выбросить первый артефакт. Должна быть ошибка так как в этом ходу был взят другой артефакт
+    artifactForPlayerResult = gameWrapper.dropArtifactByPlayer(gameContext, player1, artifact1p1);
+    Assert.isTrue(artifactForPlayerResult.isFail(ARTIFACT_CAN_NOT_DROP_AT_THIS_TURN), "Игрок 1 смог бросить артефакт в тот же ход в который взял другой");
+
+    // переходы хода к игроку 2
+    assertSuccess(gameWrapper.nextTurn(gameContext, player1));
+    // переходы хода к игроку 1
+    assertSuccess(gameWrapper.nextTurn(gameContext, player2));
+
+    // выбрасываем артефакт, которого нет у игрока
+    artifactForPlayerResult = gameWrapper.dropArtifactByPlayer(gameContext, player1, "1212");
+    Assert.isTrue(artifactForPlayerResult.isFail(ARTIFACT_NOT_FOUND_BY_PLAYER), "Игрок 1 смог бросить артефакт которого у него нет");
+
+    // выбрасываем первый артефакт. Должно получиться
+    artifactForPlayerResult = gameWrapper.dropArtifactByPlayer(gameContext, player1, artifact1p1);
+    assertSuccess(artifactForPlayerResult);
+    Assert.isTrue(gameWrapper.getCore().findUserByName(player1).getResult().getArtifacts().getResult().size() == 2, "артифакт не удалился");
+
+    // выбрасываем второй артефакт. Не должно выйти так как более одного действия с артефактом за ход
+    artifactForPlayerResult = gameWrapper.dropArtifactByPlayer(gameContext, player1, artifact2p1);
+    Assert.isTrue(artifactForPlayerResult.isFail(ARTIFACT_CAN_NOT_DROP_AT_THIS_TURN), "Игрок 1 смог бросить артефакт в тот же ход в который выкинул другой");
+
+
     assertSuccess(gameWrapper.getCore().removeGameContext(gameContext));
   }
 

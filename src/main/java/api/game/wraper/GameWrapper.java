@@ -147,6 +147,14 @@ public interface GameWrapper {
   Result<Artifact<Player>> giveArtifactToPlayer(String contextId, String userName, String artifactName);
 
   /**
+   * бросить артефакт игроком
+   * @param userName
+   * @param artifactInstanceId
+   * @return
+   */
+  Result<Artifact<Player>> dropArtifactByPlayer(String contextId, String userName, String artifactInstanceId);
+
+  /**
    * Найти юнит по его коду независимо от того, какому игроку он принадлежит
    * @param contextId
    * @param warriorId

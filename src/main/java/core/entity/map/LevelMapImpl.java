@@ -339,6 +339,12 @@ public class LevelMapImpl implements LevelMap {
   //===================================================================================================
 
   @Override
+  public Result<Artifact<Player>> dropArtifactByPlayer(Player player, String artifactInstanceId) {
+    return player.dropArtifact(artifactInstanceId);
+  }
+  //===================================================================================================
+
+  @Override
   public Result<Weapon> dropWeaponByWarrior(Player player, String warriorId, String weaponId) {
     return context.ifGameRan(false)
             .map(fineContext -> player.dropWeaponByWarrior(warriorId, weaponId));

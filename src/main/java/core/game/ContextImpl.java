@@ -413,6 +413,14 @@ public class ContextImpl implements Context {
   //===================================================================================================
 
   @Override
+  public Result<Artifact<Player>> dropArtifactByPlayer(String userName, String artifactInstanceId) {
+    return ifGameDeleting(false)
+            .map(fineContext -> findUserByName(userName)
+                    .map(player -> fineContext.getLevelMap().dropArtifactByPlayer(player, artifactInstanceId)));
+  }
+  //===================================================================================================
+
+  @Override
   public Result<Artifact<Warrior>> dropArtifactByWarrior(String userName, String warriorId, String artifactInstanceId) {
     return ifGameDeleting(false)
             .map(fineContext -> findUserByName(userName))

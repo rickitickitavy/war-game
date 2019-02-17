@@ -172,6 +172,14 @@ public class GameWrapperImpl implements GameWrapper {
 //===================================================================================================
 
   @Override
+  public Result<Artifact<Player>> dropArtifactByPlayer(String contextId, String userName, String artifactInstanceId) {
+    return core.findGameContextByUID(contextId)
+            .mapSafe(fineContext -> fineContext.dropArtifactByPlayer(userName, artifactInstanceId))
+            .logIfError(logger);
+  }
+//===================================================================================================
+
+  @Override
   public Result<Artifact<Warrior>> dropArtifactByWarrior(String contextId, String userName, String warriorId, String artifactInstanceId) {
     return core.findGameContextByUID(contextId)
             .mapSafe(fineContext -> fineContext.dropArtifactByWarrior(userName, warriorId, artifactInstanceId))

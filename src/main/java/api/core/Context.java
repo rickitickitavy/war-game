@@ -273,6 +273,14 @@ public interface Context {
   Result<Artifact<Player>> giveArtifactToPlayer(String userName, Class<? extends Artifact<Player>> artifactClass);
 
   /**
+   * бросить артефакт игроком
+   * @param userName
+   * @param artifactInstanceId
+   * @return
+   */
+  Result<Artifact<Player>> dropArtifactByPlayer(String userName, String artifactInstanceId);
+
+  /**
    * Найти оружие по его id
    * @param userName
    * @param warriorId
@@ -351,6 +359,7 @@ public interface Context {
    * @return
    */
   Result<Integer> getRoundsCount();
+
 
 
 }

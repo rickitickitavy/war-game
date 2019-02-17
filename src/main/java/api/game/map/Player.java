@@ -261,6 +261,20 @@ public interface Player extends Owner {
   Result<Artifact<Player>> takeArtifact(Class<? extends Artifact<Player>> artifactClass);
 
   /**
+   * бросить артефакт игроком
+   * @param artifactInstanceId
+   * @return
+   */
+  Result<Artifact<Player>> dropArtifact(String artifactInstanceId);
+
+  /**
+   * Поиск артифакта игрока по его id
+   * @param artifactId
+   * @return
+   */
+  Result<Artifact<Player>> findPlayersArtifactById(String artifactId);
+
+  /**
    * Вернуть все артифакты игрока
    * @return
    */

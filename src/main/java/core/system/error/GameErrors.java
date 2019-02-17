@@ -39,10 +39,12 @@ public enum GameErrors {
   , ARTIFACT_BASE_CLASS_ARTIFACT_OF_PLAYER_NOT_FOUND_BY_NAME("AR-5", "Класс артефакта для игрока с именем %s не существует")
   , ARTIFACT_NOT_FOUND_BY_WARRIOR("AR-6", "В игре %s (id %s) у игрока %s воин '%s %s' (id %s) не имеет артефакта с id '%s'")
   , ARTIFACT_CAN_NOT_TAKE_AT_THIS_TURN("AR-7", "В игре %s игрок %s не может в этом ходу взять артефакт '%s'. Надо дождаться следующего хода")
-  , ARTIFACT_ARTIFACT_QUANTITY_HAS_BEEN_EXCEEDED("AR-8", "В игре %s игрок %s не может взять артефакт '%s'. Лимит %s артефактов")
-//  , ARTIFACT_WRONG_TYPE_FOR_WEAPON("AR-9", "В игре %s воин '%s %s' игрока %s не может взять артефакт '%s'. Артифактом может владеть %s")
-  , ARTIFACT_WRONG_TYPE_FOR_WARRIOR("AR-10", "В игре %s воин '%s %s' игрока %s не может взять артефакт '%s'. Артефактом может владеть %s")
-  , ARTIFACT_WRONG_TYPE_FOR_PLAYER("AR-11", "В игре %s игрок %s не может взять артефакт '%s'. Артефактом может владеть %s")
+  , ARTIFACT_CAN_NOT_DROP_AT_THIS_TURN("AR-8", "В игре %s игрок %s не может в этом ходу бросить артефакт '%s'. Надо дождаться следующего хода")
+  , ARTIFACT_ARTIFACT_QUANTITY_HAS_BEEN_EXCEEDED("AR-9", "В игре %s игрок %s не может взять артефакт '%s'. Лимит %s артефактов")
+//  , ARTIFACT_WRONG_TYPE_FOR_WEAPON("AR-10", "В игре %s воин '%s %s' игрока %s не может взять артефакт '%s'. Артифактом может владеть %s")
+  , ARTIFACT_WRONG_TYPE_FOR_WARRIOR("AR-11", "В игре %s воин '%s %s' игрока %s не может взять артефакт '%s'. Артефактом может владеть %s")
+  , ARTIFACT_WRONG_TYPE_FOR_PLAYER("AR-12", "В игре %s игрок %s не может взять артефакт '%s'. Артефактом может владеть %s")
+  , ARTIFACT_NOT_FOUND_BY_PLAYER("AR-13", "В игре %s у игрока %s не имеет артефакта с id '%s'")
 
 
   , MAP_LOAD_ERROR("M-1", "Ошибка загрузки карты: %s")

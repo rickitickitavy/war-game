@@ -69,6 +69,22 @@ public class ArtifactTest extends AbstractMapTest {
     artifactForWarriorResult = gameWrapper.giveArtifactToWarrior(gameContext, player1, warrior1p1, TestArtifactRainbowArrowForWarrior.CLASS_NAME);
     Assert.isTrue(artifactForWarriorResult.isFail(ARTIFACT_WARRIOR_ALREADY_HAS_IT), "Удалось дать воину 2 одинаковых артефакта");
 
+    // выдать игроку 1 артефакт. Должно выйти
+    Result<Artifact<Player>> artifactResult = gameWrapper.giveArtifactToPlayer(gameContext, player1, TestArtifactCapitansSabreForPlayer.CLASS_NAME);
+    assertSuccess(artifactResult);
+    String artifact1Id = artifactResult.getResult().getId();
+
+    // выдадим второйартефакт игроку 1. Должно получиться
+    artifactResult = gameWrapper.giveArtifactToPlayer(gameContext, player1, TestArtifactHealinFialForPlayer.CLASS_NAME);
+    assertSuccess(artifactResult);
+    String artifact2Id = artifactResult.getResult().getId();
+
+    // удалим первый артефакт 1 у игрока 1
+    assertSuccess(gameWrapper.dropArtifactByPlayer(gameContext, player1, artifact1Id));
+
+    // удалим первый артефакт 2 у игрока 1
+    assertSuccess(gameWrapper.dropArtifactByPlayer(gameContext, player1, artifact2Id));
+
     // Игрок 1 готов
     assertSuccess(gameWrapper.playerReady(player1, true));
 

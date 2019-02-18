@@ -192,18 +192,12 @@ public class WeaponsTest extends AbstractMapTest {
     final AtomicInteger liveWarriorsCounter = new AtomicInteger(2);
     final AtomicBoolean player2IsLooser = new AtomicBoolean(false);
     final AtomicBoolean player1IsWinner = new AtomicBoolean(false);
-    String eventListenerId = gameWrapper.getCore().findGameContextByUID(gameContext).getResult()
-            .subscribeEvent(event -> {
-              liveWarriorsCounter.decrementAndGet();
-            }, EventType.WARRIOR_WAS_DIE);
-    String looseEventListenerId = gameWrapper.getCore().findGameContextByUID(gameContext).getResult()
-            .subscribeEvent(event -> {
-              player2IsLooser.set(true);
-            }, EventType.PLAYER_LOOSE_THE_MATCH);
-    String winEventListenerId = gameWrapper.getCore().findGameContextByUID(gameContext).getResult()
-            .subscribeEvent(event -> {
-              player1IsWinner.set(true);
-            }, EventType.PLAYER_WINS_THE_MATCH);
+    gameWrapper.getCore().findGameContextByUID(gameContext).getResult()
+            .subscribeEvent(event -> liveWarriorsCounter.decrementAndGet(), EventType.WARRIOR_WAS_DIE);
+    gameWrapper.getCore().findGameContextByUID(gameContext).getResult()
+            .subscribeEvent(event -> player2IsLooser.set(true), EventType.PLAYER_LOOSE_THE_MATCH);
+    gameWrapper.getCore().findGameContextByUID(gameContext).getResult()
+            .subscribeEvent(event -> player1IsWinner.set(true), EventType.PLAYER_WINS_THE_MATCH);
 
     //выстрелим в воина 1 игрока 1. Должно получиться и он должен умереть
     assertSuccess(gameWrapper.attackWarrior(gameContext, player1, warrior1p1, warrior1p2, bowWarrior1p1));

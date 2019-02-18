@@ -279,4 +279,5 @@ public interface Player extends Owner {
    * @return
    */
   Result<List<Artifact<Player>>> getArtifacts();
+
 }

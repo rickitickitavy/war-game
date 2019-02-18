@@ -306,6 +306,18 @@ public interface Warrior extends Owner, HasCoordinates {
    */
   Result<List<Artifact<Warrior>>> getArtifacts();
 
+  /**
+   * Выполнить все приготовления перед удалением с поля
+   * @return
+   */
+  Result<Warrior> die();
+
+  /**
+   * Возвращает признак жив ли экземпляр воина
+   * @return
+   */
+  boolean isDead();
+
   void setTreatedActionPointsForMove(int treatedActionPointsForMove);
 
 

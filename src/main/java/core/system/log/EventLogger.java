@@ -80,6 +80,14 @@ public class EventLogger {
                 , event.getSourceContext().getGameName()
                 , event.getSourceContext().getContextId()));
         break;
+      case PLAYER_LOOSE_THE_MATCH:
+        // "В игре %s игрок %s потерял всех бойцов, и выбыл из игры"
+      case PLAYER_WINS_THE_MATCH:
+        // "В игре %s игрок %s  победил всех соперников и выиграл матч"
+        logger.info(event.getEventType().getFormattedMessage(
+                event.getSourceContext().getGameName()
+                , event.getSource(Player.class).getTitle()));
+        break;
       case WARRIOR_ADDED: {
         // "В игре '%s' (контекст '%s') игроком '%s' добавлен воин '%s'"
         logger.info(event.getEventType().getFormattedMessage(
@@ -171,6 +179,14 @@ public class EventLogger {
                 , String.valueOf(event.getSource(Modifier.class).getLastCalculatedValue())));
         break;
       }
+      case WARRIOR_WAS_DIE:
+        //   "В игре '%s' у игрока '%s' пал (сдох) воин '%s (%s)'. Больше он никого не потревожит."
+        logger.info(event.getEventType().getFormattedMessage(
+                event.getSourceContext().getGameName()
+                , event.getSource(InfluenceResult.class).getActorPlayer().getId()
+                , event.getSource(InfluenceResult.class).getActor().getWarriorBaseClass().getTitle()
+                , event.getSource(InfluenceResult.class).getActor().getTitle()));
+        break;
       case WARRIOR_ATTACK_MISS:
       case WARRIOR_ATTACK_MISS_BUT_LUCK:
       case WARRIOR_ATTACK_LUCK: {
@@ -231,7 +247,7 @@ public class EventLogger {
                 , event.getSource(Player.class).getId()
                 , event.getSource(Artifact.class).getTitle()));
         break;
-      case  ARTIFACT_PLAYER_LIMIT_WAS_INCREASED:
+      case ARTIFACT_PLAYER_LIMIT_WAS_INCREASED:
         // "В игре '%s' всем игрокам увеличено доступное кол-во артефаков до %s."
         logger.info(event.getEventType().getFormattedMessage(
                 event.getSourceContext().getGameName()

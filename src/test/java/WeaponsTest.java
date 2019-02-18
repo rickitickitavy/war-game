@@ -3,6 +3,7 @@ import api.core.Context;
 import api.core.Result;
 import api.entity.warrior.Warrior;
 import api.entity.weapon.Weapon;
+import api.enums.EventType;
 import api.geo.Coords;
 import api.game.action.InfluenceResult;
 import api.game.wraper.GameWrapper;
@@ -18,6 +19,9 @@ import tests.abstracts.AbstractMapTest;
 import tests.config.TestContextConfiguration;
 import tests.test.weapons.TestBow;
 import tests.test.weapons.TestSword;
+
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static core.system.error.GameErrors.*;
 
@@ -176,8 +180,50 @@ public class WeaponsTest extends AbstractMapTest {
     warriorResult = gameWrapper.moveWarriorTo(gameContext, player1, warrior1p1, new Coords(450, 475));
     Assert.isTrue(warriorResult.isFail(WARRIOR_CAN_T_MORE_MOVE_ON_THIS_TURN), "Движение после атаки удалось.");
 
-//    // Проверим, что воин 2
-//    Assert.isTrue();
+    // переходы ходом опять до воина 1
+    assertSuccess(gameWrapper.nextTurn(gameContext, player1));
+    assertSuccess(gameWrapper.nextTurn(gameContext, player2));
+
+    // оставим каждому из 2-х воинов игрока 2 по 1 поинту здоровья для того, чтобыих быстро убить
+    warriorImpl1p2.getAttributes().setHealth(1);
+    warriorImpl2p2.getAttributes().setHealth(1);
+
+    // подключимся к событиям смерти воина
+    final AtomicInteger liveWarriorsCounter = new AtomicInteger(2);
+    final AtomicBoolean player2IsLooser = new AtomicBoolean(false);
+    final AtomicBoolean player1IsWinner = new AtomicBoolean(false);
+    String eventListenerId = gameWrapper.getCore().findGameContextByUID(gameContext).getResult()
+            .subscribeEvent(event -> {
+              liveWarriorsCounter.decrementAndGet();
+            }, EventType.WARRIOR_WAS_DIE);
+    String looseEventListenerId = gameWrapper.getCore().findGameContextByUID(gameContext).getResult()
+            .subscribeEvent(event -> {
+              player2IsLooser.set(true);
+            }, EventType.PLAYER_LOOSE_THE_MATCH);
+    String winEventListenerId = gameWrapper.getCore().findGameContextByUID(gameContext).getResult()
+            .subscribeEvent(event -> {
+              player1IsWinner.set(true);
+            }, EventType.PLAYER_WINS_THE_MATCH);
+
+    //выстрелим в воина 1 игрока 1. Должно получиться и он должен умереть
+    assertSuccess(gameWrapper.attackWarrior(gameContext, player1, warrior1p1, warrior1p2, bowWarrior1p1));
+    Assert.isTrue(gameWrapper.getCore().findUserByName(player2).getResult().getWarriors().size() == 1, "Воин 1 не умер");
+    Assert.isTrue(liveWarriorsCounter.get() == 1, "событие, о смерти воина 1 не сработало");
+
+    //выстрелим в воина 1 игрока 1. Должна быть ошибка так как он уже мертв
+    Result<InfluenceResult> influenceResultResult = gameWrapper.attackWarrior(gameContext
+            , player1, warrior1p1, warrior1p2, bowWarrior1p1);
+    Assert.isTrue(influenceResultResult.isFail(WARRIOR_NOT_FOUND_ON_THE_MAP), "Убитый воин 1 как-то жив");
+
+    //выстрелим в воина 2 игрока 1. Должно получиться и он должен умереть. При этом игрок 2 должен проиграть
+    assertSuccess(gameWrapper.attackWarrior(gameContext, player1, warrior1p1, warrior2p2, bowWarrior1p1));
+    Assert.isTrue(gameWrapper.getCore().findUserByName(player2).getResult().getWarriors().size() == 0, "Воин 2 не умер");
+    Assert.isTrue(liveWarriorsCounter.get() == 0, "событие, о смерти воина 2 не сработало");
+    Assert.isTrue(player2IsLooser.get(), "Игрок 2 не проиграл. События не было");
+    Assert.isTrue(player1IsWinner.get(), "Игрок 1 не выиграл. События не было");
+
+    // на этом все. Игра кончилась.
+
     assertSuccess(gameWrapper.getCore().removeGameContext(gameContext));
   }
 

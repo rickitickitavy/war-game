@@ -211,6 +211,14 @@ public interface LevelMap {
   Result disconnectPlayer(Player player);
 
   /**
+   * Выкинуть из игры игрока. Если выкидываемый игрок был владельцем контекста, то владельцем становится
+   * первый из оставшихся игроков
+   * @param player
+   * @return
+   */
+  void kickOffPlayer(Player player);
+
+  /**
    * Вернуть список игроков
    * @return
    */

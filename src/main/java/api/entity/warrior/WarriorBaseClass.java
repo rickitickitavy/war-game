@@ -1,14 +1,13 @@
 package api.entity.warrior;
 
+import api.core.Context;
+import api.core.Event;
 import api.core.Owner;
 import api.core.Result;
+import api.entity.weapon.Weapon;
+import api.game.ability.Ability;
 import api.game.action.InfluenceResult;
 import core.entity.warrior.base.WarriorSBaseAttributesImpl;
-import api.core.Context;
-import api.entity.weapon.Weapon;
-import api.core.Event;
-import api.game.ability.Ability;
-import api.entity.base.BaseEntityHeader;
 
 import java.util.List;
 import java.util.Map;

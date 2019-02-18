@@ -11,12 +11,12 @@ public enum ArmorClassEnum {
   ARMOR_5("Легендарная", 5, 30)
   ;
 
-  private int armorClass;
+  private int armorValue;
   private int moveCost;
   private String title;
 
-  public int getArmorClass() {
-    return armorClass;
+  public int getArmorValue() {
+    return armorValue;
   }
 
   public int getMoveCost() {
@@ -31,14 +31,27 @@ public enum ArmorClassEnum {
    * Класс брони, измененный на заданное значение брони
    * @return
    */
-  public ArmorClassEnum changedBy(int delta){
-    int armor = armorClass + delta;
-    return Arrays.stream(ArmorClassEnum.values()).filter(armorClassEnum -> armorClassEnum.armorClass == armor).findFirst().get();
+  public ArmorClassEnum add(int delta){
+    int armor = armorValue + delta;
+    return Arrays.stream(ArmorClassEnum.values()).filter(armorClassEnum -> armorClassEnum.armorValue == armor).findFirst().get();
   }
 
-  private ArmorClassEnum(String title, int armorClass, int moveCost){
+  /**
+   * Класс брони, измененный на заданное значение брони
+   * @return
+   */
+  public ArmorClassEnum add(ArmorClassEnum delta){
+    int armor = armorValue + delta.getArmorValue();
+    if (armor > ArmorClassEnum.values().length - 1){
+      armor = ArmorClassEnum.values().length - 1;
+    }
+    final int fArmor = armor;
+    return Arrays.stream(ArmorClassEnum.values()).filter(armorClassEnum -> armorClassEnum.armorValue == fArmor).findFirst().get();
+  }
+
+  private ArmorClassEnum(String title, int armorValue, int moveCost){
     this.title = title;
-    this.armorClass = armorClass;
+    this.armorValue = armorValue;
     this.moveCost = moveCost;
   }
 

@@ -2,15 +2,12 @@ package core.entity.weapon;
 
 import api.core.EventDataContainer;
 import api.core.Result;
-import api.enums.ManifestationOfInfluenceEnum;
-import api.enums.OwnerTypeEnum;
+import api.enums.*;
 import api.game.ability.Influencer;
 import api.game.ability.Ability;
 import api.game.ability.Modifier;
 import api.entity.warrior.Warrior;
 import api.entity.weapon.Weapon;
-import api.enums.LifeTimeUnit;
-import api.enums.ModifierClass;
 import api.game.action.InfluenceResult;
 import core.entity.ability.base.BaseModifier;
 import core.entity.abstracts.AbstractOwnerImpl;
@@ -52,6 +49,7 @@ public abstract class AbstractWeaponImpl extends AbstractOwnerImpl<Warrior> impl
   protected int fadeDamagePercentPerLength;
   protected int neededHandsCountToTakeWeapon;
   protected String secondWeaponName;
+  protected ArmorClassEnum armorClass = null;
 
   protected AbstractWeaponImpl() {
     super(null, OwnerTypeEnum.WEAPON, "wep", "", "");
@@ -169,6 +167,12 @@ public abstract class AbstractWeaponImpl extends AbstractOwnerImpl<Warrior> impl
   @Override
   public String getSecondWeaponName() {
     return secondWeaponName;
+  }
+  //===================================================================================================
+
+  @Override
+  public ArmorClassEnum getArmorClass() {
+    return armorClass;
   }
   //===================================================================================================
 

@@ -409,7 +409,7 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
   public Result<Artifact<Player>> takeArtifact(Class<? extends Artifact<Player>> artifactClass) {
     Result<Artifact<Player>> result;
     // проверим, что в этот круг игрок не брал артифакт
-    if (artifactWasDroppedOrTakenAtThisRound) {
+    if (getContext().isGameRan() && artifactWasDroppedOrTakenAtThisRound) {
       //"В игре %s игрок %s не может в этом ходу взять артефакт '%s'. Надо дождаться следующего хода"
       result = ResultImpl.fail(ARTIFACT_CAN_NOT_TAKE_AT_THIS_TURN.getError(
               getContext().getGameName()
@@ -445,7 +445,7 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
 //                                // применить каждое из влияний
 //                                .forEach(influencer -> influencer.applyToWarrior(InfluenceResultImpl.forPositive(warrior)))));
 
-        artifactWasDroppedOrTakenAtThisRound = true;
+        artifactWasDroppedOrTakenAtThisRound = getContext().isGameRan();
 
         // кинуть сообщение
         getContext().fireGameEvent(null, ARTIFACT_TAKEN_BY_PLAYER, new EventDataContainer(artifact, this), null);
@@ -464,7 +464,7 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
             .map(playerArtifact -> {
               Result<Artifact<Player>> result;
               // проверим, что в этот круг игрок не брал артефакт
-              if (artifactWasDroppedOrTakenAtThisRound) {
+              if (getContext().isGameRan() && artifactWasDroppedOrTakenAtThisRound) {
                 //"В игре %s игрок %s не может в этом ходу взять артефакт '%s'. Надо дождаться следующего хода"
                 result = ResultImpl.fail(ARTIFACT_CAN_NOT_DROP_AT_THIS_TURN.getError(
                         getContext().getGameName()
@@ -474,7 +474,7 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
                 // Можно его выкинуть
                 artifacts.remove(playerArtifact.getTitle());
                 // признак, что действие с артефактами не доступно в этом ходе
-                artifactWasDroppedOrTakenAtThisRound = true;
+                artifactWasDroppedOrTakenAtThisRound = getContext().isGameRan();
                 // сообщение
                 getContext().fireGameEvent(null, ARTIFACT_TAKEN_BY_PLAYER
                         , new EventDataContainer(this, playerArtifact), null);

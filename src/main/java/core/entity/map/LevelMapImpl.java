@@ -213,6 +213,12 @@ public class LevelMapImpl implements LevelMap {
   //===================================================================================================
 
   @Override
+  public void kickOffPlayer(Player player) {
+    players.remove(player.getId());
+  }
+  //===================================================================================================
+
+  @Override
   public Result disconnectPlayer(Player player) {
     Result result;
     if (players.containsKey(player.getId())) {
@@ -443,7 +449,7 @@ public class LevelMapImpl implements LevelMap {
           maxArtifactsCountPerPlayer++;
           gameRoundNumbersWhenNewArtifactForPlayerAvailable.remove(foundRound);
           // сообщение
-          context.fireGameEvent(null, ARTIFACT_PLAYER_LIMIT_WAS_INCREASED, new EventDataContainer((Integer)maxArtifactsCountPerPlayer), null);
+          context.fireGameEvent(null, ARTIFACT_PLAYER_LIMIT_WAS_INCREASED, new EventDataContainer((Integer) maxArtifactsCountPerPlayer), null);
         });
       }
     }

@@ -269,8 +269,43 @@ public class ContextImpl implements Context {
     subscribeEvent(this::checkForStartGame, PLAYER_CHANGED_ITS_READY_TO_PLAY_STATUS, PLAYER_CONNECTED
             , PLAYER_DISCONNECTED, PLAYER_RECONNECTED, GAME_CONTEXT_REMOVED);
 
+    // подписаться на "умирание" юнитов
+    subscribeEvent(this::checkPlayerLooseTheMatch, WARRIOR_WAS_DIE);
+
     // сообщение кинем, что контекст создался
     fireGameEvent(null, GAME_CONTEXT_CREATED, new EventDataContainer(ResultImpl.success(this), getContextCreator()), null);
+  }
+  //===================================================================================================
+
+  /**
+   * Проверяет есть ли у игрока, потерявшего воина еще воины. Если нет, то выводит игрока из игры как проигравшего
+   * Если после этого в игре остаетсятолько один игрок, то он считается победителем
+   * @param event
+   */
+  private void checkPlayerLooseTheMatch(Event event){
+    InfluenceResult result = event.getSource(InfluenceResult.class);
+    // проверим, что есть еще юниты
+    if (result.getTargetPlayer().getWarriors().size() == 0){
+      // воинов больше нету. Выведем его из игры
+      // отправим сообщение
+      fireGameEvent(event, PLAYER_LOOSE_THE_MATCH, new EventDataContainer(result.getTargetPlayer()), null);
+      // удалим из контекста
+      result.getTargetPlayer().replaceContextSilent(null);
+      levelMap.kickOffPlayer(result.getTargetPlayer());
+      // если владелец контекста удаляемый игрок, то сделаем владельцем контекста первого из оставшихся игроков
+      if (result.getTargetPlayer() == contextCreator){
+        contextCreator = levelMap.getPlayers().get(0);
+      }
+      levelMap.kickOffPlayer(result.getTargetPlayer());
+
+      // Проверим сколько игроков осталось.
+      if (levelMap.getPlayers().size() == 1){
+        // остался победитель.
+        gameRan.set(false);
+        // отправим сообщение
+        fireGameEvent(event, PLAYER_WINS_THE_MATCH, new EventDataContainer(levelMap.getPlayers().get(0)), null);
+      }
+    }
   }
   //===================================================================================================
 

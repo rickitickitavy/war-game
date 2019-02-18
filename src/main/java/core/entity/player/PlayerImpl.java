@@ -318,6 +318,31 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
   }
   //===================================================================================================
 
+  /**
+   * проверить остались ли у юнита единицы жизни. Если нет, то "убить" его на карте
+   *
+   * @param targetResult
+   * @return
+   */
+  protected Result<Boolean> checkForWarriorHasDie(InfluenceResult targetResult) {
+    Result<Boolean> result;
+    // проверим остался ли воин еще жив
+    if (targetResult.getTarget().getAttributes().getHealth() <= 0){
+      // воин погиб
+      targetResult.getTarget().die();
+      //удалить воина из массива воинов
+      warriors.remove(targetResult.getTarget().getId());
+      // сообщение
+      getContext().fireGameEvent(null, WARRIOR_WAS_DIE, new EventDataContainer(targetResult), null);
+
+      result = ResultImpl.success(true);
+    } else {
+      result = ResultImpl.success(false);
+    }
+    return  result;
+  }
+  //===================================================================================================
+
   @Override
   public Result<InfluenceResult> defenceWarrior(InfluenceResult attackResult) {
     // возможность воину отбить удары и / или ослабить воздействие вредных влияний
@@ -328,6 +353,8 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
               fineAttackResult.getInfluencers().stream()
                       // считаем, что уже все значения в модифиерах расчитаны жестко и не изменяются от запроса к запросу
                       .forEach(influencer -> influencer.applyToWarrior(attackResult));
+              // проверим остался ли воин еще жив
+              checkForWarriorHasDie(attackResult);
               return ResultImpl.success(attackResult);
             });
   }
@@ -436,7 +463,7 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
     return findPlayersArtifactById(artifactInstanceId)
             .map(playerArtifact -> {
               Result<Artifact<Player>> result;
-              // проверим, что в этот круг игрок не брал артифакт
+              // проверим, что в этот круг игрок не брал артефакт
               if (artifactWasDroppedOrTakenAtThisRound) {
                 //"В игре %s игрок %s не может в этом ходу взять артефакт '%s'. Надо дождаться следующего хода"
                 result = ResultImpl.fail(ARTIFACT_CAN_NOT_DROP_AT_THIS_TURN.getError(

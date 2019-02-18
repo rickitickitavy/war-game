@@ -28,6 +28,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static api.enums.EventType.*;
@@ -45,6 +46,7 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
   protected final Map<String, Influencer> influencers = new ConcurrentHashMap<>(50);
 
   protected volatile boolean touchedAtThisTurn = false;
+  protected final AtomicBoolean dead = new AtomicBoolean(false);
 
   protected volatile Coords originalCoords;
   protected volatile boolean moveLocked;
@@ -678,6 +680,28 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
   @Override
   public void setTreatedActionPointsForMove(int treatedActionPointsForMove) {
     this.treatedActionPointsForMove = treatedActionPointsForMove;
+  }
+  //===================================================================================================
+
+  @Override
+  public Result<Warrior> die() {
+    // удалим все влияния
+    Optional<Result<Influencer>> removeResult = influencers.values().stream()
+            .map(influencer -> influencer.removeFromWarrior(true))
+            .filter(influencerResult -> influencerResult.isFail())
+            .findFirst();
+
+    dead.set(true);
+    // Если не было ошибок, то все хорошо
+    return removeResult.isPresent()
+            ? ResultImpl.fail(removeResult.get().getError())
+            : ResultImpl.success(this);
+  }
+  //===================================================================================================
+
+  @Override
+  public boolean isDead() {
+    return dead.get();
   }
   //===================================================================================================
 

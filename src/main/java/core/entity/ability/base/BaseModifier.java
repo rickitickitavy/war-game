@@ -27,6 +27,7 @@ public class BaseModifier implements Modifier {
   protected boolean luckyRollOfDice = false;
   protected boolean hitSuccess = false;
   protected ManifestationOfInfluenceEnum manifestationOfInfluence;
+  protected boolean blocked = false;
 
 
   public BaseModifier() {
@@ -213,6 +214,19 @@ public class BaseModifier implements Modifier {
   @Override
   public ManifestationOfInfluenceEnum getManifestationOfInfluence() {
     return manifestationOfInfluence;
+  }
+//===================================================================================================
+
+  @Override
+  public boolean isBlocked() {
+    return blocked;
+  }
+//===================================================================================================
+
+  @Override
+  public Modifier block() {
+    blocked = true;
+    return this;
   }
 //===================================================================================================
 

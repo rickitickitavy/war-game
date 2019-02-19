@@ -364,6 +364,15 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
                     .map(weapon -> weapon.attack(fineTargetWarrior)));
   }
   //===================================================================================================
+
+  /**
+   * ПРобует выполнить блокировку физической атаки
+   * @param modifier
+   * @return
+   */
+  private boolean blockHit(Modifier modifier){
+
+  }
   //===================================================================================================
 
   @Override
@@ -389,6 +398,8 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
 //    List<Ability> allDefenceAbilities = new ArrayList<>(20);
 //    getWarriorBaseClass().getAbilities().values().stream()
 //            .filter(ability -> ability.)
+
+
     return ResultImpl.success(attackResult);
   }
   //===================================================================================================

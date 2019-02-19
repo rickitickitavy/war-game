@@ -143,4 +143,15 @@ public interface Modifier {
    */
   ManifestationOfInfluenceEnum getManifestationOfInfluence();
 
+  /**
+   * Признак успешной блокировки атаки
+   * @return
+   */
+  boolean isBlocked();
+
+  /**
+   * выставить признак, что атака заблокирована
+   * @return
+   */
+  Modifier block();
 }

@@ -153,7 +153,7 @@ public class InfluencerImpl extends AbstractOwnerImpl implements Influencer {
   public Result<Warrior> applyToWarrior(InfluenceResult influenceResult) {
     // Уже всерассчитано. Применяем значение, рассчитанное заранее (getLastCalculatedValue())
     Result<Warrior> result;
-    if (modifier.isLuckyRollOfDice() || modifier.isHitSuccess()) {
+    if ((modifier.isLuckyRollOfDice() || modifier.isHitSuccess()) & !modifier.isBlocked()) {
       result = modifier.applyModifier(influenceResult)
               .map(fineModifier -> {
                 children.stream()

@@ -5,13 +5,11 @@ import api.core.Owner;
 import api.core.Result;
 import api.entity.stuff.Artifact;
 import api.enums.OwnerTypeEnum;
-import api.enums.TargetTypeEnum;
 import api.game.ability.Modifier;
 import api.game.ability.Influencer;
 import api.entity.warrior.Warrior;
 import api.entity.weapon.Weapon;
 import api.enums.LifeTimeUnit;
-import api.game.map.LevelMap;
 import api.geo.Coords;
 import api.core.EventDataContainer;
 import api.geo.Rectangle;
@@ -19,7 +17,6 @@ import api.game.action.InfluenceResult;
 import api.game.map.Player;
 import core.entity.abstracts.AbstractOwnerImpl;
 import core.entity.warrior.base.WarriorImpl;
-import core.game.action.InfluenceResultImpl;
 import core.system.ResultImpl;
 import org.springframework.beans.factory.BeanFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -251,7 +248,7 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
   @Override
   public Result<Weapon> giveWeaponToWarrior(String warriorId, Class<? extends Weapon> weaponClass) {
     return findWarriorById(warriorId)
-            .map(foundWarrior -> foundWarrior.giveWeaponToWarrior(weaponClass));
+            .map(foundWarrior -> foundWarrior.takeWeapon(weaponClass));
   }
   //===================================================================================================
 

@@ -2,16 +2,13 @@ package core.entity.warrior.base;
 
 import api.core.Owner;
 import api.entity.stuff.Artifact;
-import api.enums.OwnerTypeEnum;
-import api.enums.TargetTypeEnum;
+import api.enums.*;
 import api.game.ability.Influencer;
 import api.core.Result;
 import api.game.ability.Ability;
 import api.game.ability.Modifier;
 import api.entity.warrior.*;
 import api.entity.weapon.Weapon;
-import api.enums.LifeTimeUnit;
-import api.enums.PlayerPhaseType;
 import api.geo.Coords;
 import api.core.EventDataContainer;
 import api.game.action.InfluenceResult;
@@ -30,6 +27,7 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collectors;
 
 import static api.enums.EventType.*;
 import static core.system.error.GameErrors.*;
@@ -254,7 +252,7 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
   //===================================================================================================
 
   @Override
-  public Result giveWeaponToWarrior(Class<? extends Weapon> weaponClass) {
+  public Result takeWeapon(Class<? extends Weapon> weaponClass) {
     Result result = null;
     Weapon weapon = beanFactory.getBean(weaponClass);
     if (weapon.getNeededHandsCountToTakeWeapon() > 0) {
@@ -276,6 +274,8 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
                 hand.addWeapon(weapon);
                 weapon.setOwner(this);
               });
+      // применим оружие
+      restoreAttributesAvailableForRestoration(warriorPhase);
       result = ResultImpl.success(weapon);
     }
     getContext().fireGameEvent(null, WEAPON_TAKEN, new EventDataContainer(this, weapon, result), null);
@@ -286,7 +286,12 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
   @Override
   public Result<Weapon> dropWeapon(String weaponInstanceId) {
     Result result = hands.values().stream().filter(hand -> hand.hasWeapon(weaponInstanceId)).findFirst()
-            .map(warriorSHand -> ResultImpl.success(warriorSHand.removeWeapon(weaponInstanceId)))
+            .map(warriorSHand -> {
+              Result<Weapon> res = ResultImpl.success(warriorSHand.removeWeapon(weaponInstanceId));
+              // применить удаление оружия
+              restoreAttributesAvailableForRestoration(warriorPhase);
+              return res;
+            })
             .orElse(ResultImpl.fail(generateWeapoNotFoundError(weaponInstanceId)));
 
     getContext().fireGameEvent(null
@@ -359,11 +364,26 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
                     .map(weapon -> weapon.attack(fineTargetWarrior)));
   }
   //===================================================================================================
+  //===================================================================================================
 
   @Override
   public Result<InfluenceResult> defenceWarrior(InfluenceResult attackResult) {
-    // TODO реализовать рассчет защиты и особенностей воина
-
+    int armor = getAttributes().getArmorClass().getArmorValue();
+    // учтем класс брони воина
+    if (armor > 0) {
+      // броня у воина есть
+      attackResult.getInfluencers().stream()
+              // все модификаторы
+              .map(influencer -> influencer.getModifier())
+              // физического воздействия
+              .filter(modifier -> modifier.getModifierClass().equals(ModifierClass.PHYSICAL))
+              // уменьшим воздействие от физического урона
+              .forEach(modifier -> {
+                int damage = modifier.getLastCalculatedValue() - armor;
+                // сохраним обратно в модификатор
+                modifier.setLastCalculatedValue(damage < 0 ? 0 : damage);
+              });
+    }
     return ResultImpl.success(attackResult);
   }
   //===================================================================================================
@@ -426,6 +446,22 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
     attributes.setLuckRangeAtack(getWarriorBaseClass().getBaseAttributes().getLuckRangeAtack());
     attributes.setLuckDefense(getWarriorBaseClass().getBaseAttributes().getLuckDefense());
     attributes.setDeltaCostMove(getWarriorBaseClass().getBaseAttributes().getDeltaCostMove());
+    // класс брони
+    attributes.setArmorClass(
+            // все руки
+            hands.values().stream()
+                    // всё оружие
+                    .flatMap(warriorSHand -> warriorSHand.getWeapons().stream())
+                    // соберем в кучу, исключая дубликаты
+                    .collect(Collectors.toSet()).stream()
+                    // отберем то оружие, что имеет класс брони
+                    .filter(weapon -> weapon.getArmorClass() != null)
+                    // получим класс брони оружия
+                    .map(weapon -> weapon.getArmorClass())
+                    // суммируем все классы брони, отталкиваясь от класса брони базового класса
+                    .reduce(getWarriorBaseClass().getBaseAttributes().getArmorClass(), (resArmor, wepArmor) -> resArmor.add(wepArmor))
+    );
+
     // движение не заблокировано
     moveLocked = false;
     // на перемещение не использованио ничего

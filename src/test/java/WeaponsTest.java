@@ -185,8 +185,8 @@ public class WeaponsTest extends AbstractMapTest {
     assertSuccess(gameWrapper.nextTurn(gameContext, player2));
 
     // оставим каждому из 2-х воинов игрока 2 по 1 поинту здоровья для того, чтобыих быстро убить
-    warriorImpl1p2.getAttributes().setHealth(1);
-    warriorImpl2p2.getAttributes().setHealth(1);
+    warriorImpl1p2.getAttributes().setHealth(0);
+    warriorImpl2p2.getAttributes().setHealth(0);
 
     // подключимся к событиям смерти воина
     final AtomicInteger liveWarriorsCounter = new AtomicInteger(2);

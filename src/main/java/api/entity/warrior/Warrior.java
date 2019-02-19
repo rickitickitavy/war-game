@@ -54,7 +54,7 @@ public interface Warrior extends Owner, HasCoordinates {
    * @param weaponClass
    * @return
    */
-  Result<Weapon> giveWeaponToWarrior(Class<? extends Weapon> weaponClass);
+  Result<Weapon> takeWeapon(Class<? extends Weapon> weaponClass);
 
   /**
    * Бросить оружие. Передается id экземпляра оружия, которое надо бросить

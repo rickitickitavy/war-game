@@ -1,5 +1,6 @@
 package tests.test.weapons;
 
+import api.enums.WeaponClassEnum;
 import core.entity.weapon.AbstractWeaponImpl;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
@@ -41,5 +42,11 @@ public class TestBow extends AbstractWeaponImpl {
     this.neededHandsCountToTakeWeapon = 2;
     this.secondWeaponName = SECOND_WEAPON_NAME;
   }
+
+  @Override
+  public WeaponClassEnum getWeaponClass() {
+    return WeaponClassEnum.SMALL_RANGED;
+  }
+
 
 }

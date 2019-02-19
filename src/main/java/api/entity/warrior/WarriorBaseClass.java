@@ -106,4 +106,14 @@ public interface WarriorBaseClass extends Owner {
    */
   WarriorBaseClass attachToWarrior(Warrior owner);
 
+  /**
+   * Этот метод вызывается когда воин игрока атакуется. В этом методе происходит анализ всех нанесенныхз уронов,
+   * перерасчет их (в случае наличия сопротивления, брони и прочее)
+   * @param attackResult
+   * @return
+   */
+  Result<InfluenceResult> defenceWarrior(InfluenceResult attackResult);
+
+
+
 }

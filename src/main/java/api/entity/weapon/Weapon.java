@@ -4,6 +4,7 @@ import api.core.Owner;
 import api.core.Result;
 import api.entity.stuff.Artifact;
 import api.enums.ArmorClassEnum;
+import api.enums.WeaponClassEnum;
 import api.game.ability.Ability;
 import api.entity.warrior.Warrior;
 import api.game.action.InfluenceResult;
@@ -140,5 +141,11 @@ public interface Weapon extends Owner{
    * @return
    */
   ArmorClassEnum getArmorClass();
+
+  /**
+   * Возвращает класс оружия
+   * @return
+   */
+  WeaponClassEnum getWeaponClass();
 
 }

@@ -1,5 +1,6 @@
 package core.entity.weapon;
 
+import api.enums.WeaponClassEnum;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
@@ -41,4 +42,8 @@ public class Bow extends AbstractWeaponImpl {
     this.secondWeaponName = SECOND_WEAPON_NAME;
   }
 
+  @Override
+  public WeaponClassEnum getWeaponClass() {
+    return WeaponClassEnum.SMALL_RANGED;
+  }
 }

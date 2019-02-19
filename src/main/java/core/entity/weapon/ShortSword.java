@@ -1,5 +1,6 @@
 package core.entity.weapon;
 
+import api.enums.WeaponClassEnum;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
@@ -38,4 +39,10 @@ public class ShortSword extends AbstractWeaponImpl {
     this.fadeDamagePercentPerLength = 0;
     this.neededHandsCountToTakeWeapon = 1;
   }
+
+  @Override
+  public WeaponClassEnum getWeaponClass() {
+    return WeaponClassEnum.SHORT_MELEE;
+  }
+
 }

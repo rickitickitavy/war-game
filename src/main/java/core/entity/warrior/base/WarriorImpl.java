@@ -384,6 +384,11 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
                 modifier.setLastCalculatedValue(damage < 0 ? 0 : damage);
               });
     }
+
+    // соберем все влияния с воина и игрока
+//    List<Ability> allDefenceAbilities = new ArrayList<>(20);
+//    getWarriorBaseClass().getAbilities().values().stream()
+//            .filter(ability -> ability.)
     return ResultImpl.success(attackResult);
   }
   //===================================================================================================

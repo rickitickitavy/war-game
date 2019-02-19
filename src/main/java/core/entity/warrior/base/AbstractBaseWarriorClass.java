@@ -3,6 +3,7 @@ package core.entity.warrior.base;
 
 import api.core.Context;
 import api.core.Owner;
+import api.core.Result;
 import api.entity.warrior.Warrior;
 import api.enums.OwnerTypeEnum;
 import api.game.ability.Ability;
@@ -10,8 +11,10 @@ import api.entity.warrior.WarriorBaseClass;
 import api.entity.weapon.Weapon;
 import api.enums.EventType;
 import api.core.Event;
+import api.game.action.InfluenceResult;
 import api.game.map.Player;
 import core.entity.abstracts.AbstractOwnerImpl;
+import core.system.ResultImpl;
 
 import java.util.HashMap;
 import java.util.List;
@@ -117,6 +120,12 @@ public abstract class AbstractBaseWarriorClass extends AbstractOwnerImpl<Warrior
     this.owner = owner;
     this.setContext(null);
     return this;
+  }
+  //===================================================================================================
+
+  @Override
+  public Result<InfluenceResult> defenceWarrior(InfluenceResult attackResult) {
+    return ResultImpl.success(attackResult);
   }
   //===================================================================================================
 

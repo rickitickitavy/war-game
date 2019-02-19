@@ -1,5 +1,6 @@
 package tests.test.weapons;
 
+import api.enums.WeaponClassEnum;
 import api.game.ability.Ability;
 import core.entity.ability.healing.AbilityWarriorsHealthRejuvenationForWeapon;
 import core.entity.weapon.AbstractWeaponImpl;
@@ -58,6 +59,11 @@ public class TestFireBowOfRejuvenation extends AbstractWeaponImpl {
     this.neededHandsCountToTakeWeapon = 2;
     this.secondWeaponName = SECOND_WEAPON_NAME;
 
+  }
+
+  @Override
+  public WeaponClassEnum getWeaponClass() {
+    return WeaponClassEnum.SMALL_RANGED;
   }
 
 }

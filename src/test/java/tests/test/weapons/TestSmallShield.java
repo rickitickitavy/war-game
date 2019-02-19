@@ -1,6 +1,7 @@
 package tests.test.weapons;
 
 import api.enums.ArmorClassEnum;
+import api.enums.WeaponClassEnum;
 import core.entity.weapon.AbstractWeaponImpl;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
@@ -40,6 +41,11 @@ public class TestSmallShield extends AbstractWeaponImpl {
     this.fadeDamagePercentPerLength = 0;
     this.neededHandsCountToTakeWeapon = 1;
     this.armorClass = ArmorClassEnum.ARMOR_1;
+  }
+
+  @Override
+  public WeaponClassEnum getWeaponClass() {
+    return WeaponClassEnum.SMALL_SHIELD;
   }
 
 }

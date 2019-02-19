@@ -273,9 +273,9 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
                 points.decrementAndGet();
                 hand.addWeapon(weapon);
                 weapon.setOwner(this);
-                // применим оружие
-                restoreAttributesAvailableForRestoration(warriorPhase);
               });
+      // применим оружие
+      restoreAttributesAvailableForRestoration(warriorPhase);
       result = ResultImpl.success(weapon);
     }
     getContext().fireGameEvent(null, WEAPON_TAKEN, new EventDataContainer(this, weapon, result), null);
@@ -381,7 +381,7 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
               .forEach(modifier -> {
                 int damage = modifier.getLastCalculatedValue() - armor;
                 // сохраним обратно в модификатор
-                modifier.setLastCalculatedValue(damage < 0 ? 0 :damage);
+                modifier.setLastCalculatedValue(damage < 0 ? 0 : damage);
               });
     }
     return ResultImpl.success(attackResult);

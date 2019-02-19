@@ -9,18 +9,14 @@ import api.game.map.metadata.GameRules;
 import api.game.wraper.GameWrapper;
 import core.entity.map.GameRulesImpl;
 import core.game.CoreImpl;
+import org.assertj.core.util.Arrays;
 import org.springframework.util.Assert;
 import tests.test.artifact.TestArtifactCapitansSabreForPlayer;
 import tests.test.artifact.TestArtifactHealinFialForPlayer;
 import tests.test.artifact.TestArtifactHugeHummerForPlayer;
 import tests.test.artifact.TestArtifactRainbowArrowForWarrior;
-import tests.test.warrior.TestSkeleton;
-import tests.test.warrior.TestViking;
-import tests.test.warrior.TestVityaz;
-import tests.test.weapons.TestBow;
-import tests.test.weapons.TestFireBowOfRejuvenation;
-import tests.test.weapons.TestShortSword;
-import tests.test.weapons.TestSword;
+import tests.test.warrior.*;
+import tests.test.weapons.*;
 
 /**
  * Класс авторизци двух пользователей, загрузка карты, создание по 2 невооруженных воина
@@ -39,21 +35,31 @@ public abstract class AbstractMapTest {
     return result.isFail() ? result.getError().getMessage() : "";
   }
 
-  protected void assertSuccess(Result operatioinResult){
+  protected void assertSuccess(Result operatioinResult) {
     String msg = operatioinResult.isFail() ? operatioinResult.getError().getMessage() : "";
     Assert.isTrue(operatioinResult.isSuccess(), msg);
   }
 
-  public void initMap(GameWrapper gameWrapper, String player1Name, String player2Name) {
+  public void initMap(GameWrapper gameWrapper, String player1Name, String player2Name, String... warriorClasses) {
+
+    if (Arrays.isNullOrEmpty(warriorClasses) || warriorClasses.length < 4) {
+      warriorClasses = new String[]{TestVityaz.CLASS_NAME, TestViking.CLASS_NAME
+              , TestSkeleton.CLASS_NAME, TestSkeleton.CLASS_NAME};
+    }
 
     gameWrapper.getCore().registerWarriorBaseClass(TestSkeleton.CLASS_NAME, TestSkeleton.class);
     gameWrapper.getCore().registerWarriorBaseClass(TestViking.CLASS_NAME, TestViking.class);
     gameWrapper.getCore().registerWarriorBaseClass(TestVityaz.CLASS_NAME, TestVityaz.class);
+    gameWrapper.getCore().registerWarriorBaseClass(TestArmoredVityaz.CLASS_NAME, TestArmoredVityaz.class);
+    gameWrapper.getCore().registerWarriorBaseClass(TestArmoredSkeleton.CLASS_NAME, TestArmoredSkeleton.class);
+    gameWrapper.getCore().registerWarriorBaseClass(TestUnluckyVityaz.CLASS_NAME, TestUnluckyVityaz.class);
 
     gameWrapper.getCore().registerWeaponClass(TestBow.CLASS_NAME, TestBow.class);
     gameWrapper.getCore().registerWeaponClass(TestShortSword.CLASS_NAME, TestShortSword.class);
     gameWrapper.getCore().registerWeaponClass(TestFireBowOfRejuvenation.CLASS_NAME, TestFireBowOfRejuvenation.class);
     gameWrapper.getCore().registerWeaponClass(TestSword.CLASS_NAME, TestSword.class);
+    gameWrapper.getCore().registerWeaponClass(TestFixedBow.CLASS_NAME, TestFixedBow.class);
+    gameWrapper.getCore().registerWeaponClass(TestSmallShield.CLASS_NAME, TestSmallShield.class);
 
     gameWrapper.getCore().registerArtifactForWarriorClass(TestArtifactRainbowArrowForWarrior.CLASS_NAME, TestArtifactRainbowArrowForWarrior.class);
 
@@ -77,25 +83,25 @@ public abstract class AbstractMapTest {
     playerResult = gameWrapper.connectToGame(player2, gameContext);
     assertSuccess(playerResult);
 
-    Result<Warrior> warriorResult = gameWrapper.createWarrior(gameContext, player1, TestVityaz.CLASS_NAME
+    Result<Warrior> warriorResult = gameWrapper.createWarrior(gameContext, player1, warriorClasses[0]
             , new Coords(200, 400));
     assertSuccess(warriorResult);
     warriorResult.getResult().setTitle("Гоша 1");
     warrior1p1 = warriorResult.getResult().getId();
 
-    warriorResult = gameWrapper.createWarrior(gameContext, player1, TestViking.CLASS_NAME
+    warriorResult = gameWrapper.createWarrior(gameContext, player1, warriorClasses[1]
             , new Coords(800, 400));
     assertSuccess(warriorResult);
     warriorResult.getResult().setTitle("Гоша 2");
     warrior2p1 = warriorResult.getResult().getId();
 
-    warriorResult = gameWrapper.createWarrior(gameContext, player2, TestSkeleton.CLASS_NAME
+    warriorResult = gameWrapper.createWarrior(gameContext, player2, warriorClasses[2]
             , new Coords(200, 600));
     assertSuccess(warriorResult);
     warriorResult.getResult().setTitle("Кеша 1");
     warrior1p2 = warriorResult.getResult().getId();
 
-    warriorResult = gameWrapper.createWarrior(gameContext, player2, TestSkeleton.CLASS_NAME
+    warriorResult = gameWrapper.createWarrior(gameContext, player2, warriorClasses[3]
             , new Coords(800, 600));
     assertSuccess(warriorResult);
     warriorResult.getResult().setTitle("Кеша 2");

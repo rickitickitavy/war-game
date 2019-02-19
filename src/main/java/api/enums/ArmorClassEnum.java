@@ -33,7 +33,11 @@ public enum ArmorClassEnum {
    */
   public ArmorClassEnum add(int delta){
     int armor = armorValue + delta;
-    return Arrays.stream(ArmorClassEnum.values()).filter(armorClassEnum -> armorClassEnum.armorValue == armor).findFirst().get();
+    if (armor > ArmorClassEnum.values().length - 1){
+      armor = ArmorClassEnum.values().length - 1;
+    }
+    final int fArmor = armor;
+    return Arrays.stream(ArmorClassEnum.values()).filter(armorClassEnum -> armorClassEnum.armorValue == fArmor).findFirst().get();
   }
 
   /**
@@ -41,12 +45,7 @@ public enum ArmorClassEnum {
    * @return
    */
   public ArmorClassEnum add(ArmorClassEnum delta){
-    int armor = armorValue + delta.getArmorValue();
-    if (armor > ArmorClassEnum.values().length - 1){
-      armor = ArmorClassEnum.values().length - 1;
-    }
-    final int fArmor = armor;
-    return Arrays.stream(ArmorClassEnum.values()).filter(armorClassEnum -> armorClassEnum.armorValue == fArmor).findFirst().get();
+    return add(delta.getArmorValue());
   }
 
   private ArmorClassEnum(String title, int armorValue, int moveCost){

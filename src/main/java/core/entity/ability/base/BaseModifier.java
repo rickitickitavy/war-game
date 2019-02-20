@@ -230,4 +230,10 @@ public class BaseModifier implements Modifier {
   }
 //===================================================================================================
 
+  @Override
+  public boolean isSuccessful() {
+    return !blocked && (hitSuccess || luckyRollOfDice);
+  }
+  //===================================================================================================
+
 }

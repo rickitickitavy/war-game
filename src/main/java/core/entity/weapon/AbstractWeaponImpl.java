@@ -50,6 +50,7 @@ public abstract class AbstractWeaponImpl extends AbstractOwnerImpl<Warrior> impl
   protected int neededHandsCountToTakeWeapon;
   protected String secondWeaponName;
   protected ArmorClassEnum armorClass = null;
+  protected int defenceCost;
 
   protected AbstractWeaponImpl() {
     super(null, OwnerTypeEnum.WEAPON, "wep", "", "");
@@ -173,6 +174,18 @@ public abstract class AbstractWeaponImpl extends AbstractOwnerImpl<Warrior> impl
   @Override
   public ArmorClassEnum getArmorClass() {
     return armorClass;
+  }
+  //===================================================================================================
+
+  @Override
+  public int getDefenceCost() {
+    return defenceCost;
+  }
+  //===================================================================================================
+
+  @Override
+  public int getDefenceProbability(WeaponClassEnum weaponClass) {
+    return 0;
   }
   //===================================================================================================
 

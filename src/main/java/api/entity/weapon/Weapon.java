@@ -148,4 +148,19 @@ public interface Weapon extends Owner{
    */
   WeaponClassEnum getWeaponClass();
 
+  /**
+   * Вернуть стоимость попытки отражения удара
+   * @return
+   */
+  int getDefenceCost();
+
+  /**
+   * Вернуть вероятность отражения атаки оружием данного класса. В процентах
+   * !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+   * Для щитов должен определяться в классе оружия
+   * @param weaponClass
+   * @return
+   */
+  int getDefenceProbability(WeaponClassEnum weaponClass);
+
 }

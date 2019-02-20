@@ -187,6 +187,16 @@ public class EventLogger {
                 , event.getSource(InfluenceResult.class).getActor().getWarriorBaseClass().getTitle()
                 , event.getSource(InfluenceResult.class).getActor().getTitle()));
         break;
+      case WARRIOR_HIT_WAS_BLOCKED:
+        //   "В игре '%s' воин '%s %s' игрока '%s' отбил удар воина '%s %s' "
+        logger.info(event.getEventType().getFormattedMessage(
+                event.getSourceContext().getGameName()
+                , event.getSource(InfluenceResult.class).getTarget().getWarriorBaseClass().getTitle()
+                , event.getSource(InfluenceResult.class).getTarget().getTitle()
+                , event.getSource(InfluenceResult.class).getTargetPlayer().getId()
+                , event.getSource(InfluenceResult.class).getActor().getWarriorBaseClass().getTitle()
+                , event.getSource(InfluenceResult.class).getActor().getTitle()));
+        break;
       case WARRIOR_ATTACK_MISS:
       case WARRIOR_ATTACK_MISS_BUT_LUCK:
       case WARRIOR_ATTACK_LUCK: {

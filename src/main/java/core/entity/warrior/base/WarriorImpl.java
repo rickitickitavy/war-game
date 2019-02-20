@@ -367,37 +367,97 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
 
   /**
    * ПРобует выполнить блокировку физической атаки
+   *
+   * @param shield
+   * @param attackResult
    * @param modifier
    * @return
    */
-  private boolean blockHit(Modifier modifier){
+  private BlockHitResult innerTryToBlockHit(Weapon shield, InfluenceResult attackResult, Modifier modifier) {
+    BlockHitResult result = BlockHitResult.NOT_APPLICABLE;
+    if (modifier.isSuccessful()) {
+      // его надо пробовать отражать.
+      int defenceProbability = shield.getDefenceProbability(attackResult.getAttackerWeapon().getWeaponClass());
 
+      if (defenceProbability > 0) {
+        // может отразить в принципе
+        // Проверим, что есть очки действия для этого щита
+        if (shield.getDefenceCost() <= 0 && shield.getDefenceCost() < attributes.getActionPoints()) {
+          // не хватает очков
+          result = BlockHitResult.NOT_ENOUGH_ACTION_POINTS;
+        } else {
+          // можно. вроде
+          // спишем очки действия.
+          attributes.addActionPoints(-shield.getDefenceCost());
+
+          // попробуем отразить
+          if (getContext().getCore().getRandom(0, 101) <= defenceProbability){
+            // удар успешно отражен
+            // отправим сообщение
+            getContext().fireGameEvent(null, WARRIOR_HIT_WAS_BLOCKED, new EventDataContainer(attackResult, modifier), null);
+            // выключим модификатор
+            modifier.block();
+            // успех
+            result = BlockHitResult.SUCCESS;
+          } else {
+            result = BlockHitResult.FAILED;
+          }
+        }
+      }
+    }
+    return result;
   }
   //===================================================================================================
 
   @Override
   public Result<InfluenceResult> defenceWarrior(InfluenceResult attackResult) {
     int armor = getAttributes().getArmorClass().getArmorValue();
-    // учтем класс брони воина
-    if (armor > 0) {
-      // броня у воина есть
-      attackResult.getInfluencers().stream()
-              // все модификаторы
-              .map(influencer -> influencer.getModifier())
-              // физического воздействия
-              .filter(modifier -> modifier.getModifierClass().equals(ModifierClass.PHYSICAL))
-              // уменьшим воздействие от физического урона
-              .forEach(modifier -> {
+    // соберем все, что может блокировать атаку
+    List<Weapon> weaponsForBlock = hands.values().stream()
+            // оружие с каждой руки
+            .flatMap(warriorSHand -> warriorSHand.getWeapons().stream())
+            // только класса щитов
+            .filter(weapon -> weapon.getWeaponClass().equals(WeaponClassEnum.SMALL_SHIELD)
+                    || weapon.getWeaponClass().equals(WeaponClassEnum.LARGE_SHIELD))
+            // свернем в лист и выкинем дубликаты
+            .collect(Collectors.toList());
+
+    attackResult.getInfluencers().stream()
+            // фильтр по незаблокированным
+            .filter(influencer -> influencer.isSuccessful())
+            // все модификаторы
+            .map(influencer -> influencer.getModifier())
+            // физического воздействия
+            .filter(modifier -> modifier.getModifierClass().equals(ModifierClass.PHYSICAL))
+            // уменьшим воздействие от физического урона
+            .forEach(modifier -> {
+              // теперь попробуем отразить удар, если есть возможность
+              if (weaponsForBlock.size() > 0) {
+                weaponsForBlock.stream()
+                        .filter(weapon -> {
+                          BlockHitResult blockHitResult = innerTryToBlockHit(weapon, attackResult, modifier);
+                          // Будем делать попытки каждым щитом, если попытка предыдущим щитом не увенчалась успехом или на
+                          // нее не хватило очков действия
+                          return blockHitResult.equals(BlockHitResult.SUCCESS);
+                        })
+                        .findFirst();
+              }
+
+              // броня у воина есть. пробуем уменьшить удар, если он не оотражен
+              // Проверим можно ли отбить это оружие в принципе
+              if (armor > 0 && modifier.isSuccessful() && !attackResult.getAttackerWeapon().isUnrejectable()) {
                 int damage = modifier.getLastCalculatedValue() - armor;
                 // сохраним обратно в модификатор
                 modifier.setLastCalculatedValue(damage < 0 ? 0 : damage);
-              });
-    }
+              }
+            });
 
     // соберем все влияния с воина и игрока
 //    List<Ability> allDefenceAbilities = new ArrayList<>(20);
 //    getWarriorBaseClass().getAbilities().values().stream()
 //            .filter(ability -> ability.)
+
+    // пробуем отразить неотраженные воздействия
 
 
     return ResultImpl.success(attackResult);

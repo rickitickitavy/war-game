@@ -24,23 +24,15 @@ public class TestSmallShield extends AbstractWeaponImpl {
     this.id = OUID;
     this.title = CLASS_NAME;
     this.description = "Маленький круглый щит";
-    this.meleeMinDamage = 0;
-    this.meleeMaxDamage = 0;
-    this.rangedMinDamage = 0;
-    this.rangedMaxDamage = 0;
-    this.meleeAttackCost = 0;
-    this.rangedAttackCost = 0;
     this.unrejectable = false;
     this.useCountPerRound = -1;
     this.totalRangedUseCount = -1;
-    this.canDealRangedDamage = false;
-    this.minRangedAttackRange = 0;
-    this.maxRangedAttackRange = 0;
+    this.dealsRangedDamage = false;
+    this.dealsMeleeDamage = true;
     this.meleeAttackRange = 1;
-    this.fadeRangeStart = 0;
-    this.fadeDamagePercentPerLength = 0;
     this.neededHandsCountToTakeWeapon = 1;
     this.armorClass = ArmorClassEnum.ARMOR_1;
+    this.defenceCost = 20;
   }
 
   @Override
@@ -48,4 +40,21 @@ public class TestSmallShield extends AbstractWeaponImpl {
     return WeaponClassEnum.SMALL_SHIELD;
   }
 
+  @Override
+  public int getDefenceProbability(WeaponClassEnum weaponClass) {
+    switch (weaponClass) {
+      case SMALL_SHIELD:
+        return 45;
+      case SHORT_MELEE:
+      case MELEE:
+        return 35;
+      case LONG_MELEE:
+      case LARGE_SHIELD:
+        return 26;
+      case HAVY_MELEE:
+        return 22;
+      default:
+        return 0;
+    }
+  }
 }

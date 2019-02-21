@@ -150,10 +150,16 @@ public class InfluencerImpl extends AbstractOwnerImpl implements Influencer {
   //===================================================================================================
 
   @Override
+  public boolean isSuccessful() {
+    return modifier.isSuccessful();
+  }
+  //===================================================================================================
+
+  @Override
   public Result<Warrior> applyToWarrior(InfluenceResult influenceResult) {
     // Уже всерассчитано. Применяем значение, рассчитанное заранее (getLastCalculatedValue())
     Result<Warrior> result;
-    if (modifier.isLuckyRollOfDice() || modifier.isHitSuccess()) {
+    if (isSuccessful()) {
       result = modifier.applyModifier(influenceResult)
               .map(fineModifier -> {
                 children.stream()

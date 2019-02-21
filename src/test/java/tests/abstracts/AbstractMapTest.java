@@ -47,6 +47,7 @@ public abstract class AbstractMapTest {
               , TestSkeleton.CLASS_NAME, TestSkeleton.CLASS_NAME};
     }
 
+    // регистрируем классы воинов
     gameWrapper.getCore().registerWarriorBaseClass(TestSkeleton.CLASS_NAME, TestSkeleton.class);
     gameWrapper.getCore().registerWarriorBaseClass(TestViking.CLASS_NAME, TestViking.class);
     gameWrapper.getCore().registerWarriorBaseClass(TestVityaz.CLASS_NAME, TestVityaz.class);
@@ -54,15 +55,19 @@ public abstract class AbstractMapTest {
     gameWrapper.getCore().registerWarriorBaseClass(TestArmoredSkeleton.CLASS_NAME, TestArmoredSkeleton.class);
     gameWrapper.getCore().registerWarriorBaseClass(TestUnluckyVityaz.CLASS_NAME, TestUnluckyVityaz.class);
 
+    // регистрируем оружие
     gameWrapper.getCore().registerWeaponClass(TestBow.CLASS_NAME, TestBow.class);
     gameWrapper.getCore().registerWeaponClass(TestShortSword.CLASS_NAME, TestShortSword.class);
     gameWrapper.getCore().registerWeaponClass(TestFireBowOfRejuvenation.CLASS_NAME, TestFireBowOfRejuvenation.class);
-    gameWrapper.getCore().registerWeaponClass(TestSword.CLASS_NAME, TestSword.class);
+    gameWrapper.getCore().registerWeaponClass(TestFixedSword.CLASS_NAME, TestFixedSword.class);
     gameWrapper.getCore().registerWeaponClass(TestFixedBow.CLASS_NAME, TestFixedBow.class);
     gameWrapper.getCore().registerWeaponClass(TestSmallShield.CLASS_NAME, TestSmallShield.class);
+    gameWrapper.getCore().registerWeaponClass(TestGreatSmallShield.CLASS_NAME, TestGreatSmallShield.class);
 
+    // регистрируем артефакт для воина
     gameWrapper.getCore().registerArtifactForWarriorClass(TestArtifactRainbowArrowForWarrior.CLASS_NAME, TestArtifactRainbowArrowForWarrior.class);
 
+    // регистрируем артефакты для игрока
     gameWrapper.getCore().registerArtifactForPlayerClass(TestArtifactHealinFialForPlayer.CLASS_NAME, TestArtifactHealinFialForPlayer.class);
     gameWrapper.getCore().registerArtifactForPlayerClass(TestArtifactHugeHummerForPlayer.CLASS_NAME, TestArtifactHugeHummerForPlayer.class);
     gameWrapper.getCore().registerArtifactForPlayerClass(TestArtifactCapitansSabreForPlayer.CLASS_NAME, TestArtifactCapitansSabreForPlayer.class);

@@ -32,7 +32,8 @@ public class TestShortSword extends AbstractWeaponImpl {
     this.unrejectable = false;
     this.useCountPerRound = 0;
     this.totalRangedUseCount = 0;
-    this.canDealRangedDamage = false;
+    this.dealsRangedDamage = false;
+    this.dealsMeleeDamage = true;
     this.minRangedAttackRange = 0;
     this.maxRangedAttackRange = 2;
     this.meleeAttackRange = 2;

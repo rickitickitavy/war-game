@@ -41,7 +41,8 @@ public abstract class AbstractWeaponImpl extends AbstractOwnerImpl<Warrior> impl
   protected boolean unrejectable;
   protected int useCountPerRound;
   protected int totalRangedUseCount;
-  protected boolean canDealRangedDamage;
+  protected boolean dealsRangedDamage;
+  protected boolean dealsMeleeDamage;
   protected int minRangedAttackRange;
   protected int maxRangedAttackRange;
   protected int meleeAttackRange;
@@ -50,6 +51,7 @@ public abstract class AbstractWeaponImpl extends AbstractOwnerImpl<Warrior> impl
   protected int neededHandsCountToTakeWeapon;
   protected String secondWeaponName;
   protected ArmorClassEnum armorClass = null;
+  protected int defenceCost;
 
   protected AbstractWeaponImpl() {
     super(null, OwnerTypeEnum.WEAPON, "wep", "", "");
@@ -118,13 +120,13 @@ public abstract class AbstractWeaponImpl extends AbstractOwnerImpl<Warrior> impl
 
   @Override
   public boolean isCanDealRangedDamage() {
-    return false;
+    return dealsRangedDamage;
   }
   //===================================================================================================
 
   @Override
   public boolean canDealMelleDamage() {
-    return canDealRangedDamage;
+    return dealsMeleeDamage;
   }
   //===================================================================================================
 
@@ -173,6 +175,18 @@ public abstract class AbstractWeaponImpl extends AbstractOwnerImpl<Warrior> impl
   @Override
   public ArmorClassEnum getArmorClass() {
     return armorClass;
+  }
+  //===================================================================================================
+
+  @Override
+  public int getDefenceCost() {
+    return defenceCost;
+  }
+  //===================================================================================================
+
+  @Override
+  public int getDefenceProbability(WeaponClassEnum weaponClass) {
+    return 0;
   }
   //===================================================================================================
 
@@ -237,7 +251,7 @@ public abstract class AbstractWeaponImpl extends AbstractOwnerImpl<Warrior> impl
     int luck = 0;
 
     // если есть у оружия дистанционная атака и на нее хватает действия, то пробуем применить ее
-    if (canDealRangedDamage && availableActionPoints >= rangedAttackCost) {
+    if (dealsRangedDamage && availableActionPoints >= rangedAttackCost) {
       // вроде можно и очков хватает. дистанционное оружие дествует только на дистанции. Если расстояние
       // менее дальности рукопашной атаки, то наносится будет ближняя атака, если доступна
 
@@ -286,11 +300,11 @@ public abstract class AbstractWeaponImpl extends AbstractOwnerImpl<Warrior> impl
     }
     // если мы тут , то либо не вышло с дистанционкой, либо ее нет у этого оружия
     if (attackResult == null) {
-      if (canDealRangedDamage) {
+      if (canDealMelleDamage()) {
         // нет рукопашной атаки или не хватает единиц действия
         // если оружие дистанционное, то дистанцией для рукопашки берем не параметры рукопашной атаки, а минимальную
         // дистанцию дистанционно атаки.
-        int innerMeleeAttackRange = canDealRangedDamage ? minRangedAttackRange : meleeAttackRange;
+        int innerMeleeAttackRange = dealsRangedDamage ? minRangedAttackRange : meleeAttackRange;
 
         // проверим, что очков действия для атаки хватает
         if (availableActionPoints < meleeAttackCost) {
@@ -306,11 +320,11 @@ public abstract class AbstractWeaponImpl extends AbstractOwnerImpl<Warrior> impl
             minDmg = rangedMinDamage;
             attackResult = ResultImpl.success(new InfluenceResultImpl(owner.getOwner(), owner
                     , this, targetWarrior.getOwner(), targetWarrior, meleeAttackCost));
-            weaponName = canDealRangedDamage ? secondWeaponName : title;
+            weaponName = dealsRangedDamage ? secondWeaponName : title;
             luck = owner.getAttributes().getLuckMeleeAtack();
           }
         }
-      } else if (canDealRangedDamage) {
+      } else if (dealsRangedDamage) {
         // если мы тут, то значит не хватило очков для дистанционки и нет рукопашной атаки
         attackResult = generateAttackError(WARRIOR_ATTACK_THERE_IS_NOT_ENOUGH_ACTION_POINTS, targetWarrior);
       } else {

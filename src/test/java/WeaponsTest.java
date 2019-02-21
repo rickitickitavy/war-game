@@ -89,15 +89,15 @@ public class WeaponsTest extends AbstractMapTest {
     Warrior warriorImpl2p2 = warriorResult.getResult();
 
     Assert.isTrue(warriorImpl1p1.calcDistanceTo(warriorImpl1p2.getTranslatedToGameCoords()) >
-                    context.getGameRules().getWarriorSize() + 2 * context.getLevelMap().getSimpleUnitSize()
+                    context.getGameRules().getWarriorSize() + 2 * context.getLevelMap().getMapCellSize()
             , "Расстояние от воина 1 игрока 1 до воина 1 игрока 2 должно быть более 2-х клеток");
 
     Assert.isTrue(warriorImpl1p1.calcDistanceTo(warriorImpl2p1.getTranslatedToGameCoords()) <
-                    context.getGameRules().getWarriorSize() + 2 * context.getLevelMap().getSimpleUnitSize()
+                    context.getGameRules().getWarriorSize() + 2 * context.getLevelMap().getMapCellSize()
             , "Расстояние от воина 1 игрока 1 до воина 2 должно быть менее 2-х клеток");
 
     Assert.isTrue(warriorImpl2p1.calcDistanceTo(warriorImpl1p2.getTranslatedToGameCoords()) <
-                    context.getGameRules().getWarriorSize() + 2 * context.getLevelMap().getSimpleUnitSize()
+                    context.getGameRules().getWarriorSize() + 2 * context.getLevelMap().getMapCellSize()
             , "Расстояние от воина 2 игрока 1 до воина 1 игрока 2 должно быть менее 2-х клеток");
 
     // Пробуем атаковать воином 1 игрока 2 воина 2 игрока 1. Это не должно выйти так как игра не началась

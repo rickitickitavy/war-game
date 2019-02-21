@@ -224,7 +224,7 @@ public abstract class AbstractWeaponImpl extends AbstractOwnerImpl<Warrior> impl
   //===================================================================================================
 
   @Override
-  public Result<InfluenceResult> attack(Warrior targetWarrior) {
+  public Result<InfluenceResult> attack(Warrior targetWarrior, InfluenceResult parentAttack) {
 
     Result<InfluenceResult> attackResult = null;
 
@@ -232,10 +232,10 @@ public abstract class AbstractWeaponImpl extends AbstractOwnerImpl<Warrior> impl
     int availableActionPoints = owner.getWarriorSActionPoints(false);
 
     // размер ячейки карты
-    int mapUnitSize = owner.getContext().getLevelMap().getSimpleUnitSize();
+    int mapUnitSize = getContext().getLevelMap().getMapCellSize();
 
     // Размер воина (в "пикселях")
-    int warriorSize = owner.getContext().getGameRules().getWarriorSize();
+    int warriorSize = getContext().getGameRules().getWarriorSize();
 
     // расстояние до цели. при этом считаем не расстояние между центрами юнитов, а расстояния от края юнита до края
     // юнита. При условии, что они круглые расстояние сократится с расстояния между центрами на два радиуса фигур
@@ -292,7 +292,7 @@ public abstract class AbstractWeaponImpl extends AbstractOwnerImpl<Warrior> impl
             }
             luck = owner.getAttributes().getLuckRangeAtack();
             attackResult = ResultImpl.success(new InfluenceResultImpl(owner.getOwner(), owner
-                    , this, targetWarrior.getOwner(), targetWarrior, rangedAttackCost));
+                    , this, targetWarrior.getOwner(), targetWarrior, rangedAttackCost, parentAttack));
             weaponName = title;
           }
         }
@@ -319,7 +319,7 @@ public abstract class AbstractWeaponImpl extends AbstractOwnerImpl<Warrior> impl
             maxDmg = rangedMaxDamage;
             minDmg = rangedMinDamage;
             attackResult = ResultImpl.success(new InfluenceResultImpl(owner.getOwner(), owner
-                    , this, targetWarrior.getOwner(), targetWarrior, meleeAttackCost));
+                    , this, targetWarrior.getOwner(), targetWarrior, meleeAttackCost, parentAttack));
             weaponName = dealsRangedDamage ? secondWeaponName : title;
             luck = owner.getAttributes().getLuckMeleeAtack();
           }

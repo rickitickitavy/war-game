@@ -38,7 +38,7 @@ public interface LevelMap {
    * Размер базового единичного отрезка в пикселях
    * @return
    */
-  int getSimpleUnitSize();
+  int getMapCellSize();
 
   /**
    * Количество игроков

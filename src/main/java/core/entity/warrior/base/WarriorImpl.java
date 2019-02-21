@@ -15,7 +15,6 @@ import api.game.action.InfluenceResult;
 import api.game.map.Player;
 import core.entity.abstracts.AbstractOwnerImpl;
 import core.game.action.InfluenceResultImpl;
-import core.system.ResultImpl;
 import core.system.error.GameError;
 import org.springframework.beans.factory.BeanFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -46,6 +45,8 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
   protected final Map<String, Influencer> influencers = new ConcurrentHashMap<>(50);
 
   protected volatile boolean touchedAtThisTurn = false;
+  // контратака в этомцикле защиты уже сделана
+  protected volatile boolean contrattackUsedAtThisTurn = false;
   protected final AtomicBoolean dead = new AtomicBoolean(false);
 
   protected volatile Coords originalCoords;
@@ -208,7 +209,7 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
     Coords from = innerGetTranslatedToGameCoords();
 
     return (int) Math.round((double) getWarriorSMoveCost() * Math.sqrt((double) ((from.getX() - to.getX()) * (from.getX() - to.getX())
-            + (from.getY() - to.getY()) * (from.getY() - to.getY()))) / (double) getContext().getLevelMap().getSimpleUnitSize());
+            + (from.getY() - to.getY()) * (from.getY() - to.getY()))) / (double) getContext().getLevelMap().getMapCellSize());
   }
   //===================================================================================================
 
@@ -229,7 +230,8 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
     Result result;
     if (!moveLocked) {
       treatedActionPointsForMove = calcMoveCost(to);
-      setTouchedOnThisTurn(true);
+      // установить признак только когда игра уже идет. На этапе расстановки он не имеет значения
+      setTouchedOnThisTurn(getContext().isGameRan());
       this.coords = new Coords(to);
       result = success(this);
     } else {
@@ -363,7 +365,48 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
             // Найдем у своего воинаоружие
             .map(fineTargetWarrior -> findWeaponById(weaponId)
                     // вдарим
-                    .map(weapon -> weapon.attack(fineTargetWarrior)));
+                    .map(weapon -> weapon.attack(fineTargetWarrior, null)));
+  }
+  //===================================================================================================
+
+  @Override
+  public void contrAttackWarrior(InfluenceResult attackResult) {
+    // Размер воина (в "пикселях")
+    int warriorSize = getContext().getGameRules().getWarriorSize();
+
+    // размер клетки карты
+    int mapCellSize = getContext().getLevelMap().getMapCellSize();
+
+    // вычислим расстояние до обидчика. при этом считаем не расстояние между центрами юнитов, а расстояния от края юнита до края
+    // юнита. При условии, что они круглые расстояние сократится с расстояния между центрами на два радиуса фигур
+    // или, что равнозначно на размер юнита
+    int distanceToTarget = calcDistanceTo(attackResult.getActor().getCoords()) - warriorSize;
+
+    AtomicInteger maxPower = new AtomicInteger(-2);
+    final Weapon[] selectedWeapon = new Weapon[]{null};
+
+    // соберем все оружие БЛИЖНЕЙ атаки, что есть
+    hands.values().stream()
+            .flatMap(warriorSHand -> warriorSHand.getWeapons().stream())
+            // оружие должно наносить урон в ближнем бою
+            .filter(weapon -> weapon.canDealMelleDamage()
+                    // должно хватать очков действия для удара
+                    && weapon.getMeleeAttackCost() <= attributes.getActionPoints()
+                    // и оно должно достать до обидчика
+                    && weapon.getMeleeAttackRange() * mapCellSize >= distanceToTarget)
+            // Соберем в set с исключением дубликатов
+            .collect(Collectors.toSet()).stream()
+            // найдем наиболее сильное оружие из доступного
+            .forEach(weapon -> {
+              if (maxPower.get() < (weapon.getMeleeMinDamage() << 1 + weapon.getMeleeMaxDamage() << 1) >> 1) {
+                selectedWeapon[0] = weapon;
+                maxPower.set((weapon.getMeleeMinDamage() << 1 + weapon.getMeleeMaxDamage() << 1) >> 1);
+              }
+            });
+
+    if (selectedWeapon[0] != null){
+      selectedWeapon[0].attack(attackResult.getActor(), attackResult);
+    }
   }
   //===================================================================================================
 
@@ -393,7 +436,7 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
           attributes.addActionPoints(-shield.getDefenceCost());
 
           // попробуем отразить
-          if (getContext().getCore().getRandom(0, 101) <= defenceProbability){
+          if (getContext().getCore().getRandom(0, 101) <= defenceProbability) {
             // удар успешно отражен
             // отправим сообщение
             getContext().fireGameEvent(null, WARRIOR_HIT_WAS_BLOCKED, new EventDataContainer(attackResult, modifier), null);
@@ -552,6 +595,8 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
     originalCoords = new Coords(coords);
     // не использовался в этом ходе / защите
     setTouchedOnThisTurn(false);
+    // не пользовался контратакой в этом ходе
+    contrattackUsedAtThisTurn = false;
 
     // обновить спосоности
     warriorBaseClass.getAbilities().values().stream().forEach(ability -> ability.revival());
@@ -758,6 +803,12 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
   @Override
   public boolean isTouchedAtThisTurn() {
     return touchedAtThisTurn;
+  }
+  //===================================================================================================
+
+  @Override
+  public boolean isContrattackUsedAtThisTurn() {
+    return contrattackUsedAtThisTurn;
   }
   //===================================================================================================
 

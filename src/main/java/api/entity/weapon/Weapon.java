@@ -114,8 +114,10 @@ public interface Weapon extends Owner{
   /**
    * Атаковать противника
    * @param targetWarrior
+   *
+   * @param parentAttack - заполняется параметрами первичной при контратаке
    */
-  Result<InfluenceResult> attack(Warrior targetWarrior);
+  Result<InfluenceResult> attack(Warrior targetWarrior, InfluenceResult parentAttack);
 
   /**
    * задать  владельца снаряжения

@@ -50,7 +50,7 @@ public class LevelMapImpl implements LevelMap {
 
   private String name;
   private String description;
-  private int simpleUnitSize;
+  private int mapCellSize;
   private int width;
   private int height;
   private int maxPlayersCount;
@@ -119,9 +119,9 @@ public class LevelMapImpl implements LevelMap {
     this.context = gameContext;
     this.name = levelMapMetaData.name;
     this.description = levelMapMetaData.description;
-    this.simpleUnitSize = levelMapMetaData.simpleUnitSize;
-    this.width = levelMapMetaData.width * simpleUnitSize;
-    this.height = levelMapMetaData.height * simpleUnitSize;
+    this.mapCellSize = levelMapMetaData.simpleUnitSize;
+    this.width = levelMapMetaData.width * mapCellSize;
+    this.height = levelMapMetaData.height * mapCellSize;
     this.maxPlayersCount = levelMapMetaData.maxPlayersCount;
     this.maxArtifactsCountPerPlayer = levelMapMetaData.artifactRules.maxStartCount;
     this.maxStartArtifactsCostPerPlayer = levelMapMetaData.artifactRules.maxStartCost;
@@ -130,8 +130,8 @@ public class LevelMapImpl implements LevelMap {
     playerStartZones = new LinkedList();
 
     levelMapMetaData.playerStartZones.stream().forEach(rectangle ->
-            playerStartZones.add(new Rectangle(new Coords(rectangle.topLeftConner.x * simpleUnitSize, rectangle.topLeftConner.y * simpleUnitSize)
-                    , new Coords(rectangle.bottomRightConner.x * simpleUnitSize, rectangle.bottomRightConner.y * simpleUnitSize)))
+            playerStartZones.add(new Rectangle(new Coords(rectangle.topLeftConner.x * mapCellSize, rectangle.topLeftConner.y * mapCellSize)
+                    , new Coords(rectangle.bottomRightConner.x * mapCellSize, rectangle.bottomRightConner.y * mapCellSize)))
     );
 
     players = new ConcurrentHashMap<>(maxPlayersCount);
@@ -249,8 +249,8 @@ public class LevelMapImpl implements LevelMap {
   //===================================================================================================
 
   @Override
-  public int getSimpleUnitSize() {
-    return simpleUnitSize;
+  public int getMapCellSize() {
+    return mapCellSize;
   }
   //===================================================================================================
 
@@ -609,7 +609,7 @@ public class LevelMapImpl implements LevelMap {
             // очки действия, оставшиеся в данном ходу для перемещения
             , context.isGameRan() ? warrior.getWarriorSActionPoints(true)
                     // делим на стоимость
-                    * simpleUnitSize / warrior.getWarriorSMoveCost()
+                    * mapCellSize / warrior.getWarriorSMoveCost()
                     : 10000000
             , context.isGameRan() ? mapBorder : player.getStartZone());
   }

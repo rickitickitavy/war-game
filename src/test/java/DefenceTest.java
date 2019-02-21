@@ -18,10 +18,7 @@ import org.springframework.util.Assert;
 import tests.abstracts.AbstractMapTest;
 import tests.config.TestContextConfiguration;
 import tests.test.warrior.*;
-import tests.test.weapons.TestBow;
-import tests.test.weapons.TestFixedBow;
-import tests.test.weapons.TestSmallShield;
-import tests.test.weapons.TestSword;
+import tests.test.weapons.*;
 
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -46,7 +43,7 @@ public class DefenceTest extends AbstractMapTest {
 
   public void innerDoTest() {
     initMap(gameWrapper, "DefenceTest_user1", "DefenceTest_User2",
-            new String[]{TestUnluckyVityaz.CLASS_NAME, TestArmoredVityaz.CLASS_NAME, TestArmoredVityaz.CLASS_NAME
+            new String[]{TestUnluckyVityaz.CLASS_NAME, TestUnluckyVityaz.CLASS_NAME, TestArmoredVityaz.CLASS_NAME
                     , TestArmoredSkeleton.CLASS_NAME});
     Context context = gameWrapper.getCore().findGameContextByUID(gameContext).getResult();
 
@@ -57,10 +54,23 @@ public class DefenceTest extends AbstractMapTest {
     String bowWarrior1p1 = weaponResult.getResult().getId();
 
     // Дадим воину 1 игрока 2 щит
-    weaponResult = gameWrapper.giveWeaponToWarrior(gameContext, player2, warrior1p2, TestSmallShield.CLASS_NAME);
-    assertSuccess(weaponResult);
-    String bowWarrior1p2 = weaponResult.getResult().getId();
+    assertSuccess(gameWrapper.giveWeaponToWarrior(gameContext, player2, warrior1p2, TestGreatSmallShield.CLASS_NAME));
+    // Дадим воину 2 игрока 2 щит
+    assertSuccess(gameWrapper.giveWeaponToWarrior(gameContext, player2, warrior2p2, TestGreatSmallShield.CLASS_NAME));
 
+    // Дадим воину 2 игрока 1 щит и меч
+    assertSuccess(gameWrapper.giveWeaponToWarrior(gameContext, player1, warrior2p1, TestSmallShield.CLASS_NAME));
+    weaponResult = gameWrapper.giveWeaponToWarrior(gameContext, player1, warrior2p1, TestFixedSword.CLASS_NAME);
+    assertSuccess(weaponResult);
+    String weaponFixedSword = weaponResult.getResult().getId();
+
+    // поставим воина 2 игрока 1 и воина 1 игрока 2 на расстояние 1 см друг от друга
+    Result<Warrior> warriorResult = gameWrapper.moveWarriorTo(gameContext, player1, warrior2p1, new Coords(800, 480));
+    assertSuccess(warriorResult);
+    Assert.isTrue(warriorResult.getResult().getCoords().equals(800, 480), "Неверные координаты воина 2 игрока 1");
+    warriorResult = gameWrapper.moveWarriorTo(gameContext, player2, warrior1p2, new Coords(800, 520));
+    assertSuccess(warriorResult);
+    Assert.isTrue(warriorResult.getResult().getCoords().equals(800, 520), "Неверные координаты воина 2 игрока 2");
 
     // Игроки готовы
     assertSuccess(gameWrapper.playerReady(player1, true));
@@ -75,12 +85,44 @@ public class DefenceTest extends AbstractMapTest {
             });
 
 
-    // Пробуем атаковать воином 1 игрока 1 воина 1 игрока 2. Это должно выйти. Урон должен составить урон лука - броня
-    // = 9 - 3 = 6. Останется здоровья 20 - 6 = 14
+    // Пробуем атаковать воином 1 игрока 1 воина 1 игрока 2. Это НЕ должно выйти так как велика дистанция
     Result<InfluenceResult> attackResult = gameWrapper.attackWarrior(gameContext, player1, warrior1p1, warrior1p2, bowWarrior1p1);
+    Assert.isTrue(attackResult.isFail(WARRIOR_ATTACK_TARGET_IS_OUT_OF_RANGE), "Атака при превышении дальности стрельбы удалась");
+
+    // Подвинем воина 1 игрока 1 поближе
+    assertSuccess(gameWrapper.moveWarriorTo(gameContext, player1, warrior1p1, new Coords(350, 400)));
+
+    // переходы ходом опять до воина 1
+    assertSuccess(gameWrapper.nextTurn(gameContext, player1));
+    assertSuccess(gameWrapper.nextTurn(gameContext, player2));
+
+    // Пробуем атаковать воином 1 игрока 1 воина 1 игрока 2. Это должно выйти. Щит сработать не должен. Урон должен составить урон лука - броня
+    // = 9 - 3 = 6. Останется здоровья 20 - 6 = 14
+    attackResult = gameWrapper.attackWarrior(gameContext, player1, warrior1p1, warrior1p2, bowWarrior1p1);
     assertSuccess(attackResult);
     Assert.isTrue(attackResult.getResult().getTarget().getAttributes().getHealth() == 14, "Неверно нанесен урон с учетом брони"
             + attackResult.getResult().getTarget().getAttributes().getHealth());
+
+    // подлечим воина 1 игрока 2
+    gameWrapper.getCore().findUserByName(player2).getResult().findWarriorById(warrior1p2).getResult().getAttributes().setHealth(20);
+
+    // Пробуем атаковать воином 1 игрока 1 воина 1 игрока 2. Это должно выйти. Щит сработать не должен. Урон должен
+    // составить урон лука - броня = 9 - 3 = 6. Останется здоровья 20 - 6 = 14
+    attackResult = gameWrapper.attackWarrior(gameContext, player1, warrior1p1, warrior1p2, bowWarrior1p1);
+    assertSuccess(attackResult);
+    Assert.isTrue(attackResult.getResult().getTarget().getAttributes().getHealth() == 14, "Неверно нанесен урон с учетом брони и щита"
+            + attackResult.getResult().getTarget().getAttributes().getHealth());
+
+    // подлечим воина 2 игрока 2
+    gameWrapper.getCore().findUserByName(player2).getResult().findWarriorById(warrior1p2).getResult().getAttributes().setHealth(20);
+
+    // Атакуем воина 1 игрока 2 мечником, воином 2 игрока 1. Должно выйти. Удар должен быть отбит
+    attackResult = gameWrapper.attackWarrior(gameContext, player1, warrior2p1, warrior1p2, weaponFixedSword);
+    assertSuccess(attackResult);
+    Assert.isTrue(attackResult.getResult().getTarget().getAttributes().getHealth() == 20, "Удар не заблокирован");
+    Assert.isTrue(attackResult.getResult().getInfluencers().get(0).isSuccessful() == false
+    && attackResult.getResult().getInfluencers().get(0).getModifier().isBlocked(), "удар неверно отбит. Нет признаков.");
+
     // на этом все. Игра кончилась.
 
     assertSuccess(gameWrapper.getCore().removeGameContext(gameContext));

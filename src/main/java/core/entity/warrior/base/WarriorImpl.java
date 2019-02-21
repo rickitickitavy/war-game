@@ -30,6 +30,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 import static api.enums.EventType.*;
+import static core.system.ResultImpl.fail;
+import static core.system.ResultImpl.success;
 import static core.system.error.GameErrors.*;
 
 @Component
@@ -86,7 +88,7 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
 
   @Override
   public Result<Artifact<Warrior>> giveArtifactToWarrior(Class<? extends Artifact<Warrior>> artifactClass) {
-    Result<Artifact<Warrior>> result = ResultImpl.success(null);
+    Result<Artifact<Warrior>> result = success(null);
     return result.mapSafe(nullArt -> {
       Artifact<Warrior> artifact = beanFactory.getBean(artifactClass
               , this);
@@ -100,7 +102,7 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
     Result<Artifact<Warrior>> result;
     if (!artifact.getOwnerTypeForArtifact().equals(OwnerTypeEnum.WARRIOR)) {
       // "В игре %s воин '%s %s' игрока %s не может взять артефакт '%s'. Артефактом может владеть %s
-      ResultImpl.fail(ARTIFACT_WRONG_TYPE_FOR_WARRIOR.getError(
+      fail(ARTIFACT_WRONG_TYPE_FOR_WARRIOR.getError(
               getContext().getGameName()
               , warriorBaseClass.getTitle()
               , title
@@ -111,7 +113,7 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
     if (artifacts.get(artifact.getTitle()) != null) {
       // уже есть такой артефакт. даем ошибку
       // "В игре %s. воин '%s %s' игрока '%s' уже владеет артефактом '%s'."
-      result = ResultImpl.fail(ARTIFACT_WARRIOR_ALREADY_HAS_IT.getError(
+      result = fail(ARTIFACT_WARRIOR_ALREADY_HAS_IT.getError(
               getContext().getGameName()
               , warriorBaseClass.getTitle()
               , title
@@ -124,7 +126,7 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
       artifact.applyToOwner(warriorPhase);
       // отправить сообщение
       getContext().fireGameEvent(null, ARTIFACT_TAKEN_BY_WARRIOR, new EventDataContainer(this, artifact), null);
-      result = ResultImpl.success(artifact);
+      result = success(artifact);
     }
     return result;
   }
@@ -132,7 +134,7 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
 
   @Override
   public Result<List<Artifact<Warrior>>> getArtifacts() {
-    return ResultImpl.success(new ArrayList<Artifact<Warrior>>(artifacts.values()));
+    return success(new ArrayList<Artifact<Warrior>>(artifacts.values()));
   }
   //===================================================================================================
 
@@ -169,8 +171,8 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
     return hands.values().stream()
             .filter(warriorSHand -> warriorSHand.hasWeapon(weaponId))
             .findFirst().map(warriorSHand -> warriorSHand.getWeaponById(weaponId))
-            .map(weapon -> ResultImpl.success(weapon))
-            .orElse(ResultImpl.fail(generateWeapoNotFoundError(weaponId)));
+            .map(weapon -> success(weapon))
+            .orElse(fail(generateWeapoNotFoundError(weaponId)));
   }
   //===================================================================================================
 
@@ -179,8 +181,8 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
     return artifacts.values().stream()
             .filter(artifact -> artifact.getId().equals(artifactId))
             .findFirst()
-            .map(artifact -> ResultImpl.success(artifact))
-            .orElse(ResultImpl.fail(generateArtifactNotFoundError(artifactId)));
+            .map(artifact -> success(artifact))
+            .orElse(fail(generateArtifactNotFoundError(artifactId)));
   }
   //===================================================================================================
 
@@ -229,12 +231,12 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
       treatedActionPointsForMove = calcMoveCost(to);
       setTouchedOnThisTurn(true);
       this.coords = new Coords(to);
-      result = ResultImpl.success(this);
+      result = success(this);
     } else {
       // новые координаты воина уже заморожены и не могут быть отменены
       // Воин %s (id %s) игрока %s в игре %s (id %s) не может более выполнить перемещение в данном ходе
-      result = ResultImpl
-              .fail(WARRIOR_CAN_T_MORE_MOVE_ON_THIS_TURN.getError(
+      result =
+              fail(WARRIOR_CAN_T_MORE_MOVE_ON_THIS_TURN.getError(
                       getWarriorBaseClass().getTitle()
                       , getId()
                       , getOwner().getId()
@@ -258,7 +260,7 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
     if (weapon.getNeededHandsCountToTakeWeapon() > 0) {
       int freePoints = 2 - hands.values().stream().map(hand -> hand.isFree() ? 0 : 1).reduce(0, (acc, chg) -> acc += chg);
       if (freePoints < weapon.getNeededHandsCountToTakeWeapon()) {
-        result = ResultImpl.fail(WARRIOR_HANDS_NO_FREE_SLOTS.getError(String.valueOf(freePoints)
+        result = fail(WARRIOR_HANDS_NO_FREE_SLOTS.getError(String.valueOf(freePoints)
                 , weapon.getTitle()
                 , String.valueOf(weapon.getNeededHandsCountToTakeWeapon())));
       }
@@ -276,7 +278,7 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
               });
       // применим оружие
       restoreAttributesAvailableForRestoration(warriorPhase);
-      result = ResultImpl.success(weapon);
+      result = success(weapon);
     }
     getContext().fireGameEvent(null, WEAPON_TAKEN, new EventDataContainer(this, weapon, result), null);
     return result;
@@ -287,12 +289,12 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
   public Result<Weapon> dropWeapon(String weaponInstanceId) {
     Result result = hands.values().stream().filter(hand -> hand.hasWeapon(weaponInstanceId)).findFirst()
             .map(warriorSHand -> {
-              Result<Weapon> res = ResultImpl.success(warriorSHand.removeWeapon(weaponInstanceId));
+              Result<Weapon> res = success(warriorSHand.removeWeapon(weaponInstanceId));
               // применить удаление оружия
               restoreAttributesAvailableForRestoration(warriorPhase);
               return res;
             })
-            .orElse(ResultImpl.fail(generateWeapoNotFoundError(weaponInstanceId)));
+            .orElse(fail(generateWeapoNotFoundError(weaponInstanceId)));
 
     getContext().fireGameEvent(null
             , result.isSuccess() ? WEAPON_DROPPED : WEAPON_TRY_TO_DROP
@@ -313,7 +315,7 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
               restoreAttributesAvailableForRestoration(null);
               // отправить сообщение
               getContext().fireGameEvent(null, ARTIFACT_DROPPED_BY_WARRIOR, new EventDataContainer(this, artifact), null);
-              return ResultImpl.success(artifact);
+              return success(artifact);
             });
   }
   //===================================================================================================
@@ -322,12 +324,12 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
     Result<Warrior> warriorResult = owner.findWarriorById(warrior.getId());
     if (warriorResult.isSuccess() == isAllied) {
       // утверждение совпало
-      warriorResult = ResultImpl.success(warrior);
+      warriorResult = success(warrior);
     } else {
       warriorResult = isAllied
               // ждали дружественного, а он - враг
               // "В игре %s (id %s)  воин '%s %s' (id %s) не является врагом для воина '%s %s' (id %s) игрока %s %s"
-              ? ResultImpl.fail(WARRIOR_ATTACK_TARGET_WARRIOR_IS_NOT_ALIED.getError(
+              ? fail(WARRIOR_ATTACK_TARGET_WARRIOR_IS_NOT_ALIED.getError(
               getContext().getGameName()
               , getContext().getContextId()
               , warrior.getWarriorBaseClass().getTitle()
@@ -339,7 +341,7 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
               , getOwner().getId()
               , ""))
               // "В игре %s (id %s)  воин '%s %s' (id %s) является враждебным для воина '%s %s' (id %s) игрока %s %s"
-              : ResultImpl.fail(WARRIOR_ATTACK_TARGET_WARRIOR_IS_ALIED.getError(
+              : fail(WARRIOR_ATTACK_TARGET_WARRIOR_IS_ALIED.getError(
               getContext().getGameName()
               , getContext().getContextId()
               , warrior.getWarriorBaseClass().getTitle()
@@ -460,7 +462,7 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
     // пробуем отразить неотраженные воздействия
 
 
-    return ResultImpl.success(attackResult);
+    return success(attackResult);
   }
   //===================================================================================================
 
@@ -506,7 +508,7 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
    */
   private Result<Warrior> applayInfluences(PlayerPhaseType playerPhaseType) {
     // TODO соберем все влияния, что наложены на воина.
-    return ResultImpl.success(this);
+    return success(this);
 
   }
   //===================================================================================================
@@ -517,7 +519,9 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
    */
   public void restoreAttributesAvailableForRestoration(PlayerPhaseType playerPhaseType) {
     attributes.setAbilityActionPoints(attributes.getMaxAbilityActionPoints());
-    attributes.setActionPoints(playerPhaseType == PlayerPhaseType.ATACK_PHASE ? attributes.getMaxActionPoints() : attributes.getMaxDefenseActionPoints());
+    attributes.setActionPoints(playerPhaseType == PlayerPhaseType.ATACK_PHASE
+            ? attributes.getMaxActionPoints()
+            : (attributes.getMaxDefenseActionPoints() + attributes.getActionPoints() / 6));
     attributes.setLuckMeleeAtack(getWarriorBaseClass().getBaseAttributes().getLuckMeleeAtack());
     attributes.setLuckRangeAtack(getWarriorBaseClass().getBaseAttributes().getLuckRangeAtack());
     attributes.setLuckDefense(getWarriorBaseClass().getBaseAttributes().getLuckDefense());
@@ -628,7 +632,7 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
     influencers.put(influencer.getId(), influencer);
     getContext().fireGameEvent(null, WARRIOR_INFLUENCER_ADDED
             , new EventDataContainer(influencer, this), null);
-    return ResultImpl.success(influencer);
+    return success(influencer);
   }
   //===================================================================================================
 
@@ -638,13 +642,13 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
     influencers.put(influencer.getId(), influencer);
     getContext().fireGameEvent(null, WARRIOR_INFLUENCER_ADDED
             , new EventDataContainer(influencer, this), null);
-    return ResultImpl.success(influencer);
+    return success(influencer);
   }
   //===================================================================================================
 
   @Override
   public Result<List<Influencer>> getWarriorSInfluencers() {
-    return ResultImpl.success(new ArrayList<>(influencers.values()));
+    return success(new ArrayList<>(influencers.values()));
   }
   //===================================================================================================
 
@@ -667,7 +671,7 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
   public Result<Influencer> removeInfluencerFromWarrior(Influencer influencer, boolean silent) {
     influencer.removeFromWarrior(silent);
     innerRemoveInfluencerFromWarrior(influencer, silent);
-    return ResultImpl.success(influencer);
+    return success(influencer);
   }
   //===================================================================================================
 
@@ -730,7 +734,7 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
       // обнулить использованные очки
       setTreatedActionPointsForMove(0);
 
-      result = ResultImpl.success(this);
+      result = success(this);
       // уведомление
       getContext().fireGameEvent(null
               , WARRIOR_MOVE_ROLLEDBACK
@@ -739,7 +743,7 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
     } else {
       // В игре %s (id %s) игрок %s не может откатить перемещение воина '%s %s' (id %s) так как откат
       // заблокирован последующими действиями
-      result = ResultImpl.fail(WARRIOR_CAN_T_ROLLBACK_MOVE.getError(
+      result = fail(WARRIOR_CAN_T_ROLLBACK_MOVE.getError(
               getContext().getGameName()
               , getContext().getContextId()
               , getOwner().getId()
@@ -806,8 +810,8 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
     dead.set(true);
     // Если не было ошибок, то все хорошо
     return removeResult.isPresent()
-            ? ResultImpl.fail(removeResult.get().getError())
-            : ResultImpl.success(this);
+            ? fail(removeResult.get().getError())
+            : success(this);
   }
   //===================================================================================================
 

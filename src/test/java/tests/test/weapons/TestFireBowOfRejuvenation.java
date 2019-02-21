@@ -50,7 +50,8 @@ public class TestFireBowOfRejuvenation extends AbstractWeaponImpl {
     this.unrejectable = false;
     this.useCountPerRound = -1;
     this.totalRangedUseCount = -1;
-    this.canDealRangedDamage = true;
+    this.dealsRangedDamage = true;
+    this.dealsMeleeDamage = true;
     this.minRangedAttackRange = 2;
     this.maxRangedAttackRange = 40;
     this.meleeAttackRange = 2;

@@ -18,7 +18,7 @@ import org.springframework.util.Assert;
 import tests.abstracts.AbstractMapTest;
 import tests.config.TestContextConfiguration;
 import tests.test.weapons.TestBow;
-import tests.test.weapons.TestSword;
+import tests.test.weapons.TestFixedSword;
 
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -57,7 +57,7 @@ public class WeaponsTest extends AbstractMapTest {
     String bowWarrior2p1 = weaponResult.getResult().getId();
 
     // Дадим воину 1 игрока 2 меч
-    weaponResult = gameWrapper.giveWeaponToWarrior(gameContext, player2, warrior1p2, TestSword.CLASS_NAME);
+    weaponResult = gameWrapper.giveWeaponToWarrior(gameContext, player2, warrior1p2, TestFixedSword.CLASS_NAME);
     assertSuccess(weaponResult);
     String swordWarrior1p2 = weaponResult.getResult().getId();
 

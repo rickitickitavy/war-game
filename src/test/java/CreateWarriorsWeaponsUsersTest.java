@@ -22,8 +22,8 @@ import tests.test.warrior.TestSkeleton;
 import tests.test.warrior.TestViking;
 import tests.test.warrior.TestVityaz;
 import tests.test.weapons.TestBow;
+import tests.test.weapons.TestFixedSword;
 import tests.test.weapons.TestShortSword;
-import tests.test.weapons.TestSword;
 
 import java.util.List;
 
@@ -50,7 +50,7 @@ public class CreateWarriorsWeaponsUsersTest {
 
     gameWrapper.getCore().registerWeaponClass(TestBow.CLASS_NAME, TestBow.class);
     gameWrapper.getCore().registerWeaponClass(TestShortSword.CLASS_NAME, TestShortSword.class);
-    gameWrapper.getCore().registerWeaponClass(TestSword.CLASS_NAME, TestSword.class);
+    gameWrapper.getCore().registerWeaponClass(TestFixedSword.CLASS_NAME, TestFixedSword.class);
 
 
     int step = 1;
@@ -128,13 +128,13 @@ public class CreateWarriorsWeaponsUsersTest {
     Weapon weapon1 = resultW1.getResult();
 
     logger.info("step " + step++);
-    Result<Weapon> resultW2 = gameWrapper.giveWeaponToWarrior(context1.getContextId(), player.getId(), warrior.getId(), TestSword.CLASS_NAME);
+    Result<Weapon> resultW2 = gameWrapper.giveWeaponToWarrior(context1.getContextId(), player.getId(), warrior.getId(), TestFixedSword.CLASS_NAME);
     Assert.isTrue(resultW2.isSuccess(), "Ошибка добавления меча (второго оружия)");
     Assert.isTrue(warrior.getWeapons().size() == 2, "У воина отсутствует второе добавленное оружие");
     Weapon weapon2 = resultW2.getResult();
 
     logger.info("step " + step++);
-    Result<Weapon> resultW3 = gameWrapper.giveWeaponToWarrior(context1.getContextId(), player.getId(), warrior.getId(), TestSword.CLASS_NAME);
+    Result<Weapon> resultW3 = gameWrapper.giveWeaponToWarrior(context1.getContextId(), player.getId(), warrior.getId(), TestFixedSword.CLASS_NAME);
     Assert.isTrue(resultW3.isFail(), "Ошибка добавления меча (третьего оружия). Оружие не должно быть добавлено ");
     Assert.isTrue(warrior.getWeapons().size() == 2, "У воина присутствует третье добавленное оружие");
 
@@ -165,7 +165,7 @@ public class CreateWarriorsWeaponsUsersTest {
     Weapon weapon3 = resultDropWeapon3.getResult();
 
     logger.info("step " + step++);
-    resultW2 = gameWrapper.giveWeaponToWarrior(context1.getContextId(), player.getId(), warrior.getId(), TestSword.CLASS_NAME);
+    resultW2 = gameWrapper.giveWeaponToWarrior(context1.getContextId(), player.getId(), warrior.getId(), TestFixedSword.CLASS_NAME);
     Assert.isTrue(resultW2.isFail(), "Ошибка добавления меча (третьего оружия). Оружие не должно быть добавлено ");
     Assert.isTrue(warrior.getWeapons().size() == 1, "У воина присутствует не добавленное оружие");
 

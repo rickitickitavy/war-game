@@ -27,7 +27,8 @@ public class TestSmallShield extends AbstractWeaponImpl {
     this.unrejectable = false;
     this.useCountPerRound = -1;
     this.totalRangedUseCount = -1;
-    this.canDealRangedDamage = false;
+    this.dealsRangedDamage = false;
+    this.dealsMeleeDamage = true;
     this.meleeAttackRange = 1;
     this.neededHandsCountToTakeWeapon = 1;
     this.armorClass = ArmorClassEnum.ARMOR_1;
@@ -42,10 +43,13 @@ public class TestSmallShield extends AbstractWeaponImpl {
   @Override
   public int getDefenceProbability(WeaponClassEnum weaponClass) {
     switch (weaponClass) {
+      case SMALL_SHIELD:
+        return 45;
       case SHORT_MELEE:
       case MELEE:
         return 35;
       case LONG_MELEE:
+      case LARGE_SHIELD:
         return 26;
       case HAVY_MELEE:
         return 22;

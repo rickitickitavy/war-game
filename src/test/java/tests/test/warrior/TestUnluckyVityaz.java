@@ -29,12 +29,6 @@ public class TestUnluckyVityaz extends AbstractBaseWarriorClass {
 
   public static final String CLASS_NAME = "Тестовый  витязь без удачи";
 
-  @PostConstruct
-  private void registerAbilities(){
-    Ability luck = beanFactory.getBean(AbilityLuckForRangedAttackForWarrior.class, this, 10, -1, -1);
-    abilities.put(luck.getTitle(), luck);
-  }
-
   public TestUnluckyVityaz() {
     super(CLASS_NAME, "Воин со средней броней");
     setWarriorSBaseAttributes(new WarriorSBaseAttributesImpl(20, 0, 1, 240, 2)

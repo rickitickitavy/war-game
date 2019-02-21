@@ -33,11 +33,12 @@ public class TestFixedBow extends AbstractWeaponImpl {
     this.unrejectable = false;
     this.useCountPerRound = -1;
     this.totalRangedUseCount = -1;
-    this.canDealRangedDamage = true;
+    this.dealsRangedDamage = true;
+    this.dealsMeleeDamage = true;
     this.minRangedAttackRange = 2;
-    this.maxRangedAttackRange = 40;
+    this.maxRangedAttackRange = 50;
     this.meleeAttackRange = 2;
-    this.fadeRangeStart = 90;
+    this.fadeRangeStart = 49;
     this.fadeDamagePercentPerLength = 0;
     this.neededHandsCountToTakeWeapon = 2;
     this.secondWeaponName = SECOND_WEAPON_NAME;

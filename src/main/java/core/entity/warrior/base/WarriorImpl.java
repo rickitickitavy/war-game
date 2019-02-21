@@ -386,8 +386,7 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
     final Weapon[] selectedWeapon = new Weapon[]{null};
 
     // соберем все оружие БЛИЖНЕЙ атаки, что есть
-    hands.values().stream()
-            .flatMap(warriorSHand -> warriorSHand.getWeapons().stream())
+    getWeapons().stream()
             // оружие должно наносить урон в ближнем бою
             .filter(weapon -> weapon.canDealMelleDamage()
                     // должно хватать очков действия для удара
@@ -404,7 +403,7 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
               }
             });
 
-    if (selectedWeapon[0] != null){
+    if (selectedWeapon[0] != null) {
       selectedWeapon[0].attack(attackResult.getActor(), attackResult);
     }
   }

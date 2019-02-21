@@ -316,8 +316,8 @@ public abstract class AbstractWeaponImpl extends AbstractOwnerImpl<Warrior> impl
             attackResult = generateAttackError(WARRIOR_ATTACK_TARGET_IS_OUT_OF_RANGE, targetWarrior);
           } else {
             // проверки пройдены. Можно атаковать
-            maxDmg = rangedMaxDamage;
-            minDmg = rangedMinDamage;
+            maxDmg = meleeMaxDamage;
+            minDmg = meleeMinDamage;
             attackResult = ResultImpl.success(new InfluenceResultImpl(owner.getOwner(), owner
                     , this, targetWarrior.getOwner(), targetWarrior, meleeAttackCost, parentAttack));
             weaponName = dealsRangedDamage ? secondWeaponName : title;
@@ -333,7 +333,15 @@ public abstract class AbstractWeaponImpl extends AbstractOwnerImpl<Warrior> impl
     }
 
     if (attackResult.isSuccess()) {
-      // если не было никаких ошибок, то физический урон подсчитан. Поместим его в итог атаки
+      // если не было никаких ошибок, границы физического урона подсчитаны. Поместим их в итог атаки
+      // для режима контратаки урон будет 3 / 5
+      if (parentAttack != null){
+        // ага: это контратака
+        minDmg *= 3;
+        minDmg /= 5;
+        maxDmg *= 3;
+        maxDmg /= 5;
+      }
       Modifier modifier = new BaseModifier(
               owner.getContext()
               , weaponName

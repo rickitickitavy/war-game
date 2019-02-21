@@ -53,8 +53,12 @@ public class DefenceTest extends AbstractMapTest {
     assertSuccess(weaponResult);
     String bowWarrior1p1 = weaponResult.getResult().getId();
 
-    // Дадим воину 1 игрока 2 щит
+    // Дадим воину 1 игрока 2 щит и меч на 5 фиксированных HP
     assertSuccess(gameWrapper.giveWeaponToWarrior(gameContext, player2, warrior1p2, TestGreatSmallShield.CLASS_NAME));
+    weaponResult = gameWrapper.giveWeaponToWarrior(gameContext, player2, warrior1p2, TestFixedSword.CLASS_NAME);
+    assertSuccess(weaponResult);
+    String weaponFixedSword_w1p2 = weaponResult.getResult().getId();
+
     // Дадим воину 2 игрока 2 щит
     assertSuccess(gameWrapper.giveWeaponToWarrior(gameContext, player2, warrior2p2, TestGreatSmallShield.CLASS_NAME));
 

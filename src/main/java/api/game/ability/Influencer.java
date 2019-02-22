@@ -81,4 +81,11 @@ public interface Influencer extends Owner {
    * @return
    */
   LifeTimeUnit getLifeTimeUnit();
+
+//  /**
+//   * Сменить единицу измерения жизни
+//   * @param lifeTimeUnit
+//   * @return
+//   */
+//  Influencer changeLifeTimeUnit(LifeTimeUnit lifeTimeUnit);
 }

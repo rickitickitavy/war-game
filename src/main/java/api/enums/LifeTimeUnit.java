@@ -7,8 +7,8 @@ import static api.enums.EventType.*;
  */
 public enum LifeTimeUnit {
   FULL_ROUND("игровой круг", ROUND_FULL)
-  , ROUND_START("в начале хода игрока", PLAYER_TAKES_TURN)
-  , ROUND_END("в конце хода игрока", PLAYER_LOOSE_TURN)
+  , TURN_START("в начале хода игрока", PLAYER_TAKES_TURN)
+  , TURN_END("в конце хода игрока", PLAYER_LOOSE_TURN)
   , USING_TIMES("Разы использования", ALWAYS)
   , JUST_NOW("Только сейчас", ALWAYS);
 

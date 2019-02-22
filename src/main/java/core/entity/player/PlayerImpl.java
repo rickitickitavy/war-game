@@ -321,7 +321,7 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
    * @param targetResult
    * @return  true, если воин умер
    */
-  protected Result<Boolean> checkForWarriorHasDie(InfluenceResult targetResult) {
+  public Result<Boolean> checkForWarriorHasDie(InfluenceResult targetResult) {
     Result<Boolean> result;
     // проверим остался ли воин еще жив
     if (targetResult.getTarget().getAttributes().getHealth() <= 0){

@@ -678,6 +678,7 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
   @Override
   public Result<Influencer> addInfluenceToWarrior(Modifier modifier, Owner source, LifeTimeUnit lifeTimeUnit, int lifeTime) {
     Influencer influencer = new InfluencerImpl(this, source, lifeTimeUnit, lifeTime, modifier);
+    influencer.attachToOwner(influencer.getOwner());
     influencers.put(influencer.getId(), influencer);
     getContext().fireGameEvent(null, WARRIOR_INFLUENCER_ADDED
             , new EventDataContainer(influencer, this), null);

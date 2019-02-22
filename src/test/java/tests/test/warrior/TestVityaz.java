@@ -37,8 +37,8 @@ public class TestVityaz extends AbstractBaseWarriorClass {
 
   public TestVityaz() {
     super(CLASS_NAME, "Воин со средней броней");
-    setWarriorSBaseAttributes(new WarriorSBaseAttributesImpl(20, 0, 1, 240, 2)
-            .setMaxHealth(20)
+    setWarriorSBaseAttributes(new WarriorSBaseAttributesImpl(2000, 0, 1, 240, 2)
+            .setMaxHealth(2000)
             .setMaxManna(0)
             .setMaxActionPoints(240)
             .setMaxAbilityActionPoints(1)

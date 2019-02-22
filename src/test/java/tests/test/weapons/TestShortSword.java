@@ -23,22 +23,15 @@ public class TestShortSword extends AbstractWeaponImpl {
     this.id = OUID;
     this.title = CLASS_NAME;
     this.description = "Короткий меч. Ближний бой ";
-    this.meleeMinDamage = 1;
-    this.meleeMaxDamage = 4;
-    this.rangedMinDamage = 0;
-    this.rangedMaxDamage = 0;
+    this.meleeMinDamage = 100;
+    this.meleeMaxDamage = 400;
     this.meleeAttackCost = 30;
-    this.rangedAttackCost = 0;
     this.unrejectable = false;
-    this.useCountPerRound = 0;
-    this.totalRangedUseCount = 0;
+    this.useCountPerRound = -1;
+    this.totalRangedUseCount = -1;
     this.dealsRangedDamage = false;
     this.dealsMeleeDamage = true;
-    this.minRangedAttackRange = 0;
-    this.maxRangedAttackRange = 2;
     this.meleeAttackRange = 2;
-    this.fadeRangeStart = 0;
-    this.fadeDamagePercentPerLength = 0;
     this.neededHandsCountToTakeWeapon = 1;
   }
 

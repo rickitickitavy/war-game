@@ -53,7 +53,7 @@ public class AbilityWarriorsHealthRejuvenationForArtifact extends AbstractAbilit
             , targetType, ManifestationOfInfluenceEnum.POSITIVE
             , ModifierClass.PHYSICAL
             , AttributeEnum.HEALTH
-            , level, level
+            , level * 10, level * 10
             , 100, 0)));
     return result;
   }

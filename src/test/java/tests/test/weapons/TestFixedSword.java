@@ -23,8 +23,8 @@ public class TestFixedSword extends AbstractWeaponImpl {
     this.id = OUID;
     this.title = CLASS_NAME;
     this.description = "Простой меч. Ближний бой ";
-    this.meleeMinDamage = 5;
-    this.meleeMaxDamage = 5;
+    this.meleeMinDamage = 500;
+    this.meleeMaxDamage = 500;
     this.meleeAttackCost = 40;
     this.unrejectable = false;
     this.useCountPerRound = -1;

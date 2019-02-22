@@ -165,7 +165,8 @@ public class EventLogger {
                 , event.getSource(Warrior.class).getWarriorBaseClass().getTitle()
                 , event.getSource(Warrior.class).getId()));
         break;
-      case WARRIOR_WAS_ATTACKED_BY_ENEMY: {
+      case WARRIOR_WAS_CONTR_ATTACKED_BY_TARGET:
+      case WARRIOR_WAS_ATTACKED_BY_ENEMY:
         //   "В игре '%s' воин '%s %s' игрока '%s' нанес оружием %s воину '%s %s' игрока %s %s единиц урона"
         logger.info(event.getEventType().getFormattedMessage(
                 event.getSourceContext().getGameName()
@@ -178,7 +179,6 @@ public class EventLogger {
                 , event.getSource(InfluenceResult.class).getTarget().getOwner().getTitle()
                 , String.valueOf(event.getSource(Modifier.class).getLastCalculatedValue())));
         break;
-      }
       case WARRIOR_WAS_DIE:
         //   "В игре '%s' у игрока '%s' пал (сдох) воин '%s (%s)'. Больше он никого не потревожит."
         logger.info(event.getEventType().getFormattedMessage(

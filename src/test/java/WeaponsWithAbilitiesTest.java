@@ -138,20 +138,20 @@ public class WeaponsWithAbilitiesTest extends AbstractMapTest {
     Assert.isTrue(attackResult.getResult().getInfluencers().get(0).getModifier().isLuckyRollOfDice(), "Удача не сработала");
 
     // подлечим воина 2 игрока 2. Он нам еще нужен живым
-    warriorImpl2p2.getAttributes().setHealth(20);
+    warriorImpl2p2.getAttributes().setHealth(2000);
 
     // проверка, что воин 1 игрока 1 лечится от лука по 1 за ход. к проверке несколько следующих действий
-    warriorImpl1p1.getAttributes().setHealth(10);
+    warriorImpl1p1.getAttributes().setHealth(1000);
 
     // переходы хода к воину 2
     assertSuccess(gameWrapper.nextTurn(gameContext, player1));
 
     // должно остаться по прежнему 10 единиц жизни
-    Assert.isTrue(warriorImpl1p1.getAttributes().getHealth() == 10, "воин подлечился от лука в неверное время");
+    Assert.isTrue(warriorImpl1p1.getAttributes().getHealth() == 1000, "воин подлечился от лука в неверное время");
 
     // переходы хода к воину 1
     assertSuccess(gameWrapper.nextTurn(gameContext, player2));
-    Assert.isTrue(warriorImpl1p1.getAttributes().getHealth() == 11, "воин не подлечился от лука в нужное время");
+    Assert.isTrue(warriorImpl1p1.getAttributes().getHealth() == 1010, "воин не подлечился от лука в нужное время");
 
 
 

@@ -53,13 +53,17 @@ public class DefenceTest extends AbstractMapTest {
     assertSuccess(weaponResult);
     String bowWarrior1p1 = weaponResult.getResult().getId();
 
-    // Дадим воину 1 игрока 2 щит
+    // Дадим воину 1 игрока 2 щит и меч на 500 фиксированных HP
     assertSuccess(gameWrapper.giveWeaponToWarrior(gameContext, player2, warrior1p2, TestGreatSmallShield.CLASS_NAME));
+    weaponResult = gameWrapper.giveWeaponToWarrior(gameContext, player2, warrior1p2, TestFixedSword.CLASS_NAME);
+    assertSuccess(weaponResult);
+    String weaponFixedSword_w1p2 = weaponResult.getResult().getId();
+
     // Дадим воину 2 игрока 2 щит
     assertSuccess(gameWrapper.giveWeaponToWarrior(gameContext, player2, warrior2p2, TestGreatSmallShield.CLASS_NAME));
 
     // Дадим воину 2 игрока 1 щит и меч
-    assertSuccess(gameWrapper.giveWeaponToWarrior(gameContext, player1, warrior2p1, TestSmallShield.CLASS_NAME));
+//    assertSuccess(gameWrapper.giveWeaponToWarrior(gameContext, player1, warrior2p1, TestSmallShield.CLASS_NAME));
     weaponResult = gameWrapper.giveWeaponToWarrior(gameContext, player1, warrior2p1, TestFixedSword.CLASS_NAME);
     assertSuccess(weaponResult);
     String weaponFixedSword = weaponResult.getResult().getId();
@@ -97,31 +101,65 @@ public class DefenceTest extends AbstractMapTest {
     assertSuccess(gameWrapper.nextTurn(gameContext, player2));
 
     // Пробуем атаковать воином 1 игрока 1 воина 1 игрока 2. Это должно выйти. Щит сработать не должен. Урон должен составить урон лука - броня
-    // = 9 - 3 = 6. Останется здоровья 20 - 6 = 14
+    // = 900 - 49%(3 класс брони) = 459. Останется здоровья 2000 - 459 = 1541
     attackResult = gameWrapper.attackWarrior(gameContext, player1, warrior1p1, warrior1p2, bowWarrior1p1);
     assertSuccess(attackResult);
-    Assert.isTrue(attackResult.getResult().getTarget().getAttributes().getHealth() == 14, "Неверно нанесен урон с учетом брони"
+    Assert.isTrue(attackResult.getResult().getTarget().getAttributes().getHealth() == 1541, "Неверно нанесен урон с учетом брони"
             + attackResult.getResult().getTarget().getAttributes().getHealth());
 
     // подлечим воина 1 игрока 2
-    gameWrapper.getCore().findUserByName(player2).getResult().findWarriorById(warrior1p2).getResult().getAttributes().setHealth(20);
+    gameWrapper.getCore().findUserByName(player2).getResult().findWarriorById(warrior1p2).getResult().getAttributes().setHealth(2000);
 
-    // Пробуем атаковать воином 1 игрока 1 воина 1 игрока 2. Это должно выйти. Щит сработать не должен. Урон должен
-    // составить урон лука - броня = 9 - 3 = 6. Останется здоровья 20 - 6 = 14
+    // Пробуем атаковать воином 1 игрока 1 воина 1 игрока 2. Это должно выйти. Щит сработать не должен. Урон должен составить урон лука - броня
+    // = 900 - 49%(3 класс брони) = 459. Останется здоровья 2000 - 459 = 1541
     attackResult = gameWrapper.attackWarrior(gameContext, player1, warrior1p1, warrior1p2, bowWarrior1p1);
     assertSuccess(attackResult);
-    Assert.isTrue(attackResult.getResult().getTarget().getAttributes().getHealth() == 14, "Неверно нанесен урон с учетом брони и щита"
+    Assert.isTrue(attackResult.getResult().getTarget().getAttributes().getHealth() == 1541, "Неверно нанесен урон с учетом брони и щита"
             + attackResult.getResult().getTarget().getAttributes().getHealth());
 
     // подлечим воина 2 игрока 2
-    gameWrapper.getCore().findUserByName(player2).getResult().findWarriorById(warrior1p2).getResult().getAttributes().setHealth(20);
+    gameWrapper.getCore().findUserByName(player2).getResult().findWarriorById(warrior1p2).getResult().getAttributes().setHealth(2000);
 
-    // Атакуем воина 1 игрока 2 мечником, воином 2 игрока 1. Должно выйти. Удар должен быть отбит
+    // Атакуем воина 1 игрока 2 мечником, воином 2 игрока 1. Должно выйти. Удар должен быть отбит. в ответ нападающий должен получить
+    // урон от меча = 500 * 0.6 - 36% (2 класс брони) = 192
     attackResult = gameWrapper.attackWarrior(gameContext, player1, warrior2p1, warrior1p2, weaponFixedSword);
     assertSuccess(attackResult);
-    Assert.isTrue(attackResult.getResult().getTarget().getAttributes().getHealth() == 20, "Удар не заблокирован");
+    Assert.isTrue(attackResult.getResult().getTarget().getAttributes().getHealth() == 2000, "Удар не заблокирован");
     Assert.isTrue(attackResult.getResult().getInfluencers().get(0).isSuccessful() == false
     && attackResult.getResult().getInfluencers().get(0).getModifier().isBlocked(), "удар неверно отбит. Нет признаков.");
+    // проверяем контрудар
+    Assert.isTrue(attackResult.getResult().getContrInfluence() != null, "Ответный удар отсутствует");
+    // проверяем нападающего
+    Assert.isTrue(gameWrapper.getCore().findUserByName(player1).getResult().findWarriorById(warrior2p1).getResult().getAttributes().getHealth() == 2000 -192, "Ответный удар рассчитан не верно");
+
+    // Повторно атакуем воина 1 игрока 2 мечником, воином 2 игрока 1. Должно выйти. Удар должен быть отбит. в ответ
+    // Удара быть не должно так как в этом ходе воин уже отвечал на удар
+    attackResult = gameWrapper.attackWarrior(gameContext, player1, warrior2p1, warrior1p2, weaponFixedSword);
+    assertSuccess(attackResult);
+    Assert.isTrue(attackResult.getResult().getTarget().getAttributes().getHealth() == 2000, "Удар не заблокирован");
+    Assert.isTrue(attackResult.getResult().getInfluencers().get(0).isSuccessful() == false
+            && attackResult.getResult().getInfluencers().get(0).getModifier().isBlocked(), "удар неверно отбит. Нет признаков.");
+    // проверяем контрудар
+    Assert.isTrue(attackResult.getResult().getContrInfluence() == null, "Ответный удар был повторно за один ход");
+
+    // переходы ходом опять до воина 1
+    assertSuccess(gameWrapper.nextTurn(gameContext, player1));
+    assertSuccess(gameWrapper.nextTurn(gameContext, player2));
+
+    // И в третий раз атакуем воина 1 игрока 2 мечником, воином 2 игрока 1. Должно выйти. Удар должен быть отбит. Так
+    // как прошел полный круг, то контратака стала возможной опять и в ответ нападающий должен получить
+    // урон от меча = 500 * 0.6 - 36% (2 класс брони) = 192
+    attackResult = gameWrapper.attackWarrior(gameContext, player1, warrior2p1, warrior1p2, weaponFixedSword);
+    assertSuccess(attackResult);
+    Assert.isTrue(attackResult.getResult().getTarget().getAttributes().getHealth() == 2000, "Удар не заблокирован");
+    Assert.isTrue(attackResult.getResult().getInfluencers().get(0).isSuccessful() == false
+            && attackResult.getResult().getInfluencers().get(0).getModifier().isBlocked(), "удар неверно отбит. Нет признаков.");
+    // проверяем контрудар
+    Assert.isTrue(attackResult.getResult().getContrInfluence() != null, "Ответный удар отсутствует");
+    // проверяем нападающего
+    Assert.isTrue(gameWrapper.getCore().findUserByName(player1).getResult()
+            .findWarriorById(warrior2p1).getResult().getAttributes().getHealth() == 2000 -192 - 192, "Ответный удар рассчитан не верно");
+
 
     // на этом все. Игра кончилась.
 

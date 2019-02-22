@@ -319,7 +319,7 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
    * проверить остались ли у юнита единицы жизни. Если нет, то "убить" его на карте
    *
    * @param targetResult
-   * @return
+   * @return  true, если воин умер
    */
   protected Result<Boolean> checkForWarriorHasDie(InfluenceResult targetResult) {
     Result<Boolean> result;
@@ -351,7 +351,12 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
                       // считаем, что уже все значения в модифиерах расчитаны жестко и не изменяются от запроса к запросу
                       .forEach(influencer -> influencer.applyToWarrior(attackResult));
               // проверим остался ли воин еще жив
-              checkForWarriorHasDie(attackResult);
+              Result<Boolean> dieResult = checkForWarriorHasDie(attackResult);
+              // Если воин жив, и эта атака не была контрударом, и в этом ходу воин не наносил контрудар, то
+              // можем разрешить ему выполнить контрудар
+              if (attackResult.getParentInfluence() == null && !dieResult.getResult()){
+                attackResult.getTarget().contrAttackWarrior(attackResult);
+              }
               return ResultImpl.success(attackResult);
             });
   }
@@ -430,17 +435,13 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
         artifacts.put(artifact.getTitle(), artifact);
 
         // применим
-//        artifact.getAbilities().stream()
-//                // направленные на свои юниты
-//                .filter(ability -> ability.getTargetType().equals(TargetTypeEnum.ALLIED_WARRIOR))
-//                // собрать всех своих воинов
-//                .forEach(fineAbility -> warriors.values().stream()
-//                        // собрать все влияния для очередного юнита
-//                        .forEach(warrior -> fineAbility.buildForTarget(warrior).stream()
-//
-//                                .filter(influencer -> !influencer.getLifeTimeUnit().equals(LifeTimeUnit.JUST_NOW))
-//                                // применить каждое из влияний
-//                                .forEach(influencer -> influencer.applyToWarrior(InfluenceResultImpl.forPositive(warrior)))));
+//        warriors.values().stream()
+//                .forEach(warrior -> {
+//                  if (!warrior.isTouchedAtThisTurn()) {
+//                    if (getContext().isGameRan())
+//                    warrior.prepareToAttackPhase();
+//                  }
+//                });
 
         artifactWasDroppedOrTakenAtThisRound = getContext().isGameRan();
 

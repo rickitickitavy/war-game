@@ -67,5 +67,33 @@ public interface InfluenceResult {
    * @return
    */
   int getConsumedActionPoints();
+
+  /**
+   * Получить результат ответного воздействия (контратаки). Таким образом можно проследить всю цепочку, а так же предотвратить
+   * котратаку на контратаку.
+   * @return
+   */
+  InfluenceResult getContrInfluence();
+
+  /**
+   * Установить родительское (основное) воздействия
+   * @param parentInfluence
+   * @return
+   */
+  InfluenceResult setParentInfluence(InfluenceResult parentInfluence);
+
+  /**
+   * Получить результат родительского воздействия (атаки). Таким образом можно проследить всю цепочку, а так же предотвратить
+   * котратаку на контратаку.
+   * @return
+   */
+  InfluenceResult getParentInfluence();
+
+  /**
+   * Установить результаты контрвоздействия
+   * @param contrInfluence
+   * @return
+   */
+  InfluenceResult setContrInfluence(InfluenceResult contrInfluence);
 }
 

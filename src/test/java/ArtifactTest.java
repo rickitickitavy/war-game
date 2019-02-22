@@ -121,20 +121,20 @@ public class ArtifactTest extends AbstractMapTest {
     artifactForPlayerResult = gameWrapper.giveArtifactToPlayer(gameContext, player1, TestArtifactHealinFialForPlayer.CLASS_NAME);
     Assert.isTrue(artifactForPlayerResult.isFail(ARTIFACT_CAN_NOT_TAKE_AT_THIS_TURN), "Игрок 1 смог взять второй артифакт за один ход");
 
-    warriorImpl1p1.getAttributes().setHealth(10);
+    warriorImpl1p1.getAttributes().setHealth(1000);
 
     // переходы хода к игроку 2
     assertSuccess(gameWrapper.nextTurn(gameContext, player1));
 
     // здоровье первому воину игрока 1 не должно добавиться
-    Assert.isTrue(warriorImpl1p1.getAttributes().getHealth() == 10, "Артифакт выполнил лечение не в тот момент");
+    Assert.isTrue(warriorImpl1p1.getAttributes().getHealth() == 1000, "Артифакт выполнил лечение не в тот момент");
 
     // переходы хода к игроку 1
     assertSuccess(gameWrapper.nextTurn(gameContext, player2));
 
     // Теперь здоровье первому воину игрока 1 должно добавиться так как этот артифакт работает раз в круг
     // то есть когда игрок получает ход
-    Assert.isTrue(warriorImpl1p1.getAttributes().getHealth() == 11, "Артифакт не выполнил лечение. Не сработал");
+    Assert.isTrue(warriorImpl1p1.getAttributes().getHealth() == 1010, "Артифакт не выполнил лечение. Не сработал");
 
     // И снова дадим игроку 1 артефакт лечения воинов. Не должно выйти так как можно только 1 артефакт такой уже есть
     artifactForPlayerResult = gameWrapper.giveArtifactToPlayer(gameContext, player1, TestArtifactHealinFialForPlayer.CLASS_NAME);

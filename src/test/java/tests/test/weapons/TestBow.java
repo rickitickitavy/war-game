@@ -24,10 +24,10 @@ public class TestBow extends AbstractWeaponImpl {
     this.id = OUID;
     this.title = CLASS_NAME;
     this.description = "Простой лук. Двуручное оружие. При ближнем бое работает как кинжал";
-    this.meleeMinDamage = 1;
-    this.meleeMaxDamage = 2;
-    this.rangedMinDamage = 1;
-    this.rangedMaxDamage = 8;
+    this.meleeMinDamage = 100;
+    this.meleeMaxDamage = 200;
+    this.rangedMinDamage = 100;
+    this.rangedMaxDamage = 800;
     this.meleeAttackCost = 40;
     this.rangedAttackCost = 120;
     this.unrejectable = false;

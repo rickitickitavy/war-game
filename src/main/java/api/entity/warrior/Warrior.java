@@ -116,6 +116,12 @@ public interface Warrior extends Owner, HasCoordinates {
   Result<InfluenceResult> attackWarrior(Warrior targetWarrior, String weaponId);
 
   /**
+   * Контратаковать воина, атаковавшего этого воина
+   * @param attackResult - Результат атаки этого воина
+   */
+  void contrAttackWarrior(InfluenceResult attackResult);
+
+  /**
    * Этот метод вызывается когда воин игрока атакуется. В этом методе происходит анализ всех нанесенныхз уронов,
    * перерасчет их (в случае наличия сопротивления, брони и прочее). Тут же реализуется защита броней. Защита броней
    * действет только на первичные модификаторы физического воздействия. То есть без проверки дочерних модификаторов
@@ -229,6 +235,12 @@ public interface Warrior extends Owner, HasCoordinates {
    * @return
    */
   boolean isTouchedAtThisTurn();
+
+  /**
+   * Возвращает признак была ли использована воином котратака в этом ходе
+   * @return
+   */
+  boolean isContrattackUsedAtThisTurn();
 
   /**
    * Указывает можно ли откатить перемещение юнита в данном ходе. Это возможно, пока он не начал применять что-либо кроме

@@ -404,6 +404,9 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
             });
 
     if (selectedWeapon[0] != null) {
+      // признак, что контратака в этот ход была применена
+      contrattackUsedAtThisTurn = true;
+      // нанесем удар
       selectedWeapon[0].attack(attackResult.getActor(), attackResult);
     }
   }

@@ -10,6 +10,7 @@ import api.game.ability.Modifier;
 import api.game.action.InfluenceResult;
 import core.system.ResultImpl;
 
+import static api.enums.EventType.WARRIOR_WAS_CONTR_ATTACKED_BY_TARGET;
 import static api.enums.ManifestationOfInfluenceEnum.POSITIVE;
 
 public class BaseModifier implements Modifier {
@@ -203,7 +204,9 @@ public class BaseModifier implements Modifier {
       // Отправим сообщение об атаке
       influenceResult.getTarget().getContext()
               .fireGameEvent(null
-                      , EventType.WARRIOR_WAS_ATTACKED_BY_ENEMY
+                      , influenceResult.getParentInfluence() == null
+                              ? EventType.WARRIOR_WAS_ATTACKED_BY_ENEMY
+                              : WARRIOR_WAS_CONTR_ATTACKED_BY_TARGET
                       , new EventDataContainer(influenceResult, this)
                       , null);
     }

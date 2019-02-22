@@ -46,6 +46,7 @@ public enum EventType {
   , WARRIOR_HIT_WAS_BLOCKED("В игре '%s' воин '%s %s' игрока '%s' отбил удар воина '%s %s' ")
 
   , WARRIOR_WAS_ATTACKED_BY_ENEMY("В игре '%s' воин '%s %s' игрока '%s' нанес оружием %s воину '%s %s' игрока %s урон: %s")
+  , WARRIOR_WAS_CONTR_ATTACKED_BY_TARGET("В игре '%s' воин '%s %s' игрока '%s' нанес ОТВЕТНЫЙ удар оружием %s воину '%s %s' игрока %s урон: %s")
 
   , WEAPON_TAKEN("В игре '%s' игрок '%s' снарядил юнит '%s' (id '%s') оружием '%s'. %s")
   , WEAPON_TRY_TO_DROP("В игре '%s' игрок '%s' попытался убрать у юнита '%s' (id '%s') оружие id '%s'. %s")

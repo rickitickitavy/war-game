@@ -24,10 +24,10 @@ public class TestFixedBow extends AbstractWeaponImpl {
     this.id = OUID;
     this.title = CLASS_NAME;
     this.description = "Простой фиксированный лук. Двуручное оружие. При ближнем бое работает как кинжал";
-    this.meleeMinDamage = 6;
-    this.meleeMaxDamage = 6;
-    this.rangedMinDamage = 9;
-    this.rangedMaxDamage = 9;
+    this.meleeMinDamage = 600;
+    this.meleeMaxDamage = 600;
+    this.rangedMinDamage = 900;
+    this.rangedMaxDamage = 900;
     this.meleeAttackCost = 100;
     this.rangedAttackCost = 120;
     this.unrejectable = false;

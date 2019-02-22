@@ -52,7 +52,7 @@ public class AbilityFireArrowForWeapon extends AbstractAbilityImpl {
             , targetType, ManifestationOfInfluenceEnum.NEGATIVE
             , ModifierClass.FIRE
             , AttributeEnum.HEALTH
-            , level, level + 1
+            , 0, (level + 1) * 50
             , 100, 0)));
     return result;
   }

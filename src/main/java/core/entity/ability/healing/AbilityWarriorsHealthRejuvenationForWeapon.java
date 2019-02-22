@@ -53,7 +53,7 @@ public class AbilityWarriorsHealthRejuvenationForWeapon extends AbstractAbilityI
             , targetType, ManifestationOfInfluenceEnum.POSITIVE
             , ModifierClass.PHYSICAL
             , AttributeEnum.HEALTH
-            , 1, 1
+            , 10, 10
             , 100, 0)));
     return result;
   }

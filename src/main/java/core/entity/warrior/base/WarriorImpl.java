@@ -455,7 +455,9 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
 
   @Override
   public Result<InfluenceResult> defenceWarrior(InfluenceResult attackResult) {
-    int armor = getAttributes().getArmorClass().getArmorValue();
+    // процент отражения урона для заданного класса брони
+    int armor = getAttributes().getArmorClass().getArmorPercent();
+
     // соберем все, что может блокировать атаку
     List<Weapon> weaponsForBlock = hands.values().stream()
             // оружие с каждой руки
@@ -487,10 +489,10 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
                         .findFirst();
               }
 
-              // броня у воина есть. пробуем уменьшить удар, если он не оотражен
+              // броня у воина есть. пробуем уменьшить удар, если он не отражен
               // Проверим можно ли отбить это оружие в принципе
               if (armor > 0 && modifier.isSuccessful() && !attackResult.getAttackerWeapon().isUnrejectable()) {
-                int damage = modifier.getLastCalculatedValue() - armor;
+                int damage = modifier.getLastCalculatedValue() * (100 - armor) / 100;
                 // сохраним обратно в модификатор
                 modifier.setLastCalculatedValue(damage < 0 ? 0 : damage);
               }

@@ -4,7 +4,7 @@ import api.enums.WeaponClassEnum;
 import api.game.ability.Ability;
 import core.entity.ability.healing.AbilityWarriorsHealthRejuvenationForWeapon;
 import core.entity.weapon.AbstractWeaponImpl;
-import core.entity.ability.AbilityFireArrowForWeapon;
+import core.entity.ability.fire.AbilityFireArrowForWeapon;
 import org.springframework.beans.factory.BeanFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;

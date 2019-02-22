@@ -63,6 +63,7 @@ public abstract class AbstractMapTest {
     gameWrapper.getCore().registerWeaponClass(TestFixedBow.CLASS_NAME, TestFixedBow.class);
     gameWrapper.getCore().registerWeaponClass(TestSmallShield.CLASS_NAME, TestSmallShield.class);
     gameWrapper.getCore().registerWeaponClass(TestGreatSmallShield.CLASS_NAME, TestGreatSmallShield.class);
+    gameWrapper.getCore().registerWeaponClass(TestFixedBowOfPoison.CLASS_NAME, TestFixedBowOfPoison.class);
 
     // регистрируем артефакт для воина
     gameWrapper.getCore().registerArtifactForWarriorClass(TestArtifactRainbowArrowForWarrior.CLASS_NAME, TestArtifactRainbowArrowForWarrior.class);

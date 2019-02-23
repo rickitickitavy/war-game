@@ -76,8 +76,26 @@ public interface SpellParameter {
   Player getPlayerValue();
 
   /**
+   * Получить координаты на карте
+   * @return
+   */
+  Coords getCoordsValue();
+
+  /**
+   * Установить значение координат на карте
+   * @return
+   */
+  SpellParameter setCoordsValue(Coords coords);
+
+  /**
    * Полное клонирование, включая клонирование внутренних объектов
    * @return
    */
   SpellParameter clone();
+
+  /**
+   * Получить значение параметра.
+   * @return
+   */
+  Object getValue();
 }

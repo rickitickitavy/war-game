@@ -10,7 +10,7 @@ import java.util.UUID;
 /**
  * Базовый класс всех наследников Owner
  */
-public abstract class AbstractOwnerImpl<O extends Owner>   implements Owner{
+public abstract class AbstractOwnerImpl<O extends Owner> implements Owner{
   protected String id;
   protected String title;
   protected String description;

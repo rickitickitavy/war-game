@@ -3,6 +3,7 @@ package api.game.wraper;
 import api.core.Context;
 import api.core.Core;
 import api.core.Result;
+import api.entity.magic.Spell;
 import api.entity.stuff.Artifact;
 import api.game.ability.Influencer;
 import api.entity.warrior.Warrior;
@@ -13,6 +14,7 @@ import api.game.map.Player;
 import api.game.map.metadata.GameRules;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * Класс, собирающий под собой весь функционал игры
@@ -136,6 +138,16 @@ public interface GameWrapper {
    * @return
    */
   Result<Artifact<Warrior>> dropArtifactByWarrior(String contextId, String userName, String warriorId, String artifactInstanceId);
+
+  /**
+   * Наложить заклинание игроком
+   * @param contextId              - контекст
+   * @param userName               - игрок
+   * @param spellName              - название заклинания
+   * @param givenSpellParameters   - параметры, необходимые заклинанию
+   * @return
+   */
+  Result<InfluenceResult> castSpellByPlayer(String contextId, String userName, String spellName, Map<Integer, String> givenSpellParameters);
 
   /**
    * Дать игроку артефакт

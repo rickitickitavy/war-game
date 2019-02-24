@@ -1,5 +1,6 @@
 package api.entity.magic;
 
+import api.core.Result;
 import api.entity.warrior.Warrior;
 import api.enums.SpellParameterEnum;
 import api.game.map.Player;
@@ -15,7 +16,7 @@ public interface SpellParameter {
    * Получить название параметра
    * @return
    */
-  String getName();
+  String getTitle();
 
   /**
    * Получить тип параметра заклинания
@@ -94,8 +95,11 @@ public interface SpellParameter {
   SpellParameter clone();
 
   /**
-   * Получить значение параметра.
+   * Заполнить параметр методом парсинга строкового параметра
+   * @param givenParameter
+   * @param spellOwner   - заклинание, для которого выполняется парсинг
    * @return
    */
-  Object getValue();
-}
+  Result<SpellParameter> fillFromString(Spell spellOwner, String givenParameter);
+
+  }

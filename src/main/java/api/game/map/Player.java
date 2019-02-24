@@ -3,6 +3,8 @@ package api.game.map;
 import api.core.Context;
 import api.core.Owner;
 import api.core.Result;
+import api.entity.magic.Spell;
+import api.entity.magic.SpellParameter;
 import api.entity.stuff.Artifact;
 import api.game.ability.Modifier;
 import api.game.ability.Influencer;
@@ -232,6 +234,14 @@ public interface Player extends Owner {
    * @return
    */
   Result<Influencer> addInfluenceToWarrior(String warriorId, Modifier modifier, Owner source, LifeTimeUnit lifeTimeUnit, int lifeTime);
+
+  /**
+   * Наложить заклинание
+   * @param spellClass                  - класс заклинания
+   * @param givenSpellParameters   - параметры, необходимые заклинанию
+   * @return
+   */
+  Result<InfluenceResult> castSpell(Class<? extends Spell<Player>> spellClass, Map<Integer, String> givenSpellParameters);
 
   /**
    * получитьсписок воинов, участвовавших в этом ходе / защите

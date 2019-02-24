@@ -1,10 +1,12 @@
 package api.core;
 
+import api.entity.magic.Spell;
 import api.entity.stuff.Artifact;
 import api.entity.warrior.Warrior;
 import api.entity.warrior.WarriorBaseClass;
 import api.entity.weapon.Weapon;
 import api.enums.EventType;
+import api.game.action.InfluenceResult;
 import api.game.map.Player;
 import api.game.map.metadata.GameRules;
 
@@ -132,6 +134,13 @@ public interface Core {
   Result<Class<? extends Artifact<Player>>> findArtifactForPlayer(String artifactName);
 
   /**
+   * Ищет базовый класс артефакта для игрока по его названию
+   * @param spellName
+   * @return
+   */
+  Result<Class<? extends Spell<Player>>> findSpellForPlayer(String spellName);
+
+  /**
    * Зарегистрировать базовый класс воина
    *
    * @param className
@@ -154,6 +163,14 @@ public interface Core {
    * @param artifactClass
    */
   void registerArtifactForWarriorClass(String className, Class<? extends Artifact> artifactClass);
+
+  /**
+   * Зарегистрировать базовый класс заклинания для игрока
+   *
+   * @param className
+   * @param spellClass
+   */
+  void registerSpellForPlayerClass(String className, Class<? extends Spell> spellClass);
 
   /**
    * Зарегистрировать базовый класс артефакта для игрока

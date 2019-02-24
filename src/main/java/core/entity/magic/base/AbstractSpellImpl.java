@@ -7,24 +7,27 @@ import api.entity.magic.SpellParameter;
 import api.entity.warrior.Warrior;
 import api.enums.OwnerTypeEnum;
 import api.game.ability.Ability;
+import api.game.action.InfluenceResult;
 import api.game.map.Player;
 import core.entity.abstracts.AbstractOwnerImpl;
-import core.system.ResultImpl;
 import core.system.error.GameErrors;
 import org.springframework.util.StringUtils;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
+import static core.system.ResultImpl.fail;
+import static core.system.ResultImpl.success;
+
 /**
  * Базовый класс заклинания. Все заклинания наследуются от него
  */
-public abstract class AbstractSpellImpl<S extends Owner> extends AbstractOwnerImpl<S> implements Spell {
+public abstract class AbstractSpellImpl<S extends Owner> extends AbstractOwnerImpl<S> implements Spell<S> {
   protected int spellCost;
   protected final Map<Integer, SpellParameter> requiredParams = new ConcurrentHashMap<>(10);
   protected OwnerTypeEnum ownerType;
   // Способности заклнания
-  protected final List<Ability> abilities = new ArrayList();
+  protected final Map<String, Ability> abilities = new ConcurrentHashMap<>(10);
 
   public AbstractSpellImpl(S owner, OwnerTypeEnum spellOwnerType, String idPrefix, String title, String description) {
     super(owner, spellOwnerType
@@ -43,7 +46,7 @@ public abstract class AbstractSpellImpl<S extends Owner> extends AbstractOwnerIm
   @Override
   public Map<Integer, SpellParameter> getRequiredParameters() {
     Map<Integer, SpellParameter> params = new HashMap<>(requiredParams.size());
-    for (int key = 1; key <= requiredParams.size(); key++) {
+    for (int key = 0; key < requiredParams.size(); key++) {
       params.put(key, requiredParams.get(key).clone());
     }
     return params;
@@ -63,53 +66,59 @@ public abstract class AbstractSpellImpl<S extends Owner> extends AbstractOwnerIm
   //===============================================================
 
   @Override
-  public Result<Spell> cast(Map<Integer, SpellParameter> parameters) {
-    Result<Spell> result = null;
+  public Result<InfluenceResult> cast(Map<Integer, SpellParameter> parameters) {
+    Result<InfluenceResult> result = null;
     Vector<Warrior> targetWarriors = new Vector();
     Vector<Player> targetPlayer = new Vector();
-    // проверка правильности заполнения параметров
-    Optional<ResultImpl> failedSpellParameter = parameters.values().stream()
-            .map(spellParameter -> {
-              Object val = spellParameter.getValue();
-              // нужно собрать цели воздействия
-              if (val!= null){
-                switch (spellParameter.getType()){
-                  case ENEMY_WARRIOR:
-                  case ALLIED_WARRIOR:
-                    targetWarriors.add((Warrior)val);
-                    break;
-                  case PLAYER:
-                    targetPlayer.add((Player)val);
-                    break;
-                }
+    parameters.values().stream()
+            .forEach(spellParameter -> {
+              switch (spellParameter.getType()) {
+                case ENEMY_WARRIOR:
+                case ALLIED_WARRIOR:
+                  targetWarriors.add(spellParameter.getWarriorValue());
+                  break;
+                case PLAYER:
+                  targetPlayer.add(spellParameter.getPlayerValue());
+                  break;
               }
+            });
 
-              // проверим на null
-              return val == null
-                      ? ResultImpl.fail(GameErrors.SYSTEM_BAD_PARAMETER.getError(spellParameter.getName(), "null", "Параметр не задан"))
-                      : ResultImpl.success(spellParameter);
-            })
-            .filter(checkResult -> checkResult.isFail())
-            .findFirst();
-    if (failedSpellParameter.isPresent()){
-      result = (Result<Spell>)failedSpellParameter.get();
-    } else {
-      // проверка прйдена
-      // если нет цели, то запросим список целей
-      if (targetPlayer.isEmpty() && targetWarriors.isEmpty()){
-        targetWarriors.addAll(buildWarriorsListForApplay(parameters));
-      }
+    // если нет цели, то запросим список целей
+    if (targetPlayer.isEmpty() && targetWarriors.isEmpty()) {
+      targetWarriors.addAll(buildWarriorsListForApplay(parameters));
     }
 
     // формирование объекта результата воздействия. юниты собраны в векторе targetWarriors, игрок - в targetPlayer
 
 
-
-    return result;
+    return fail(GameErrors.SYSTEM_NOT_REALIZED.getError("cast"));
   }
-  //===============================================================
-  //===============================================================
-  //===============================================================
+//===============================================================
+//===============================================================
+
+  @Override
+  public Result<Map<Integer, SpellParameter>> parseParameters(Map<Integer, String> givenParameters) {
+    Result result = null;
+
+    // Для начала преобразуем строки к параметрам
+    Map<Integer, SpellParameter> requiredParameters = getRequiredParameters();
+    if (requiredParameters.size() != givenParameters.size()) {
+      result = fail(GameErrors.SYSTEM_BAD_PARAMETERS.getError("Набор параметров не соответствует заявленному для заклинания " + getTitle()));
+    } else {
+      // распарсим параметры
+      for (int key = 0; key < requiredParameters.size(); key++) {
+        SpellParameter requiredParameter = requiredParameters.get(key);
+        String givenParameter = givenParameters.get(key);
+        // если параметр кривой, то завершим проверку
+        if ((result = requiredParameter.fillFromString(this, givenParameter)).isFail()) {
+          break;
+        }
+      }
+    }
+    // если не было ошибок, то вернем распарсенные параметры
+    return result.isFail() ? result : success(requiredParameters);
+  }
+//===============================================================
 
   @Override
   public int getSpellCost() {

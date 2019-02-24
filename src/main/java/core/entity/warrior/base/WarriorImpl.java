@@ -215,13 +215,13 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
 
   @Override
   public int calcDistanceTo(Coords to) {
-    return getContext().calcDistanceTo(innerGetTranslatedToGameCoords(), to);
+    return getContext().calcDistance(innerGetTranslatedToGameCoords(), to);
   }
   //===================================================================================================
 
   @Override
   public int calcDistanceToTarget(Coords to) {
-    return getContext().calcDistanceTo(coords, to);
+    return getContext().calcDistance(coords, to);
   }
   //===================================================================================================
 

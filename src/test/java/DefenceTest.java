@@ -130,7 +130,7 @@ public class DefenceTest extends AbstractMapTest {
     // проверяем контрудар
     Assert.isTrue(attackResult.getResult().getContrInfluence() != null, "Ответный удар отсутствует");
     // проверяем нападающего
-    Assert.isTrue(gameWrapper.getCore().findUserByName(player1).getResult().findWarriorById(warrior2p1).getResult().getAttributes().getHealth() == 2000 -192, "Ответный удар рассчитан не верно");
+    Assert.isTrue(gameWrapper.getCore().findUserByName(player1).getResult().findWarriorById(warrior2p1).getResult().getAttributes().getHealth() == 2000 -192, "Ответный удар рассчитан не верно (1)");
 
     // Повторно атакуем воина 1 игрока 2 мечником, воином 2 игрока 1. Должно выйти. Удар должен быть отбит. в ответ
     // Удара быть не должно так как в этом ходе воин уже отвечал на удар
@@ -158,7 +158,7 @@ public class DefenceTest extends AbstractMapTest {
     Assert.isTrue(attackResult.getResult().getContrInfluence() != null, "Ответный удар отсутствует");
     // проверяем нападающего
     Assert.isTrue(gameWrapper.getCore().findUserByName(player1).getResult()
-            .findWarriorById(warrior2p1).getResult().getAttributes().getHealth() == 2000 -192 - 192, "Ответный удар рассчитан не верно");
+            .findWarriorById(warrior2p1).getResult().getAttributes().getHealth() == 2000 -192 - 192, "Ответный удар рассчитан не верно (2)");
 
 
     // на этом все. Игра кончилась.

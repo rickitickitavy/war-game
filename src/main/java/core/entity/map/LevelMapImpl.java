@@ -3,6 +3,7 @@ package core.entity.map;
 import api.core.Context;
 import api.core.Owner;
 import api.core.Result;
+import api.entity.magic.Spell;
 import api.entity.stuff.Artifact;
 import api.game.ability.Modifier;
 import api.game.ability.Influencer;
@@ -327,6 +328,14 @@ public class LevelMapImpl implements LevelMap {
   //===================================================================================================
 
   @Override
+  public Result<InfluenceResult> castSpellByPlayer(Player player, Class<? extends Spell<Player>> spellClass, Map<Integer, String> givenSpellParameters) {
+    return context.ifGameRan(true)
+            .map(fineContext -> fineContext.ifPlayerOwnsTheTurnEqualsTo(player, " Наложить заклинание"))
+            .map(fineContext -> player.castSpell(spellClass, givenSpellParameters));
+  }
+  //===================================================================================================
+
+  @Override
   public Result<Artifact<Player>> giveArtifactToPlayer(Player player, Class<? extends Artifact<Player>> artifactClass) {
     Result<Artifact<Player>> result;
     if (player.getArtifacts().getResult().size() >= maxArtifactsCountPerPlayer) {
@@ -507,7 +516,7 @@ public class LevelMapImpl implements LevelMap {
       sourcePlayersStream
               .forEach(player -> player.getOriginWarriors().values().stream()
                       .parallel()
-                      .filter(warrior -> context.calcDistanceTo(from, warrior.getTranslatedToGameCoords()) <= radiusInPixels)
+                      .filter(warrior -> context.calcDistance(from, warrior.getTranslatedToGameCoords()) <= radiusInPixels)
                       .forEach(warrior -> allWarriors.put(warrior.getId(), warrior)));
     }
     return allWarriors;

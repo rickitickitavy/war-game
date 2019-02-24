@@ -1,20 +1,26 @@
 package core.entity.magic.base;
 
+import api.core.Result;
+import api.entity.magic.Spell;
 import api.entity.magic.SpellParameter;
 import api.entity.warrior.Warrior;
+import api.enums.OwnerTypeEnum;
 import api.enums.SpellParameterEnum;
 import api.game.map.Player;
 import api.geo.Coords;
 import core.system.error.GameErrors;
 import javafx.util.Pair;
 
+import static core.system.ResultImpl.fail;
+import static core.system.ResultImpl.success;
+
 /**
  * Реализация параметра заклинания
  */
 public class SpellParameterImpl implements SpellParameter {
 
-  private static final String ERROR_START_MESSAGE =  "Параметр имеет тип ";
-  private String name;
+  private static final String ERROR_START_MESSAGE = "Параметр имеет тип ";
+  private String title;
   private SpellParameterEnum parameterType;
   private Integer intValue = null;
   private Warrior warriorValue = null;
@@ -24,8 +30,8 @@ public class SpellParameterImpl implements SpellParameter {
   private Pair<Coords, Integer> coordsLimitations = null;
 
   @Override
-  public String getName() {
-    return name;
+  public String getTitle() {
+    return title;
   }
   //===================================================================================
 
@@ -37,21 +43,21 @@ public class SpellParameterImpl implements SpellParameter {
 
   @Override
   public Pair<Integer, Integer> getIntegerLimitations() {
-    return new Pair<>(integerLimitations.getKey(), integerLimitations.getValue());
+    return integerLimitations == null ? null : new Pair<>(integerLimitations.getKey(), integerLimitations.getValue());
   }
   //===================================================================================
 
   @Override
   public Pair<Coords, Integer> getCoordsLimitations() {
-    return new Pair<>(new Coords(coordsLimitations.getKey()), coordsLimitations.getValue());
+    return coordsLimitations == null ? null : new Pair<>(new Coords(coordsLimitations.getKey()), coordsLimitations.getValue());
   }
   //===================================================================================
 
   @Override
   public SpellParameter setIntegerValue(Integer value) {
-    if (parameterType.equals(SpellParameterEnum.INTEGER)){
+    if (!parameterType.equals(SpellParameterEnum.INTEGER)) {
       // "Недопустимое значение параметра %s (%s). %s
-      throw GameErrors.SYSTEM_BAD_PARAMETER.getError(name, String.valueOf(value)
+      throw GameErrors.SYSTEM_BAD_PARAMETER.getError(title, String.valueOf(value)
               , ERROR_START_MESSAGE + parameterType.getTitle());
     }
     this.intValue = value;
@@ -67,10 +73,10 @@ public class SpellParameterImpl implements SpellParameter {
 
   @Override
   public SpellParameter setWarriorValue(Warrior warrior) {
-    if (parameterType.equals(SpellParameterEnum.ALLIED_WARRIOR)
-            || parameterType.equals(SpellParameterEnum.ENEMY_WARRIOR)) {
+    if (!parameterType.equals(SpellParameterEnum.ALLIED_WARRIOR)
+            && !parameterType.equals(SpellParameterEnum.ENEMY_WARRIOR)) {
       // "Недопустимое значение параметра %s (%s). %s
-      throw GameErrors.SYSTEM_BAD_PARAMETER.getError(name
+      throw GameErrors.SYSTEM_BAD_PARAMETER.getError(title
               , warrior.getWarriorBaseClass().getTitle() + " " + warrior.getTitle()
               , ERROR_START_MESSAGE + parameterType.getTitle());
     }
@@ -87,9 +93,9 @@ public class SpellParameterImpl implements SpellParameter {
 
   @Override
   public SpellParameter setPlayerValue(Player player) {
-    if (parameterType.equals(SpellParameterEnum.PLAYER)){
+    if (parameterType.equals(SpellParameterEnum.PLAYER)) {
       // "Недопустимое значение параметра %s (%s). %s
-      throw GameErrors.SYSTEM_BAD_PARAMETER.getError(name, player.getId(), ERROR_START_MESSAGE + parameterType.getTitle());
+      throw GameErrors.SYSTEM_BAD_PARAMETER.getError(title, player.getId(), ERROR_START_MESSAGE + parameterType.getTitle());
     }
     this.playerValue = player;
     return this;
@@ -110,9 +116,9 @@ public class SpellParameterImpl implements SpellParameter {
 
   @Override
   public SpellParameter setCoordsValue(Coords coords) {
-    if (parameterType.equals(SpellParameterEnum.INTEGER)){
+    if (parameterType.equals(SpellParameterEnum.INTEGER)) {
       // "Недопустимое значение параметра %s (%s). %s
-      throw GameErrors.SYSTEM_BAD_PARAMETER.getError(name, coords.toString()
+      throw GameErrors.SYSTEM_BAD_PARAMETER.getError(title, coords.toString()
               , ERROR_START_MESSAGE + parameterType.getTitle());
     }
     this.coordsValue = coords;
@@ -120,20 +126,28 @@ public class SpellParameterImpl implements SpellParameter {
   }
   //===================================================================================
 
-  private SpellParameterImpl(String name, SpellParameterEnum parameterType) {
-    this.name = name;
+  private SpellParameterImpl(String title, SpellParameterEnum parameterType) {
+    this.title = title;
     this.parameterType = parameterType;
   }
   //===================================================================================
 
-  private SpellParameter setIntegerLimitations(Pair<Integer, Integer> integerLimitations){
-    this.integerLimitations = new Pair<>(integerLimitations.getKey(), integerLimitations.getValue());
+  private SpellParameter setIntegerLimitations(Pair<Integer, Integer> integerLimitations) {
+    if (integerLimitations == null) {
+      this.integerLimitations = integerLimitations;
+    } else {
+      this.integerLimitations = new Pair<>(integerLimitations.getKey(), integerLimitations.getValue());
+    }
     return this;
   }
   //===================================================================================
 
-  private SpellParameter setCoordsLimitations(Pair<Coords, Integer> coordsLimitations){
-    this.coordsLimitations = new Pair<>(coordsLimitations.getKey(), coordsLimitations.getValue());
+  private SpellParameter setCoordsLimitations(Pair<Coords, Integer> coordsLimitations) {
+    if (coordsLimitations == null) {
+      this.coordsLimitations = coordsLimitations;
+    } else {
+      this.coordsLimitations = new Pair<>(coordsLimitations.getKey(), coordsLimitations.getValue());
+    }
     return this;
   }
   //===================================================================================
@@ -157,33 +171,141 @@ public class SpellParameterImpl implements SpellParameter {
   //===================================================================================
 
   @Override
-  public SpellParameter clone(){
-    SpellParameterImpl clon = new SpellParameterImpl(name, parameterType);
+  public SpellParameter clone() {
+    SpellParameterImpl clon = new SpellParameterImpl(title, parameterType);
     clon.intValue = this.intValue;
     clon.warriorValue = this.warriorValue;
     clon.playerValue = this.playerValue;
 
-    clon.integerLimitations = new Pair<>(this.integerLimitations.getKey(), this.integerLimitations.getValue());
-    clon.coordsLimitations = new Pair<>(new Coords(this.coordsLimitations.getKey()),this.coordsLimitations.getValue());
+    clon.integerLimitations = integerLimitations != null
+            ? new Pair<>(this.integerLimitations.getKey(), this.integerLimitations.getValue())
+            : null;
+    clon.coordsLimitations = coordsLimitations != null
+            ? new Pair<>(new Coords(this.coordsLimitations.getKey()), this.coordsLimitations.getValue())
+            : null;
 
     return clon;
   }
   //===================================================================================
 
   @Override
-  public Object getValue() {
-    switch (parameterType){
+  public Result<SpellParameter> fillFromString(Spell theSpell, String givenParameter) {
+    Result result = null;
+
+    switch (getType()) {
       case PLAYER:
-        return playerValue;
-      case INTEGER:
-        return intValue;
-      case MAP_POINT:
-        return coordsValue;
+        // параметр - игрок. Это должен быть не сам я
+        result = theSpell.getContext().findUserByName(givenParameter)
+                .peak(player -> setPlayerValue(player));
+        break;
       case ENEMY_WARRIOR:
+        // параметр - вражеский воин.
+        result = theSpell.getContext().findWarriorById(givenParameter)
+                .map(warrior -> {
+                  setWarriorValue(warrior);
+                  Player castOwner = theSpell.getThisOwnerType().equals(OwnerTypeEnum.WARRIOR)
+                          ? (Player) theSpell.getOwner().getOwner()
+                          : (Player) theSpell.getOwner();
+
+                  return warrior.getOwner() == castOwner
+                          //  "в игре %s игрок %s пробовал применить заклинание '%s', но цель '%s %s' собственный воин."
+                          ? fail(GameErrors.SPELL_TARGET_IS_NOT_ALLIED.getError(
+                          theSpell.getContext().getGameName()
+                          , theSpell.getOwner().getId()
+                          , theSpell.getTitle()
+                          , warrior.getWarriorBaseClass().getTitle()
+                          , warrior.getTitle()))
+
+                          : (getCoordsLimitations() == null
+                          // или расстояние меньше или равно разрешенному
+                          || theSpell.getContext().calcDistance(getCoordsLimitations().getKey(), warrior.getCoords()) <= getCoordsLimitations().getValue()
+                          ? success(true)
+
+                          // "в игре %s  %s пробовал применить заклинание '%s' но цель '%s %s' выходят за границы."
+                          : fail(GameErrors.SPELL_TARGET_IS_OUT_OF_RANGE.getError(
+                          theSpell.getContext().getGameName()
+                          , theSpell.getOwner().getId()
+                          , theSpell.getTitle()
+                          , warrior.getWarriorBaseClass().getTitle()
+                          , warrior.getTitle())));
+                });
+        break;
       case ALLIED_WARRIOR:
-        return warriorValue;
+        // параметр - свой воин.
+        result = theSpell.getContext().findWarriorById(givenParameter)
+                .map(warrior -> {
+                  setWarriorValue(warrior);
+
+                  Player castOwner = theSpell.getThisOwnerType().equals(OwnerTypeEnum.WARRIOR)
+                          ? (Player) theSpell.getOwner().getOwner()
+                          : (Player) theSpell.getOwner();
+
+                  return warrior.getOwner() != castOwner
+                          ? fail(GameErrors.SPELL_TARGET_IS_ALLIED.getError(
+                          theSpell.getContext().getGameName()
+                          , theSpell.getOwner().getId()
+                          , theSpell.getTitle()
+                          , warrior.getWarriorBaseClass().getTitle()
+                          , warrior.getTitle()))
+
+                          : (getCoordsLimitations() == null
+                          // или расстояние меньше или равно разрешенному
+                          || theSpell.getContext().calcDistance(getCoordsLimitations().getKey(), warrior.getCoords()) <= getCoordsLimitations().getValue()
+                          ? success(true)
+
+                          // "в игре %s  %s пробовал применить заклинание '%s' но цель '%s %s' выходят за границы."
+                          : fail(GameErrors.SPELL_TARGET_IS_OUT_OF_RANGE.getError(
+                          theSpell.getContext().getGameName()
+                          , theSpell.getOwner().getId()
+                          , theSpell.getTitle()
+                          , warrior.getWarriorBaseClass().getTitle()
+                          , warrior.getTitle())));
+                });
+        break;
+      case MAP_POINT:
+        // параметр -координаты на карте.
+        Coords coords = Coords.valueOf(givenParameter);
+        if (coords == null) {
+          // не распарсилось
+          // "в игре %s игрок %s пробовал применить заклинание, но координаты '%s' не валидны."
+          result = fail(GameErrors.SPELL_MAP_POINTS_UNPARSEABLE.getError(
+                  theSpell.getContext().getGameName()
+                  , theSpell.getOwner().getId()
+                  , theSpell.getTitle()
+                  , givenParameter));
+        } else {
+          // нет ограничений по дальности
+          result = getCoordsLimitations() == null
+                  // или расстояние меньше или равно разрешенному
+                  || theSpell.getContext().calcDistance(getCoordsLimitations().getKey(), coords) <= getCoordsLimitations().getValue()
+                  // тогда успех
+                  ? success(true)
+                  //"в игре %s игрок %s пробовал применить заклинание '%s', но координаты '%s' выходят за границы."
+                  : fail(GameErrors.SPELL_MAP_POINTS_OUT_OF_RANGE.getError(
+                  theSpell.getContext().getGameName()
+                  , theSpell.getOwner().getId()
+                  , theSpell.getTitle()
+                  , coords.toString()));
+        }
+        break;
+      case INTEGER:
+        // число
+        Integer val = Integer.parseInt(givenParameter);
+        setIntegerValue(val);
+        result = (getIntegerLimitations() == null
+                || (val >= getIntegerLimitations().getKey() && val <= getIntegerLimitations().getValue()))
+                ? success(true)
+                //"в игре %s игрок %s пробовал применить заклинание '%s', но число '%s' выходят за границы."
+                : fail(GameErrors.SPELL_INTEGER_OUT_OF_RANGE.getError(
+                theSpell.getContext().getGameName()
+                , theSpell.getOwner().getId()
+                , theSpell.getTitle()
+                , givenParameter));
+        break;
     }
-    return null;
+    return result.isFail()
+            ? result
+            : success(this);
   }
   //===================================================================================
 

@@ -3,6 +3,8 @@ package core.entity.player;
 import api.core.Context;
 import api.core.Owner;
 import api.core.Result;
+import api.entity.magic.Spell;
+import api.entity.magic.SpellParameter;
 import api.entity.stuff.Artifact;
 import api.enums.OwnerTypeEnum;
 import api.game.ability.Modifier;
@@ -18,6 +20,7 @@ import api.game.map.Player;
 import core.entity.abstracts.AbstractOwnerImpl;
 import core.entity.warrior.base.WarriorImpl;
 import core.system.ResultImpl;
+import core.system.error.GameErrors;
 import org.springframework.beans.factory.BeanFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
@@ -30,6 +33,8 @@ import java.util.stream.Collectors;
 
 import static api.enums.EventType.*;
 import static api.enums.OwnerTypeEnum.PLAYER;
+import static core.system.ResultImpl.fail;
+import static core.system.ResultImpl.success;
 import static core.system.error.GameErrors.*;
 
 @Component
@@ -319,12 +324,12 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
    * проверить остались ли у юнита единицы жизни. Если нет, то "убить" его на карте
    *
    * @param targetResult
-   * @return  true, если воин умер
+   * @return true, если воин умер
    */
   public Result<Boolean> checkForWarriorHasDie(InfluenceResult targetResult) {
     Result<Boolean> result;
     // проверим остался ли воин еще жив
-    if (targetResult.getTarget().getAttributes().getHealth() <= 0){
+    if (targetResult.getTarget().getAttributes().getHealth() <= 0) {
       // воин погиб
       targetResult.getTarget().die();
       //удалить воина из массива воинов
@@ -336,7 +341,7 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
     } else {
       result = ResultImpl.success(false);
     }
-    return  result;
+    return result;
   }
   //===================================================================================================
 
@@ -354,7 +359,7 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
               Result<Boolean> dieResult = checkForWarriorHasDie(attackResult);
               // Если воин жив, и эта атака не была контрударом, и в этом ходу воин не наносил контрудар, то
               // можем разрешить ему выполнить контрудар
-              if (attackResult.getParentInfluence() == null && !dieResult.getResult()){
+              if (attackResult.getParentInfluence() == null && !dieResult.getResult()) {
                 attackResult.getTarget().contrAttackWarrior(attackResult);
               }
               return ResultImpl.success(attackResult);
@@ -395,6 +400,19 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
             // добавить слушатель события
             .peak(influencer -> {
             });
+  }
+  //===================================================================================================
+
+//  private Result<Warrior> check
+  //===================================================================================================
+
+  @Override
+  public Result<InfluenceResult> castSpell(Class<? extends Spell<Player>> spellClass, Map<Integer, String> givenSpellParameters) {
+    Result<InfluenceResult> oResult = null;
+
+    Spell<Player> spell = beanFactory.getBean(spellClass, this);
+    return spell.parseParameters(givenSpellParameters)
+            .map(spellParameterMap -> spell.cast(spellParameterMap));
   }
   //===================================================================================================
 

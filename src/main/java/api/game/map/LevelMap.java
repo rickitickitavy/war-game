@@ -3,6 +3,7 @@ package api.game.map;
 import api.core.Context;
 import api.core.Owner;
 import api.core.Result;
+import api.entity.magic.Spell;
 import api.entity.stuff.Artifact;
 import api.game.ability.Modifier;
 import api.game.ability.Influencer;
@@ -17,6 +18,7 @@ import api.game.map.metadata.xml.LevelMapMetaDataXml;
 import core.game.GameProcessData;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * Игровая карта c игроками и воинами
@@ -155,6 +157,15 @@ public interface LevelMap {
    * @return
    */
   Result<Artifact<Warrior>> dropArtifactByWarrior(Player player, String warriorId, String artifactInstanceId);
+
+  /**
+   * Наложить заклинание игроком
+   * @param player                 - игрок
+   * @param spellClass             - класс заклинания
+   * @param givenSpellParameters   - параметры, необходимые заклинанию
+   * @return
+   */
+  Result<InfluenceResult> castSpellByPlayer(Player player, Class<? extends Spell<Player>> spellClass, Map<Integer, String> givenSpellParameters);
 
   /**
    * Дать игроку артефакт

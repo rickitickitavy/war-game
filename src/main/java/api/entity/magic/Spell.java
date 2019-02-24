@@ -3,13 +3,15 @@ package api.entity.magic;
 import api.core.Owner;
 import api.core.Result;
 import api.enums.OwnerTypeEnum;
+import api.game.action.InfluenceResult;
+import api.game.map.Player;
 
 import java.util.Map;
 
 /**
  * Заклинание, используемое игроком или воином
  */
-public interface Spell extends Owner{
+public interface Spell<O> extends Owner{
   /**
    * Тип владельца для этого заклинания.
    * @return
@@ -27,11 +29,19 @@ public interface Spell extends Owner{
    * @param parameters - Заполненные параметры, полученные ранее из метода getRequiredParameters
    * @return
    */
-  Result<Spell> cast(Map<Integer, SpellParameter> parameters);
+  Result<InfluenceResult> cast(Map<Integer, SpellParameter> parameters);
 
   /**
    * Получить стоимость наложения заклинания
    * @return
    */
   int getSpellCost();
+
+  /**
+   * Парсинг входных параметров из строковых значений
+   * @param givenParameters
+   * @return
+   */
+  Result<Map<Integer, SpellParameter>> parseParameters(Map<Integer, String> givenParameters);
+
 }

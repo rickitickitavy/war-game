@@ -73,6 +73,9 @@ public enum GameErrors {
   , SPELL_MAP_POINTS_OUT_OF_RANGE("SP-4", "в игре %s  %s пробовал применить заклинание '%s', но координаты '%s' выходят за границы.")
   , SPELL_INTEGER_OUT_OF_RANGE("SP-5", "в игре %s  %s пробовал применить заклинание '%s', но число '%s' выходят за границы.")
   , SPELL_TARGET_IS_OUT_OF_RANGE("SP-6", "в игре %s  %s пробовал применить заклинание '%s' но цель '%s %s' выходят за границы.")
+  , SPELL_THERE_IS_NOT_TARGETS_TO_APPLY_TO("SP-7", "в игре %s  %s пробовал применить заклинание '%s' но оно неприменимо ни к кому.")
+  , SPELL_THERE_IS_NOT_ENOUGH_MANNA("SP-8", "в игре %s  %s пробовал применить заклинание '%s' но не достаточно магии.")
+  , SPELL_CAN_NOT_BE_USED_AT_THIS_TURN("SP-9", "в игре %s  %s уже применял в этом ходу заклинание. Надо дождаться следующего хода.")
 
   , SYSTEM_NOT_REALIZED("SE-1", "Метод %s не реализован.")
   , SYSTEM_USER_ERROR("SE-2", "%s.")

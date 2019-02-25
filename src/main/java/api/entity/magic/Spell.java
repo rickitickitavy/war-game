@@ -35,7 +35,7 @@ public interface Spell<O> extends Owner{
    * Получить стоимость наложения заклинания
    * @return
    */
-  int getSpellCost();
+  int getCost();
 
   /**
    * Парсинг входных параметров из строковых значений

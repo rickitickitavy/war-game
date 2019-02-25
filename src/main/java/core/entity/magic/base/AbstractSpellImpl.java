@@ -18,6 +18,8 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import static core.system.ResultImpl.fail;
 import static core.system.ResultImpl.success;
+import static core.system.error.GameErrors.SPELL_THERE_IS_NOT_TARGETS_TO_APPLY_TO;
+import static core.system.error.GameErrors.SYSTEM_NOT_REALIZED;
 
 /**
  * Базовый класс заклинания. Все заклинания наследуются от него
@@ -65,6 +67,17 @@ public abstract class AbstractSpellImpl<S extends Owner> extends AbstractOwnerIm
   }
   //===============================================================
 
+  /**
+   * Метод для переопределения в сложных заклинаниях, реализующих сложную логику. Если метод не переопределен,
+   * то работает стандартный механизм, подходящий для подавляющего большинства заклинаний
+   * @param parameters
+   * @return
+   */
+  protected Result<InfluenceResult> innerSpecialCast(Map<Integer, SpellParameter> parameters){
+    return fail(SYSTEM_NOT_REALIZED.getError("innerSpecialCast"));
+  }
+  //===============================================================
+
   @Override
   public Result<InfluenceResult> cast(Map<Integer, SpellParameter> parameters) {
     Result<InfluenceResult> result = null;
@@ -88,8 +101,22 @@ public abstract class AbstractSpellImpl<S extends Owner> extends AbstractOwnerIm
       targetWarriors.addAll(buildWarriorsListForApplay(parameters));
     }
 
-    // формирование объекта результата воздействия. юниты собраны в векторе targetWarriors, игрок - в targetPlayer
+    // проверим снова есть ли объекты, к которым применимо заклинание
+    if (targetPlayer.isEmpty() && targetWarriors.isEmpty()) {
+      // нету таких    "в игре %s  %s пробовал применить заклинание '%s' но оно неприменимо ни к кому."
+      result = fail(SPELL_THERE_IS_NOT_TARGETS_TO_APPLY_TO.getError(
+              getContext().getGameName()
+              , owner.getTitle()
+              , title));
+    } else {
+      // применим заклнание к цели
+      result = innerSpecialCast(parameters);
+      if (result.isFail(SYSTEM_NOT_REALIZED)){
+        // метод не определен. стандартная логика заклинания
+        // при универсальном механизме не может быть
 
+      }
+    }
 
     return fail(GameErrors.SYSTEM_NOT_REALIZED.getError("cast"));
   }
@@ -116,12 +143,12 @@ public abstract class AbstractSpellImpl<S extends Owner> extends AbstractOwnerIm
       }
     }
     // если не было ошибок, то вернем распарсенные параметры
-    return result.isFail() ? result : success(requiredParameters);
+    return result != null && result.isFail() ? result : success(requiredParameters);
   }
 //===============================================================
 
   @Override
-  public int getSpellCost() {
+  public int getCost() {
     return spellCost;
   }
 }

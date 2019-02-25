@@ -15,6 +15,7 @@ import tests.test.artifact.TestArtifactCapitansSabreForPlayer;
 import tests.test.artifact.TestArtifactHealinFialForPlayer;
 import tests.test.artifact.TestArtifactHugeHummerForPlayer;
 import tests.test.artifact.TestArtifactRainbowArrowForWarrior;
+import tests.test.magic.TestSpellCheckNoParameters;
 import tests.test.magic.TestSpellCheckParameters;
 import tests.test.warrior.*;
 import tests.test.weapons.*;
@@ -76,6 +77,7 @@ public abstract class AbstractMapTest {
 
     // Регистрируем заклинание игрока
     gameWrapper.getCore().registerSpellForPlayerClass(SpellLighting.NAME, SpellLighting.class);
+    gameWrapper.getCore().registerSpellForPlayerClass(TestSpellCheckNoParameters.NAME, TestSpellCheckNoParameters.class);
     gameWrapper.getCore().registerSpellForPlayerClass(TestSpellCheckParameters.NAME, TestSpellCheckParameters.class);
 
     Result<Player> playerResult = gameWrapper.login(player1Name);

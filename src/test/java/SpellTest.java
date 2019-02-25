@@ -14,6 +14,7 @@ import org.springframework.test.context.support.AnnotationConfigContextLoader;
 import org.springframework.util.Assert;
 import tests.abstracts.AbstractMapTest;
 import tests.config.TestContextConfiguration;
+import tests.test.magic.TestSpellCheckNoParameters;
 import tests.test.magic.TestSpellCheckParameters;
 import tests.test.warrior.TestArmoredSkeleton;
 import tests.test.warrior.TestArmoredVityaz;
@@ -74,20 +75,13 @@ public class SpellTest extends AbstractMapTest {
     castResult = gameWrapper.castSpellByPlayer(gameContext, player1, SpellLighting.NAME, spellParams);
     Assert.isTrue(castResult.isFail(GameErrors.WARRIOR_NOT_FOUND_ON_THE_MAP), "Заклинание наложено на не существующего юнита");
 
-    // ПРобуем наложить заклинание на своего воина, хотя заклинание требует врага. Должен быть отказ
-    spellParams.clear();
-    spellParams.put(0, warrior1p1);
-    castResult = gameWrapper.castSpellByPlayer(gameContext, player1, SpellLighting.NAME, spellParams);
-    Assert.isTrue(castResult.isFail(GameErrors.SPELL_TARGET_IS_NOT_ALLIED), "Заклинание наложено на своего юнита");
-
     // пробуем наложить заклинание, требующее координаты на карте. параметрыы не все. Должен бытьотказ
-    spellParams.clear();
+    spellParams.clear();  // тут надо так как там мусор от предыдущего заклинания
     spellParams.put(0, "12,");
     castResult = gameWrapper.castSpellByPlayer(gameContext, player1, TestSpellCheckParameters.NAME, spellParams);
     Assert.isTrue(castResult.isFail(GameErrors.SYSTEM_BAD_PARAMETERS), "Заклинание наложено с не полным набором параметров");
 
     // пробуем наложить заклинание, требующее координаты на карте. Координаты нечитаемые. Должен бытьотказ
-    spellParams.clear();
     spellParams.put(0, "12,");
     spellParams.put(1, "12,10");
     spellParams.put(2, "1");
@@ -101,34 +95,50 @@ public class SpellTest extends AbstractMapTest {
     spellParams.put(0, "12,10");
     spellParams.put(1, "399,500");
     castResult = gameWrapper.castSpellByPlayer(gameContext, player1, TestSpellCheckParameters.NAME, spellParams);
-    Assert.isTrue(castResult.isFail(GameErrors.SPELL_MAP_POINTS_OUT_OF_RANGE), "Заклинание наложено с не распарсенными координатами");
+    Assert.isTrue(castResult.isFail(GameErrors.SPELL_MAP_POINTS_OUT_OF_RANGE), "Заклинание наложено на координаты, выходящие за допустимые");
 
     // пробуем наложить заклинание, требующее координаты на карте. Числовой параметр выходитза границы. Должен быть отказ
     spellParams.put(1, "400,500");
     spellParams.put(2, "-3");
     castResult = gameWrapper.castSpellByPlayer(gameContext, player1, TestSpellCheckParameters.NAME, spellParams);
-    Assert.isTrue(castResult.isFail(GameErrors.SPELL_INTEGER_OUT_OF_RANGE), "Заклинание наложено с не распарсенными координатами");
+    Assert.isTrue(castResult.isFail(GameErrors.SPELL_INTEGER_OUT_OF_RANGE), "заклинание наложено с числовым параметром, выходящим за границы");
 
     // Увеличим дальность до дружественного воина. Должен быть отказ
     spellParams.put(2, "1");
     spellParams.put(3, warrior2p1);
     castResult = gameWrapper.castSpellByPlayer(gameContext, player1, TestSpellCheckParameters.NAME, spellParams);
-    Assert.isTrue(castResult.isFail(GameErrors.SPELL_TARGET_IS_OUT_OF_RANGE), "Заклинание наложено с не распарсенными координатами");
+    Assert.isTrue(castResult.isFail(GameErrors.SPELL_TARGET_IS_OUT_OF_RANGE), "(1) Заклинание наложено на цель, с координатами, выходящие за допустимые");
 
     // Увеличим дальность до вражеского воина. Должен быть отказ
     spellParams.put(2, "1");
     spellParams.put(3, warrior1p1);
     spellParams.put(4, warrior1p2);
     castResult = gameWrapper.castSpellByPlayer(gameContext, player1, TestSpellCheckParameters.NAME, spellParams);
-    Assert.isTrue(castResult.isFail(GameErrors.SPELL_TARGET_IS_OUT_OF_RANGE), "Заклинание наложено с не распарсенными координатами");
+    Assert.isTrue(castResult.isFail(GameErrors.SPELL_TARGET_IS_OUT_OF_RANGE), "(2) Заклинание наложено на цель, с координатами, выходящие за допустимые");
 
+    // вместо дружественного воина подсунем в параметр врага. Должен быть отказ
+    spellParams.put(2, "1");
+    spellParams.put(3, warrior1p2);
+    castResult = gameWrapper.castSpellByPlayer(gameContext, player1, TestSpellCheckParameters.NAME, spellParams);
+    Assert.isTrue(castResult.isFail(GameErrors.SPELL_TARGET_IS_NOT_ALLIED), "Заклинание наложено вражеского воина, вместо дружественного");
 
+    // вместо dhf;tcrjuj воина подсунем в параметр дружественного. Должен быть отказ
+    spellParams.put(2, "1");
+    spellParams.put(3, warrior1p1);
+    spellParams.put(4, warrior2p1);
+    castResult = gameWrapper.castSpellByPlayer(gameContext, player1, TestSpellCheckParameters.NAME, spellParams);
+    Assert.isTrue(castResult.isFail(GameErrors.SPELL_TARGET_IS_ALLIED), "Заклинание наложено на вражеского воина, вместо дружественного");
 
     // пробуем наложить заклинание, требующее координаты на карте. Все параметры в норме. ПОКА Должен быть отказ иак как пока не реализован
     spellParams.put(4, warrior2p2);
     spellParams.put(2, "1");
     castResult = gameWrapper.castSpellByPlayer(gameContext, player1, TestSpellCheckParameters.NAME, spellParams);
-    Assert.isTrue(castResult.isFail(GameErrors.SYSTEM_NOT_REALIZED), "Заклинание наложено с не распарсенными координатами");
+    Assert.isTrue(castResult.isFail(GameErrors.SYSTEM_NOT_REALIZED), "Ошибка заклинания");
+
+    // пробуем заклинание без параметров
+    spellParams.clear();
+    castResult = gameWrapper.castSpellByPlayer(gameContext, player1, TestSpellCheckNoParameters.NAME, spellParams);
+    Assert.isTrue(castResult.isFail(GameErrors.SYSTEM_NOT_REALIZED), "Ошибка заклинания");
 
     // на этом все. Игра кончилась.
     assertSuccess(gameWrapper.getCore().removeGameContext(gameContext));

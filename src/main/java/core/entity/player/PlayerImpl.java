@@ -4,7 +4,6 @@ import api.core.Context;
 import api.core.Owner;
 import api.core.Result;
 import api.entity.magic.Spell;
-import api.entity.magic.SpellParameter;
 import api.entity.stuff.Artifact;
 import api.enums.OwnerTypeEnum;
 import api.game.ability.Modifier;
@@ -20,7 +19,6 @@ import api.game.map.Player;
 import core.entity.abstracts.AbstractOwnerImpl;
 import core.entity.warrior.base.WarriorImpl;
 import core.system.ResultImpl;
-import core.system.error.GameErrors;
 import org.springframework.beans.factory.BeanFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
@@ -29,17 +27,19 @@ import org.springframework.stereotype.Component;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 import static api.enums.EventType.*;
 import static api.enums.OwnerTypeEnum.PLAYER;
 import static core.system.ResultImpl.fail;
-import static core.system.ResultImpl.success;
 import static core.system.error.GameErrors.*;
 
 @Component
 @Scope(value = ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 public class PlayerImpl extends AbstractOwnerImpl implements Player {
+
+  public static final String ALL_SPELLS_NAME = "магия";
 
   @Autowired
   BeanFactory beanFactory;
@@ -48,12 +48,24 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
   private final Map<String, Warrior> warriors = new ConcurrentHashMap();
   private final Map<String, Artifact<Player>> artifacts = new ConcurrentHashMap<>(10);
   private volatile boolean readyToPlay;
+
+  /**
+   * Заклинания, использованные в данном ходе и доступные для использования
+   */
+  private Map<String, Boolean> spellUsedAtThisTurn = new ConcurrentHashMap(10);
   private boolean artifactWasDroppedOrTakenAtThisRound = false;
+
+  /**
+   * запас магии
+   */
+  private final AtomicInteger mannaPoints = new AtomicInteger(0);
 
   public PlayerImpl(String userName) {
     super(null, PLAYER, "ply", userName, "Игрок '" + userName + "'");
     this.userName = userName;
     this.readyToPlay = false;
+    spellUsedAtThisTurn.put(ALL_SPELLS_NAME, false);// признак для свободно выбранного заклинания, что не
+    // использовались в этом ходе
   }
   //===================================================================================================
 
@@ -61,7 +73,7 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
   public Result<Warrior> createWarrior(String warriorBaseClassName, Coords coords) {
     if (isReadyToPlay()) {
       // игрок уже готов к игре. Следовательно добавить юнит не может
-      return ResultImpl.fail(USER_IS_READY_TO_PLAY.getError(getId(), getContext().getGameName(), getContext().getContextId()));
+      return fail(USER_IS_READY_TO_PLAY.getError(getId(), getContext().getGameName(), getContext().getContextId()));
     }
     //Создадим нового воина
     return findContext()
@@ -129,7 +141,7 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
   @Override
   public Result<Context> findContext() {
     return getContext() == null
-            ? ResultImpl.fail(USER_NOT_CONNECTED_TO_ANY_GAME.getError(getId()))
+            ? fail(USER_NOT_CONNECTED_TO_ANY_GAME.getError(getId()))
             : ResultImpl.success(getContext());
   }
   //===================================================================================================
@@ -150,7 +162,7 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
   public Result<Warrior> findWarriorById(String warriorId) {
     return Optional.ofNullable(warriors.get(warriorId))
             .map(foundWarrior -> ResultImpl.success(foundWarrior))
-            .orElse(ResultImpl.fail(WARRIOR_NOT_FOUND_AT_PLAYER_BY_NAME.getError(
+            .orElse(fail(WARRIOR_NOT_FOUND_AT_PLAYER_BY_NAME.getError(
                     getContext().getGameName()
                     , getContext().getContextId()
                     , getId()
@@ -164,6 +176,13 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
     Result result = ResultImpl.success(this);
     getContext().fireGameEvent(null, PLAYER_CHANGED_ITS_READY_TO_PLAY_STATUS
             , new EventDataContainer(getContext(), this, result), null);
+
+    // приготовить все флажки
+    rejuvenate();
+
+    // выставить запас магии
+    mannaPoints.set(getContext().getGameRules().getMaxMannaPoints());
+
     return result;
   }
   //===================================================================================================
@@ -194,7 +213,7 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
             && !warrior.isTouchedAtThisTurn()
             // и предел используемых за ход юнитов достигнут
             && getWarriorsTouchedAtThisTurn().getResult().size() >= getContext().getGameRules().getMovesCountPerTurnForEachPlayer()
-            ? ResultImpl.fail(PLAYER_UNIT_MOVES_ON_THIS_TURN_ARE_EXCEEDED
+            ? fail(PLAYER_UNIT_MOVES_ON_THIS_TURN_ARE_EXCEEDED
             .getError(warrior.getOwner().getId(), String.valueOf(getContext().getGameRules().getMovesCountPerTurnForEachPlayer())))
             : ResultImpl.success(warrior);
   }
@@ -211,7 +230,7 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
                             // или юнит уже задействован в этом ходе
                             || warrior.isTouchedAtThisTurn()
                             ? ResultImpl.success(warrior)
-                            : ResultImpl.fail(PLAYER_UNIT_MOVES_ON_THIS_TURN_ARE_EXCEEDED
+                            : fail(PLAYER_UNIT_MOVES_ON_THIS_TURN_ARE_EXCEEDED
                             .getError(
                                     warrior.getOwner().getId()
                                     , String.valueOf(getContext().getGameRules().getMovesCountPerTurnForEachPlayer()))));
@@ -244,7 +263,7 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
 
   @Override
   public Result<Warrior> removeWarrior(String warriorId) {
-    return readyToPlay ? ResultImpl.fail(USER_IS_READY_TO_PLAY.getError(getId(), getContext().getGameName(), getContext().getContextId()))
+    return readyToPlay ? fail(USER_IS_READY_TO_PLAY.getError(getId(), getContext().getGameName(), getContext().getContextId()))
             : findWarriorById(warriorId)
             .map(warrior -> innerRemoveWarrior(warrior));
   }
@@ -291,7 +310,7 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
     // восстановим значения воинов. свои влияния воин собирает сам
     for (Warrior warrior : warriors.values())
       if ((warriorResult = warrior.prepareToDefensePhase()).isFail()) {
-        return (Result<Player>) ResultImpl.fail(warriorResult.getError());
+        return (Result<Player>) fail(warriorResult.getError());
       }
 
     // Отправим сообщение о завершении хода
@@ -367,19 +386,36 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
   }
   //===================================================================================================
 
+  /**
+   * Сбросить основные флажки и перевести игрока в состояние нового хода
+   */
+  private void rejuvenate() {
+    // сбросить признак, что в этом круге был взят артефакт
+    artifactWasDroppedOrTakenAtThisRound = false;
+
+    // сбросить признаки использования всех видов магии в этом ходу
+    spellUsedAtThisTurn.keySet().stream().collect(Collectors.toList()).stream()
+            .forEach(key -> spellUsedAtThisTurn.put(key, false));
+
+    // добавить очки магии
+    if (mannaPoints.addAndGet(getContext().getGameRules().getRestorationMannaPointsPerTotalRound()) >
+            getContext().getGameRules().getMaxMannaPoints()) {
+      mannaPoints.set(getContext().getGameRules().getMaxMannaPoints());
+    }
+  }
+  //===================================================================================================
+
   @Override
   public Result<Player> prepareToAttackPhase() {
     Result<Warrior> warriorResult;
     // восстановим значения воинов. свои влияния воин собирает сам
     for (Warrior warrior : warriors.values()) {
       if ((warriorResult = warrior.prepareToAttackPhase()).isFail()) {
-        return (Result<Player>) ResultImpl.fail(warriorResult.getError());
+        return (Result<Player>) fail(warriorResult.getError());
       }
     }
 
-    // сбросить признак, что в этом круге был взят артефакт
-    artifactWasDroppedOrTakenAtThisRound = false;
-
+    rejuvenate();
     // Отправим сообщение о завершении хода
     getContext().fireGameEvent(null, PLAYER_TAKES_TURN, new EventDataContainer(this), null);
 
@@ -412,7 +448,29 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
 
     Spell<Player> spell = beanFactory.getBean(spellClass, this);
     return spell.parseParameters(givenSpellParameters)
-            .map(spellParameterMap -> spell.cast(spellParameterMap));
+            .map(spellParameterMap -> {
+              // не применял ли зиклинания в этом ходу
+              if (spellUsedAtThisTurn.get(ALL_SPELLS_NAME)) {
+                // уже применялось "в игре %s  %s уже применял в этом ходу заклинание. Надо дождаться следующего хода."
+                fail(SPELL_CAN_NOT_BE_USED_AT_THIS_TURN.getError(
+                        getContext().getGameName()
+                        , id));
+              } else
+                // проверим хватает ли очков магии на заклинание
+                if (spell.getCost() > mannaPoints.get()) {
+                  // "в игре %s  %s пробовал применить заклинание '%s' но не достаточно магии."
+                  return fail(SPELL_THERE_IS_NOT_ENOUGH_MANNA.getError(
+                          getContext().getGameName()
+                          , id
+                          , spell.getTitle()));
+                }
+              return spell.cast(spellParameterMap);
+            })
+            .peak(influenceResult -> {
+              // спишем очки за заклинание и отметим, что заклинание использовано в данных ход
+              mannaPoints.addAndGet(-spell.getCost());
+              spellUsedAtThisTurn.put(ALL_SPELLS_NAME, true);
+            });
   }
   //===================================================================================================
 
@@ -431,7 +489,7 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
     // проверим, что в этот круг игрок не брал артифакт
     if (getContext().isGameRan() && artifactWasDroppedOrTakenAtThisRound) {
       //"В игре %s игрок %s не может в этом ходу взять артефакт '%s'. Надо дождаться следующего хода"
-      result = ResultImpl.fail(ARTIFACT_CAN_NOT_TAKE_AT_THIS_TURN.getError(
+      result = fail(ARTIFACT_CAN_NOT_TAKE_AT_THIS_TURN.getError(
               getContext().getGameName()
               , title
               , artifactClass.toString()));
@@ -440,10 +498,10 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
       if (artifacts.get(artifact.getTitle()) != null) {
         // дубликат артифакта.
         // "В игре %s. игрока '%s' уже владеет артефактом '%s'."
-        result = ResultImpl.fail(ARTIFACT_PLAYER_ALREADY_HAS_IT.getError(getContext().getGameName(), title, artifact.getTitle()));
+        result = fail(ARTIFACT_PLAYER_ALREADY_HAS_IT.getError(getContext().getGameName(), title, artifact.getTitle()));
       } else if (!artifact.getOwnerTypeForArtifact().equals(OwnerTypeEnum.PLAYER)) {
         // "В игре %s игрок %s не может взять артефакт '%s'. Артефактом может владеть %s
-        result = ResultImpl.fail(ARTIFACT_WRONG_TYPE_FOR_PLAYER.getError(
+        result = fail(ARTIFACT_WRONG_TYPE_FOR_PLAYER.getError(
                 getContext().getGameName()
                 , title
                 , artifact.getTitle()
@@ -482,7 +540,7 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
               // проверим, что в этот круг игрок не брал артефакт
               if (getContext().isGameRan() && artifactWasDroppedOrTakenAtThisRound) {
                 //"В игре %s игрок %s не может в этом ходу взять артефакт '%s'. Надо дождаться следующего хода"
-                result = ResultImpl.fail(ARTIFACT_CAN_NOT_DROP_AT_THIS_TURN.getError(
+                result = fail(ARTIFACT_CAN_NOT_DROP_AT_THIS_TURN.getError(
                         getContext().getGameName()
                         , title
                         , playerArtifact.toString()));
@@ -509,7 +567,7 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
     return foundArtifactOptional.isPresent()
             ? ResultImpl.success(foundArtifactOptional.get())
             // "В игре %s у игрока %s не имеет артефакта с id '%s'"
-            : ResultImpl.fail(ARTIFACT_NOT_FOUND_BY_PLAYER.getError(getContext().getGameName(), title, artifactId));
+            : fail(ARTIFACT_NOT_FOUND_BY_PLAYER.getError(getContext().getGameName(), title, artifactId));
   }
   //===================================================================================================
 

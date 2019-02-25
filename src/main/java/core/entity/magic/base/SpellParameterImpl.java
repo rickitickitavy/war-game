@@ -209,7 +209,7 @@ public class SpellParameterImpl implements SpellParameter {
 
                   return warrior.getOwner() == castOwner
                           //  "в игре %s игрок %s пробовал применить заклинание '%s', но цель '%s %s' собственный воин."
-                          ? fail(GameErrors.SPELL_TARGET_IS_NOT_ALLIED.getError(
+                          ? fail(GameErrors.SPELL_TARGET_IS_ALLIED.getError(
                           theSpell.getContext().getGameName()
                           , theSpell.getOwner().getId()
                           , theSpell.getTitle()
@@ -241,7 +241,7 @@ public class SpellParameterImpl implements SpellParameter {
                           : (Player) theSpell.getOwner();
 
                   return warrior.getOwner() != castOwner
-                          ? fail(GameErrors.SPELL_TARGET_IS_ALLIED.getError(
+                          ? fail(GameErrors.SPELL_TARGET_IS_NOT_ALLIED.getError(
                           theSpell.getContext().getGameName()
                           , theSpell.getOwner().getId()
                           , theSpell.getTitle()

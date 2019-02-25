@@ -29,8 +29,6 @@ public class SpellLighting extends AbstractSpellImpl<Player> {
   @PostConstruct
   public void init() {
     this.abilities.put(AbilityLightingForSpell.UNIT_NAME, beanFactory.getBean(AbilityLightingForSpell.class, this, 10, 800));
-
-
   }
 
   public SpellLighting(Player owner) {

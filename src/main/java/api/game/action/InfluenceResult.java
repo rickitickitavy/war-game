@@ -1,5 +1,6 @@
 package api.game.action;
 
+import api.entity.magic.Spell;
 import api.game.ability.Influencer;
 import api.entity.warrior.Warrior;
 import api.entity.weapon.Weapon;
@@ -24,6 +25,12 @@ public interface InfluenceResult {
    * @return
    */
   Weapon getAttackerWeapon();
+
+  /**
+   * Получить заклинание,которым ведется атака. Может быть null в случае атаки обычным оружием
+   * @return
+   */
+  Spell getAttackerSpell();
 
   /**
    * Получить атаковавшего игрока

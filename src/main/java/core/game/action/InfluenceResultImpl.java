@@ -1,5 +1,6 @@
 package core.game.action;
 
+import api.entity.magic.Spell;
 import api.game.ability.Influencer;
 import api.entity.warrior.Warrior;
 import api.entity.weapon.Weapon;
@@ -17,13 +18,14 @@ public class InfluenceResultImpl implements InfluenceResult {
   private Warrior actor;
   private Warrior target;
   private Weapon weapon;
+  private Spell spell;
   private Event event;
   private int consumedActionPoints;
   private final List<Influencer> influencers = new ArrayList<>(20);
   private InfluenceResult contrInfluence;
   private InfluenceResult parentInfluence;
 
-  public InfluenceResultImpl(Player actorPlayer, Warrior actor, Weapon weapon
+  public InfluenceResultImpl(Player actorPlayer, Warrior actor, Weapon weapon, Spell spell
           , Player targetPlayer, Warrior target, int consumedActionPoints){
     this.actorPlayer = actorPlayer;
     this.actor = actor;
@@ -31,16 +33,23 @@ public class InfluenceResultImpl implements InfluenceResult {
     this.targetPlayer = targetPlayer;
     this.target = target;
     this.consumedActionPoints = consumedActionPoints;
+    this.spell = spell;
   }
   //===================================================================================================
 
   public InfluenceResultImpl(Player actorPlayer, Warrior actor, Weapon weapon
           , Player targetPlayer, Warrior target, int consumedActionPoints, InfluenceResult parentInfluence){
-    this(actorPlayer, actor, weapon, targetPlayer, target, consumedActionPoints);
+    this(actorPlayer, actor, weapon, null, targetPlayer, target, consumedActionPoints);
     this.parentInfluence = parentInfluence;
     if (this.parentInfluence != null) {
       this.parentInfluence.setContrInfluence(this);
     }
+  }
+  //===================================================================================================
+
+  public InfluenceResultImpl(Player actorPlayer, Warrior actor, Spell spell
+          , Player targetPlayer, Warrior target, int consumedActionPoints){
+    this(actorPlayer, actor, null, spell, targetPlayer, target, consumedActionPoints);
   }
   //===================================================================================================
 
@@ -133,6 +142,12 @@ public class InfluenceResultImpl implements InfluenceResult {
   public InfluenceResult setParentInfluence(InfluenceResult parentInfluence) {
     this.parentInfluence = parentInfluence;
     return this;
+  }
+  //===================================================================================================
+
+  @Override
+  public Spell getAttackerSpell() {
+    return spell;
   }
   //===================================================================================================
 }

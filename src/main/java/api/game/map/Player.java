@@ -241,7 +241,7 @@ public interface Player extends Owner {
    * @param givenSpellParameters   - параметры, необходимые заклинанию
    * @return
    */
-  Result<InfluenceResult> castSpell(Class<? extends Spell<Player>> spellClass, Map<Integer, String> givenSpellParameters);
+  Result<List<Result<InfluenceResult>>> castSpell(Class<? extends Spell<Player>> spellClass, Map<Integer, String> givenSpellParameters);
 
   /**
    * получитьсписок воинов, участвовавших в этом ходе / защите

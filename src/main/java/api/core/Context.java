@@ -272,7 +272,7 @@ public interface Context {
    * @param givenSpellParameters   - параметры, необходимые заклинанию
    * @return
    */
-  Result<InfluenceResult> castSpellByPlayer(String userName, Class<? extends Spell<Player>> spellClass, Map<Integer, String> givenSpellParameters);
+  Result<List<Result<InfluenceResult>>> castSpellByPlayer(String userName, Class<? extends Spell<Player>> spellClass, Map<Integer, String> givenSpellParameters);
 
   /**
    * Дать игроку артефакт

@@ -21,6 +21,7 @@ import tests.test.warrior.TestArmoredVityaz;
 import tests.test.warrior.TestUnluckyVityaz;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -48,7 +49,7 @@ public class SpellTest extends AbstractMapTest {
     // ПРобуем наложить заклинание до начала игры. Должен быть отказ
     Map<Integer, String> spellParams = new HashMap<>(1);
     spellParams.put(0, warrior1p2);
-    Result<InfluenceResult> castResult = gameWrapper.castSpellByPlayer(gameContext, player1, SpellLighting.NAME, spellParams);
+    Result<List<Result<InfluenceResult>>> castResult = gameWrapper.castSpellByPlayer(gameContext, player1, SpellLighting.NAME, spellParams);
     Assert.isTrue(castResult.isFail(GameErrors.CONTEXT_GAME_NOT_STARTED), "Заклинание наложено до начала игры");
 
     // Игроки готовы
@@ -129,16 +130,23 @@ public class SpellTest extends AbstractMapTest {
     castResult = gameWrapper.castSpellByPlayer(gameContext, player1, TestSpellCheckParameters.NAME, spellParams);
     Assert.isTrue(castResult.isFail(GameErrors.SPELL_TARGET_IS_ALLIED), "Заклинание наложено на вражеского воина, вместо дружественного");
 
-    // пробуем наложить заклинание, требующее координаты на карте. Все параметры в норме. ПОКА Должен быть отказ иак как пока не реализован
+    // пробуем наложить заклинание, требующее координаты на карте. Все параметры в норме кроме смешанности целей.
+    // получаем отказ, но это уже не страшно
     spellParams.put(4, warrior2p2);
     spellParams.put(2, "1");
     castResult = gameWrapper.castSpellByPlayer(gameContext, player1, TestSpellCheckParameters.NAME, spellParams);
-    Assert.isTrue(castResult.isFail(GameErrors.SYSTEM_NOT_REALIZED), "Ошибка заклинания");
+    Assert.isTrue(castResult.isFail(GameErrors.SPELL_MIXED_TARGET_ON_BASE_ALGORITHM), "Ошибка заклинания");
 
     // пробуем заклинание без параметров
     spellParams.clear();
     castResult = gameWrapper.castSpellByPlayer(gameContext, player1, TestSpellCheckNoParameters.NAME, spellParams);
     Assert.isTrue(castResult.isFail(GameErrors.SYSTEM_NOT_REALIZED), "Ошибка заклинания");
+
+    // пробуем заклинание молнии
+    spellParams.clear();
+    spellParams.put(0, warrior2p2);
+    castResult = gameWrapper.castSpellByPlayer(gameContext, player1, SpellLighting.NAME, spellParams);
+    assertSuccess(castResult);
 
     // на этом все. Игра кончилась.
     assertSuccess(gameWrapper.getCore().removeGameContext(gameContext));

@@ -51,8 +51,8 @@ public class AbilityLuckForRangedAttackForWarrior extends AbstractAbilityImpl {
     result.add(new InfluencerImpl(target, this
             , LifeTimeUnit.JUST_NOW, 1
             , new BaseModifier(getContext(), title, description
-            , targetType, ManifestationOfInfluenceEnum.POSITIVE
-            , ModifierClass.PHYSICAL
+            , targetType, SignOfInfluenceEnum.POSITIVE
+            , ModifierClass.WEAPON
             , AttributeEnum.RANGED_ATTACK_LUCK
             , level, level
             , 100, 0)));

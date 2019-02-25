@@ -50,8 +50,8 @@ public class AbilityWarriorsHealthRejuvenationForArtifact extends AbstractAbilit
     result.add(new InfluencerImpl(target, this
             , LifeTimeUnit.JUST_NOW, 1
             , new BaseModifier(getContext(), title, description
-            , targetType, ManifestationOfInfluenceEnum.POSITIVE
-            , ModifierClass.PHYSICAL
+            , targetType, SignOfInfluenceEnum.POSITIVE
+            , ModifierClass.WEAPON
             , AttributeEnum.HEALTH
             , level * 10, level * 10
             , 100, 0)));

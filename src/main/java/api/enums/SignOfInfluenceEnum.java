@@ -3,7 +3,7 @@ package api.enums;
 /**
  * Тип действия
  */
-public enum ManifestationOfInfluenceEnum {
+public enum SignOfInfluenceEnum {
   POSITIVE("Положительное")
   , NEGATIVE("Отрицательное");
 
@@ -13,7 +13,7 @@ public enum ManifestationOfInfluenceEnum {
     return title;
   }
 
-  private ManifestationOfInfluenceEnum(String title){
+  private SignOfInfluenceEnum(String title){
     this.title = title;
   }
 }

@@ -124,7 +124,7 @@ public class DefenceTest extends AbstractMapTest {
     // урон от меча = 500 * 0.6 - 36% (2 класс брони) = 192
     attackResult = gameWrapper.attackWarrior(gameContext, player1, warrior2p1, warrior1p2, weaponFixedSword);
     assertSuccess(attackResult);
-    Assert.isTrue(attackResult.getResult().getTarget().getAttributes().getHealth() == 2000, "Удар не заблокирован");
+    Assert.isTrue(attackResult.getResult().getTarget().getAttributes().getHealth() == 2000, "(1) Удар не заблокирован");
     Assert.isTrue(attackResult.getResult().getInfluencers().get(0).isSuccessful() == false
     && attackResult.getResult().getInfluencers().get(0).getModifier().isBlocked(), "удар неверно отбит. Нет признаков.");
     // проверяем контрудар
@@ -136,7 +136,7 @@ public class DefenceTest extends AbstractMapTest {
     // Удара быть не должно так как в этом ходе воин уже отвечал на удар
     attackResult = gameWrapper.attackWarrior(gameContext, player1, warrior2p1, warrior1p2, weaponFixedSword);
     assertSuccess(attackResult);
-    Assert.isTrue(attackResult.getResult().getTarget().getAttributes().getHealth() == 2000, "Удар не заблокирован");
+    Assert.isTrue(attackResult.getResult().getTarget().getAttributes().getHealth() == 2000, "(2) Удар не заблокирован");
     Assert.isTrue(attackResult.getResult().getInfluencers().get(0).isSuccessful() == false
             && attackResult.getResult().getInfluencers().get(0).getModifier().isBlocked(), "удар неверно отбит. Нет признаков.");
     // проверяем контрудар
@@ -151,7 +151,7 @@ public class DefenceTest extends AbstractMapTest {
     // урон от меча = 500 * 0.6 - 36% (2 класс брони) = 192
     attackResult = gameWrapper.attackWarrior(gameContext, player1, warrior2p1, warrior1p2, weaponFixedSword);
     assertSuccess(attackResult);
-    Assert.isTrue(attackResult.getResult().getTarget().getAttributes().getHealth() == 2000, "Удар не заблокирован");
+    Assert.isTrue(attackResult.getResult().getTarget().getAttributes().getHealth() == 2000, "(3) Удар не заблокирован");
     Assert.isTrue(attackResult.getResult().getInfluencers().get(0).isSuccessful() == false
             && attackResult.getResult().getInfluencers().get(0).getModifier().isBlocked(), "удар неверно отбит. Нет признаков.");
     // проверяем контрудар

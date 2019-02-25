@@ -170,13 +170,13 @@ public class EventLogger {
         //   "В игре '%s' воин '%s %s' игрока '%s' нанес оружием %s воину '%s %s' игрока %s %s единиц урона"
         logger.info(event.getEventType().getFormattedMessage(
                 event.getSourceContext().getGameName()
-                , event.getSource(InfluenceResult.class).getActor().getWarriorBaseClass().getTitle()
-                , event.getSource(InfluenceResult.class).getActor().getTitle()
-                , event.getSource(InfluenceResult.class).getActor().getOwner().getTitle()
+                , event.getSource(InfluenceResult.class).getActor() == null ? "" : event.getSource(InfluenceResult.class).getActor().getWarriorBaseClass().getTitle()
+                , event.getSource(InfluenceResult.class).getActor() == null ? "" :event.getSource(InfluenceResult.class).getActor().getTitle()
+                , event.getSource(InfluenceResult.class).getActorPlayer().getTitle()
                 , event.getSource(Modifier.class).getTitle()
                 , event.getSource(InfluenceResult.class).getTarget().getWarriorBaseClass().getTitle()
                 , event.getSource(InfluenceResult.class).getTarget().getTitle()
-                , event.getSource(InfluenceResult.class).getTarget().getOwner().getTitle()
+                , event.getSource(InfluenceResult.class).getTargetPlayer().getTitle()
                 , String.valueOf(event.getSource(Modifier.class).getLastCalculatedValue())));
         break;
       case WARRIOR_WAS_DIE:

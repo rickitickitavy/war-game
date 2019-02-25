@@ -165,7 +165,7 @@ public interface LevelMap {
    * @param givenSpellParameters   - параметры, необходимые заклинанию
    * @return
    */
-  Result<InfluenceResult> castSpellByPlayer(Player player, Class<? extends Spell<Player>> spellClass, Map<Integer, String> givenSpellParameters);
+  Result<List<Result<InfluenceResult>>> castSpellByPlayer(Player player, Class<? extends Spell<Player>> spellClass, Map<Integer, String> givenSpellParameters);
 
   /**
    * Дать игроку артефакт

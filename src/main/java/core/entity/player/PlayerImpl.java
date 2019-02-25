@@ -376,9 +376,15 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
                       .forEach(influencer -> influencer.applyToWarrior(attackResult));
               // проверим остался ли воин еще жив
               Result<Boolean> dieResult = checkForWarriorHasDie(attackResult);
-              // Если воин жив, и эта атака не была контрударом, и в этом ходу воин не наносил контрудар, то
-              // можем разрешить ему выполнить контрудар
-              if (attackResult.getParentInfluence() == null && !dieResult.getResult()) {
+
+              // Если эта атака не была контрударом,
+              if (attackResult.getParentInfluence() == null
+                      // и воин жив
+                      && !dieResult.getResult()
+                      // и это не заклинание
+                      && attackResult.getAttackerWeapon() != null && attackResult.getAttackerSpell() == null) {
+                // Нанесем контрудар
+                // Наносил ли в этом ходу воин контрудар он сам разберется
                 attackResult.getTarget().contrAttackWarrior(attackResult);
               }
               return ResultImpl.success(attackResult);
@@ -443,7 +449,7 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
   //===================================================================================================
 
   @Override
-  public Result<InfluenceResult> castSpell(Class<? extends Spell<Player>> spellClass, Map<Integer, String> givenSpellParameters) {
+  public Result<List<Result<InfluenceResult>>> castSpell(Class<? extends Spell<Player>> spellClass, Map<Integer, String> givenSpellParameters) {
     Result<InfluenceResult> oResult = null;
 
     Spell<Player> spell = beanFactory.getBean(spellClass, this);

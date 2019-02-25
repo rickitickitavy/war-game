@@ -33,6 +33,8 @@ public class AbilityLightingForSpell extends AbstractAbilityImpl{
 
     ownerTypeForAbility = OwnerTypeEnum.WEAPON;
     targetType = TargetTypeEnum.ENEMY_WARRIOR;
+    // нет ограничений по применению
+    useCount.set(-1);
   }
   //===================================================================================================
 
@@ -42,7 +44,7 @@ public class AbilityLightingForSpell extends AbstractAbilityImpl{
     result.add(new InfluencerImpl(target, this
             , LifeTimeUnit.JUST_NOW, 1
             , new BaseModifier(getContext(), title, description
-            , targetType, ManifestationOfInfluenceEnum.NEGATIVE
+            , targetType, SignOfInfluenceEnum.NEGATIVE
             , ModifierClass.MAGIC
             , AttributeEnum.HEALTH
             , minDamage, maxDamage

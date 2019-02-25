@@ -28,13 +28,6 @@ public class TestSpellCheckParameters extends AbstractSpellImpl<Player> {
   @Autowired
   BeanFactory beanFactory;
 
-  @PostConstruct
-  public void init() {
-    this.abilities.put(AbilityLightingForSpell.UNIT_NAME, beanFactory.getBean(AbilityLightingForSpell.class, this, 10, 800));
-
-
-  }
-
   public TestSpellCheckParameters(Player owner) {
     super(owner, OwnerTypeEnum.PLAYER, "SpellLgt_", "Цепь молний", "Наносит уром многим воинам молнией");
     this.requiredParams.put(0, SpellParameterImpl.spellParameter(

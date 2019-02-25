@@ -6,6 +6,7 @@ import api.enums.OwnerTypeEnum;
 import api.game.action.InfluenceResult;
 import api.game.map.Player;
 
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -27,9 +28,9 @@ public interface Spell<O> extends Owner{
   /**
    * Применить заклинание
    * @param parameters - Заполненные параметры, полученные ранее из метода getRequiredParameters
-   * @return
+   * @return   - список результатов воздействий так как цельюзаклинания могут быть более одного воина
    */
-  Result<InfluenceResult> cast(Map<Integer, SpellParameter> parameters);
+  Result<List<Result<InfluenceResult>>> cast(Map<Integer, SpellParameter> parameters);
 
   /**
    * Получить стоимость наложения заклинания

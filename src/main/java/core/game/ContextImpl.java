@@ -441,7 +441,7 @@ public class ContextImpl implements Context {
   //===================================================================================================
 
   @Override
-  public Result<InfluenceResult> castSpellByPlayer(String userName, Class<? extends Spell<Player>> spellClass, Map<Integer, String> givenSpellParameters) {
+  public Result<List<Result<InfluenceResult>>> castSpellByPlayer(String userName, Class<? extends Spell<Player>> spellClass, Map<Integer, String> givenSpellParameters) {
     return ifGameDeleting(false)
             .map(fineContext -> findUserByName(userName)
                     .map(player -> fineContext.getLevelMap().castSpellByPlayer(player, spellClass, givenSpellParameters)));

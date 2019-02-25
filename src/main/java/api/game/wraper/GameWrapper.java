@@ -147,7 +147,7 @@ public interface GameWrapper {
    * @param givenSpellParameters   - параметры, необходимые заклинанию
    * @return
    */
-  Result<InfluenceResult> castSpellByPlayer(String contextId, String userName, String spellName, Map<Integer, String> givenSpellParameters);
+  Result<List<Result<InfluenceResult>>> castSpellByPlayer(String contextId, String userName, String spellName, Map<Integer, String> givenSpellParameters);
 
   /**
    * Дать игроку артефакт

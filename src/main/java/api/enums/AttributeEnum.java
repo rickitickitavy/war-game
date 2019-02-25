@@ -1,6 +1,9 @@
 package api.enums;
 
+import api.entity.magic.Spell;
+
 public enum AttributeEnum{
+  NO_ONE("Заклинание", Spell.class),
   HEALTH("Очки жизни", Integer.class),
   MANNA("Очки магии", Integer.class),
   ARMOR("Уровень брони", Integer.class),

@@ -2,7 +2,6 @@ package tests.test.warrior;
 
 import api.core.Result;
 import api.enums.ArmorClassEnum;
-import api.enums.ModifierClass;
 import api.enums.WeaponClassEnum;
 import api.game.ability.Influencer;
 import api.game.ability.Modifier;
@@ -54,7 +53,7 @@ public class TestFullSkeleton extends AbstractBaseWarriorClass {
   private void processModifierOnDefence(Influencer influencer, InfluenceResult attackResult) {
     Modifier modifier = influencer.getModifier();
     switch (modifier.getModifierClass()) {
-      case PHYSICAL:
+      case WEAPON:
         // физиеский урон. проверим класс оружия;
         if (attackResult.getAttackerWeapon().getWeaponClass().equals(WeaponClassEnum.SMALL_MELEE)
                 || attackResult.getAttackerWeapon().getWeaponClass().equals(WeaponClassEnum.SMALL_RANGED)) {

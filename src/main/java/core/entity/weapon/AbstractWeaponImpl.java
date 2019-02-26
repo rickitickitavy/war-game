@@ -346,7 +346,6 @@ public abstract class AbstractWeaponImpl extends AbstractOwnerImpl<Warrior> impl
               owner.getContext()
               , weaponName
               , weaponName
-              , ENEMY_WARRIOR
               , SignOfInfluenceEnum.NEGATIVE
               , ModifierClass.WEAPON
               , HEALTH

@@ -44,7 +44,7 @@ public class AbilityLightingForSpell extends AbstractAbilityImpl{
     result.add(new InfluencerImpl(target, this
             , LifeTimeUnit.JUST_NOW, 1
             , new BaseModifier(getContext(), title, description
-            , targetType, SignOfInfluenceEnum.NEGATIVE
+            , SignOfInfluenceEnum.NEGATIVE
             , ModifierClass.MAGIC
             , AttributeEnum.HEALTH
             , minDamage, maxDamage

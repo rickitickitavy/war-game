@@ -22,11 +22,7 @@ import core.game.action.InfluenceResultImpl;
 import core.system.error.GameErrors;
 import org.springframework.util.StringUtils;
 
-import java.util.Vector;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
@@ -34,7 +30,6 @@ import java.util.stream.Collectors;
 import static api.enums.AttributeEnum.NO_ONE;
 import static api.enums.EventType.WARRIOR_WAS_SPELLCASTED_BY_PLAYER;
 import static api.enums.EventType.WARRIOR_WAS_SPELLCASTED_BY_WARRIOR;
-import static api.enums.TargetTypeEnum.ALLIED_WARRIOR;
 import static api.enums.TargetTypeEnum.ENEMY_WARRIOR;
 import static core.system.ResultImpl.fail;
 import static core.system.ResultImpl.success;
@@ -49,18 +44,34 @@ public abstract class AbstractSpellImpl<S extends Owner> extends AbstractOwnerIm
   protected OwnerTypeEnum ownerType;
   // Способности заклнания
   protected final Map<String, Ability> abilities = new ConcurrentHashMap<>(10);
+  // Тип влияния
+  protected final SignOfInfluenceEnum spellSign;
 
-  public AbstractSpellImpl(S owner, OwnerTypeEnum spellOwnerType, String idPrefix, String title, String description) {
-    super(owner, spellOwnerType
+  /**
+   * @param owner       - Владелец заклинания. Игрок или воин
+   * @param spellSign   -
+   * @param idPrefix
+   * @param title
+   * @param description
+   */
+  public AbstractSpellImpl(S owner, SignOfInfluenceEnum spellSign, String idPrefix, String title, String description) {
+    super(owner, detectOwnerType(owner)
             , StringUtils.isEmpty(idPrefix) ? "spell_" : idPrefix
             , title
             , description);
+    this.spellSign = spellSign;
   }
   //===============================================================
 
   @Override
   public OwnerTypeEnum getAvailableOwnerType() {
     return ownerType;
+  }
+  //===============================================================
+
+  @Override
+  public SignOfInfluenceEnum getSpellSign() {
+    return spellSign;
   }
   //===============================================================
 
@@ -136,25 +147,21 @@ public abstract class AbstractSpellImpl<S extends Owner> extends AbstractOwnerIm
 
         // при универсальном механизме не может быть одновременно разных целей
         // определим цели
-        AtomicInteger enemyPresents = new AtomicInteger(0);
-        AtomicInteger alliedPresents = new AtomicInteger(0);
+        AtomicInteger warriorPresents = new AtomicInteger(0);
         AtomicInteger playerPresents = new AtomicInteger(0);
         parameters.values().stream()
                 .forEach(spellParameter -> {
                   switch (spellParameter.getType()) {
                     case ENEMY_WARRIOR:
                     case ALLIED_WARRIOR:
-                      enemyPresents.set(1);
+                      warriorPresents.set(1);
                       break;
-//                    case ALLIED_WARRIOR:
-//                      alliedPresents.set(1);
-//                      break;
                     case PLAYER:
                       playerPresents.set(1);
                       break;
                   }
                 });
-        if (enemyPresents.get() + alliedPresents.get() + playerPresents.get() > 1) {
+        if (warriorPresents.get() + playerPresents.get() > 1) {
           // смешанные цели
           result = fail(SPELL_MIXED_TARGET_ON_BASE_ALGORITHM.getError(title));
         } else {
@@ -165,56 +172,18 @@ public abstract class AbstractSpellImpl<S extends Owner> extends AbstractOwnerIm
                   ? (Player) getOwner().getOwner()
                   : (Player) getOwner();
 
-          if (enemyPresents.get() > 0) {
-            // это вражеские юниты. Формируем результат влияния и передаем его в стандартный механизм атаки
+          if (warriorPresents.get() > 0) {
+            // это юниты. Формируем результат влияния и передаем его в стандартный механизм атаки
             // для каждого воина врага
-            List<Result<InfluenceResult>> spellResults = targetWarriors.stream()
-                    .map(warrior -> {
-                      InfluenceResult influenceResult = new InfluenceResultImpl(
-                              castOwner
-                              , getThisOwnerType().equals(OwnerTypeEnum.WARRIOR) ? (Warrior) owner : null
-                              , this
-                              , warrior.getOwner()
-                              , warrior
-                              , 0);
 
-                      // корневой модификатор. Не меняем атрибутов, а ставим признак, что это заклинание
-                      Modifier modifier = new BaseModifier(
-                              owner.getContext()
-                              , title
-                              , description
-                              , ENEMY_WARRIOR
-                              , SignOfInfluenceEnum.NEGATIVE
-                              , ModifierClass.SPELL
-                              , NO_ONE
-                              , 0
-                              , 0
-                              , 100
-                              , 0);
-
-                      // корневое влияние
-                      Influencer influencer = new InfluencerImpl(
-                              warrior, this, LifeTimeUnit.JUST_NOW, 1
-                              , modifier);
-
-                      // добавим корневое влияние в результат влияния
-                      influenceResult.addInfluencer(influencer);
-
-                      // соберем всевлияния заклинания
-                      abilities.values().stream()
-                              .filter(ability -> ability.getTargetType().equals(ENEMY_WARRIOR))
-                              .forEach(ability -> influencer.addChildren(ability.buildForTarget(warrior)));
-
-                      getContext().fireGameEvent(null
-                              , getThisOwnerType().equals(OwnerTypeEnum.WARRIOR)
-                                      ? WARRIOR_WAS_SPELLCASTED_BY_WARRIOR
-                                      : WARRIOR_WAS_SPELLCASTED_BY_PLAYER
-                              , new EventDataContainer(influenceResult, modifier)
-                              , null);
-
-                      Result<InfluenceResult> spellResult = warrior.getOwner().defenceWarrior(influenceResult);
-                      return spellResult;
-                    })
+            List<Result<InfluenceResult>> spellResults = spellSign.equals(SignOfInfluenceEnum.NEGATIVE)
+                    // Урон - идет как атака
+                    ? targetWarriors.stream()
+                    .map(warrior -> innerCastNegativeToWarrior(castOwner, warrior))
+                    .collect(Collectors.toList())
+                    // полезное. Идет прямое воздействие на объекты
+                    : targetWarriors.stream()
+                    .map(warrior -> innerCastPositiveToWarrior(castOwner, warrior))
                     .collect(Collectors.toList());
 
             result = success(spellResults);
@@ -225,7 +194,104 @@ public abstract class AbstractSpellImpl<S extends Owner> extends AbstractOwnerIm
 
     return result;
   }
+
+  //===============================================================
+
+  /**
+   * Готовит структуру для оказания влияния на воина
+   * @param castOwner
+   * @param warrior
+   * @param signOfInfluence
+   * @return
+   */
+  private InfluenceResult buildInfluenceResult(Player castOwner, Warrior warrior, SignOfInfluenceEnum signOfInfluence) {
+    InfluenceResult influenceResult = new InfluenceResultImpl(
+            castOwner
+            , getThisOwnerType().equals(OwnerTypeEnum.WARRIOR) ? (Warrior) owner : null
+            , this
+            , warrior.getOwner()
+            , warrior
+            , 0);
+
+    // корневой модификатор. Не меняем атрибутов, а ставим признак, что это заклинание
+    Modifier modifier = new BaseModifier(
+            owner.getContext()
+            , title
+            , description
+            , signOfInfluence
+            , ModifierClass.SPELL
+            , NO_ONE
+            , 0
+            , 0
+            , 100
+            , 0);
+
+    // корневое влияние
+    Influencer influencer = new InfluencerImpl(
+            warrior, this, LifeTimeUnit.JUST_NOW, 1
+            , modifier);
+
+    // добавим корневое влияние в результат влияния
+    influenceResult.addInfluencer(influencer);
+
+    // соберем все влияния заклинания
+    abilities.values().stream()
+//            .filter(ability -> ability..equals(ENEMY_WARRIOR))
+            .forEach(ability -> influencer.addChildren(ability.buildForTarget(warrior)));
+    return influenceResult;
+  }
+  //===============================================================
+
+  /**
+   * Применить негативное заклинание заклинание к воину. Все проверки уже должны быть пройдены. Для внутреннего вызова
+   *
+   * @param castOwner
+   * @param warrior
+   * @return
+   */
+  private Result<InfluenceResult> innerCastNegativeToWarrior(Player castOwner, Warrior warrior) {
+
+    InfluenceResult influenceResult = buildInfluenceResult(castOwner, warrior, SignOfInfluenceEnum.NEGATIVE);
+
+    Result<InfluenceResult> spellResult = warrior.getOwner().defenceWarrior(influenceResult);
+
+    getContext().fireGameEvent(null
+            , getThisOwnerType().equals(OwnerTypeEnum.WARRIOR)
+                    ? WARRIOR_WAS_SPELLCASTED_BY_WARRIOR
+                    : WARRIOR_WAS_SPELLCASTED_BY_PLAYER
+            , new EventDataContainer(influenceResult)
+            , null);
+
+    return spellResult;
+  }
 //===============================================================
+
+  /**
+   * Применить позитивное заклинание к воину. Все проверки уже должны быть пройдены. Для внутреннего вызова
+   *
+   * @param castOwner
+   * @param warrior
+   * @return
+   */
+  private Result<InfluenceResult> innerCastPositiveToWarrior(Player castOwner, Warrior warrior) {
+
+    InfluenceResult influenceResult = new InfluenceResultImpl(
+            castOwner
+            , getThisOwnerType().equals(OwnerTypeEnum.WARRIOR) ? (Warrior) owner : null
+            , this
+            , warrior.getOwner()
+            , warrior
+            , 0);
+
+    abilities.values().stream()
+            .flatMap(ability -> ability.buildForTarget(warrior).stream())
+    .forEach(influencer -> {
+      influenceResult.addInfluencer(influencer);
+      influencer.applyToWarrior(influenceResult);
+    });
+
+    return success(influenceResult);
+  }
 //===============================================================
 
   @Override

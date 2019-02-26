@@ -176,6 +176,7 @@ public class EventLogger {
                 , event.getSource(InfluenceResult.class).getActor() == null ? "" : event.getSource(InfluenceResult.class).getActor().getTitle()
                 , event.getSource(InfluenceResult.class).getActorPlayer().getTitle()
                 , event.getSource(Modifier.class).getTitle()
+//                , event.getSource(InfluenceResult.class).getAttackerWeapon().getTitle()
                 , event.getSource(InfluenceResult.class).getTarget().getWarriorBaseClass().getTitle()
                 , event.getSource(InfluenceResult.class).getTarget().getTitle()
                 , event.getSource(InfluenceResult.class).getTargetPlayer().getTitle()
@@ -188,7 +189,7 @@ public class EventLogger {
                 , event.getSource(InfluenceResult.class).getActor().getWarriorBaseClass().getTitle()
                 , event.getSource(InfluenceResult.class).getActor().getTitle()
                 , event.getSource(InfluenceResult.class).getActorPlayer().getTitle()
-                , event.getSource(Modifier.class).getTitle()
+                , event.getSource(InfluenceResult.class).getAttackerSpell().getTitle()
                 , event.getSource(InfluenceResult.class).getTarget().getWarriorBaseClass().getTitle()
                 , event.getSource(InfluenceResult.class).getTarget().getTitle()
                 , event.getSource(InfluenceResult.class).getTargetPlayer().getTitle()));
@@ -198,7 +199,7 @@ public class EventLogger {
         logger.info(event.getEventType().getFormattedMessage(
                 event.getSourceContext().getGameName()
                 , event.getSource(InfluenceResult.class).getActorPlayer().getTitle()
-                , event.getSource(Modifier.class).getTitle()
+                , event.getSource(InfluenceResult.class).getAttackerSpell().getTitle()
                 , event.getSource(InfluenceResult.class).getTarget().getWarriorBaseClass().getTitle()
                 , event.getSource(InfluenceResult.class).getTarget().getTitle()
                 , event.getSource(InfluenceResult.class).getTargetPlayer().getTitle()));

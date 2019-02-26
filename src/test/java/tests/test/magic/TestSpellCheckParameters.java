@@ -1,6 +1,7 @@
 package tests.test.magic;
 
 import api.enums.OwnerTypeEnum;
+import api.enums.SignOfInfluenceEnum;
 import api.enums.SpellParameterEnum;
 import api.game.map.Player;
 import api.geo.Coords;
@@ -29,7 +30,7 @@ public class TestSpellCheckParameters extends AbstractSpellImpl<Player> {
   BeanFactory beanFactory;
 
   public TestSpellCheckParameters(Player owner) {
-    super(owner, OwnerTypeEnum.PLAYER, "SpellLgt_", "Цепь молний", "Наносит уром многим воинам молнией");
+    super(owner, SignOfInfluenceEnum.NEGATIVE, "SpellLgt_", "Цепь молний", "Наносит уром многим воинам молнией");
     this.requiredParams.put(0, SpellParameterImpl.spellParameter(
             "Выберете координату"
             , SpellParameterEnum.MAP_POINT

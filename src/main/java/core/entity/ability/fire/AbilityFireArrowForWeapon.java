@@ -49,7 +49,7 @@ public class AbilityFireArrowForWeapon extends AbstractAbilityImpl {
     result.add(new InfluencerImpl(target, this
             , LifeTimeUnit.JUST_NOW, 1
             , new BaseModifier(getContext(), title, description
-            , targetType, SignOfInfluenceEnum.NEGATIVE
+            , SignOfInfluenceEnum.NEGATIVE
             , ModifierClass.FIRE
             , AttributeEnum.HEALTH
             , 0, (level + 1) * 50

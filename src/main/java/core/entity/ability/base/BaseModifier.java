@@ -11,11 +11,12 @@ import api.game.action.InfluenceResult;
 import core.system.ResultImpl;
 
 import static api.enums.EventType.WARRIOR_WAS_CONTR_ATTACKED_BY_TARGET;
+import static api.enums.EventType.WARRIOR_WAS_SPELLCASTED_BY_WARRIOR;
+import static api.enums.SignOfInfluenceEnum.NEGATIVE;
 import static api.enums.SignOfInfluenceEnum.POSITIVE;
 
 public class BaseModifier implements Modifier {
 
-  protected TargetTypeEnum targetType;
   protected String title;
   protected String description;
   protected AttributeEnum attribute;
@@ -32,12 +33,6 @@ public class BaseModifier implements Modifier {
 
 
   public BaseModifier() {
-  }
-  //===================================================================================================
-
-  @Override
-  public TargetTypeEnum getTargetType() {
-    return targetType;
   }
   //===================================================================================================
 
@@ -101,11 +96,10 @@ public class BaseModifier implements Modifier {
   //===================================================================================================
 
   public BaseModifier(Context context
-          , String title, String description, TargetTypeEnum targetType, SignOfInfluenceEnum signOfInfluence
+          , String title, String description, SignOfInfluenceEnum signOfInfluence
           , ModifierClass modifierClass
           , AttributeEnum attribute, int minValue, int maxValue
           , int probability, int luck) {
-    this.targetType = targetType;
     this.title = title;
     this.description = description;
     this.attribute = attribute;
@@ -200,9 +194,8 @@ public class BaseModifier implements Modifier {
     // Уже всерассчитано. Применяем значение, рассчитанное заранее (getLastCalculatedValue())
 
     innerApplyToWarrior(influenceResult.getTarget());
-    if (getTargetType() == TargetTypeEnum.ENEMY_WARRIOR) {
+    if (signOfInfluence.equals(NEGATIVE) && !attribute.equals(AttributeEnum.NO_ONE)) {
       // Отправим сообщение об атаке
-      if (!attribute.equals(AttributeEnum.NO_ONE)) {
         influenceResult.getTarget().getContext()
                 .fireGameEvent(null
                         , influenceResult.getParentInfluence() == null
@@ -210,7 +203,14 @@ public class BaseModifier implements Modifier {
                                 : WARRIOR_WAS_CONTR_ATTACKED_BY_TARGET
                         , new EventDataContainer(influenceResult, this)
                         , null);
-      }
+    } else if (signOfInfluence.equals(POSITIVE) && !attribute.equals(AttributeEnum.NO_ONE) && influenceResult.getAttackerSpell() != null) {
+      influenceResult.getTarget().getContext()
+              .fireGameEvent(null
+                      , influenceResult.getActor() == null
+                              ? EventType.WARRIOR_WAS_SPELLCASTED_BY_PLAYER
+                              : WARRIOR_WAS_SPELLCASTED_BY_WARRIOR
+                      , new EventDataContainer(influenceResult, this)
+                      , null);
     }
     return ResultImpl.success(this);
   }

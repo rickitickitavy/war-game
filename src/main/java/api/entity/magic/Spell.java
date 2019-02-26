@@ -3,6 +3,7 @@ package api.entity.magic;
 import api.core.Owner;
 import api.core.Result;
 import api.enums.OwnerTypeEnum;
+import api.enums.SignOfInfluenceEnum;
 import api.game.action.InfluenceResult;
 import api.game.map.Player;
 
@@ -44,5 +45,11 @@ public interface Spell<O> extends Owner{
    * @return
    */
   Result<Map<Integer, SpellParameter>> parseParameters(Map<Integer, String> givenParameters);
+
+  /**
+   * Возвращает тип заклинания по воздействию: негативное или позитивное
+   * @return
+   */
+  SignOfInfluenceEnum getSpellSign();
 
 }

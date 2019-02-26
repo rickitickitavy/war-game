@@ -49,7 +49,7 @@ public class AbilityWarriorsHealthRejuvenationForSpell extends AbstractAbilityIm
     result.add(new InfluencerImpl(target, this
             , LifeTimeUnit.JUST_NOW, 1
             , new BaseModifier(getContext(), title, description
-            , targetType, SignOfInfluenceEnum.POSITIVE
+            , SignOfInfluenceEnum.POSITIVE
             , ModifierClass.WEAPON
             , AttributeEnum.HEALTH
             , minHealingPoints, maxHealingPoints

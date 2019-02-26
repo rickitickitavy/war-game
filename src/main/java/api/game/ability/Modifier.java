@@ -28,13 +28,6 @@ public interface Modifier {
   String getDescription();
 
   /**
-   * на кого распространяется влияние
-   *
-   * @return
-   */
-  TargetTypeEnum getTargetType();
-
-  /**
    * На какой атрибут влияет
    *
    * @return
@@ -130,7 +123,7 @@ public interface Modifier {
   Modifier addLuck(int delta);
 
   /**
-   * Применить в соответствие с атакой.
+   * Применить в соответствие с заполнением модификатора.
    * @param influenceResult
    * @return
    */

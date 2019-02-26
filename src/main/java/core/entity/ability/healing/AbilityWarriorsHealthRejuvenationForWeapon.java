@@ -50,7 +50,7 @@ public class AbilityWarriorsHealthRejuvenationForWeapon extends AbstractAbilityI
     result.add(new InfluencerImpl(target, this
             , LifeTimeUnit.JUST_NOW, 1
             , new BaseModifier(getContext(), title, description
-            , targetType, SignOfInfluenceEnum.POSITIVE
+            , SignOfInfluenceEnum.POSITIVE
             , ModifierClass.WEAPON
             , AttributeEnum.HEALTH
             , 10, 10

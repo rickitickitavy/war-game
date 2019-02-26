@@ -3,6 +3,7 @@ package tests.test.magic;
 import api.entity.magic.SpellParameter;
 import api.entity.warrior.Warrior;
 import api.enums.OwnerTypeEnum;
+import api.enums.SignOfInfluenceEnum;
 import api.enums.SpellParameterEnum;
 import api.enums.TargetTypeEnum;
 import api.game.map.Player;
@@ -40,7 +41,7 @@ public class TestSpellCheckNoParameters extends AbstractSpellImpl<Player> {
   }
 
   public TestSpellCheckNoParameters(Player owner) {
-    super(owner, OwnerTypeEnum.PLAYER, "SpellHelgAll_", "Тест массовое лечение", "Лечит всех дружественных воинов");
+    super(owner, SignOfInfluenceEnum.POSITIVE, "SpellHelgAll_", "Тест массовое лечение", "Лечит всех дружественных воинов");
   }
 
   @Override

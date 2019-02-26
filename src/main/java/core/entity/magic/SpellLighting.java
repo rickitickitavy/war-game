@@ -1,6 +1,7 @@
 package core.entity.magic;
 
 import api.enums.OwnerTypeEnum;
+import api.enums.SignOfInfluenceEnum;
 import api.enums.SpellParameterEnum;
 import api.game.map.Player;
 import core.entity.ability.lighting.AbilityLightingForSpell;
@@ -32,7 +33,7 @@ public class SpellLighting extends AbstractSpellImpl<Player> {
   }
 
   public SpellLighting(Player owner) {
-    super(owner, OwnerTypeEnum.PLAYER, "SpellLgt_", "Молния", "Наносит уром молнией воину");
+    super(owner, SignOfInfluenceEnum.NEGATIVE, "SpellLgt_", "Молния", "Наносит уром молнией воину");
     this.requiredParams.put(0, SpellParameterImpl.spellParameter(
             "Выберете вражеского воина"
             , SpellParameterEnum.ENEMY_WARRIOR

@@ -16,6 +16,7 @@ import tests.abstracts.AbstractMapTest;
 import tests.config.TestContextConfiguration;
 import tests.test.magic.TestSpellCheckNoParameters;
 import tests.test.magic.TestSpellCheckParameters;
+import tests.test.magic.TestSpellPoisonLighting;
 import tests.test.warrior.TestArmoredSkeleton;
 import tests.test.warrior.TestArmoredVityaz;
 import tests.test.warrior.TestUnluckyVityaz;
@@ -23,6 +24,8 @@ import tests.test.warrior.TestUnluckyVityaz;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
+import static core.system.ResultImpl.success;
 
 /**
  * Проверка заклинаний
@@ -123,7 +126,7 @@ public class SpellTest extends AbstractMapTest {
     castResult = gameWrapper.castSpellByPlayer(gameContext, player1, TestSpellCheckParameters.NAME, spellParams);
     Assert.isTrue(castResult.isFail(GameErrors.SPELL_TARGET_IS_NOT_ALLIED), "Заклинание наложено вражеского воина, вместо дружественного");
 
-    // вместо dhf;tcrjuj воина подсунем в параметр дружественного. Должен быть отказ
+    // вместо вражеского воина подсунем в параметр дружественного. Должен быть отказ
     spellParams.put(2, "1");
     spellParams.put(3, warrior1p1);
     spellParams.put(4, warrior2p1);
@@ -147,6 +150,51 @@ public class SpellTest extends AbstractMapTest {
     spellParams.put(0, warrior2p2);
     castResult = gameWrapper.castSpellByPlayer(gameContext, player1, SpellLighting.NAME, spellParams);
     assertSuccess(castResult);
+
+    // подлечим подранка
+    gameWrapper.getCore().findUserByName(player2)
+            .map(player -> player.findWarriorById(warrior2p2))
+            .peak(warrior -> warrior.getAttributes().setHealth(2000));
+
+    // Попробуем заклинание ядовитой молнии
+    castResult = gameWrapper.castSpellByPlayer(gameContext, player1, TestSpellPoisonLighting.NAME, spellParams);
+    assertSuccess(castResult);
+
+    int hpB = (Integer) gameWrapper.getCore().findUserByName(player2)
+            .map(player -> player.findWarriorById(warrior2p2))
+            .map(warrior -> success(warrior.getAttributes().getHealth()))
+            .getResult();
+    // переходы ходом опять до воина 1
+    assertSuccess(gameWrapper.nextTurn(gameContext, player1));
+    assertSuccess(gameWrapper.nextTurn(gameContext, player2));
+
+    int hpA = (Integer) gameWrapper.getCore().findUserByName(player2)
+            .map(player -> player.findWarriorById(warrior2p2))
+            .map(warrior -> success(warrior.getAttributes().getHealth()))
+            .getResult();
+    Assert.isTrue(hpB > hpA, "Яд не сработал после первого круга");
+
+    hpB = hpA;
+    // переходы ходом опять до воина 1
+    assertSuccess(gameWrapper.nextTurn(gameContext, player1));
+    assertSuccess(gameWrapper.nextTurn(gameContext, player2));
+
+    hpA = (Integer) gameWrapper.getCore().findUserByName(player2)
+            .map(player -> player.findWarriorById(warrior2p2))
+            .map(warrior -> success(warrior.getAttributes().getHealth()))
+            .getResult();
+    Assert.isTrue(hpB > hpA, "Яд не сработал после второго круга");
+
+    hpB = hpA;
+    // переходы ходом опять до воина 1
+    assertSuccess(gameWrapper.nextTurn(gameContext, player1));
+    assertSuccess(gameWrapper.nextTurn(gameContext, player2));
+
+    hpA = (Integer) gameWrapper.getCore().findUserByName(player2)
+            .map(player -> player.findWarriorById(warrior2p2))
+            .map(warrior -> success(warrior.getAttributes().getHealth()))
+            .getResult();
+    Assert.isTrue(hpB == hpA, "Яд нанес урон после третьего круга");
 
     // на этом все. Игра кончилась.
     assertSuccess(gameWrapper.getCore().removeGameContext(gameContext));

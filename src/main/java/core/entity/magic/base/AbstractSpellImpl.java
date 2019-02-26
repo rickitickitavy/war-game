@@ -1,14 +1,12 @@
 package core.entity.magic.base;
 
+import api.core.EventDataContainer;
 import api.core.Owner;
 import api.core.Result;
 import api.entity.magic.Spell;
 import api.entity.magic.SpellParameter;
 import api.entity.warrior.Warrior;
-import api.enums.LifeTimeUnit;
-import api.enums.ModifierClass;
-import api.enums.OwnerTypeEnum;
-import api.enums.SignOfInfluenceEnum;
+import api.enums.*;
 import api.game.ability.Ability;
 import api.game.ability.Influencer;
 import api.game.ability.Modifier;
@@ -29,6 +27,8 @@ import java.util.stream.Collectors;
 
 import static api.enums.AttributeEnum.HEALTH;
 import static api.enums.AttributeEnum.NO_ONE;
+import static api.enums.EventType.WARRIOR_WAS_SPELLCASTED_BY_PLAYER;
+import static api.enums.EventType.WARRIOR_WAS_SPELLCASTED_BY_WARRIOR;
 import static api.enums.TargetTypeEnum.ENEMY_WARRIOR;
 import static core.system.ResultImpl.fail;
 import static core.system.ResultImpl.success;
@@ -203,6 +203,13 @@ public abstract class AbstractSpellImpl<S extends Owner> extends AbstractOwnerIm
                       abilities.values().stream()
                               .filter(ability -> ability.getTargetType().equals(ENEMY_WARRIOR))
                               .forEach(ability -> influencer.addChildren(ability.buildForTarget(warrior)));
+
+                      getContext().fireGameEvent(null
+                              , getThisOwnerType().equals(OwnerTypeEnum.WARRIOR)
+                                      ? WARRIOR_WAS_SPELLCASTED_BY_WARRIOR
+                                      : WARRIOR_WAS_SPELLCASTED_BY_PLAYER
+                              , new EventDataContainer(influenceResult, modifier)
+                              , null);
 
                       Result<InfluenceResult> spellResult = warrior.getOwner().defenceWarrior(influenceResult);
                       return spellResult;

@@ -175,21 +175,21 @@ public class BaseModifier implements Modifier {
     WarriorSBaseAttributes attributes = target.getAttributes();
     switch (getAttribute()) {
       case HEALTH:
-        attributes.addHealth(signOfInfluence.equals(POSITIVE) ? calculatedValue : - calculatedValue);
+        attributes.addHealth(signOfInfluence.equals(POSITIVE) ? calculatedValue : -calculatedValue);
         break;
       case RANGED_ATTACK_LUCK:
         attributes.setLuckRangeAtack(attributes.getLuckRangeAtack()
-                + (signOfInfluence.equals(POSITIVE) ? calculatedValue : - calculatedValue));
+                + (signOfInfluence.equals(POSITIVE) ? calculatedValue : -calculatedValue));
         break;
       case MELEE_ATTACK_LUCK:
         attributes.setLuckMeleeAtack(attributes.getLuckMeleeAtack()
-                + (signOfInfluence.equals(POSITIVE) ? calculatedValue : - calculatedValue));
+                + (signOfInfluence.equals(POSITIVE) ? calculatedValue : -calculatedValue));
         break;
       case ATTACK_LUCK:
         attributes.setLuckMeleeAtack(attributes.getLuckMeleeAtack()
-                + (signOfInfluence.equals(POSITIVE) ? calculatedValue : - calculatedValue));
+                + (signOfInfluence.equals(POSITIVE) ? calculatedValue : -calculatedValue));
         attributes.setLuckRangeAtack(attributes.getLuckRangeAtack()
-                + (signOfInfluence.equals(POSITIVE) ? calculatedValue : - calculatedValue));
+                + (signOfInfluence.equals(POSITIVE) ? calculatedValue : -calculatedValue));
         break;
     }
   }
@@ -202,13 +202,15 @@ public class BaseModifier implements Modifier {
     innerApplyToWarrior(influenceResult.getTarget());
     if (getTargetType() == TargetTypeEnum.ENEMY_WARRIOR) {
       // Отправим сообщение об атаке
-      influenceResult.getTarget().getContext()
-              .fireGameEvent(null
-                      , influenceResult.getParentInfluence() == null
-                              ? EventType.WARRIOR_WAS_ATTACKED_BY_ENEMY
-                              : WARRIOR_WAS_CONTR_ATTACKED_BY_TARGET
-                      , new EventDataContainer(influenceResult, this)
-                      , null);
+      if (!attribute.equals(AttributeEnum.NO_ONE)) {
+        influenceResult.getTarget().getContext()
+                .fireGameEvent(null
+                        , influenceResult.getParentInfluence() == null
+                                ? EventType.WARRIOR_WAS_ATTACKED_BY_ENEMY
+                                : WARRIOR_WAS_CONTR_ATTACKED_BY_TARGET
+                        , new EventDataContainer(influenceResult, this)
+                        , null);
+      }
     }
     return ResultImpl.success(this);
   }

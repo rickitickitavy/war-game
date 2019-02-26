@@ -17,6 +17,7 @@ import tests.test.artifact.TestArtifactHugeHummerForPlayer;
 import tests.test.artifact.TestArtifactRainbowArrowForWarrior;
 import tests.test.magic.TestSpellCheckNoParameters;
 import tests.test.magic.TestSpellCheckParameters;
+import tests.test.magic.TestSpellPoisonLighting;
 import tests.test.warrior.*;
 import tests.test.weapons.*;
 
@@ -79,6 +80,7 @@ public abstract class AbstractMapTest {
     gameWrapper.getCore().registerSpellForPlayerClass(SpellLighting.NAME, SpellLighting.class);
     gameWrapper.getCore().registerSpellForPlayerClass(TestSpellCheckNoParameters.NAME, TestSpellCheckNoParameters.class);
     gameWrapper.getCore().registerSpellForPlayerClass(TestSpellCheckParameters.NAME, TestSpellCheckParameters.class);
+    gameWrapper.getCore().registerSpellForPlayerClass(TestSpellPoisonLighting.NAME, TestSpellPoisonLighting.class);
 
     Result<Player> playerResult = gameWrapper.login(player1Name);
     assertSuccess(playerResult);

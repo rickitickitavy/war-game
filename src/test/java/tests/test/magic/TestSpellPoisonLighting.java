@@ -1,0 +1,43 @@
+package tests.test.magic;
+
+import api.enums.OwnerTypeEnum;
+import api.enums.SpellParameterEnum;
+import api.game.map.Player;
+import core.entity.ability.lighting.AbilityLightingForSpell;
+import core.entity.ability.poison.AbilityPoisonArrowForSpell;
+import core.entity.magic.base.AbstractSpellImpl;
+import core.entity.magic.base.SpellParameterImpl;
+import org.springframework.beans.factory.BeanFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.config.ConfigurableBeanFactory;
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
+
+import javax.annotation.PostConstruct;
+
+/**
+ * Заклинание молнии и 3-х ходовой ядовитой стрелы
+ */
+@Component
+@Scope(value = ConfigurableBeanFactory.SCOPE_PROTOTYPE)
+public class TestSpellPoisonLighting extends AbstractSpellImpl<Player> {
+
+  public static final String NAME = "Ядовитая молния";
+
+  @Autowired
+  BeanFactory beanFactory;
+
+  @PostConstruct
+  public void init() {
+    this.abilities.put(AbilityLightingForSpell.UNIT_NAME, beanFactory.getBean(AbilityLightingForSpell.class, this, 10, 800));
+    this.abilities.put(AbilityPoisonArrowForSpell.UNIT_NAME, beanFactory.getBean(AbilityPoisonArrowForSpell.class, this, 3, 10, 200));
+  }
+
+  public TestSpellPoisonLighting(Player owner) {
+    super(owner, OwnerTypeEnum.PLAYER, "SpellLgt_", NAME, "Наносит уром молнией и, в течение 3-х ходов, ядом");
+    this.requiredParams.put(0, SpellParameterImpl.spellParameter(
+            "Выберете вражеского воина"
+            , SpellParameterEnum.ENEMY_WARRIOR
+            , null));
+  }
+}

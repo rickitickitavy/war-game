@@ -1,5 +1,6 @@
 package api.core;
 
+import api.entity.magic.Spell;
 import api.entity.stuff.Artifact;
 import api.entity.warrior.Warrior;
 import api.entity.weapon.Weapon;
@@ -265,6 +266,15 @@ public interface Context {
   Result<Artifact<Warrior>> dropArtifactByWarrior(String userName, String warriorId, String artifactInstanceId);
 
   /**
+   * Наложить заклинание игроком
+   * @param userName                  - игрок
+   * @param spellClass                  - класс заклинания
+   * @param givenSpellParameters   - параметры, необходимые заклинанию
+   * @return
+   */
+  Result<List<Result<InfluenceResult>>> castSpellByPlayer(String userName, Class<? extends Spell<Player>> spellClass, Map<Integer, String> givenSpellParameters);
+
+  /**
    * Дать игроку артефакт
    * @param userName
    * @param artifactClass
@@ -352,7 +362,7 @@ public interface Context {
    * @param to
    * @return
    */
-  int calcDistanceTo(Coords from, Coords to);
+  int calcDistance(Coords from, Coords to);
 
   /**
    * Вернуть кол-во кругов игры. Сколько раз по кругу сходили все игроки

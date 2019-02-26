@@ -16,6 +16,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
+import static api.enums.EventType.WARRIOR_WAS_SPELLCASTED_BY_PLAYER;
+
 /**
  * Логирование игровых событий
  */
@@ -170,14 +172,37 @@ public class EventLogger {
         //   "В игре '%s' воин '%s %s' игрока '%s' нанес оружием %s воину '%s %s' игрока %s %s единиц урона"
         logger.info(event.getEventType().getFormattedMessage(
                 event.getSourceContext().getGameName()
-                , event.getSource(InfluenceResult.class).getActor().getWarriorBaseClass().getTitle()
-                , event.getSource(InfluenceResult.class).getActor().getTitle()
-                , event.getSource(InfluenceResult.class).getActor().getOwner().getTitle()
+                , event.getSource(InfluenceResult.class).getActor() == null ? "" : event.getSource(InfluenceResult.class).getActor().getWarriorBaseClass().getTitle()
+                , event.getSource(InfluenceResult.class).getActor() == null ? "" : event.getSource(InfluenceResult.class).getActor().getTitle()
+                , event.getSource(InfluenceResult.class).getActorPlayer().getTitle()
                 , event.getSource(Modifier.class).getTitle()
+//                , event.getSource(InfluenceResult.class).getAttackerWeapon().getTitle()
                 , event.getSource(InfluenceResult.class).getTarget().getWarriorBaseClass().getTitle()
                 , event.getSource(InfluenceResult.class).getTarget().getTitle()
-                , event.getSource(InfluenceResult.class).getTarget().getOwner().getTitle()
+                , event.getSource(InfluenceResult.class).getTargetPlayer().getTitle()
                 , String.valueOf(event.getSource(Modifier.class).getLastCalculatedValue())));
+        break;
+      case WARRIOR_WAS_SPELLCASTED_BY_WARRIOR:
+        // "В игре '%s' воин '%s %s' игрока %s наложил заклинание %s на воина '%s %s' игрока %s")
+        logger.info(event.getEventType().getFormattedMessage(
+                event.getSourceContext().getGameName()
+                , event.getSource(InfluenceResult.class).getActor().getWarriorBaseClass().getTitle()
+                , event.getSource(InfluenceResult.class).getActor().getTitle()
+                , event.getSource(InfluenceResult.class).getActorPlayer().getTitle()
+                , event.getSource(InfluenceResult.class).getAttackerSpell().getTitle()
+                , event.getSource(InfluenceResult.class).getTarget().getWarriorBaseClass().getTitle()
+                , event.getSource(InfluenceResult.class).getTarget().getTitle()
+                , event.getSource(InfluenceResult.class).getTargetPlayer().getTitle()));
+        break;
+      case WARRIOR_WAS_SPELLCASTED_BY_PLAYER:
+        //   "В игре '%s' игрок %s наложил заклинание %s на воина '%s %s' игрока %s"
+        logger.info(event.getEventType().getFormattedMessage(
+                event.getSourceContext().getGameName()
+                , event.getSource(InfluenceResult.class).getActorPlayer().getTitle()
+                , event.getSource(InfluenceResult.class).getAttackerSpell().getTitle()
+                , event.getSource(InfluenceResult.class).getTarget().getWarriorBaseClass().getTitle()
+                , event.getSource(InfluenceResult.class).getTarget().getTitle()
+                , event.getSource(InfluenceResult.class).getTargetPlayer().getTitle()));
         break;
       case WARRIOR_WAS_DIE:
         //   "В игре '%s' у игрока '%s' пал (сдох) воин '%s (%s)'. Больше он никого не потревожит."

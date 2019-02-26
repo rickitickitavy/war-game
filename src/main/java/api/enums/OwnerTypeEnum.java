@@ -9,6 +9,7 @@ public enum OwnerTypeEnum {
   , WEAPON("Оружие")
   , ARTIFACT("Артифакт")
   , SYSTEM("внутреннее")
+  , SPELL("заклнание")
   ;
   private String title;
 

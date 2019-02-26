@@ -27,7 +27,7 @@ public enum PlayerPhaseType implements BaseEntityHeader {
     return getTitle();
   }
 
-  private PlayerPhaseType(String title) {
+  PlayerPhaseType(String title) {
     this.title = title;
   }
 }

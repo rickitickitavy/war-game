@@ -3,6 +3,7 @@ package core.game;
 import api.core.Context;
 import api.core.Core;
 import api.core.Result;
+import api.entity.magic.Spell;
 import api.entity.stuff.Artifact;
 import api.game.ability.Influencer;
 import api.entity.warrior.Warrior;
@@ -440,6 +441,14 @@ public class ContextImpl implements Context {
   //===================================================================================================
 
   @Override
+  public Result<List<Result<InfluenceResult>>> castSpellByPlayer(String userName, Class<? extends Spell<Player>> spellClass, Map<Integer, String> givenSpellParameters) {
+    return ifGameDeleting(false)
+            .map(fineContext -> findUserByName(userName)
+                    .map(player -> fineContext.getLevelMap().castSpellByPlayer(player, spellClass, givenSpellParameters)));
+  }
+  //===================================================================================================
+
+  @Override
   public Result<Artifact<Player>> giveArtifactToPlayer(String userName, Class<? extends Artifact<Player>> artifactClass) {
     return ifGameDeleting(false)
             .map(fineContext -> findUserByName(userName)
@@ -497,7 +506,7 @@ public class ContextImpl implements Context {
   //===================================================================================================
 
   @Override
-  public int calcDistanceTo(Coords from, Coords to) {
+  public int calcDistance(Coords from, Coords to) {
     return (int) Math.round(Math.sqrt((double) ((from.getX() - to.getX()) * (from.getX() - to.getX())
             + (from.getY() - to.getY()) * (from.getY() - to.getY()))));
   }

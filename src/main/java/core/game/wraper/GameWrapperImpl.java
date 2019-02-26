@@ -4,6 +4,7 @@ import api.core.Context;
 import api.core.Core;
 import api.core.EventDataContainer;
 import api.core.Result;
+import api.entity.magic.Spell;
 import api.entity.stuff.Artifact;
 import api.entity.warrior.Warrior;
 import api.entity.weapon.Weapon;
@@ -30,6 +31,7 @@ import org.springframework.stereotype.Component;
 
 import javax.annotation.PostConstruct;
 import java.util.List;
+import java.util.Map;
 
 @Component
 public class GameWrapperImpl implements GameWrapper {
@@ -158,6 +160,15 @@ public class GameWrapperImpl implements GameWrapper {
     return core.findGameContextByUID(contextId)
             .mapSafe(fineContext -> core.findArtifactForWarrior(artifactName)
                     .map(artifactClass -> fineContext.giveArtifactToWarrior(userName, warriorId, artifactClass)))
+            .logIfError(logger);
+  }
+//===================================================================================================
+
+  @Override
+  public Result<List<Result<InfluenceResult>>> castSpellByPlayer(String contextId, String userName, String spellName, Map<Integer, String> givenSpellParameters) {
+    return core.findGameContextByUID(contextId)
+            .mapSafe(fineContext -> core.findSpellForPlayer(spellName)
+                    .map(spellClass -> fineContext.castSpellByPlayer(userName, spellClass, givenSpellParameters)))
             .logIfError(logger);
   }
 //===================================================================================================

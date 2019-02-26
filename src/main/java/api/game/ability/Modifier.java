@@ -2,9 +2,8 @@ package api.game.ability;
 
 import api.core.Context;
 import api.core.Result;
-import api.entity.warrior.Warrior;
 import api.enums.AttributeEnum;
-import api.enums.ManifestationOfInfluenceEnum;
+import api.enums.SignOfInfluenceEnum;
 import api.enums.ModifierClass;
 import api.enums.TargetTypeEnum;
 import api.game.action.InfluenceResult;
@@ -27,13 +26,6 @@ public interface Modifier {
    * @return
    */
   String getDescription();
-
-  /**
-   * на кого распространяется влияние
-   *
-   * @return
-   */
-  TargetTypeEnum getTargetType();
 
   /**
    * На какой атрибут влияет
@@ -131,7 +123,7 @@ public interface Modifier {
   Modifier addLuck(int delta);
 
   /**
-   * Применить в соответствие с атакой.
+   * Применить в соответствие с заполнением модификатора.
    * @param influenceResult
    * @return
    */
@@ -141,7 +133,7 @@ public interface Modifier {
    * Возвращает тип влияния: положительный или отрицательный
    * @return
    */
-  ManifestationOfInfluenceEnum getManifestationOfInfluence();
+  SignOfInfluenceEnum getSignOfInfluence();
 
   /**
    * Признак успешной блокировки атаки

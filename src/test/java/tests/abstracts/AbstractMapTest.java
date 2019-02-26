@@ -7,14 +7,18 @@ import api.geo.Coords;
 import api.game.map.Player;
 import api.game.map.metadata.GameRules;
 import api.game.wraper.GameWrapper;
+import core.entity.magic.SpellLighting;
 import core.entity.map.GameRulesImpl;
-import core.game.CoreImpl;
 import org.assertj.core.util.Arrays;
 import org.springframework.util.Assert;
 import tests.test.artifact.TestArtifactCapitansSabreForPlayer;
 import tests.test.artifact.TestArtifactHealinFialForPlayer;
 import tests.test.artifact.TestArtifactHugeHummerForPlayer;
 import tests.test.artifact.TestArtifactRainbowArrowForWarrior;
+import tests.test.magic.TestSpellCheckNoParameters;
+import tests.test.magic.TestSpellCheckParameters;
+import tests.test.magic.TestSpellHealingForPlayer;
+import tests.test.magic.TestSpellPoisonLightingForPlayer;
 import tests.test.warrior.*;
 import tests.test.weapons.*;
 
@@ -72,6 +76,13 @@ public abstract class AbstractMapTest {
     gameWrapper.getCore().registerArtifactForPlayerClass(TestArtifactHealinFialForPlayer.CLASS_NAME, TestArtifactHealinFialForPlayer.class);
     gameWrapper.getCore().registerArtifactForPlayerClass(TestArtifactHugeHummerForPlayer.CLASS_NAME, TestArtifactHugeHummerForPlayer.class);
     gameWrapper.getCore().registerArtifactForPlayerClass(TestArtifactCapitansSabreForPlayer.CLASS_NAME, TestArtifactCapitansSabreForPlayer.class);
+
+    // Регистрируем заклинание игрока
+    gameWrapper.getCore().registerSpellForPlayerClass(SpellLighting.NAME, SpellLighting.class);
+    gameWrapper.getCore().registerSpellForPlayerClass(TestSpellCheckNoParameters.NAME, TestSpellCheckNoParameters.class);
+    gameWrapper.getCore().registerSpellForPlayerClass(TestSpellCheckParameters.NAME, TestSpellCheckParameters.class);
+    gameWrapper.getCore().registerSpellForPlayerClass(TestSpellPoisonLightingForPlayer.NAME, TestSpellPoisonLightingForPlayer.class);
+    gameWrapper.getCore().registerSpellForPlayerClass(TestSpellHealingForPlayer.NAME, TestSpellHealingForPlayer.class);
 
     Result<Player> playerResult = gameWrapper.login(player1Name);
     assertSuccess(playerResult);

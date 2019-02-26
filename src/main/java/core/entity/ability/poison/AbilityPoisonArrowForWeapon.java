@@ -57,7 +57,7 @@ public class AbilityPoisonArrowForWeapon extends AbstractAbilityImpl {
     result.add(new InfluencerImpl(target, this
             , LifeTimeUnit.JUST_NOW, 1
             , new BaseModifier(getContext(), title, description
-            , targetType, ManifestationOfInfluenceEnum.NEGATIVE
+            , SignOfInfluenceEnum.NEGATIVE
             , ModifierClass.POISON
             , AttributeEnum.HEALTH
             , minDamage, maxDamage
@@ -66,7 +66,7 @@ public class AbilityPoisonArrowForWeapon extends AbstractAbilityImpl {
       result.add(new InfluencerImpl(target, this
               , LifeTimeUnit.TURN_START, occurrenceCount - 1
               , new BaseModifier(getContext(), title, description
-              , targetType, ManifestationOfInfluenceEnum.NEGATIVE
+              , SignOfInfluenceEnum.NEGATIVE
               , ModifierClass.POISON
               , AttributeEnum.HEALTH
               , minDamage, maxDamage

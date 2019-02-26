@@ -3,6 +3,7 @@ package core.game;
 import api.core.Context;
 import api.core.Core;
 import api.core.Result;
+import api.entity.magic.Spell;
 import api.entity.stuff.Artifact;
 import api.entity.warrior.Warrior;
 import api.entity.warrior.WarriorBaseClass;
@@ -44,6 +45,7 @@ public class CoreImpl implements Core {
   private final Map<String, Class<? extends Weapon>> registeredWeaponClasses = new ConcurrentHashMap<>(100);
   private final Map<String, Class<? extends Artifact>> registeredArtifactForWarriorClasses = new ConcurrentHashMap<>(100);
   private final Map<String, Class<? extends Artifact>> registeredArtifactForPlayerClasses = new ConcurrentHashMap<>(100);
+  private final Map<String, Class<? extends Spell>> registeredSpellForPlayerClasses = new ConcurrentHashMap<>(100);
 
   private Map<String, Context> contextMap = new ConcurrentHashMap<>(10);
   private Map<String, Player> players = new ConcurrentHashMap<>(1000);
@@ -64,21 +66,31 @@ public class CoreImpl implements Core {
   //===================================================================================================
   //===================================================================================================
 
+  @Override
   public void registerWarriorBaseClass(String className, Class<? extends WarriorBaseClass> warriorBaseClass) {
     registeredWarriorBaseClasses.put(className, warriorBaseClass);
   }
   //===================================================================================================
 
+  @Override
   public void registerWeaponClass(String className, Class<? extends Weapon> weaponClass) {
     registeredWeaponClasses.put(className, weaponClass);
   }
   //===================================================================================================
 
+  @Override
   public void registerArtifactForWarriorClass(String className, Class<? extends Artifact> artifactClass) {
     registeredArtifactForWarriorClasses.put(className, artifactClass);
   }
   //===================================================================================================
 
+  @Override
+  public void registerSpellForPlayerClass(String className, Class<? extends Spell> spellClass) {
+    registeredSpellForPlayerClasses.put(className, spellClass);
+  }
+  //===================================================================================================
+
+  @Override
   public void registerArtifactForPlayerClass(String className, Class<? extends Artifact> artifactClass) {
     registeredArtifactForPlayerClasses.put(className, artifactClass);
   }
@@ -284,6 +296,14 @@ public class CoreImpl implements Core {
     return Optional.ofNullable(registeredArtifactForPlayerClasses.get(artifactName))
             .map(clazz -> ResultImpl.success(clazz))
             .orElse(ResultImpl.fail(ARTIFACT_BASE_CLASS_ARTIFACT_OF_PLAYER_NOT_FOUND_BY_NAME.getError(artifactName)));
+  }
+  //===================================================================================================
+
+  @Override
+  public Result<Class<? extends Spell<Player>>> findSpellForPlayer(String spellName) {
+    return Optional.ofNullable(registeredSpellForPlayerClasses.get(spellName))
+            .map(clazz -> ResultImpl.success(clazz))
+            .orElse(ResultImpl.fail(ARTIFACT_BASE_CLASS_ARTIFACT_OF_PLAYER_NOT_FOUND_BY_NAME.getError(spellName)));
   }
   //===================================================================================================
 }

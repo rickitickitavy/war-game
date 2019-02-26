@@ -215,13 +215,13 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
 
   @Override
   public int calcDistanceTo(Coords to) {
-    return getContext().calcDistanceTo(innerGetTranslatedToGameCoords(), to);
+    return getContext().calcDistance(innerGetTranslatedToGameCoords(), to);
   }
   //===================================================================================================
 
   @Override
   public int calcDistanceToTarget(Coords to) {
-    return getContext().calcDistanceTo(coords, to);
+    return getContext().calcDistance(coords, to);
   }
   //===================================================================================================
 
@@ -477,7 +477,7 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
             // все модификаторы
             .map(influencer -> influencer.getModifier())
             // физического воздействия
-            .filter(modifier -> modifier.getModifierClass().equals(ModifierClass.PHYSICAL))
+            .filter(modifier -> modifier.getModifierClass().equals(ModifierClass.WEAPON))
             // уменьшим воздействие от физического урона
             .forEach(modifier -> {
               // теперь попробуем отразить удар, если есть возможность

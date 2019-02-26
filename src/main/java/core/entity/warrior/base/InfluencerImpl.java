@@ -193,13 +193,15 @@ public class InfluencerImpl extends AbstractOwnerImpl implements Influencer {
    * Внутренный метод, позволяющий при обработке вместо текущего LifeTimeUnit использовать другой
    *
    * @param influenceResult
-   * @param replaceLifeTimeUnit
+   * @param replaceLifeTimeUnit   - для длительно дейстыующих влияний в этот параметр передается JUST_NOW, когда они
+   *                              должны оказать непосредственное воздействие , а не закрепиться за целью
    * @return
    */
   protected Result<Warrior> innerApplyToWarrior(InfluenceResult influenceResult, LifeTimeUnit replaceLifeTimeUnit) {
     // Уже всерассчитано. Применяем значение, рассчитанное заранее (getLastCalculatedValue())
     Result<Warrior> result;
     if (replaceLifeTimeUnit!= null){
+      // сгенерировать новое значение
       modifier.getValue();
     }
     LifeTimeUnit currenLifeTimeUnit = replaceLifeTimeUnit == null
@@ -212,7 +214,7 @@ public class InfluencerImpl extends AbstractOwnerImpl implements Influencer {
               .map(fineModifier -> {
                 children.stream()
                         .forEach(child -> ((InfluencerImpl)child).innerApplyToWarrior(influenceResult, replaceLifeTimeUnit));
-                return success(fineModifier.getTargetType());
+                return success(targetWarrior);
               });
 
     } else {

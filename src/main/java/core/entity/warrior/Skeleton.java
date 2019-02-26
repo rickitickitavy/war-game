@@ -52,7 +52,7 @@ public class Skeleton extends AbstractBaseWarriorClass {
   private void processModifierOnDefence(Influencer influencer, InfluenceResult attackResult) {
     Modifier modifier = influencer.getModifier();
     switch (modifier.getModifierClass()) {
-      case PHYSICAL:
+      case WEAPON:
         // физиеский урон. проверим класс оружия;
         if (attackResult.getAttackerWeapon().getWeaponClass().equals(WeaponClassEnum.SMALL_MELEE)
                 || attackResult.getAttackerWeapon().getWeaponClass().equals(WeaponClassEnum.SMALL_RANGED)) {

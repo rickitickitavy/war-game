@@ -11,11 +11,12 @@ import api.game.action.InfluenceResult;
 import core.system.ResultImpl;
 
 import static api.enums.EventType.WARRIOR_WAS_CONTR_ATTACKED_BY_TARGET;
-import static api.enums.ManifestationOfInfluenceEnum.POSITIVE;
+import static api.enums.EventType.WARRIOR_WAS_SPELLCASTED_BY_WARRIOR;
+import static api.enums.SignOfInfluenceEnum.NEGATIVE;
+import static api.enums.SignOfInfluenceEnum.POSITIVE;
 
 public class BaseModifier implements Modifier {
 
-  protected TargetTypeEnum targetType;
   protected String title;
   protected String description;
   protected AttributeEnum attribute;
@@ -27,17 +28,11 @@ public class BaseModifier implements Modifier {
   protected int luck;
   protected boolean luckyRollOfDice = false;
   protected boolean hitSuccess = false;
-  protected ManifestationOfInfluenceEnum manifestationOfInfluence;
+  protected SignOfInfluenceEnum signOfInfluence;
   protected boolean blocked = false;
 
 
   public BaseModifier() {
-  }
-  //===================================================================================================
-
-  @Override
-  public TargetTypeEnum getTargetType() {
-    return targetType;
   }
   //===================================================================================================
 
@@ -101,11 +96,10 @@ public class BaseModifier implements Modifier {
   //===================================================================================================
 
   public BaseModifier(Context context
-          , String title, String description, TargetTypeEnum targetType, ManifestationOfInfluenceEnum manifestationOfInfluence
+          , String title, String description, SignOfInfluenceEnum signOfInfluence
           , ModifierClass modifierClass
           , AttributeEnum attribute, int minValue, int maxValue
           , int probability, int luck) {
-    this.targetType = targetType;
     this.title = title;
     this.description = description;
     this.attribute = attribute;
@@ -115,7 +109,7 @@ public class BaseModifier implements Modifier {
     this.context = context;
     this.modifierClass = modifierClass;
     this.luck = luck;
-    this.manifestationOfInfluence = manifestationOfInfluence;
+    this.signOfInfluence = signOfInfluence;
     getValue();
   }
   //===================================================================================================
@@ -175,21 +169,21 @@ public class BaseModifier implements Modifier {
     WarriorSBaseAttributes attributes = target.getAttributes();
     switch (getAttribute()) {
       case HEALTH:
-        attributes.addHealth(manifestationOfInfluence.equals(POSITIVE) ? calculatedValue : - calculatedValue);
+        attributes.addHealth(signOfInfluence.equals(POSITIVE) ? calculatedValue : -calculatedValue);
         break;
       case RANGED_ATTACK_LUCK:
         attributes.setLuckRangeAtack(attributes.getLuckRangeAtack()
-                + (manifestationOfInfluence.equals(POSITIVE) ? calculatedValue : - calculatedValue));
+                + (signOfInfluence.equals(POSITIVE) ? calculatedValue : -calculatedValue));
         break;
       case MELEE_ATTACK_LUCK:
         attributes.setLuckMeleeAtack(attributes.getLuckMeleeAtack()
-                + (manifestationOfInfluence.equals(POSITIVE) ? calculatedValue : - calculatedValue));
+                + (signOfInfluence.equals(POSITIVE) ? calculatedValue : -calculatedValue));
         break;
       case ATTACK_LUCK:
         attributes.setLuckMeleeAtack(attributes.getLuckMeleeAtack()
-                + (manifestationOfInfluence.equals(POSITIVE) ? calculatedValue : - calculatedValue));
+                + (signOfInfluence.equals(POSITIVE) ? calculatedValue : -calculatedValue));
         attributes.setLuckRangeAtack(attributes.getLuckRangeAtack()
-                + (manifestationOfInfluence.equals(POSITIVE) ? calculatedValue : - calculatedValue));
+                + (signOfInfluence.equals(POSITIVE) ? calculatedValue : -calculatedValue));
         break;
     }
   }
@@ -200,13 +194,21 @@ public class BaseModifier implements Modifier {
     // Уже всерассчитано. Применяем значение, рассчитанное заранее (getLastCalculatedValue())
 
     innerApplyToWarrior(influenceResult.getTarget());
-    if (getTargetType() == TargetTypeEnum.ENEMY_WARRIOR) {
+    if (signOfInfluence.equals(NEGATIVE) && !attribute.equals(AttributeEnum.NO_ONE)) {
       // Отправим сообщение об атаке
+        influenceResult.getTarget().getContext()
+                .fireGameEvent(null
+                        , influenceResult.getParentInfluence() == null
+                                ? EventType.WARRIOR_WAS_ATTACKED_BY_ENEMY
+                                : WARRIOR_WAS_CONTR_ATTACKED_BY_TARGET
+                        , new EventDataContainer(influenceResult, this)
+                        , null);
+    } else if (signOfInfluence.equals(POSITIVE) && !attribute.equals(AttributeEnum.NO_ONE) && influenceResult.getAttackerSpell() != null) {
       influenceResult.getTarget().getContext()
               .fireGameEvent(null
-                      , influenceResult.getParentInfluence() == null
-                              ? EventType.WARRIOR_WAS_ATTACKED_BY_ENEMY
-                              : WARRIOR_WAS_CONTR_ATTACKED_BY_TARGET
+                      , influenceResult.getActor() == null
+                              ? EventType.WARRIOR_WAS_SPELLCASTED_BY_PLAYER
+                              : WARRIOR_WAS_SPELLCASTED_BY_WARRIOR
                       , new EventDataContainer(influenceResult, this)
                       , null);
     }
@@ -215,8 +217,8 @@ public class BaseModifier implements Modifier {
 //===================================================================================================
 
   @Override
-  public ManifestationOfInfluenceEnum getManifestationOfInfluence() {
-    return manifestationOfInfluence;
+  public SignOfInfluenceEnum getSignOfInfluence() {
+    return signOfInfluence;
   }
 //===================================================================================================
 

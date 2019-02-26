@@ -21,7 +21,7 @@ import javax.annotation.PostConstruct;
  */
 @Component
 @Scope(value = ConfigurableBeanFactory.SCOPE_PROTOTYPE)
-public class TestSpellPoisonLighting extends AbstractSpellImpl<Player> {
+public class TestSpellPoisonLightingForPlayer extends AbstractSpellImpl<Player> {
 
   public static final String NAME = "Ядовитая молния";
 
@@ -34,7 +34,7 @@ public class TestSpellPoisonLighting extends AbstractSpellImpl<Player> {
     this.abilities.put(AbilityPoisonArrowForSpell.UNIT_NAME, beanFactory.getBean(AbilityPoisonArrowForSpell.class, this, 3, 10, 200));
   }
 
-  public TestSpellPoisonLighting(Player owner) {
+  public TestSpellPoisonLightingForPlayer(Player owner) {
     super(owner, SignOfInfluenceEnum.NEGATIVE, "SpellLgt_", NAME, "Наносит уром молнией и, в течение 3-х ходов, ядом");
     this.requiredParams.put(0, SpellParameterImpl.spellParameter(
             "Выберете вражеского воина"

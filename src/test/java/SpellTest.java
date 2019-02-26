@@ -81,6 +81,7 @@ public class SpellTest extends AbstractMapTest {
 
     // пробуем наложить заклинание, требующее координаты на карте. параметрыы не все. Должен бытьотказ
     spellParams.clear();  // тут надо так как там мусор от предыдущего заклинания
+    spellParams.put(5, player2);
     spellParams.put(0, "12,");
     castResult = gameWrapper.castSpellByPlayer(gameContext, player1, TestSpellCheckParameters.NAME, spellParams);
     Assert.isTrue(castResult.isFail(GameErrors.SYSTEM_BAD_PARAMETERS), "Заклинание наложено с не полным набором параметров");

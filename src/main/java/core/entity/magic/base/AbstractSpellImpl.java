@@ -6,7 +6,10 @@ import api.core.Result;
 import api.entity.magic.Spell;
 import api.entity.magic.SpellParameter;
 import api.entity.warrior.Warrior;
-import api.enums.*;
+import api.enums.LifeTimeUnit;
+import api.enums.ModifierClass;
+import api.enums.OwnerTypeEnum;
+import api.enums.SignOfInfluenceEnum;
 import api.game.ability.Ability;
 import api.game.ability.Influencer;
 import api.game.ability.Modifier;
@@ -19,22 +22,23 @@ import core.game.action.InfluenceResultImpl;
 import core.system.error.GameErrors;
 import org.springframework.util.StringUtils;
 
-import java.util.*;
+import java.util.Vector;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
-import static api.enums.AttributeEnum.HEALTH;
 import static api.enums.AttributeEnum.NO_ONE;
 import static api.enums.EventType.WARRIOR_WAS_SPELLCASTED_BY_PLAYER;
 import static api.enums.EventType.WARRIOR_WAS_SPELLCASTED_BY_WARRIOR;
+import static api.enums.TargetTypeEnum.ALLIED_WARRIOR;
 import static api.enums.TargetTypeEnum.ENEMY_WARRIOR;
 import static core.system.ResultImpl.fail;
 import static core.system.ResultImpl.success;
-import static core.system.error.GameErrors.SPELL_MIXED_TARGET_ON_BASE_ALGORITHM;
-import static core.system.error.GameErrors.SPELL_THERE_IS_NOT_TARGETS_TO_APPLY_TO;
-import static core.system.error.GameErrors.SYSTEM_NOT_REALIZED;
+import static core.system.error.GameErrors.*;
 
 /**
  * Базовый класс заклинания. Все заклинания наследуются от него
@@ -139,15 +143,12 @@ public abstract class AbstractSpellImpl<S extends Owner> extends AbstractOwnerIm
                 .forEach(spellParameter -> {
                   switch (spellParameter.getType()) {
                     case ENEMY_WARRIOR:
+                    case ALLIED_WARRIOR:
                       enemyPresents.set(1);
                       break;
-                  }
-                  switch (spellParameter.getType()) {
-                    case ALLIED_WARRIOR:
-                      alliedPresents.set(1);
-                      break;
-                  }
-                  switch (spellParameter.getType()) {
+//                    case ALLIED_WARRIOR:
+//                      alliedPresents.set(1);
+//                      break;
                     case PLAYER:
                       playerPresents.set(1);
                       break;

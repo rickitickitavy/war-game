@@ -56,5 +56,10 @@ public class TestSpellCheckParameters extends AbstractSpellImpl<Player> {
             , SpellParameterEnum.ENEMY_WARRIOR
             , new Pair(new Coords(800, 550), 100)));
 
+    this.requiredParams.put(5, SpellParameterImpl.spellParameter(
+            "Игрок"
+            , SpellParameterEnum.PLAYER
+            , null));
+
   }
 }

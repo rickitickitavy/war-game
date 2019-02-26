@@ -93,7 +93,7 @@ public class SpellParameterImpl implements SpellParameter {
 
   @Override
   public SpellParameter setPlayerValue(Player player) {
-    if (parameterType.equals(SpellParameterEnum.PLAYER)) {
+    if (!parameterType.equals(SpellParameterEnum.PLAYER)) {
       // "Недопустимое значение параметра %s (%s). %s
       throw GameErrors.SYSTEM_BAD_PARAMETER.getError(title, player.getId(), ERROR_START_MESSAGE + parameterType.getTitle());
     }

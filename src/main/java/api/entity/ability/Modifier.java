@@ -1,11 +1,10 @@
-package api.game.ability;
+package api.entity.ability;
 
 import api.core.Context;
 import api.core.Result;
 import api.enums.AttributeEnum;
-import api.enums.SignOfInfluenceEnum;
 import api.enums.ModifierClass;
-import api.enums.TargetTypeEnum;
+import api.enums.SignOfInfluenceEnum;
 import api.game.action.InfluenceResult;
 
 /**

@@ -1,8 +1,8 @@
 import api.core.Context;
 import api.core.Result;
+import api.entity.ability.Influencer;
 import api.entity.warrior.Warrior;
 import api.entity.weapon.Weapon;
-import api.game.ability.Influencer;
 import api.game.action.InfluenceResult;
 import api.game.wraper.GameWrapper;
 import api.geo.Coords;

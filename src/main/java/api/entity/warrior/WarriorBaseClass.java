@@ -4,8 +4,8 @@ import api.core.Context;
 import api.core.Event;
 import api.core.Owner;
 import api.core.Result;
+import api.entity.ability.Ability;
 import api.entity.weapon.Weapon;
-import api.game.ability.Ability;
 import api.game.action.InfluenceResult;
 import core.entity.warrior.base.WarriorSBaseAttributesImpl;
 

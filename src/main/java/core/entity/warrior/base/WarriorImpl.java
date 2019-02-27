@@ -1,18 +1,22 @@
 package core.entity.warrior.base;
 
-import api.core.Owner;
-import api.entity.stuff.Artifact;
-import api.enums.*;
-import api.game.ability.Influencer;
-import api.core.Result;
-import api.game.ability.Ability;
-import api.game.ability.Modifier;
-import api.entity.warrior.*;
-import api.entity.weapon.Weapon;
-import api.geo.Coords;
 import api.core.EventDataContainer;
+import api.core.Owner;
+import api.core.Result;
+import api.entity.ability.Ability;
+import api.entity.ability.Influencer;
+import api.entity.ability.Modifier;
+import api.entity.magic.Spell;
+import api.entity.stuff.Artifact;
+import api.entity.warrior.Warrior;
+import api.entity.warrior.WarriorBaseClass;
+import api.entity.warrior.WarriorSBaseAttributes;
+import api.entity.warrior.WarriorSHand;
+import api.entity.weapon.Weapon;
+import api.enums.*;
 import api.game.action.InfluenceResult;
 import api.game.map.Player;
+import api.geo.Coords;
 import core.entity.abstracts.AbstractOwnerImpl;
 import core.game.action.InfluenceResultImpl;
 import core.system.error.GameError;
@@ -366,6 +370,13 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
             .map(fineTargetWarrior -> findWeaponById(weaponId)
                     // вдарим
                     .map(weapon -> weapon.attack(fineTargetWarrior, null)));
+  }
+  //===================================================================================================
+
+  @Override
+  public Result<List<Result<InfluenceResult>>> castSpell(Class<? extends Spell<Warrior>> spellClass, Map<Integer, String> givenSpellParameters) {
+    // TODO сделать
+    return null;
   }
   //===================================================================================================
 

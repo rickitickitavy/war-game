@@ -1,10 +1,10 @@
 package core.game.action;
 
+import api.core.Event;
+import api.entity.ability.Influencer;
 import api.entity.magic.Spell;
-import api.game.ability.Influencer;
 import api.entity.warrior.Warrior;
 import api.entity.weapon.Weapon;
-import api.core.Event;
 import api.game.action.InfluenceResult;
 import api.game.map.Player;
 

@@ -1,9 +1,11 @@
 package tests.test.warrior;
 
 import api.core.Result;
+import api.entity.warrior.WarriorBaseClassInfo;
 import api.enums.ArmorClassEnum;
 import api.game.action.InfluenceResult;
-import core.entity.warrior.base.AbstractBaseWarriorClass;
+import core.entity.warrior.base.AbstractWarriorBaseClass;
+import core.entity.warrior.base.WarriorBaseClassInfoImpl;
 import core.entity.warrior.base.WarriorSBaseAttributesImpl;
 import core.entity.weapon.ShortSword;
 import core.entity.weapon.Sword;
@@ -13,6 +15,7 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import tests.test.magic.TestSpellPoisonLightingForWarrior;
 
+import java.util.Collections;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -21,12 +24,17 @@ import java.util.stream.Stream;
  */
 @Component
 @Scope(value = ConfigurableBeanFactory.SCOPE_PROTOTYPE)
-public class TestVerwolfShaman extends AbstractBaseWarriorClass {
+public class TestVerwolfShaman extends AbstractWarriorBaseClass {
 
-  public static final String CLASS_NAME = "Тестовый шаман-оборотень";
+  public static WarriorBaseClassInfo classInfo = new WarriorBaseClassInfoImpl(
+          "Тестовый шаман-оборотень"
+          , "Воин-маг. Оборотень"
+          , TestVerwolfShaman.class
+          , Collections.EMPTY_LIST
+          , Collections.EMPTY_LIST);
 
   public TestVerwolfShaman() {
-    super(CLASS_NAME, "Воин-маг. Оборотень");
+    super(classInfo.getName(), classInfo.getDescription());
     setWarriorSBaseAttributes(new WarriorSBaseAttributesImpl(2000, 0, 1, 240, 2)
             .setMaxHealth(2000)
             .setMaxManna(50)
@@ -52,5 +60,12 @@ public class TestVerwolfShaman extends AbstractBaseWarriorClass {
   public Result<InfluenceResult> innerWarriorUnderAttack(InfluenceResult attackResult) {
     return ResultImpl.success(attackResult);
   }
+  //===================================================================================================
+
+  @Override
+  protected WarriorBaseClassInfo getInfo() {
+    return classInfo;
+  }
+  //===================================================================================================
 
 }

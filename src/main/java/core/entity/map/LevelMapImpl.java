@@ -1,23 +1,23 @@
 package core.entity.map;
 
 import api.core.Context;
+import api.core.EventDataContainer;
 import api.core.Owner;
 import api.core.Result;
+import api.entity.ability.Influencer;
+import api.entity.ability.Modifier;
 import api.entity.magic.Spell;
 import api.entity.stuff.Artifact;
-import api.game.ability.Modifier;
-import api.game.ability.Influencer;
 import api.entity.warrior.Warrior;
 import api.entity.weapon.Weapon;
 import api.enums.LifeTimeUnit;
 import api.enums.TargetTypeEnum;
-import api.geo.Coords;
-import api.core.EventDataContainer;
-import api.geo.Rectangle;
 import api.game.action.InfluenceResult;
 import api.game.map.LevelMap;
 import api.game.map.Player;
 import api.game.map.metadata.xml.LevelMapMetaDataXml;
+import api.geo.Coords;
+import api.geo.Rectangle;
 import core.game.GameProcessData;
 import core.system.ResultImpl;
 import core.system.error.GameErrors;
@@ -332,6 +332,14 @@ public class LevelMapImpl implements LevelMap {
     return context.ifGameRan(true)
             .map(fineContext -> fineContext.ifPlayerOwnsTheTurnEqualsTo(player, " Наложить заклинание"))
             .map(fineContext -> player.castSpell(spellClass, givenSpellParameters));
+  }
+  //===================================================================================================
+
+  @Override
+  public Result<List<Result<InfluenceResult>>> castSpellByWarrior(Player player, String warriorId, Class<? extends Spell<Warrior>> spellClass, Map<Integer, String> givenSpellParameters) {
+    return context.ifGameRan(true)
+            .map(fineContext -> fineContext.ifPlayerOwnsTheTurnEqualsTo(player, " Наложить заклинание"))
+            .map(fineContext -> player.castSpellByWarrior(warriorId, spellClass, givenSpellParameters));
   }
   //===================================================================================================
 

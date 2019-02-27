@@ -3,15 +3,14 @@ package api.game.wraper;
 import api.core.Context;
 import api.core.Core;
 import api.core.Result;
-import api.entity.magic.Spell;
+import api.entity.ability.Influencer;
 import api.entity.stuff.Artifact;
-import api.game.ability.Influencer;
 import api.entity.warrior.Warrior;
 import api.entity.weapon.Weapon;
-import api.geo.Coords;
 import api.game.action.InfluenceResult;
 import api.game.map.Player;
 import api.game.map.metadata.GameRules;
+import api.geo.Coords;
 
 import java.util.List;
 import java.util.Map;
@@ -20,6 +19,11 @@ import java.util.Map;
  * Класс, собирающий под собой весь функционал игры
  */
 public interface GameWrapper {
+  /**
+   * регистрация всех сущностей
+   */
+  void init();
+
   /**
    * Содание экземпляра авторизованного пользователя
    */
@@ -148,6 +152,17 @@ public interface GameWrapper {
    * @return
    */
   Result<List<Result<InfluenceResult>>> castSpellByPlayer(String contextId, String userName, String spellName, Map<Integer, String> givenSpellParameters);
+
+  /**
+   * Наложить заклинание воином
+   * @param contextId              - контекст
+   * @param userName               - игрок
+   * @param warriorId              - id воина, который должен наложить заклинание
+   * @param spellName              - название заклинания
+   * @param givenSpellParameters   - параметры, необходимые заклинанию
+   * @return
+   */
+  Result<List<Result<InfluenceResult>>> castSpellByWarrior(String contextId, String userName, String warriorId, String spellName, Map<Integer, String> givenSpellParameters);
 
   /**
    * Дать игроку артефакт

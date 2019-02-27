@@ -3,10 +3,13 @@ package core.entity.ability.base;
 import api.core.Context;
 import api.core.EventDataContainer;
 import api.core.Result;
+import api.entity.ability.Modifier;
 import api.entity.warrior.Warrior;
 import api.entity.warrior.WarriorSBaseAttributes;
-import api.enums.*;
-import api.game.ability.Modifier;
+import api.enums.AttributeEnum;
+import api.enums.EventType;
+import api.enums.ModifierClass;
+import api.enums.SignOfInfluenceEnum;
 import api.game.action.InfluenceResult;
 import core.system.ResultImpl;
 

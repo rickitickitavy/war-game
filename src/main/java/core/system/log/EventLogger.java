@@ -1,13 +1,13 @@
 package core.system.log;
 
 import api.core.Context;
+import api.core.Event;
 import api.core.Result;
+import api.entity.ability.Influencer;
+import api.entity.ability.Modifier;
 import api.entity.stuff.Artifact;
-import api.game.ability.Modifier;
-import api.game.ability.Influencer;
 import api.entity.warrior.Warrior;
 import api.entity.weapon.Weapon;
-import api.core.Event;
 import api.game.action.InfluenceResult;
 import api.game.map.Player;
 import core.game.CoreImpl;
@@ -15,8 +15,6 @@ import core.system.error.GameErrors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
-
-import static api.enums.EventType.WARRIOR_WAS_SPELLCASTED_BY_PLAYER;
 
 /**
  * Логирование игровых событий

@@ -1,9 +1,7 @@
 package tests.test.weapons;
 
+import api.entity.ability.Ability;
 import api.enums.WeaponClassEnum;
-import api.game.ability.Ability;
-import core.entity.ability.fire.AbilityFireArrowForWeapon;
-import core.entity.ability.healing.AbilityWarriorsHealthRejuvenationForWeapon;
 import core.entity.ability.poison.AbilityPoisonArrowForWeapon;
 import core.entity.weapon.AbstractWeaponImpl;
 import org.springframework.beans.factory.BeanFactory;

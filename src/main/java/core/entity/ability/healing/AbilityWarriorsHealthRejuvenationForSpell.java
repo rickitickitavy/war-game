@@ -1,9 +1,9 @@
 package core.entity.ability.healing;
 
 import api.core.Owner;
+import api.entity.ability.Influencer;
 import api.entity.warrior.Warrior;
 import api.enums.*;
-import api.game.ability.Influencer;
 import core.entity.ability.base.AbstractAbilityImpl;
 import core.entity.ability.base.BaseModifier;
 import core.entity.warrior.base.InfluencerImpl;

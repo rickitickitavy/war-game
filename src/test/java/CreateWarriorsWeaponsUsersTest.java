@@ -1,13 +1,12 @@
 import api.core.Context;
 import api.core.Result;
 import api.entity.warrior.Warrior;
-import api.entity.warrior.WarriorBaseClass;
+import api.entity.warrior.WarriorBaseClassInfo;
 import api.entity.weapon.Weapon;
 import api.game.map.Player;
 import api.game.map.metadata.GameRules;
 import api.game.wraper.GameWrapper;
 import core.entity.map.GameRulesImpl;
-import core.game.CoreImpl;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.slf4j.Logger;
@@ -44,9 +43,11 @@ public class CreateWarriorsWeaponsUsersTest {
 
   public void innerDoTest(){
 
-    gameWrapper.getCore().registerWarriorBaseClass(TestSkeleton.CLASS_NAME, TestSkeleton.class);
-    gameWrapper.getCore().registerWarriorBaseClass(TestViking.CLASS_NAME, TestViking.class);
-    gameWrapper.getCore().registerWarriorBaseClass(TestVityaz.CLASS_NAME, TestVityaz.class);
+//    gameWrapper.init();
+
+    gameWrapper.getCore().registerWarriorBaseClass(TestSkeleton.class);
+    gameWrapper.getCore().registerWarriorBaseClass(TestViking.class);
+    gameWrapper.getCore().registerWarriorBaseClass(TestVityaz.class);
 
     gameWrapper.getCore().registerWeaponClass(TestBow.CLASS_NAME, TestBow.class);
     gameWrapper.getCore().registerWeaponClass(TestShortSword.CLASS_NAME, TestShortSword.class);
@@ -65,8 +66,8 @@ public class CreateWarriorsWeaponsUsersTest {
     Assert.isTrue(classesResult.getResult().size() > 0, "Список базовых классов оружия пуст");
 
     logger.info("step " + step++);
-    Result<Class<? extends WarriorBaseClass>> baseWarriorClassResult = gameWrapper.getCore()
-            .findWarriorBaseClassByName(TestViking.CLASS_NAME);
+    Result<WarriorBaseClassInfo> baseWarriorClassResult = gameWrapper.getCore()
+            .findWarriorBaseClassByName(TestViking.classInfo.getName());
     Assert.isTrue(baseWarriorClassResult.isSuccess(), "Не найден базовый класс воина");
 
     logger.info("step " + step++);
@@ -109,7 +110,7 @@ public class CreateWarriorsWeaponsUsersTest {
     Assert.isTrue(((List<Context>) gameWrapper.getGamesList().getResult()).size() == 2, "Контекст 2 не появился в списке контекстов");
 
     logger.info("step " + step++);
-    Result<Warrior> warriorResult = gameWrapper.createWarrior(context1.getContextId(), player.getId(), TestViking.CLASS_NAME, player.getStartZone().getBottomRightConner());
+    Result<Warrior> warriorResult = gameWrapper.createWarrior(context1.getContextId(), player.getId(), TestViking.classInfo.getName(), player.getStartZone().getBottomRightConner());
     Assert.notNull(warriorResult.isSuccess(), "Воин не создан");
     Assert.isTrue(warriorResult.getResult() == player.getWarriors().get(0), "Созданный воин и воин на карте не равны");
     Warrior warrior = warriorResult.getResult();

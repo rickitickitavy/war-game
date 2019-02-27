@@ -4,14 +4,14 @@ import api.core.Context;
 import api.core.EventDataContainer;
 import api.core.Owner;
 import api.core.Result;
+import api.entity.ability.Influencer;
+import api.entity.ability.Modifier;
 import api.entity.magic.Spell;
 import api.entity.stuff.Artifact;
 import api.entity.warrior.Warrior;
 import api.entity.weapon.Weapon;
 import api.enums.LifeTimeUnit;
 import api.enums.OwnerTypeEnum;
-import api.game.ability.Influencer;
-import api.game.ability.Modifier;
 import api.game.action.InfluenceResult;
 import api.game.map.Player;
 import api.geo.Coords;
@@ -78,9 +78,9 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
     //Создадим нового воина
     return findContext()
             .map(fineContext -> fineContext.getCore().findWarriorBaseClassByName(warriorBaseClassName)
-                    .map(aClass -> {
+                    .map(info -> {
                       Warrior warrior = beanFactory.getBean(Warrior.class, this
-                              , beanFactory.getBean(aClass), "", coords, false);
+                              , beanFactory.getBean(info.getWarriorClass()), "", coords, false);
                       // поместим в массив
                       warriors.put(warrior.getId(), warrior);
                       ((WarriorImpl) warrior).restoreAttributesAvailableForRestoration(null);
@@ -477,6 +477,17 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
               mannaPoints.addAndGet(-spell.getMagicCost());
               spellUsedAtThisTurn.put(ALL_SPELLS_NAME, true);
             });
+  }
+  //===================================================================================================
+
+  @Override
+  public Result<List<Result<InfluenceResult>>> castSpellByWarrior(String warriorId, Class<? extends Spell<Warrior>> spellClass, Map<Integer, String> givenSpellParameters) {
+    // Найти spellcaster
+    return getContext().getLevelMap().findWarriorById(warriorId)
+            // проверить, что этот юнит может атаковать в этом ходу
+            .map(spellCasterWarrior -> ifWarriorCanActsAtThisTurn(spellCasterWarrior)
+                    // Атаковать
+                    .map(fineSpellCasterWarrior -> fineSpellCasterWarrior.castSpell(spellClass, givenSpellParameters)));
   }
   //===================================================================================================
 

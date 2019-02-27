@@ -46,8 +46,10 @@ public class SpellTest extends AbstractMapTest {
 
   public void innerDoTest() {
     initMap(gameWrapper, "SpellTest_user1", "SpellTest_User2",
-            new String[]{TestUnluckyVityaz.CLASS_NAME, TestUnluckyVityaz.CLASS_NAME, TestArmoredVityaz.CLASS_NAME
-                    , TestArmoredSkeleton.CLASS_NAME});
+            new String[]{TestUnluckyVityaz.classInfo.getName()
+                    , TestUnluckyVityaz.classInfo.getName()
+                    , TestArmoredVityaz.classInfo.getName()
+                    , TestArmoredSkeleton.classInfo.getName()});
     Context context = gameWrapper.getCore().findGameContextByUID(gameContext).getResult();
 
     // ПРобуем наложить заклинание до начала игры. Должен быть отказ

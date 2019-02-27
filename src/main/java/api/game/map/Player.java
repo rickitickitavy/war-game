@@ -3,17 +3,16 @@ package api.game.map;
 import api.core.Context;
 import api.core.Owner;
 import api.core.Result;
+import api.entity.ability.Influencer;
+import api.entity.ability.Modifier;
 import api.entity.magic.Spell;
-import api.entity.magic.SpellParameter;
 import api.entity.stuff.Artifact;
-import api.game.ability.Modifier;
-import api.game.ability.Influencer;
 import api.entity.warrior.Warrior;
 import api.entity.weapon.Weapon;
 import api.enums.LifeTimeUnit;
+import api.game.action.InfluenceResult;
 import api.geo.Coords;
 import api.geo.Rectangle;
-import api.game.action.InfluenceResult;
 
 import java.util.List;
 import java.util.Map;
@@ -242,6 +241,15 @@ public interface Player extends Owner {
    * @return
    */
   Result<List<Result<InfluenceResult>>> castSpell(Class<? extends Spell<Player>> spellClass, Map<Integer, String> givenSpellParameters);
+
+  /**
+   * Наложить заклинание воином
+   * @param warriorId                   - id воина
+   * @param spellClass                  - класс заклинания
+   * @param givenSpellParameters   - параметры, необходимые заклинанию
+   * @return
+   */
+  Result<List<Result<InfluenceResult>>> castSpellByWarrior(String warriorId, Class<? extends Spell<Warrior>> spellClass, Map<Integer, String> givenSpellParameters);
 
   /**
    * получитьсписок воинов, участвовавших в этом ходе / защите

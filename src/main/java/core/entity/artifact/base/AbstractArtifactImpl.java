@@ -1,12 +1,12 @@
 package core.entity.artifact.base;
 
 import api.core.Owner;
+import api.entity.ability.Ability;
 import api.entity.stuff.Artifact;
 import api.entity.warrior.Warrior;
 import api.enums.OwnerTypeEnum;
 import api.enums.PlayerPhaseType;
 import api.enums.TargetTypeEnum;
-import api.game.ability.Ability;
 import core.entity.abstracts.AbstractOwnerImpl;
 import core.game.action.InfluenceResultImpl;
 import org.springframework.util.StringUtils;

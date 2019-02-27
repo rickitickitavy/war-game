@@ -4,6 +4,7 @@ import api.entity.magic.SpellInfo;
 import api.entity.stuff.Artifact;
 import api.entity.warrior.Warrior;
 import api.entity.warrior.WarriorBaseClass;
+import api.entity.warrior.WarriorBaseClassInfo;
 import api.entity.weapon.Weapon;
 import api.enums.EventType;
 import api.game.map.Player;
@@ -109,7 +110,7 @@ public interface Core {
    * @param className
    * @return
    */
-  Result<Class<? extends WarriorBaseClass>> findWarriorBaseClassByName(String className);
+  Result<WarriorBaseClassInfo> findWarriorBaseClassByName(String className);
 
   /**
    * Ищет базовый класс воина по его названию
@@ -149,10 +150,9 @@ public interface Core {
   /**
    * Зарегистрировать базовый класс воина
    *
-   * @param className
    * @param warriorBaseClass
    */
-  void registerWarriorBaseClass(String className, Class<? extends WarriorBaseClass> warriorBaseClass);
+  void registerWarriorBaseClass(Class<? extends WarriorBaseClass> warriorBaseClass);
 
   /**
    * Зарегистрировать базовый класс оружия

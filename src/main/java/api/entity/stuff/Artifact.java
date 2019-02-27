@@ -1,9 +1,9 @@
 package api.entity.stuff;
 
 import api.core.Owner;
+import api.entity.ability.Ability;
 import api.enums.OwnerTypeEnum;
 import api.enums.PlayerPhaseType;
-import api.game.ability.Ability;
 
 import java.util.List;
 

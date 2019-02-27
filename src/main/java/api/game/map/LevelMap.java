@@ -3,18 +3,18 @@ package api.game.map;
 import api.core.Context;
 import api.core.Owner;
 import api.core.Result;
+import api.entity.ability.Influencer;
+import api.entity.ability.Modifier;
 import api.entity.magic.Spell;
 import api.entity.stuff.Artifact;
-import api.game.ability.Modifier;
-import api.game.ability.Influencer;
 import api.entity.warrior.Warrior;
 import api.entity.weapon.Weapon;
 import api.enums.LifeTimeUnit;
 import api.enums.TargetTypeEnum;
-import api.geo.Coords;
-import api.geo.Rectangle;
 import api.game.action.InfluenceResult;
 import api.game.map.metadata.xml.LevelMapMetaDataXml;
+import api.geo.Coords;
+import api.geo.Rectangle;
 import core.game.GameProcessData;
 
 import java.util.List;
@@ -166,6 +166,16 @@ public interface LevelMap {
    * @return
    */
   Result<List<Result<InfluenceResult>>> castSpellByPlayer(Player player, Class<? extends Spell<Player>> spellClass, Map<Integer, String> givenSpellParameters);
+
+  /**
+   * Наложить заклинание воином
+   * @param player                 - игрок
+   * @param warriorId              - id воина
+   * @param spellClass             - класс заклинания
+   * @param givenSpellParameters   - параметры, необходимые заклинанию
+   * @return
+   */
+  Result<List<Result<InfluenceResult>>> castSpellByWarrior(Player player, String warriorId, Class<? extends Spell<Warrior>> spellClass, Map<Integer, String> givenSpellParameters);
 
   /**
    * Дать игроку артефакт

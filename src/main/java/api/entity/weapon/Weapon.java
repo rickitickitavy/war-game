@@ -2,11 +2,10 @@ package api.entity.weapon;
 
 import api.core.Owner;
 import api.core.Result;
-import api.entity.stuff.Artifact;
+import api.entity.ability.Ability;
+import api.entity.warrior.Warrior;
 import api.enums.ArmorClassEnum;
 import api.enums.WeaponClassEnum;
-import api.game.ability.Ability;
-import api.entity.warrior.Warrior;
 import api.game.action.InfluenceResult;
 
 import java.util.List;

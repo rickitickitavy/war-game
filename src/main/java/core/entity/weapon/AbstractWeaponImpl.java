@@ -2,12 +2,12 @@ package core.entity.weapon;
 
 import api.core.EventDataContainer;
 import api.core.Result;
-import api.enums.*;
-import api.game.ability.Influencer;
-import api.game.ability.Ability;
-import api.game.ability.Modifier;
+import api.entity.ability.Ability;
+import api.entity.ability.Influencer;
+import api.entity.ability.Modifier;
 import api.entity.warrior.Warrior;
 import api.entity.weapon.Weapon;
+import api.enums.*;
 import api.game.action.InfluenceResult;
 import core.entity.ability.base.BaseModifier;
 import core.entity.abstracts.AbstractOwnerImpl;
@@ -16,13 +16,13 @@ import core.game.action.InfluenceResultImpl;
 import core.system.ResultImpl;
 import core.system.error.GameErrors;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 import static api.enums.AttributeEnum.HEALTH;
-import static api.enums.EventType.WARRIOR_ATTACK_LUCK;
-import static api.enums.EventType.WARRIOR_ATTACK_MISS;
-import static api.enums.EventType.WARRIOR_ATTACK_MISS_BUT_LUCK;
+import static api.enums.EventType.*;
 import static api.enums.TargetTypeEnum.ENEMY_WARRIOR;
 import static core.system.error.GameErrors.*;
 

@@ -2,14 +2,14 @@ package core.entity.ability.base;
 
 import api.core.Context;
 import api.core.Owner;
+import api.entity.ability.Ability;
+import api.entity.ability.Influencer;
 import api.entity.warrior.Warrior;
 import api.entity.warrior.WarriorBaseClass;
-import api.enums.OwnerTypeEnum;
 import api.enums.EventType;
+import api.enums.OwnerTypeEnum;
 import api.enums.PlayerPhaseType;
 import api.enums.TargetTypeEnum;
-import api.game.ability.Influencer;
-import api.game.ability.Ability;
 import core.entity.abstracts.AbstractOwnerImpl;
 
 import java.util.*;

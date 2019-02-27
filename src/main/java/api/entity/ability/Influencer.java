@@ -1,4 +1,4 @@
-package api.game.ability;
+package api.entity.ability;
 
 import api.core.Owner;
 import api.core.Result;

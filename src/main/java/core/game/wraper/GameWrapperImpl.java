@@ -4,12 +4,12 @@ import api.core.Context;
 import api.core.Core;
 import api.core.EventDataContainer;
 import api.core.Result;
+import api.entity.ability.Influencer;
 import api.entity.magic.Spell;
 import api.entity.stuff.Artifact;
 import api.entity.warrior.Warrior;
 import api.entity.weapon.Weapon;
 import api.enums.EventType;
-import api.game.ability.Influencer;
 import api.game.action.InfluenceResult;
 import api.game.map.Player;
 import api.game.map.metadata.GameRules;
@@ -43,11 +43,12 @@ public class GameWrapperImpl implements GameWrapper {
 
   //===================================================================================================
 
+  @Override
   @PostConstruct
   public void init() {
-    core.registerWarriorBaseClass(Skeleton.CLASS_NAME, Skeleton.class);
-    core.registerWarriorBaseClass(Viking.CLASS_NAME, Viking.class);
-    core.registerWarriorBaseClass(Vityaz.CLASS_NAME, Vityaz.class);
+    core.registerWarriorBaseClass(Skeleton.class);
+    core.registerWarriorBaseClass(Viking.class);
+    core.registerWarriorBaseClass(Vityaz.class);
 
     core.registerWeaponClass(Bow.CLASS_NAME, Bow.class);
     core.registerWeaponClass(ShortSword.CLASS_NAME, ShortSword.class);
@@ -169,6 +170,15 @@ public class GameWrapperImpl implements GameWrapper {
     return core.findGameContextByUID(contextId)
             .mapSafe(fineContext -> core.findSpellForPlayer(spellName)
                     .map(spellInfo -> fineContext.castSpellByPlayer(userName, (Class<? extends Spell<Player>>)spellInfo.getSpellClass(), givenSpellParameters)))
+            .logIfError(logger);
+  }
+//===================================================================================================
+
+  @Override
+  public Result<List<Result<InfluenceResult>>> castSpellByWarrior(String contextId, String userName, String warriorId, String spellName, Map<Integer, String> givenSpellParameters) {
+    return core.findGameContextByUID(contextId)
+            .mapSafe(fineContext -> core.findSpellForWarrior(spellName)
+                    .map(spellInfo -> fineContext.castSpellByWarrior(userName, warriorId, (Class<? extends Spell<Warrior>>)spellInfo.getSpellClass(), givenSpellParameters)))
             .logIfError(logger);
   }
 //===================================================================================================

@@ -43,19 +43,22 @@ public abstract class AbstractMapTest {
 
   public void initMap(GameWrapper gameWrapper, String player1Name, String player2Name, String... warriorClasses) {
 
+//    gameWrapper.init();
     if (Arrays.isNullOrEmpty(warriorClasses) || warriorClasses.length < 4) {
-      warriorClasses = new String[]{TestVityaz.CLASS_NAME, TestViking.CLASS_NAME
-              , TestSkeleton.CLASS_NAME, TestSkeleton.CLASS_NAME};
+      warriorClasses = new String[]{TestVityaz.classInfo.getName()
+              , TestViking.classInfo.getName()
+              , TestSkeleton.classInfo.getName()
+              , TestSkeleton.classInfo.getName()};
     }
 
     // регистрируем классы воинов
-    gameWrapper.getCore().registerWarriorBaseClass(TestSkeleton.CLASS_NAME, TestSkeleton.class);
-    gameWrapper.getCore().registerWarriorBaseClass(TestViking.CLASS_NAME, TestViking.class);
-    gameWrapper.getCore().registerWarriorBaseClass(TestVityaz.CLASS_NAME, TestVityaz.class);
-    gameWrapper.getCore().registerWarriorBaseClass(TestArmoredVityaz.CLASS_NAME, TestArmoredVityaz.class);
-    gameWrapper.getCore().registerWarriorBaseClass(TestArmoredSkeleton.CLASS_NAME, TestArmoredSkeleton.class);
-    gameWrapper.getCore().registerWarriorBaseClass(TestUnluckyVityaz.CLASS_NAME, TestUnluckyVityaz.class);
-    gameWrapper.getCore().registerWarriorBaseClass(TestUnluckyVityaz.CLASS_NAME, TestUnluckyVityaz.class);
+    gameWrapper.getCore().registerWarriorBaseClass(TestSkeleton.class);
+    gameWrapper.getCore().registerWarriorBaseClass(TestViking.class);
+    gameWrapper.getCore().registerWarriorBaseClass(TestVityaz.class);
+    gameWrapper.getCore().registerWarriorBaseClass(TestArmoredVityaz.class);
+    gameWrapper.getCore().registerWarriorBaseClass(TestArmoredSkeleton.class);
+    gameWrapper.getCore().registerWarriorBaseClass(TestUnluckyVityaz.class);
+    gameWrapper.getCore().registerWarriorBaseClass(TestUnluckyVityaz.class);
 
     // регистрируем оружие
     gameWrapper.getCore().registerWeaponClass(TestBow.CLASS_NAME, TestBow.class);

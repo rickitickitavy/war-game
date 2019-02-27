@@ -1,16 +1,16 @@
 package api.core;
 
+import api.entity.ability.Influencer;
 import api.entity.magic.Spell;
 import api.entity.stuff.Artifact;
 import api.entity.warrior.Warrior;
 import api.entity.weapon.Weapon;
 import api.enums.EventType;
-import api.geo.Coords;
-import api.game.ability.Influencer;
 import api.game.action.InfluenceResult;
 import api.game.map.LevelMap;
 import api.game.map.Player;
 import api.game.map.metadata.GameRules;
+import api.geo.Coords;
 
 import java.io.InputStream;
 import java.util.List;
@@ -273,6 +273,16 @@ public interface Context {
    * @return
    */
   Result<List<Result<InfluenceResult>>> castSpellByPlayer(String userName, Class<? extends Spell<Player>> spellClass, Map<Integer, String> givenSpellParameters);
+
+  /**
+   * Наложить заклинание воином
+   * @param userName                  - игрок
+   * @param warriorId                 - id воина
+   * @param spellClass                  - класс заклинания
+   * @param givenSpellParameters   - параметры, необходимые заклинанию
+   * @return
+   */
+  Result<List<Result<InfluenceResult>>> castSpellByWarrior(String userName, String warriorId, Class<? extends Spell<Warrior>> spellClass, Map<Integer, String> givenSpellParameters);
 
   /**
    * Дать игроку артефакт

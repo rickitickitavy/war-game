@@ -1,9 +1,7 @@
 package tests.test.artifact;
 
 import api.enums.OwnerTypeEnum;
-import api.game.ability.Ability;
 import api.game.map.Player;
-import core.entity.ability.healing.AbilityWarriorsHealthRejuvenationForArtifact;
 import core.entity.artifact.base.AbstractArtifactImpl;
 import org.springframework.beans.factory.BeanFactory;
 import org.springframework.beans.factory.annotation.Autowired;

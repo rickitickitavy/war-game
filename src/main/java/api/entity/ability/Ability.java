@@ -1,11 +1,11 @@
-package api.game.ability;
+package api.entity.ability;
 
 import api.core.Context;
 import api.core.Owner;
 import api.entity.warrior.Warrior;
 import api.entity.warrior.WarriorBaseClass;
-import api.enums.OwnerTypeEnum;
 import api.enums.EventType;
+import api.enums.OwnerTypeEnum;
 import api.enums.PlayerPhaseType;
 import api.enums.TargetTypeEnum;
 

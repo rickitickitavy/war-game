@@ -1,7 +1,7 @@
 package tests.test.artifact;
 
+import api.entity.ability.Ability;
 import api.enums.OwnerTypeEnum;
-import api.game.ability.Ability;
 import api.game.map.Player;
 import core.entity.ability.healing.AbilityWarriorsHealthRejuvenationForArtifact;
 import core.entity.artifact.base.AbstractArtifactImpl;

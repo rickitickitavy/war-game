@@ -2,11 +2,9 @@ import api.core.Context;
 import api.core.Result;
 import api.entity.warrior.Warrior;
 import api.entity.weapon.Weapon;
-import api.enums.EventType;
 import api.game.action.InfluenceResult;
 import api.game.wraper.GameWrapper;
 import api.geo.Coords;
-import core.entity.warrior.Vityaz;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,13 +15,14 @@ import org.springframework.test.context.support.AnnotationConfigContextLoader;
 import org.springframework.util.Assert;
 import tests.abstracts.AbstractMapTest;
 import tests.config.TestContextConfiguration;
-import tests.test.warrior.*;
-import tests.test.weapons.*;
+import tests.test.warrior.TestArmoredSkeleton;
+import tests.test.warrior.TestArmoredVityaz;
+import tests.test.warrior.TestUnluckyVityaz;
+import tests.test.weapons.TestFixedBow;
+import tests.test.weapons.TestFixedSword;
+import tests.test.weapons.TestGreatSmallShield;
 
-import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.concurrent.atomic.AtomicInteger;
-
-import static core.system.error.GameErrors.*;
+import static core.system.error.GameErrors.WARRIOR_ATTACK_TARGET_IS_OUT_OF_RANGE;
 
 /**
  * Проверка защиты воинов
@@ -43,8 +42,10 @@ public class DefenceTest extends AbstractMapTest {
 
   public void innerDoTest() {
     initMap(gameWrapper, "DefenceTest_user1", "DefenceTest_User2",
-            new String[]{TestUnluckyVityaz.CLASS_NAME, TestUnluckyVityaz.CLASS_NAME, TestArmoredVityaz.CLASS_NAME
-                    , TestArmoredSkeleton.CLASS_NAME});
+            new String[]{TestUnluckyVityaz.classInfo.getName()
+                    , TestUnluckyVityaz.classInfo.getName()
+                    , TestArmoredVityaz.classInfo.getName()
+                    , TestArmoredSkeleton.classInfo.getName()});
     Context context = gameWrapper.getCore().findGameContextByUID(gameContext).getResult();
 
 

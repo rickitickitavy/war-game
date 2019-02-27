@@ -5,7 +5,6 @@ import api.core.Result;
 import api.enums.OwnerTypeEnum;
 import api.enums.SignOfInfluenceEnum;
 import api.game.action.InfluenceResult;
-import api.game.map.Player;
 
 import java.util.List;
 import java.util.Map;
@@ -34,10 +33,16 @@ public interface Spell<O> extends Owner{
   Result<List<Result<InfluenceResult>>> cast(Map<Integer, SpellParameter> parameters);
 
   /**
-   * Получить стоимость наложения заклинания
+   * Получить стоимость наложения заклинания в очках магии
    * @return
    */
-  int getCost();
+  int getMagicCost();
+
+  /**
+   * Получить стоимость наложения заклинания в очках действия
+   * @return
+   */
+  int getActionPointsCost();
 
   /**
    * Парсинг входных параметров из строковых значений

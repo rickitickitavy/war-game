@@ -18,18 +18,21 @@ import java.util.Map;
 public interface WarriorBaseClass extends Owner {
   /**
    * Возвращает значение параметроввоина
+   *
    * @return
    */
   WarriorSBaseAttributesImpl getBaseAttributes();
 
   /**
    * ВОзвращает способности воина
+   *
    * @return
    */
   Map<String, Ability> getAbilities();
 
   /**
    * Завершить раунд игрока
+   *
    * @param context
    * @return
    */
@@ -37,6 +40,7 @@ public interface WarriorBaseClass extends Owner {
 
   /**
    * начать раунд игрока
+   *
    * @param context
    * @return
    */
@@ -44,6 +48,7 @@ public interface WarriorBaseClass extends Owner {
 
   /**
    * Использовался ли юнит в этом ходе
+   *
    * @return
    */
   boolean isUsedInThisRound();
@@ -55,6 +60,7 @@ public interface WarriorBaseClass extends Owner {
 
   /**
    * Обработка события игры
+   *
    * @param event
    * @return
    */
@@ -62,6 +68,7 @@ public interface WarriorBaseClass extends Owner {
 
   /**
    * Задать поддерживаемое вооружение
+   *
    * @param supportedWeaponClasses
    * @return
    */
@@ -69,12 +76,14 @@ public interface WarriorBaseClass extends Owner {
 
   /**
    * Поддерживаемые классы вооружения
+   *
    * @return
    */
   List<Class<? extends Weapon>> getSupportedWeaponClasses();
 
   /**
    * Установить наборбазавых атрибутов
+   *
    * @param warriorSBaseAttributes
    */
   void setWarriorSBaseAttributes(WarriorSBaseAttributesImpl warriorSBaseAttributes);
@@ -82,6 +91,7 @@ public interface WarriorBaseClass extends Owner {
   /**
    * Этот метод вызывается когда воин игрока атакуется. В этом методе происходит анализ всех нанесенныхз уронов,
    * перерасчет их (в случае наличия сопротивления, брони и прочее)
+   *
    * @param attackResult
    * @return
    */
@@ -89,18 +99,21 @@ public interface WarriorBaseClass extends Owner {
 
   /**
    * Возвращает количество рук воина
+   *
    * @return
    */
   int getHandsCount();
 
   /**
    * Указывает можно ли призывать этого воина
+   *
    * @return
    */
   boolean isSummonable();
 
   /**
    * задать юнита, созданного с этого базового класса
+   *
    * @param owner
    * @return
    */
@@ -109,11 +122,24 @@ public interface WarriorBaseClass extends Owner {
   /**
    * Этот метод вызывается когда воин игрока атакуется. В этом методе происходит анализ всех нанесенныхз уронов,
    * перерасчет их (в случае наличия сопротивления, брони и прочее)
+   *
    * @param attackResult
    * @return
    */
   Result<InfluenceResult> defenceWarrior(InfluenceResult attackResult);
 
+  /**
+   * Получить список заклинаний, доступных воину
+   *
+   * @return
+   */
+  Result<List<String>> getSpells();
 
+  /**
+   * Задать список имен заклинаний, доступных воину
+   *
+   * @return
+   */
+  WarriorBaseClass setSpells(List<String> spells);
 
 }

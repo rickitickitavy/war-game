@@ -1,21 +1,21 @@
 package core.entity.player;
 
 import api.core.Context;
+import api.core.EventDataContainer;
 import api.core.Owner;
 import api.core.Result;
 import api.entity.magic.Spell;
 import api.entity.stuff.Artifact;
-import api.enums.OwnerTypeEnum;
-import api.game.ability.Modifier;
-import api.game.ability.Influencer;
 import api.entity.warrior.Warrior;
 import api.entity.weapon.Weapon;
 import api.enums.LifeTimeUnit;
-import api.geo.Coords;
-import api.core.EventDataContainer;
-import api.geo.Rectangle;
+import api.enums.OwnerTypeEnum;
+import api.game.ability.Influencer;
+import api.game.ability.Modifier;
 import api.game.action.InfluenceResult;
 import api.game.map.Player;
+import api.geo.Coords;
+import api.geo.Rectangle;
 import core.entity.abstracts.AbstractOwnerImpl;
 import core.entity.warrior.base.WarriorImpl;
 import core.system.ResultImpl;
@@ -463,7 +463,7 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
                         , id));
               } else
                 // проверим хватает ли очков магии на заклинание
-                if (spell.getCost() > mannaPoints.get()) {
+                if (spell.getMagicCost() > mannaPoints.get()) {
                   // "в игре %s  %s пробовал применить заклинание '%s' но не достаточно магии."
                   return fail(SPELL_THERE_IS_NOT_ENOUGH_MANNA.getError(
                           getContext().getGameName()
@@ -474,7 +474,7 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
             })
             .peak(influenceResult -> {
               // спишем очки за заклинание и отметим, что заклинание использовано в данных ход
-              mannaPoints.addAndGet(-spell.getCost());
+              mannaPoints.addAndGet(-spell.getMagicCost());
               spellUsedAtThisTurn.put(ALL_SPELLS_NAME, true);
             });
   }

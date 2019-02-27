@@ -1,12 +1,12 @@
 package tests.test.magic;
 
-import api.enums.OwnerTypeEnum;
+import api.entity.magic.SpellInfo;
 import api.enums.SignOfInfluenceEnum;
 import api.enums.SpellParameterEnum;
 import api.game.map.Player;
 import api.geo.Coords;
-import core.entity.ability.lighting.AbilityLightingForSpell;
 import core.entity.magic.base.AbstractSpellImpl;
+import core.entity.magic.base.SpellInfoImpl;
 import core.entity.magic.base.SpellParameterImpl;
 import javafx.util.Pair;
 import org.springframework.beans.factory.BeanFactory;
@@ -15,8 +15,6 @@ import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.PostConstruct;
-
 /**
  * Тестовое заклинание теста параметров
  */
@@ -24,13 +22,18 @@ import javax.annotation.PostConstruct;
 @Scope(value = ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 public class TestSpellCheckParameters extends AbstractSpellImpl<Player> {
 
-  public static final String NAME = "Тест параметров";
+  public static final SpellInfo spellinfo = new SpellInfoImpl(
+          "Тест мультипараметров"
+          , "Проверяет заполнение многих параметров параметров"
+          , 0
+          , 10
+          , TestSpellCheckParameters.class);
 
   @Autowired
   BeanFactory beanFactory;
 
   public TestSpellCheckParameters(Player owner) {
-    super(owner, SignOfInfluenceEnum.NEGATIVE, "SpellLgt_", "Цепь молний", "Наносит уром многим воинам молнией");
+    super(owner, SignOfInfluenceEnum.NEGATIVE, spellinfo.getMannaCost(),"SpellLgt_", spellinfo.getName(), spellinfo.getDescription());
     this.requiredParams.put(0, SpellParameterImpl.spellParameter(
             "Выберете координату"
             , SpellParameterEnum.MAP_POINT

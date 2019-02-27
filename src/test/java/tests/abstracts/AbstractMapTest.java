@@ -3,10 +3,10 @@ package tests.abstracts;
 import api.core.Context;
 import api.core.Result;
 import api.entity.warrior.Warrior;
-import api.geo.Coords;
 import api.game.map.Player;
 import api.game.map.metadata.GameRules;
 import api.game.wraper.GameWrapper;
+import api.geo.Coords;
 import core.entity.magic.SpellLighting;
 import core.entity.map.GameRulesImpl;
 import org.assertj.core.util.Arrays;
@@ -15,10 +15,7 @@ import tests.test.artifact.TestArtifactCapitansSabreForPlayer;
 import tests.test.artifact.TestArtifactHealinFialForPlayer;
 import tests.test.artifact.TestArtifactHugeHummerForPlayer;
 import tests.test.artifact.TestArtifactRainbowArrowForWarrior;
-import tests.test.magic.TestSpellCheckNoParameters;
-import tests.test.magic.TestSpellCheckParameters;
-import tests.test.magic.TestSpellHealingForPlayer;
-import tests.test.magic.TestSpellPoisonLightingForPlayer;
+import tests.test.magic.*;
 import tests.test.warrior.*;
 import tests.test.weapons.*;
 
@@ -58,6 +55,7 @@ public abstract class AbstractMapTest {
     gameWrapper.getCore().registerWarriorBaseClass(TestArmoredVityaz.CLASS_NAME, TestArmoredVityaz.class);
     gameWrapper.getCore().registerWarriorBaseClass(TestArmoredSkeleton.CLASS_NAME, TestArmoredSkeleton.class);
     gameWrapper.getCore().registerWarriorBaseClass(TestUnluckyVityaz.CLASS_NAME, TestUnluckyVityaz.class);
+    gameWrapper.getCore().registerWarriorBaseClass(TestUnluckyVityaz.CLASS_NAME, TestUnluckyVityaz.class);
 
     // регистрируем оружие
     gameWrapper.getCore().registerWeaponClass(TestBow.CLASS_NAME, TestBow.class);
@@ -78,11 +76,14 @@ public abstract class AbstractMapTest {
     gameWrapper.getCore().registerArtifactForPlayerClass(TestArtifactCapitansSabreForPlayer.CLASS_NAME, TestArtifactCapitansSabreForPlayer.class);
 
     // Регистрируем заклинание игрока
-    gameWrapper.getCore().registerSpellForPlayerClass(SpellLighting.NAME, SpellLighting.class);
-    gameWrapper.getCore().registerSpellForPlayerClass(TestSpellCheckNoParameters.NAME, TestSpellCheckNoParameters.class);
-    gameWrapper.getCore().registerSpellForPlayerClass(TestSpellCheckParameters.NAME, TestSpellCheckParameters.class);
-    gameWrapper.getCore().registerSpellForPlayerClass(TestSpellPoisonLightingForPlayer.NAME, TestSpellPoisonLightingForPlayer.class);
-    gameWrapper.getCore().registerSpellForPlayerClass(TestSpellHealingForPlayer.NAME, TestSpellHealingForPlayer.class);
+    gameWrapper.getCore().registerSpellForPlayerClass(SpellLighting.spellinfo.getName(), SpellLighting.spellinfo);
+    gameWrapper.getCore().registerSpellForPlayerClass(TestSpellCheckNoParameters.spellinfo.getName(), TestSpellCheckNoParameters.spellinfo);
+    gameWrapper.getCore().registerSpellForPlayerClass(TestSpellCheckParameters.spellinfo.getName(), TestSpellCheckParameters.spellinfo);
+    gameWrapper.getCore().registerSpellForPlayerClass(TestSpellPoisonLightingForPlayer.spellinfo.getName(), TestSpellPoisonLightingForPlayer.spellinfo);
+    gameWrapper.getCore().registerSpellForPlayerClass(TestSpellHealingForPlayer.spellinfo.getName(), TestSpellHealingForPlayer.spellinfo);
+
+    // регистрируем заклинание воина
+    gameWrapper.getCore().registerSpellForWarriorClass(TestSpellPoisonLightingForWarrior.spellinfo.getName(), TestSpellPoisonLightingForWarrior.spellinfo);
 
     Result<Player> playerResult = gameWrapper.login(player1Name);
     assertSuccess(playerResult);

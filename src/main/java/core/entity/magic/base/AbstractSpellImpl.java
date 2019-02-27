@@ -30,7 +30,6 @@ import java.util.stream.Collectors;
 import static api.enums.AttributeEnum.NO_ONE;
 import static api.enums.EventType.WARRIOR_WAS_SPELLCASTED_BY_PLAYER;
 import static api.enums.EventType.WARRIOR_WAS_SPELLCASTED_BY_WARRIOR;
-import static api.enums.TargetTypeEnum.ENEMY_WARRIOR;
 import static core.system.ResultImpl.fail;
 import static core.system.ResultImpl.success;
 import static core.system.error.GameErrors.*;
@@ -39,7 +38,8 @@ import static core.system.error.GameErrors.*;
  * Базовый класс заклинания. Все заклинания наследуются от него
  */
 public abstract class AbstractSpellImpl<S extends Owner> extends AbstractOwnerImpl<S> implements Spell<S> {
-  protected int spellCost;
+  protected int magicCost;
+  protected int actionPointsCost;
   protected final Map<Integer, SpellParameter> requiredParams = new ConcurrentHashMap<>(10);
   protected OwnerTypeEnum ownerType;
   // Способности заклнания
@@ -54,12 +54,19 @@ public abstract class AbstractSpellImpl<S extends Owner> extends AbstractOwnerIm
    * @param title
    * @param description
    */
-  public AbstractSpellImpl(S owner, SignOfInfluenceEnum spellSign, String idPrefix, String title, String description) {
+  public AbstractSpellImpl(S owner, SignOfInfluenceEnum spellSign, int magicCost, String idPrefix, String title, String description) {
     super(owner, detectOwnerType(owner)
             , StringUtils.isEmpty(idPrefix) ? "spell_" : idPrefix
             , title
             , description);
     this.spellSign = spellSign;
+    this.magicCost = magicCost;
+  }
+  //===============================================================
+
+  public AbstractSpellImpl(S owner, SignOfInfluenceEnum spellSign, int magicCost, int actionPointsCost, String idPrefix, String title, String description) {
+    this(owner, spellSign, magicCost, idPrefix, title, description);
+    this.actionPointsCost = actionPointsCost;
   }
   //===============================================================
 
@@ -319,7 +326,13 @@ public abstract class AbstractSpellImpl<S extends Owner> extends AbstractOwnerIm
 //===============================================================
 
   @Override
-  public int getCost() {
-    return spellCost;
+  public int getActionPointsCost() {
+    return actionPointsCost;
+  }
+//===============================================================
+
+  @Override
+  public int getMagicCost() {
+    return magicCost;
   }
 }

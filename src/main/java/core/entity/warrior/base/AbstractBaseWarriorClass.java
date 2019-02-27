@@ -2,24 +2,21 @@ package core.entity.warrior.base;
 
 
 import api.core.Context;
-import api.core.Owner;
+import api.core.Event;
 import api.core.Result;
 import api.entity.warrior.Warrior;
-import api.enums.OwnerTypeEnum;
-import api.game.ability.Ability;
 import api.entity.warrior.WarriorBaseClass;
 import api.entity.weapon.Weapon;
-import api.enums.EventType;
-import api.core.Event;
+import api.enums.OwnerTypeEnum;
+import api.game.ability.Ability;
 import api.game.action.InfluenceResult;
-import api.game.map.Player;
 import core.entity.abstracts.AbstractOwnerImpl;
 import core.system.ResultImpl;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 import static core.system.error.GameErrors.WARRIOR_BASE_ATTRS_IS_FINAL;
@@ -29,6 +26,7 @@ public abstract class AbstractBaseWarriorClass extends AbstractOwnerImpl<Warrior
   protected WarriorSBaseAttributesImpl warriorSBaseAttributes;
   protected List<Class<? extends Weapon>> supportedWeapons;
   protected final Map<String, Ability> abilities = new ConcurrentHashMap<>(10);
+  private List<String> spells = Collections.EMPTY_LIST;
   //===================================================================================================
   //===================================================================================================
 
@@ -126,6 +124,19 @@ public abstract class AbstractBaseWarriorClass extends AbstractOwnerImpl<Warrior
   @Override
   public Result<InfluenceResult> defenceWarrior(InfluenceResult attackResult) {
     return ResultImpl.success(attackResult);
+  }
+  //===================================================================================================
+
+  @Override
+  public WarriorBaseClass setSpells(List<String> spells) {
+    spells = Collections.unmodifiableList(spells);
+    return this;
+  }
+  //===================================================================================================
+
+  @Override
+  public Result<List<String>> getSpells() {
+    return ResultImpl.success(spells);
   }
   //===================================================================================================
 

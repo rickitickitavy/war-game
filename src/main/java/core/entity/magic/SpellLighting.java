@@ -1,11 +1,12 @@
 package core.entity.magic;
 
-import api.enums.OwnerTypeEnum;
+import api.entity.magic.SpellInfo;
 import api.enums.SignOfInfluenceEnum;
 import api.enums.SpellParameterEnum;
 import api.game.map.Player;
 import core.entity.ability.lighting.AbilityLightingForSpell;
 import core.entity.magic.base.AbstractSpellImpl;
+import core.entity.magic.base.SpellInfoImpl;
 import core.entity.magic.base.SpellParameterImpl;
 import org.springframework.beans.factory.BeanFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,7 +23,12 @@ import javax.annotation.PostConstruct;
 @Scope(value = ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 public class SpellLighting extends AbstractSpellImpl<Player> {
 
-  public static final String NAME = "Молния";
+  public static final SpellInfo spellinfo = new SpellInfoImpl(
+          "Молния"
+          , "Наносит уром молнией воину"
+          , 0
+          , 10
+          , SpellLighting.class);
 
   @Autowired
   BeanFactory beanFactory;
@@ -33,7 +39,7 @@ public class SpellLighting extends AbstractSpellImpl<Player> {
   }
 
   public SpellLighting(Player owner) {
-    super(owner, SignOfInfluenceEnum.NEGATIVE, "SpellLgt_", "Молния", "Наносит уром молнией воину");
+    super(owner, SignOfInfluenceEnum.NEGATIVE, spellinfo.getMannaCost(), "SpellLgt_", spellinfo.getName(), spellinfo.getDescription());
     this.requiredParams.put(0, SpellParameterImpl.spellParameter(
             "Выберете вражеского воина"
             , SpellParameterEnum.ENEMY_WARRIOR

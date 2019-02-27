@@ -1,0 +1,56 @@
+package tests.test.warrior;
+
+import api.core.Result;
+import api.enums.ArmorClassEnum;
+import api.game.action.InfluenceResult;
+import core.entity.warrior.base.AbstractBaseWarriorClass;
+import core.entity.warrior.base.WarriorSBaseAttributesImpl;
+import core.entity.weapon.ShortSword;
+import core.entity.weapon.Sword;
+import core.system.ResultImpl;
+import org.springframework.beans.factory.config.ConfigurableBeanFactory;
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
+import tests.test.magic.TestSpellPoisonLightingForWarrior;
+
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+/**
+ * Тестовый базовый класс шаман-оборотень
+ */
+@Component
+@Scope(value = ConfigurableBeanFactory.SCOPE_PROTOTYPE)
+public class TestVerwolfShaman extends AbstractBaseWarriorClass {
+
+  public static final String CLASS_NAME = "Тестовый шаман-оборотень";
+
+  public TestVerwolfShaman() {
+    super(CLASS_NAME, "Воин-маг. Оборотень");
+    setWarriorSBaseAttributes(new WarriorSBaseAttributesImpl(2000, 0, 1, 240, 2)
+            .setMaxHealth(2000)
+            .setMaxManna(50)
+            .setManna(50)
+            .setMaxActionPoints(240)
+            .setMaxAbilityActionPoints(1)
+            .setArmorClass(ArmorClassEnum.ARMOR_0)
+            .setDeltaCostMove(-3)
+            .setMaxDefenseActionPoints(60)
+            .setSummonable(false)
+    );
+
+    setSpells(Stream.of(TestSpellPoisonLightingForWarrior.spellinfo.getName()).collect(Collectors.toList()));
+
+    setSupportedWeaponClasses(Stream.of(
+            ShortSword.class
+            , Sword.class
+    ).collect(Collectors.toList()));
+  }
+  //===================================================================================================
+
+  @Override
+  public Result<InfluenceResult> innerWarriorUnderAttack(InfluenceResult attackResult) {
+    return ResultImpl.success(attackResult);
+  }
+
+}

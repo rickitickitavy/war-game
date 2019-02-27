@@ -168,7 +168,7 @@ public class GameWrapperImpl implements GameWrapper {
   public Result<List<Result<InfluenceResult>>> castSpellByPlayer(String contextId, String userName, String spellName, Map<Integer, String> givenSpellParameters) {
     return core.findGameContextByUID(contextId)
             .mapSafe(fineContext -> core.findSpellForPlayer(spellName)
-                    .map(spellClass -> fineContext.castSpellByPlayer(userName, spellClass, givenSpellParameters)))
+                    .map(spellInfo -> fineContext.castSpellByPlayer(userName, (Class<? extends Spell<Player>>)spellInfo.getSpellClass(), givenSpellParameters)))
             .logIfError(logger);
   }
 //===================================================================================================

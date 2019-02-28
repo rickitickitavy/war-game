@@ -14,6 +14,7 @@ import org.springframework.test.context.support.AnnotationConfigContextLoader;
 import org.springframework.util.Assert;
 import tests.abstracts.AbstractMapTest;
 import tests.config.TestContextConfiguration;
+import tests.test.magic.TestSpellAbilityPointsForWarrior;
 import tests.test.magic.TestSpellNotRegisteredForWarrior;
 import tests.test.magic.TestSpellPoisonLightingForWarrior;
 import tests.test.warrior.TestArmoredVityaz;
@@ -139,6 +140,12 @@ public class SpellWarriorsTest extends AbstractMapTest {
     Assert.isTrue(mnB - mnA == TestSpellPoisonLightingForWarrior.spellinfo.getMannaCost(), "Неверно списаны очки магии");
     mnB = mnA;
 
+    // Проверим, что очки действия списались верно
+    Assert.isTrue((Integer) gameWrapper.getCore().findUserByName(player1)
+            .map(player -> player.findWarriorById(warrior1p1))
+            .map(warrior -> success(warrior.getAttributes().getActionPoints()))
+            .getResult() == 240 - TestSpellPoisonLightingForWarrior.spellinfo.getActionPointsCost(), "Не верно списались очки действия за заклинание");
+
     // Получим здоровье цели и убедимся, что его менее 2000
     int hpA = (Integer) gameWrapper.getCore().findUserByName(player2)
             .map(player -> player.findWarriorById(warrior1p2))
@@ -206,7 +213,52 @@ public class SpellWarriorsTest extends AbstractMapTest {
     // Откатим перемещение
     assertSuccess(gameWrapper.rollbackMove(gameContext, player1, warrior1p1));
 
-    // Пробуем заклинание, тре
+    // Пробуем заклинание, требующее очков способности
+    int apB = (Integer) gameWrapper.getCore().findUserByName(player1)
+            .map(player -> player.findWarriorById(warrior1p1))
+            .map(warrior -> success(warrior.getAttributes().getAbilityActionPoints()))
+            .getResult();
+    // кастаем
+    castResult = gameWrapper.castSpellByWarrior(gameContext, player1, warrior1p1, TestSpellAbilityPointsForWarrior.spellinfo.getName(), spellParams);
+    assertSuccess(castResult);
+
+    // проверим как списались очки способностей
+    int apA = (Integer) gameWrapper.getCore().findUserByName(player1)
+            .map(player -> player.findWarriorById(warrior1p1))
+            .map(warrior -> success(warrior.getAttributes().getAbilityActionPoints()))
+            .getResult();
+    Assert.isTrue(apB - apA == TestSpellAbilityPointsForWarrior.spellinfo.getAbilityActionPointsCost(), "Не списались очки способностей");
+    Assert.isTrue(!gameWrapper.getCore().findUserByName(player1).getResult()
+            .findWarriorById(warrior1p1).getResult()
+            .getAttributes().isAbilityActionPointsRestored(), "Способность считается доступной");
+
+    apB = apA;
+    // переходы ходом опять до воина 1
+    assertSuccess(gameWrapper.nextTurn(gameContext, player1));
+    assertSuccess(gameWrapper.nextTurn(gameContext, player2));
+
+    // проверим восстановление очков способностей
+    apA = (Integer) gameWrapper.getCore().findUserByName(player1)
+            .map(player -> player.findWarriorById(warrior1p1))
+            .map(warrior -> success(warrior.getAttributes().getAbilityActionPoints()))
+            .getResult();
+    Assert.isTrue(apA - apB == 1, "Не верно восстановились или не восстановились очки способностей");
+    Assert.isTrue(!gameWrapper.getCore().findUserByName(player1).getResult()
+            .findWarriorById(warrior1p1).getResult()
+            .getAttributes().isAbilityActionPointsRestored(), "Способность считается доступной 2");
+
+    // Пробуем применить заклинание с невосстановившейся способностью. Должен быть отказ
+    castResult = gameWrapper.castSpellByWarrior(gameContext, player1, warrior1p1, TestSpellAbilityPointsForWarrior.spellinfo.getName(), spellParams);
+    Assert.isTrue(castResult.isFail(GameErrors.SPELL_FOR_WARRIOR_CAN_NOT_CAST_NOT_ENOUGH_ABILITY_POINTS), "Заклинание наложено при нехватке очеов способностей");
+
+    // Применим заклинание, апотомпопробуем выполнить ход другим воином.
+    spellParams.put(0, warrior1p2);
+    castResult = gameWrapper.castSpellByWarrior(gameContext, player1, warrior1p1, TestSpellPoisonLightingForWarrior.spellinfo.getName(), spellParams);
+    assertSuccess(castResult);
+    // ереместим воина 2 игрока 1. Должен быть отказ
+    warriorResult = gameWrapper.moveWarriorTo(gameContext, player1, warrior2p1, new Coords(800, 420));
+    Assert.isTrue(warriorResult.isFail(GameErrors.PLAYER_UNIT_MOVES_ON_THIS_TURN_ARE_EXCEEDED), "Заклинание наложено при нехватке очеов способностей");
+
 
     // на этом все. Игра кончилась.
     assertSuccess(gameWrapper.getCore().removeGameContext(gameContext));

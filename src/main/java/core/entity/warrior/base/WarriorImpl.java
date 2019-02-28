@@ -625,7 +625,7 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
    * Например кол-во очков действия для режима хода или защиты, максимальный запас здоровья и прочее
    */
   public void restoreAttributesAvailableForRestoration(PlayerPhaseType playerPhaseType) {
-    attributes.setAbilityActionPoints(attributes.getMaxAbilityActionPoints());
+    attributes.setMaxAbilityActionPoints(attributes.getMaxAbilityActionPoints());
     attributes.setActionPoints(playerPhaseType == ATACK_PHASE
             ? attributes.getMaxActionPoints()
             : (attributes.getMaxDefenseActionPoints() + attributes.getActionPoints() / 6));

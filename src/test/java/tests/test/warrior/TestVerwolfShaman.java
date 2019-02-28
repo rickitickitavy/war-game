@@ -49,7 +49,7 @@ public class TestVerwolfShaman extends AbstractWarriorBaseClass {
             .setManna(50)
             .setMannaRejuvenation(3)
             .setMaxActionPoints(240)
-            .setMaxAbilityActionPoints(1)
+            .setMaxAbilityActionPoints(4)
             .setArmorClass(ArmorClassEnum.ARMOR_0)
             .setDeltaCostMove(-1)
             .setMaxDefenseActionPoints(60)

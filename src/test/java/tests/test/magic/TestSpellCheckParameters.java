@@ -25,7 +25,6 @@ public class TestSpellCheckParameters extends AbstractSpellImpl<Player> {
   public static final SpellInfo spellinfo = new SpellInfoImpl(
           "Тест мультипараметров"
           , "Проверяет заполнение многих параметров параметров"
-          , 0
           , 10
           , TestSpellCheckParameters.class);
 

@@ -53,6 +53,20 @@ public interface WarriorSBaseAttributes {
   WarriorSBaseAttributes setMaxManna(int maxManna);
 
   /**
+   * кол-во очков магии, восстанавливаемое за круг
+   *
+   * @return
+   */
+  int getMannaRejuvenation();
+
+  /**
+   * кол-во очков магии, восстанавливаемое за круг
+   *
+   * @return
+   */
+  WarriorSBaseAttributes setMannaRejuvenation(int mannaRejuvenation);
+
+  /**
    * класс брони
    */
   ArmorClassEnum getArmorClass();
@@ -81,12 +95,12 @@ public interface WarriorSBaseAttributes {
   WarriorSBaseAttributes setDeltaCostMove(Integer deltaCostMove);
 
   /**
-   * Кол-во очков применения способностей за ход
+   * Кол-во очков применения способностей
    */
   int getAbilityActionPoints();
 
   /**
-   * кол-во очков применения способностей. На ход
+   * кол-во очков применения способностей.
    *
    * @param abilityActionPoints
    * @return
@@ -97,6 +111,16 @@ public interface WarriorSBaseAttributes {
    * Кол-во очков применения способностей за ход
    */
   int getMaxAbilityActionPoints();
+
+  /**
+   * добавить / вычесть кол-во очков применения способностей.
+   *
+   * @param deltaAbilityActionPoints
+   * @return
+   */
+  WarriorSBaseAttributes addAbilityActionPoints(int deltaAbilityActionPoints);
+
+
 
   /**
    * Максимальное кол-во очков применения способностей. На ход
@@ -198,6 +222,13 @@ public interface WarriorSBaseAttributes {
    * @return
    */
   int getMaxDefenseActionPoints();
+
+  /**
+   * Возвращает признак готов ли носитель атрибутов к заклинанию, требующему на свое применение очков применения
+   * способностей. Новую способность можно применить только после ПОЛНОГО восстановления очков
+   * @return
+   */
+  boolean isAbilityActionPointsRestored();
 
   WarriorSBaseAttributes setMaxDefenseActionPoints(int maxDefenseActionPoints);
 

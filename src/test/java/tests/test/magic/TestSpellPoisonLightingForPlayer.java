@@ -27,7 +27,6 @@ public class TestSpellPoisonLightingForPlayer extends AbstractSpellImpl<Player> 
   public static final SpellInfo spellinfo = new SpellInfoImpl(
           "Ядовитая молния"
           , "Наносит уром молнией и, в течение 3-х ходов, ядом"
-          , 0
           , 10
           , TestSpellPoisonLightingForPlayer.class);
 

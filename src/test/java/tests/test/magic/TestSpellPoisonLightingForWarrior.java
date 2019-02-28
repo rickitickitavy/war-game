@@ -28,6 +28,7 @@ public class TestSpellPoisonLightingForWarrior extends AbstractSpellImpl<Warrior
   public static final SpellInfo spellinfo = new SpellInfoImpl(
           "Ядовитая молния шамана"
           , "Наносит уром молнией и, в течение 3-х ходов, ядом"
+          , 120
           , 0
           , 10
           , TestSpellPoisonLightingForWarrior.class);

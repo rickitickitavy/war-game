@@ -5,6 +5,7 @@ import api.core.Event;
 import api.core.Owner;
 import api.core.Result;
 import api.entity.ability.Ability;
+import api.entity.magic.SpellInfo;
 import api.entity.weapon.Weapon;
 import api.game.action.InfluenceResult;
 import core.entity.warrior.base.WarriorSBaseAttributesImpl;
@@ -133,13 +134,13 @@ public interface WarriorBaseClass extends Owner {
    *
    * @return
    */
-  Result<List<String>> getSpells();
+  Result<List<SpellInfo>> getSpells();
 
   /**
-   * Задать список имен заклинаний, доступных воину
-   *
+   * Найти заклинание в списке поддерживаемых этим базовым игровым классом
+   * @param spellName
    * @return
    */
-  WarriorBaseClass setSpells(List<String> spells);
+  Result<SpellInfo> findSpell(String spellName);
 
 }

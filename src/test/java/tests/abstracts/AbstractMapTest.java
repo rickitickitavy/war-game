@@ -15,7 +15,10 @@ import tests.test.artifact.TestArtifactCapitansSabreForPlayer;
 import tests.test.artifact.TestArtifactHealinFialForPlayer;
 import tests.test.artifact.TestArtifactHugeHummerForPlayer;
 import tests.test.artifact.TestArtifactRainbowArrowForWarrior;
-import tests.test.magic.*;
+import tests.test.magic.TestSpellCheckNoParameters;
+import tests.test.magic.TestSpellCheckParameters;
+import tests.test.magic.TestSpellHealingForPlayer;
+import tests.test.magic.TestSpellPoisonLightingForPlayer;
 import tests.test.warrior.*;
 import tests.test.weapons.*;
 
@@ -59,6 +62,7 @@ public abstract class AbstractMapTest {
     gameWrapper.getCore().registerWarriorBaseClass(TestArmoredSkeleton.class);
     gameWrapper.getCore().registerWarriorBaseClass(TestUnluckyVityaz.class);
     gameWrapper.getCore().registerWarriorBaseClass(TestUnluckyVityaz.class);
+    gameWrapper.getCore().registerWarriorBaseClass(TestVerwolfShaman.class);
 
     // регистрируем оружие
     gameWrapper.getCore().registerWeaponClass(TestBow.CLASS_NAME, TestBow.class);
@@ -84,9 +88,6 @@ public abstract class AbstractMapTest {
     gameWrapper.getCore().registerSpellForPlayerClass(TestSpellCheckParameters.spellinfo.getName(), TestSpellCheckParameters.spellinfo);
     gameWrapper.getCore().registerSpellForPlayerClass(TestSpellPoisonLightingForPlayer.spellinfo.getName(), TestSpellPoisonLightingForPlayer.spellinfo);
     gameWrapper.getCore().registerSpellForPlayerClass(TestSpellHealingForPlayer.spellinfo.getName(), TestSpellHealingForPlayer.spellinfo);
-
-    // регистрируем заклинание воина
-    gameWrapper.getCore().registerSpellForWarriorClass(TestSpellPoisonLightingForWarrior.spellinfo.getName(), TestSpellPoisonLightingForWarrior.spellinfo);
 
     Result<Player> playerResult = gameWrapper.login(player1Name);
     assertSuccess(playerResult);

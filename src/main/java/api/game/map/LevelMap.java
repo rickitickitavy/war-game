@@ -171,11 +171,11 @@ public interface LevelMap {
    * Наложить заклинание воином
    * @param player                 - игрок
    * @param warriorId              - id воина
-   * @param spellClass             - класс заклинания
+   * @param spellName             - название заклинания
    * @param givenSpellParameters   - параметры, необходимые заклинанию
    * @return
    */
-  Result<List<Result<InfluenceResult>>> castSpellByWarrior(Player player, String warriorId, Class<? extends Spell<Warrior>> spellClass, Map<Integer, String> givenSpellParameters);
+  Result<List<Result<InfluenceResult>>> castSpellByWarrior(Player player, String warriorId, String spellName, Map<Integer, String> givenSpellParameters);
 
   /**
    * Дать игроку артефакт

@@ -448,10 +448,10 @@ public class ContextImpl implements Context {
   //===================================================================================================
 
   @Override
-  public Result<List<Result<InfluenceResult>>> castSpellByWarrior(String userName, String warriorId, Class<? extends Spell<Warrior>> spellClass, Map<Integer, String> givenSpellParameters) {
+  public Result<List<Result<InfluenceResult>>> castSpellByWarrior(String userName, String warriorId, String spellName, Map<Integer, String> givenSpellParameters) {
     return ifGameDeleting(false)
             .map(fineContext -> findUserByName(userName)
-                    .map(player -> fineContext.getLevelMap().castSpellByWarrior(player, warriorId, spellClass, givenSpellParameters)));
+                    .map(player -> fineContext.getLevelMap().castSpellByWarrior(player, warriorId, spellName, givenSpellParameters)));
   }
   //===================================================================================================
 

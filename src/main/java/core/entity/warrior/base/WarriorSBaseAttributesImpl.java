@@ -13,6 +13,7 @@ public class WarriorSBaseAttributesImpl implements WarriorSBaseAttributes {
 
   private int manna;
   private int maxManna;
+  private int mannaRejuvenation = 0;
 
   private ArmorClassEnum armorClass;
   private Integer deltaCostMove;
@@ -156,6 +157,11 @@ public class WarriorSBaseAttributesImpl implements WarriorSBaseAttributes {
     return this;
   }
 
+  @Override
+  public boolean isAbilityActionPointsRestored() {
+    return abilityActionPoints == maxAbilityActionPoints;
+  }
+
   public WarriorSBaseAttributesImpl() {
     health = 0;
     manna = 0;
@@ -281,6 +287,25 @@ public class WarriorSBaseAttributesImpl implements WarriorSBaseAttributes {
     return this;
   }
 
+  @Override
+  public int getMannaRejuvenation() {
+    return mannaRejuvenation;
+  }
 
+  @Override
+  public WarriorSBaseAttributesImpl setMannaRejuvenation(int mannaRejuvenation) {
+    this.mannaRejuvenation = mannaRejuvenation;
+    return this;
+  }
 
+  @Override
+  public WarriorSBaseAttributesImpl addAbilityActionPoints(int deltaAbilityActionPoints) {
+    abilityActionPoints += deltaAbilityActionPoints;
+    if (abilityActionPoints < 0){
+      abilityActionPoints = 0;
+    } else if (abilityActionPoints > maxAbilityActionPoints){
+      abilityActionPoints = maxAbilityActionPoints;
+    }
+    return this;
+  }
 }

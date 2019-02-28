@@ -6,6 +6,7 @@ import api.core.Core;
 import api.core.Event;
 import api.core.Result;
 import api.entity.ability.Ability;
+import api.entity.magic.SpellInfo;
 import api.entity.warrior.Warrior;
 import api.entity.warrior.WarriorBaseClass;
 import api.entity.warrior.WarriorBaseClassInfo;
@@ -14,14 +15,15 @@ import api.enums.OwnerTypeEnum;
 import api.game.action.InfluenceResult;
 import core.entity.abstracts.AbstractOwnerImpl;
 import core.game.CoreImpl;
-import core.system.ResultImpl;
 
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+import static core.system.ResultImpl.fail;
+import static core.system.ResultImpl.success;
+import static core.system.error.GameErrors.SPELL_FOR_WARRIOR_NOT_FOUND_BY_NAME_FOR_CLASS;
 import static core.system.error.GameErrors.WARRIOR_BASE_ATTRS_IS_FINAL;
 
 public abstract class AbstractWarriorBaseClass extends AbstractOwnerImpl<Warrior> implements WarriorBaseClass {
@@ -29,7 +31,6 @@ public abstract class AbstractWarriorBaseClass extends AbstractOwnerImpl<Warrior
   protected WarriorSBaseAttributesImpl warriorSBaseAttributes;
   protected List<Class<? extends Weapon>> supportedWeapons;
   protected final Map<String, Ability> abilities = new ConcurrentHashMap<>(10);
-  private List<String> spells = Collections.EMPTY_LIST;
   //===================================================================================================
   //===================================================================================================
 
@@ -126,20 +127,23 @@ public abstract class AbstractWarriorBaseClass extends AbstractOwnerImpl<Warrior
 
   @Override
   public Result<InfluenceResult> defenceWarrior(InfluenceResult attackResult) {
-    return ResultImpl.success(attackResult);
+    return success(attackResult);
   }
   //===================================================================================================
 
   @Override
-  public WarriorBaseClass setSpells(List<String> spells) {
-    spells = Collections.unmodifiableList(spells);
-    return this;
+  public Result<SpellInfo> findSpell(String spellName) {
+    return getInfo().getSpellsInfo().stream()
+            .filter(spellInfo -> spellInfo.getName().equalsIgnoreCase(spellName))
+            .map(spellInfo -> success(spellInfo))
+            .findFirst()
+            .orElse(fail(SPELL_FOR_WARRIOR_NOT_FOUND_BY_NAME_FOR_CLASS.getError(spellName, getTitle())));
   }
   //===================================================================================================
 
   @Override
-  public Result<List<String>> getSpells() {
-    return ResultImpl.success(spells);
+  public Result<List<SpellInfo>> getSpells() {
+    return success(getInfo().getSpellsInfo());
   }
   //===================================================================================================
 
@@ -155,7 +159,8 @@ public abstract class AbstractWarriorBaseClass extends AbstractOwnerImpl<Warrior
     // регистрируем класс воина
     ((CoreImpl)core).innerRegisterWarriorBaseClass(info);
     // регистрируем заклинания
-    // TODO сделать регистрацию заклинаний
+    info.getSpellsInfo().stream()
+            .forEach(spellInfo -> core.registerSpellForWarriorClass(info.getName(), spellInfo));
     return info;
   }
   //===================================================================================================

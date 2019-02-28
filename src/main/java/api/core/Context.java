@@ -278,11 +278,11 @@ public interface Context {
    * Наложить заклинание воином
    * @param userName                  - игрок
    * @param warriorId                 - id воина
-   * @param spellClass                  - класс заклинания
+   * @param spellName                  - Название заклинания
    * @param givenSpellParameters   - параметры, необходимые заклинанию
    * @return
    */
-  Result<List<Result<InfluenceResult>>> castSpellByWarrior(String userName, String warriorId, Class<? extends Spell<Warrior>> spellClass, Map<Integer, String> givenSpellParameters);
+  Result<List<Result<InfluenceResult>>> castSpellByWarrior(String userName, String warriorId, String spellName, Map<Integer, String> givenSpellParameters);
 
   /**
    * Дать игроку артефакт

@@ -336,10 +336,10 @@ public class LevelMapImpl implements LevelMap {
   //===================================================================================================
 
   @Override
-  public Result<List<Result<InfluenceResult>>> castSpellByWarrior(Player player, String warriorId, Class<? extends Spell<Warrior>> spellClass, Map<Integer, String> givenSpellParameters) {
+  public Result<List<Result<InfluenceResult>>> castSpellByWarrior(Player player, String warriorId, String spellName, Map<Integer, String> givenSpellParameters) {
     return context.ifGameRan(true)
             .map(fineContext -> fineContext.ifPlayerOwnsTheTurnEqualsTo(player, " Наложить заклинание"))
-            .map(fineContext -> player.castSpellByWarrior(warriorId, spellClass, givenSpellParameters));
+            .map(fineContext -> player.castSpellByWarrior(warriorId, spellName, givenSpellParameters));
   }
   //===================================================================================================
 

@@ -30,7 +30,11 @@ public class TestVerwolfShaman extends AbstractWarriorBaseClass {
           "Тестовый шаман-оборотень"
           , "Воин-маг. Оборотень"
           , TestVerwolfShaman.class
-          , Collections.EMPTY_LIST
+          , Stream.of(
+          TestSpellPoisonLightingForWarrior.spellinfo)
+          .collect(
+                  Collectors.toList()
+          )
           , Collections.EMPTY_LIST);
 
   public TestVerwolfShaman() {
@@ -39,6 +43,7 @@ public class TestVerwolfShaman extends AbstractWarriorBaseClass {
             .setMaxHealth(2000)
             .setMaxManna(50)
             .setManna(50)
+            .setMannaRejuvenation(3)
             .setMaxActionPoints(240)
             .setMaxAbilityActionPoints(1)
             .setArmorClass(ArmorClassEnum.ARMOR_0)
@@ -46,8 +51,6 @@ public class TestVerwolfShaman extends AbstractWarriorBaseClass {
             .setMaxDefenseActionPoints(60)
             .setSummonable(false)
     );
-
-    setSpells(Stream.of(TestSpellPoisonLightingForWarrior.spellinfo.getName()).collect(Collectors.toList()));
 
     setSupportedWeaponClasses(Stream.of(
             ShortSword.class

@@ -31,7 +31,6 @@ public class TestSpellCheckNoParameters extends AbstractSpellImpl<Player> {
   public static final SpellInfo spellinfo = new SpellInfoImpl(
           "Тест массовое лечение"
           , "Лечит всех дружественных воинов"
-          , 0
           , 10
           , TestSpellCheckNoParameters.class);
 

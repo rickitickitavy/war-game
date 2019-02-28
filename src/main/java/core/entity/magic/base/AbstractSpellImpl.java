@@ -116,6 +116,8 @@ public abstract class AbstractSpellImpl<S extends Owner> extends AbstractOwnerIm
   }
   //===============================================================
 
+  // TODO     подставим в координатные ограничения параметров, где координната центра null координату воина. Фактическую
+
   @Override
   public Result<List<Result<InfluenceResult>>> cast(Map<Integer, SpellParameter> parameters) {
     Result<List<Result<InfluenceResult>>> result = null;

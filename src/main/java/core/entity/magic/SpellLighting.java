@@ -27,6 +27,7 @@ public class SpellLighting extends AbstractSpellImpl<Player> {
           "Молния"
           , "Наносит уром молнией воину"
           , 0
+          , 0
           , 10
           , SpellLighting.class);
 

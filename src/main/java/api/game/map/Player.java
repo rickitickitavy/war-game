@@ -245,11 +245,11 @@ public interface Player extends Owner {
   /**
    * Наложить заклинание воином
    * @param warriorId                   - id воина
-   * @param spellClass                  - класс заклинания
+   * @param spellName                  - название заклинания
    * @param givenSpellParameters   - параметры, необходимые заклинанию
    * @return
    */
-  Result<List<Result<InfluenceResult>>> castSpellByWarrior(String warriorId, Class<? extends Spell<Warrior>> spellClass, Map<Integer, String> givenSpellParameters);
+  Result<List<Result<InfluenceResult>>> castSpellByWarrior(String warriorId, String spellName, Map<Integer, String> givenSpellParameters);
 
   /**
    * получитьсписок воинов, участвовавших в этом ходе / защите

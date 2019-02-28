@@ -26,7 +26,6 @@ public class TestSpellHealingForPlayer extends AbstractSpellImpl<Player> {
   public static final SpellInfo spellinfo = new SpellInfoImpl(
           "Прилив жизни"
           , "Лечит в течение 2-х ходов"
-          , 0
           , 10
           , TestSpellHealingForPlayer.class);
 

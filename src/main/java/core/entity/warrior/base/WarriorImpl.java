@@ -1,18 +1,23 @@
 package core.entity.warrior.base;
 
-import api.core.Owner;
-import api.entity.stuff.Artifact;
-import api.enums.*;
-import api.game.ability.Influencer;
-import api.core.Result;
-import api.game.ability.Ability;
-import api.game.ability.Modifier;
-import api.entity.warrior.*;
-import api.entity.weapon.Weapon;
-import api.geo.Coords;
 import api.core.EventDataContainer;
+import api.core.Owner;
+import api.core.Result;
+import api.entity.ability.Ability;
+import api.entity.ability.Influencer;
+import api.entity.ability.Modifier;
+import api.entity.magic.Spell;
+import api.entity.magic.SpellInfo;
+import api.entity.stuff.Artifact;
+import api.entity.warrior.Warrior;
+import api.entity.warrior.WarriorBaseClass;
+import api.entity.warrior.WarriorSBaseAttributes;
+import api.entity.warrior.WarriorSHand;
+import api.entity.weapon.Weapon;
+import api.enums.*;
 import api.game.action.InfluenceResult;
 import api.game.map.Player;
+import api.geo.Coords;
 import core.entity.abstracts.AbstractOwnerImpl;
 import core.game.action.InfluenceResultImpl;
 import core.system.error.GameError;
@@ -29,6 +34,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 import static api.enums.EventType.*;
+import static api.enums.PlayerPhaseType.ATACK_PHASE;
 import static core.system.ResultImpl.fail;
 import static core.system.ResultImpl.success;
 import static core.system.error.GameErrors.*;
@@ -370,6 +376,60 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
   //===================================================================================================
 
   @Override
+//  public Result<List<Result<InfluenceResult>>> castSpell(String spellName, Map<Integer, String> givenSpellParameters) {
+  public Result castSpell(String spellName, Map<Integer, String> givenSpellParameters) {
+    // проверить есть ли такое заклинание
+    return warriorBaseClass.findSpell(spellName)
+            // проверить есть ли запас очков применения способностей
+            .map(spellInfo -> spellInfo.getAbilityActionPointsCost() > 0 && !attributes.isAbilityActionPointsRestored()
+                    // "Воин '%s %s' еще не готов применить способность %s"
+                    ? fail(SPELL_FOR_WARRIOR_CAN_NOT_CAST_NOT_ENOUGH_ABILITY_POINTS.getError(
+                    warriorBaseClass.getTitle()
+                    , title
+                    , spellName))
+                    : success(spellInfo))
+            // проверить есть ли запас магии
+            .map(spellInfo -> ((SpellInfo)spellInfo).getMannaCost() > 0 && attributes.getManna() < ((SpellInfo)spellInfo).getMannaCost()
+                    // "Для заклинания %s воину '%s %s' не хватает магии."
+                    ? fail(SPELL_FOR_WARRIOR_THERE_IS_NOT_ENOUGH_MANNA.getError(
+                    spellName
+                    , warriorBaseClass.getTitle()
+                    , title))
+                    : success(spellInfo))
+            // проверить есть ли очки действия
+            .map(spellInfo -> ((SpellInfo)spellInfo).getActionPointsCost() > 0
+                    && (attributes.getActionPoints() - treatedActionPointsForMove) < ((SpellInfo)spellInfo).getActionPointsCost()
+                    // "Для заклинания %s воину '%s %s' не хватает магии."
+                    ? fail(SPELL_FOR_WARRIOR_THERE_IS_NOT_ENOUGH_ACTION_POINTS.getError(
+                    spellName
+                    , warriorBaseClass.getTitle()
+                    , title))
+                    : (Result<SpellInfo>) success(spellInfo))
+            .map(spellInfo -> {
+              // создадим экземпляр класса заклинания
+              Spell<Warrior> spell = beanFactory.getBean(((SpellInfo)spellInfo).getSpellClass(), this);
+              return spell.parseParameters(givenSpellParameters)
+                      .map(spellParameterMap -> spell.cast(spellParameterMap))
+                      .peak(results -> {
+                        // прошло успешно
+                        // блокировка отката действия
+                        lockRollback();
+                        // запрет дальнейшего перемещения
+                        lockMove();
+                        // признак, что в этом ходе юнит задействован
+                        setTouchedOnThisTurn(true);
+                        // уменьшим магию воина
+                        attributes.addManna(-((SpellInfo)spellInfo).getMannaCost());
+                        // очки способностей
+                        attributes.addAbilityActionPoints(-((SpellInfo)spellInfo).getAbilityActionPointsCost());
+                        // очки действия
+                        attributes.addActionPoints(-((SpellInfo)spellInfo).getActionPointsCost());
+                      });
+            });
+  }
+  //===================================================================================================
+
+  @Override
   public void contrAttackWarrior(InfluenceResult attackResult) {
     // Размер воина (в "пикселях")
     int warriorSize = getContext().getGameRules().getWarriorSize();
@@ -565,14 +625,15 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
    * Например кол-во очков действия для режима хода или защиты, максимальный запас здоровья и прочее
    */
   public void restoreAttributesAvailableForRestoration(PlayerPhaseType playerPhaseType) {
-    attributes.setAbilityActionPoints(attributes.getMaxAbilityActionPoints());
-    attributes.setActionPoints(playerPhaseType == PlayerPhaseType.ATACK_PHASE
+    attributes.setMaxAbilityActionPoints(attributes.getMaxAbilityActionPoints());
+    attributes.setActionPoints(playerPhaseType == ATACK_PHASE
             ? attributes.getMaxActionPoints()
             : (attributes.getMaxDefenseActionPoints() + attributes.getActionPoints() / 6));
     attributes.setLuckMeleeAtack(getWarriorBaseClass().getBaseAttributes().getLuckMeleeAtack());
     attributes.setLuckRangeAtack(getWarriorBaseClass().getBaseAttributes().getLuckRangeAtack());
     attributes.setLuckDefense(getWarriorBaseClass().getBaseAttributes().getLuckDefense());
     attributes.setDeltaCostMove(getWarriorBaseClass().getBaseAttributes().getDeltaCostMove());
+    attributes.setMannaRejuvenation(getWarriorBaseClass().getBaseAttributes().getMannaRejuvenation());
     // класс брони
     attributes.setArmorClass(
             // все руки
@@ -589,6 +650,14 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
                     .reduce(getWarriorBaseClass().getBaseAttributes().getArmorClass(), (resArmor, wepArmor) -> resArmor.add(wepArmor))
     );
 
+    // если это начало хода
+    if (playerPhaseType != null && playerPhaseType.equals(ATACK_PHASE)) {
+      // регенерация магии
+      attributes.addManna(attributes.getMannaRejuvenation());
+      // Восстановление очков способностей
+      attributes.addAbilityActionPoints(1);
+
+    }
     // движение не заблокировано
     moveLocked = false;
     // на перемещение не использованио ничего
@@ -671,7 +740,7 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
 
   @Override
   public Result<Warrior> prepareToAttackPhase() {
-    return prepareToPhase(PlayerPhaseType.ATACK_PHASE);
+    return prepareToPhase(ATACK_PHASE);
   }
   //===================================================================================================
 

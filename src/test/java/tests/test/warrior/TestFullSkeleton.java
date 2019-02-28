@@ -1,12 +1,14 @@
 package tests.test.warrior;
 
 import api.core.Result;
+import api.entity.ability.Influencer;
+import api.entity.ability.Modifier;
+import api.entity.warrior.WarriorBaseClassInfo;
 import api.enums.ArmorClassEnum;
 import api.enums.WeaponClassEnum;
-import api.game.ability.Influencer;
-import api.game.ability.Modifier;
 import api.game.action.InfluenceResult;
-import core.entity.warrior.base.AbstractBaseWarriorClass;
+import core.entity.warrior.base.AbstractWarriorBaseClass;
+import core.entity.warrior.base.WarriorBaseClassInfoImpl;
 import core.entity.warrior.base.WarriorSBaseAttributesImpl;
 import core.entity.weapon.ShortSword;
 import core.entity.weapon.Sword;
@@ -15,17 +17,23 @@ import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import java.util.Collections;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 @Component
 @Scope(value = ConfigurableBeanFactory.SCOPE_PROTOTYPE)
-public class TestFullSkeleton extends AbstractBaseWarriorClass {
+public class TestFullSkeleton extends AbstractWarriorBaseClass {
 
-  public static final String CLASS_NAME = "Тестовый реальный скелет";
+  public static WarriorBaseClassInfo classInfo = new WarriorBaseClassInfoImpl(
+          "Тестовый реальный скелет"
+          , "Воин-скелет с легкой броней"
+          , TestFullSkeleton.class
+          , Collections.EMPTY_LIST
+          , Collections.EMPTY_LIST);
 
   public TestFullSkeleton() {
-    super(CLASS_NAME, "Воин-скелет с легкой броней");
+    super(classInfo.getName(), classInfo.getDescription());
     setWarriorSBaseAttributes(new WarriorSBaseAttributesImpl(2000, 0, 1, 240, 2)
             .setMaxHealth(2000)
             .setMaxManna(0)
@@ -49,7 +57,6 @@ public class TestFullSkeleton extends AbstractBaseWarriorClass {
   }
   //===================================================================================================
 
-  //===================================================================================================
   private void processModifierOnDefence(Influencer influencer, InfluenceResult attackResult) {
     Modifier modifier = influencer.getModifier();
     switch (modifier.getModifierClass()) {
@@ -86,6 +93,12 @@ public class TestFullSkeleton extends AbstractBaseWarriorClass {
     attackResult.getInfluencers().stream()
             .forEach(influencer -> processModifierOnDefence(influencer, attackResult));
     return super.defenceWarrior(attackResult);
+  }
+  //===================================================================================================
+
+  @Override
+  protected WarriorBaseClassInfo getInfo() {
+    return classInfo;
   }
   //===================================================================================================
 }

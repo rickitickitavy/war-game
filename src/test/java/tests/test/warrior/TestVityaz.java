@@ -1,14 +1,16 @@
 package tests.test.warrior;
 
 import api.core.Result;
+import api.entity.ability.Ability;
+import api.entity.warrior.WarriorBaseClassInfo;
 import api.enums.ArmorClassEnum;
-import api.game.ability.Ability;
 import api.game.action.InfluenceResult;
-import core.entity.warrior.base.AbstractBaseWarriorClass;
+import core.entity.ability.luck.AbilityLuckForRangedAttackForWarrior;
+import core.entity.warrior.base.AbstractWarriorBaseClass;
+import core.entity.warrior.base.WarriorBaseClassInfoImpl;
 import core.entity.warrior.base.WarriorSBaseAttributesImpl;
 import core.entity.weapon.ShortSword;
 import core.entity.weapon.Sword;
-import core.entity.ability.luck.AbilityLuckForRangedAttackForWarrior;
 import core.system.ResultImpl;
 import org.springframework.beans.factory.BeanFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,17 +19,23 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.PostConstruct;
+import java.util.Collections;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 @Component
 @Scope(value = ConfigurableBeanFactory.SCOPE_PROTOTYPE)
-public class TestVityaz extends AbstractBaseWarriorClass {
+public class TestVityaz extends AbstractWarriorBaseClass {
+
+  public static WarriorBaseClassInfo classInfo = new WarriorBaseClassInfoImpl(
+          "Тестовый  витязь"
+          , "Воин со средней броней"
+          , TestVityaz.class
+          , Collections.EMPTY_LIST
+          , Collections.EMPTY_LIST);
 
   @Autowired
   BeanFactory beanFactory;
-
-  public static final String CLASS_NAME = "Тестовый  витязь";
 
   @PostConstruct
   private void registerAbilities(){
@@ -36,7 +44,7 @@ public class TestVityaz extends AbstractBaseWarriorClass {
   }
 
   public TestVityaz() {
-    super(CLASS_NAME, "Воин со средней броней");
+    super(classInfo.getName(), classInfo.getDescription());
     setWarriorSBaseAttributes(new WarriorSBaseAttributesImpl(2000, 0, 1, 240, 2)
             .setMaxHealth(2000)
             .setMaxManna(0)
@@ -63,5 +71,11 @@ public class TestVityaz extends AbstractBaseWarriorClass {
   public Result<InfluenceResult> innerWarriorUnderAttack(InfluenceResult attackResult) {
     return ResultImpl.success(attackResult);
   }
+  //===================================================================================================
 
+  @Override
+  protected WarriorBaseClassInfo getInfo() {
+    return classInfo;
+  }
+  //===================================================================================================
 }

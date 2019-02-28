@@ -1,8 +1,8 @@
 package tests.test.artifact;
 
+import api.entity.ability.Ability;
 import api.entity.warrior.Warrior;
 import api.enums.OwnerTypeEnum;
-import api.game.ability.Ability;
 import core.entity.ability.luck.AbilityLuckForRangedAttackForWarrior;
 import core.entity.artifact.base.AbstractArtifactImpl;
 import org.springframework.beans.factory.BeanFactory;

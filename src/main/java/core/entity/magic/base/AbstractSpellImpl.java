@@ -3,6 +3,9 @@ package core.entity.magic.base;
 import api.core.EventDataContainer;
 import api.core.Owner;
 import api.core.Result;
+import api.entity.ability.Ability;
+import api.entity.ability.Influencer;
+import api.entity.ability.Modifier;
 import api.entity.magic.Spell;
 import api.entity.magic.SpellParameter;
 import api.entity.warrior.Warrior;
@@ -10,9 +13,6 @@ import api.enums.LifeTimeUnit;
 import api.enums.ModifierClass;
 import api.enums.OwnerTypeEnum;
 import api.enums.SignOfInfluenceEnum;
-import api.game.ability.Ability;
-import api.game.ability.Influencer;
-import api.game.ability.Modifier;
 import api.game.action.InfluenceResult;
 import api.game.map.Player;
 import core.entity.ability.base.BaseModifier;
@@ -30,7 +30,6 @@ import java.util.stream.Collectors;
 import static api.enums.AttributeEnum.NO_ONE;
 import static api.enums.EventType.WARRIOR_WAS_SPELLCASTED_BY_PLAYER;
 import static api.enums.EventType.WARRIOR_WAS_SPELLCASTED_BY_WARRIOR;
-import static api.enums.TargetTypeEnum.ENEMY_WARRIOR;
 import static core.system.ResultImpl.fail;
 import static core.system.ResultImpl.success;
 import static core.system.error.GameErrors.*;
@@ -39,7 +38,8 @@ import static core.system.error.GameErrors.*;
  * Базовый класс заклинания. Все заклинания наследуются от него
  */
 public abstract class AbstractSpellImpl<S extends Owner> extends AbstractOwnerImpl<S> implements Spell<S> {
-  protected int spellCost;
+  protected int magicCost;
+  protected int actionPointsCost;
   protected final Map<Integer, SpellParameter> requiredParams = new ConcurrentHashMap<>(10);
   protected OwnerTypeEnum ownerType;
   // Способности заклнания
@@ -54,12 +54,19 @@ public abstract class AbstractSpellImpl<S extends Owner> extends AbstractOwnerIm
    * @param title
    * @param description
    */
-  public AbstractSpellImpl(S owner, SignOfInfluenceEnum spellSign, String idPrefix, String title, String description) {
+  public AbstractSpellImpl(S owner, SignOfInfluenceEnum spellSign, int magicCost, String idPrefix, String title, String description) {
     super(owner, detectOwnerType(owner)
             , StringUtils.isEmpty(idPrefix) ? "spell_" : idPrefix
             , title
             , description);
     this.spellSign = spellSign;
+    this.magicCost = magicCost;
+  }
+  //===============================================================
+
+  public AbstractSpellImpl(S owner, SignOfInfluenceEnum spellSign, int magicCost, int actionPointsCost, String idPrefix, String title, String description) {
+    this(owner, spellSign, magicCost, idPrefix, title, description);
+    this.actionPointsCost = actionPointsCost;
   }
   //===============================================================
 
@@ -108,6 +115,8 @@ public abstract class AbstractSpellImpl<S extends Owner> extends AbstractOwnerIm
     return fail(SYSTEM_NOT_REALIZED.getError("innerSpecialCast"));
   }
   //===============================================================
+
+  // TODO     подставим в координатные ограничения параметров, где координната центра null координату воина. Фактическую
 
   @Override
   public Result<List<Result<InfluenceResult>>> cast(Map<Integer, SpellParameter> parameters) {
@@ -319,7 +328,13 @@ public abstract class AbstractSpellImpl<S extends Owner> extends AbstractOwnerIm
 //===============================================================
 
   @Override
-  public int getCost() {
-    return spellCost;
+  public int getActionPointsCost() {
+    return actionPointsCost;
+  }
+//===============================================================
+
+  @Override
+  public int getMagicCost() {
+    return magicCost;
   }
 }

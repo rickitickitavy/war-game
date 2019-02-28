@@ -77,6 +77,12 @@ public enum GameErrors {
   , SPELL_THERE_IS_NOT_ENOUGH_MANNA("SP-8", "в игре %s  %s пробовал применить заклинание '%s' но не достаточно магии.")
   , SPELL_CAN_NOT_BE_USED_AT_THIS_TURN("SP-9", "в игре %s  %s уже применял в этом ходу заклинание. Надо дождаться следующего хода.")
   , SPELL_MIXED_TARGET_ON_BASE_ALGORITHM("SP-10", "Системное нарушение параметров заклинания %s. Обнаружены смешанные типы целей при использовании стандартного алгоритма. Необходима переопределить алгоритм для сложных действий")
+  , SPELL_FOR_PLAYER_NOT_FOUND_BY_NAME("SP-11", "Заклинание для игрока с именем %s не существует")
+  , SPELL_FOR_WARRIOR_NOT_FOUND_BY_NAME("SP-12", "Заклинание для воина с именем %s не существует")
+  , SPELL_FOR_WARRIOR_NOT_FOUND_BY_NAME_FOR_CLASS("SP-13", "Заклинание с именем %s не поддерживается классом воинов %s")
+  , SPELL_FOR_WARRIOR_CAN_NOT_CAST_NOT_ENOUGH_ABILITY_POINTS("SP-14", "Воин '%s %s' еще не готов применить способность %s")
+  , SPELL_FOR_WARRIOR_THERE_IS_NOT_ENOUGH_MANNA("SP-15", "Для заклинания %s воину '%s %s' не хватает магии.")
+  , SPELL_FOR_WARRIOR_THERE_IS_NOT_ENOUGH_ACTION_POINTS("SP-16", "Для заклинания %s воину '%s %s' не хватает действия в этом ходе.")
 
   , SYSTEM_NOT_REALIZED("SE-1", "Метод %s не реализован.")
   , SYSTEM_USER_ERROR("SE-2", "%s.")

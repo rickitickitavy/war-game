@@ -1,21 +1,19 @@
 package core.game;
 
-import api.core.Context;
-import api.core.Core;
-import api.core.Result;
-import api.entity.magic.Spell;
+import api.core.*;
+import api.entity.magic.SpellInfo;
 import api.entity.stuff.Artifact;
 import api.entity.warrior.Warrior;
 import api.entity.warrior.WarriorBaseClass;
+import api.entity.warrior.WarriorBaseClassInfo;
 import api.entity.weapon.Weapon;
 import api.enums.EventType;
-import api.core.Event;
-import api.core.EventDataContainer;
 import api.game.map.Player;
 import api.game.map.metadata.GameRules;
+import core.entity.warrior.base.AbstractWarriorBaseClass;
 import core.system.ResultImpl;
-import core.system.log.EventLogger;
 import core.system.event.EventImpl;
+import core.system.log.EventLogger;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.BeanFactory;
@@ -29,7 +27,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 
-import static api.enums.EventType.*;
+import static api.enums.EventType.GAME_CONTEXT_REMOVED;
+import static api.enums.EventType.PLAYER_LOGGED_IN;
 import static core.game.ContextImpl.NULL_GAME_CONTEXT;
 import static core.system.error.GameErrors.*;
 
@@ -41,11 +40,12 @@ public class CoreImpl implements Core {
 
   private static final Logger logger = LoggerFactory.getLogger(CoreImpl.class);
 
-  private final Map<String, Class<? extends WarriorBaseClass>> registeredWarriorBaseClasses = new ConcurrentHashMap<>(100);
+  private final Map<String, WarriorBaseClassInfo> registeredWarriorBaseClasses = new ConcurrentHashMap<>(100);
   private final Map<String, Class<? extends Weapon>> registeredWeaponClasses = new ConcurrentHashMap<>(100);
   private final Map<String, Class<? extends Artifact>> registeredArtifactForWarriorClasses = new ConcurrentHashMap<>(100);
   private final Map<String, Class<? extends Artifact>> registeredArtifactForPlayerClasses = new ConcurrentHashMap<>(100);
-  private final Map<String, Class<? extends Spell>> registeredSpellForPlayerClasses = new ConcurrentHashMap<>(100);
+  private final Map<String, SpellInfo> registeredSpellForPlayerClasses = new ConcurrentHashMap<>(100);
+  private final Map<String, SpellInfo> registeredSpellForWarriorClasses = new ConcurrentHashMap<>(100);
 
   private Map<String, Context> contextMap = new ConcurrentHashMap<>(10);
   private Map<String, Player> players = new ConcurrentHashMap<>(1000);
@@ -67,8 +67,8 @@ public class CoreImpl implements Core {
   //===================================================================================================
 
   @Override
-  public void registerWarriorBaseClass(String className, Class<? extends WarriorBaseClass> warriorBaseClass) {
-    registeredWarriorBaseClasses.put(className, warriorBaseClass);
+  public void registerWarriorBaseClass(Class<? extends WarriorBaseClass> warriorBaseClass) {
+    AbstractWarriorBaseClass.registerWarriorBaseClass(this, warriorBaseClass);
   }
   //===================================================================================================
 
@@ -85,8 +85,14 @@ public class CoreImpl implements Core {
   //===================================================================================================
 
   @Override
-  public void registerSpellForPlayerClass(String className, Class<? extends Spell> spellClass) {
-    registeredSpellForPlayerClasses.put(className, spellClass);
+  public void registerSpellForPlayerClass(String className, SpellInfo spellInfo) {
+    registeredSpellForPlayerClasses.put(className, spellInfo);
+  }
+  //===================================================================================================
+
+  @Override
+  public void registerSpellForWarriorClass(String className, SpellInfo spellInfo) {
+    registeredSpellForWarriorClasses.put(className, spellInfo);
   }
   //===================================================================================================
 
@@ -268,9 +274,9 @@ public class CoreImpl implements Core {
   //===================================================================================================
 
   @Override
-  public Result<Class<? extends WarriorBaseClass>> findWarriorBaseClassByName(String className) {
+  public Result<WarriorBaseClassInfo> findWarriorBaseClassByName(String className) {
     return Optional.ofNullable(registeredWarriorBaseClasses.get(className))
-            .map(clazz -> ResultImpl.success(clazz))
+            .map(info -> ResultImpl.success(info))
             .orElse(ResultImpl.fail(WARRIOR_BASE_CLASS_NOT_FOUND_BY_NAME.getError(className)));
   }
   //===================================================================================================
@@ -300,10 +306,37 @@ public class CoreImpl implements Core {
   //===================================================================================================
 
   @Override
-  public Result<Class<? extends Spell<Player>>> findSpellForPlayer(String spellName) {
+  public Result<SpellInfo> findSpellForPlayer(String spellName) {
     return Optional.ofNullable(registeredSpellForPlayerClasses.get(spellName))
             .map(clazz -> ResultImpl.success(clazz))
-            .orElse(ResultImpl.fail(ARTIFACT_BASE_CLASS_ARTIFACT_OF_PLAYER_NOT_FOUND_BY_NAME.getError(spellName)));
+            .orElse(ResultImpl.fail(SPELL_FOR_PLAYER_NOT_FOUND_BY_NAME.getError(spellName)));
   }
   //===================================================================================================
+
+  @Override
+  public Result<SpellInfo> findSpellForWarrior(String spellName) {
+    return Optional.ofNullable(registeredSpellForWarriorClasses.get(spellName))
+            .map(clazz -> ResultImpl.success(clazz))
+            .orElse(ResultImpl.fail(SPELL_FOR_WARRIOR_NOT_FOUND_BY_NAME.getError(spellName)));
+  }
+  //===================================================================================================
+
+  /**
+   * добавляет в список базовых классов информацию о новом базовом игровом классе воина
+   * @param baseClassInfo
+   * @return
+   */
+  public Core innerRegisterWarriorBaseClass(WarriorBaseClassInfo baseClassInfo){
+    registeredWarriorBaseClasses.put(baseClassInfo.getName(), baseClassInfo);
+    return this;
+  }
+  //===================================================================================================
+
+  public BeanFactory getBeanFactory() {
+    return beanFactory;
+  }
+
+
+  //===================================================================================================
+
 }

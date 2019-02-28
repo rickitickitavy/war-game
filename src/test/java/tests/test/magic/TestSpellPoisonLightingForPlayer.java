@@ -1,12 +1,13 @@
 package tests.test.magic;
 
-import api.enums.OwnerTypeEnum;
+import api.entity.magic.SpellInfo;
 import api.enums.SignOfInfluenceEnum;
 import api.enums.SpellParameterEnum;
 import api.game.map.Player;
 import core.entity.ability.lighting.AbilityLightingForSpell;
 import core.entity.ability.poison.AbilityPoisonArrowForSpell;
 import core.entity.magic.base.AbstractSpellImpl;
+import core.entity.magic.base.SpellInfoImpl;
 import core.entity.magic.base.SpellParameterImpl;
 import org.springframework.beans.factory.BeanFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,7 +24,11 @@ import javax.annotation.PostConstruct;
 @Scope(value = ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 public class TestSpellPoisonLightingForPlayer extends AbstractSpellImpl<Player> {
 
-  public static final String NAME = "Ядовитая молния";
+  public static final SpellInfo spellinfo = new SpellInfoImpl(
+          "Ядовитая молния"
+          , "Наносит уром молнией и, в течение 3-х ходов, ядом"
+          , 10
+          , TestSpellPoisonLightingForPlayer.class);
 
   @Autowired
   BeanFactory beanFactory;
@@ -35,7 +40,7 @@ public class TestSpellPoisonLightingForPlayer extends AbstractSpellImpl<Player> 
   }
 
   public TestSpellPoisonLightingForPlayer(Player owner) {
-    super(owner, SignOfInfluenceEnum.NEGATIVE, "SpellLgt_", NAME, "Наносит уром молнией и, в течение 3-х ходов, ядом");
+    super(owner, SignOfInfluenceEnum.NEGATIVE, spellinfo.getMannaCost(), "SpellLgt_", spellinfo.getName(), spellinfo.getDescription());
     this.requiredParams.put(0, SpellParameterImpl.spellParameter(
             "Выберете вражеского воина"
             , SpellParameterEnum.ENEMY_WARRIOR

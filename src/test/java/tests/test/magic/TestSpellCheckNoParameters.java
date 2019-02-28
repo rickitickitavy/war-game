@@ -1,18 +1,16 @@
 package tests.test.magic;
 
+import api.entity.magic.SpellInfo;
 import api.entity.magic.SpellParameter;
 import api.entity.warrior.Warrior;
-import api.enums.OwnerTypeEnum;
 import api.enums.SignOfInfluenceEnum;
-import api.enums.SpellParameterEnum;
 import api.enums.TargetTypeEnum;
 import api.game.map.Player;
 import api.geo.Coords;
 import core.entity.ability.healing.AbilityWarriorsHealthRejuvenationForSpell;
 import core.entity.ability.lighting.AbilityLightingForSpell;
 import core.entity.magic.base.AbstractSpellImpl;
-import core.entity.magic.base.SpellParameterImpl;
-import javafx.util.Pair;
+import core.entity.magic.base.SpellInfoImpl;
 import org.springframework.beans.factory.BeanFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
@@ -24,13 +22,17 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Тестовое заклинание без параметров
+ * Тестовое заклинание без параметров для игрока
  */
 @Component
 @Scope(value = ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 public class TestSpellCheckNoParameters extends AbstractSpellImpl<Player> {
 
-  public static final String NAME = "Тестовое лечение всех своих воинов";
+  public static final SpellInfo spellinfo = new SpellInfoImpl(
+          "Тест массовое лечение"
+          , "Лечит всех дружественных воинов"
+          , 10
+          , TestSpellCheckNoParameters.class);
 
   @Autowired
   BeanFactory beanFactory;
@@ -41,7 +43,7 @@ public class TestSpellCheckNoParameters extends AbstractSpellImpl<Player> {
   }
 
   public TestSpellCheckNoParameters(Player owner) {
-    super(owner, SignOfInfluenceEnum.POSITIVE, "SpellHelgAll_", "Тест массовое лечение", "Лечит всех дружественных воинов");
+    super(owner, SignOfInfluenceEnum.POSITIVE, spellinfo.getMannaCost(), "SpellHelgAll_", spellinfo.getName(), spellinfo.getDescription());
   }
 
   @Override

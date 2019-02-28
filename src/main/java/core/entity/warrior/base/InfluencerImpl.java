@@ -1,8 +1,11 @@
 package core.entity.warrior.base;
 
-import api.core.*;
-import api.game.ability.Modifier;
-import api.game.ability.Influencer;
+import api.core.Context;
+import api.core.Event;
+import api.core.Owner;
+import api.core.Result;
+import api.entity.ability.Influencer;
+import api.entity.ability.Modifier;
 import api.entity.warrior.Warrior;
 import api.enums.EventType;
 import api.enums.LifeTimeUnit;
@@ -11,7 +14,6 @@ import api.game.map.Player;
 import core.entity.abstracts.AbstractOwnerImpl;
 import core.entity.player.PlayerImpl;
 import core.game.action.InfluenceResultImpl;
-import core.system.ResultImpl;
 
 import java.util.ArrayList;
 import java.util.Collection;

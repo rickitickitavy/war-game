@@ -1,14 +1,13 @@
 package api.entity.warrior;
 
-import api.core.Context;
 import api.core.Owner;
 import api.core.Result;
+import api.entity.ability.Ability;
+import api.entity.ability.Influencer;
+import api.entity.ability.Modifier;
 import api.entity.stuff.Artifact;
 import api.entity.weapon.Weapon;
 import api.enums.LifeTimeUnit;
-import api.game.ability.Influencer;
-import api.game.ability.Ability;
-import api.game.ability.Modifier;
 import api.game.action.InfluenceResult;
 import api.game.map.Player;
 import api.geo.Coords;
@@ -129,6 +128,14 @@ public interface Warrior extends Owner, HasCoordinates {
    * @return
    */
   Result<InfluenceResult> defenceWarrior(InfluenceResult attackResult);
+
+  /**
+   * Наложить заклинание воином
+   * @param spellName                  - Название заклинания
+   * @param givenSpellParameters   - параметры, необходимые заклинанию
+   * @return
+   */
+  Result<List<Result<InfluenceResult>>> castSpell(String spellName, Map<Integer, String> givenSpellParameters);
 
   /**
    * добавить влияние юниту

@@ -1,12 +1,14 @@
 package core.entity.warrior;
 
 import api.core.Result;
+import api.entity.ability.Influencer;
+import api.entity.ability.Modifier;
+import api.entity.warrior.WarriorBaseClassInfo;
 import api.enums.ArmorClassEnum;
 import api.enums.WeaponClassEnum;
-import api.game.ability.Influencer;
-import api.game.ability.Modifier;
 import api.game.action.InfluenceResult;
-import core.entity.warrior.base.AbstractBaseWarriorClass;
+import core.entity.warrior.base.AbstractWarriorBaseClass;
+import core.entity.warrior.base.WarriorBaseClassInfoImpl;
 import core.entity.warrior.base.WarriorSBaseAttributesImpl;
 import core.entity.weapon.ShortSword;
 import core.entity.weapon.Sword;
@@ -15,17 +17,23 @@ import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import java.util.Collections;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 @Component
 @Scope(value = ConfigurableBeanFactory.SCOPE_PROTOTYPE)
-public class Skeleton extends AbstractBaseWarriorClass {
+public class Skeleton extends AbstractWarriorBaseClass {
 
-  public static final String CLASS_NAME = "Скелет";
+  public static WarriorBaseClassInfo classInfo = new WarriorBaseClassInfoImpl(
+          "Скелет"
+          , "Воин-скелет с легкой броней"
+          , Skeleton.class
+          , Collections.EMPTY_LIST
+          , Collections.EMPTY_LIST);
 
   public Skeleton() {
-    super(CLASS_NAME, "Воин-скелет с легкой броней");
+    super(classInfo.getName(), classInfo.getDescription());
     setWarriorSBaseAttributes(new WarriorSBaseAttributesImpl(2000, 0, 1, 240, 2)
             .setMaxHealth(2000)
             .setMaxManna(0)
@@ -86,5 +94,12 @@ public class Skeleton extends AbstractBaseWarriorClass {
             .forEach(influencer -> processModifierOnDefence(influencer, attackResult));
     return super.defenceWarrior(attackResult);
   }
+  //===================================================================================================
+
+  @Override
+  protected WarriorBaseClassInfo getInfo() {
+    return classInfo;
+  }
+
   //===================================================================================================
 }

@@ -1,27 +1,24 @@
 package core.game;
 
-import api.core.Context;
-import api.core.Core;
-import api.core.Result;
+import api.core.*;
+import api.entity.ability.Influencer;
 import api.entity.magic.Spell;
 import api.entity.stuff.Artifact;
-import api.game.ability.Influencer;
 import api.entity.warrior.Warrior;
 import api.entity.weapon.Weapon;
 import api.enums.EventType;
-import api.geo.Coords;
-import api.core.Event;
-import api.core.EventDataContainer;
 import api.game.action.InfluenceResult;
 import api.game.map.LevelMap;
 import api.game.map.Player;
 import api.game.map.metadata.GameRules;
 import api.game.map.metadata.xml.LevelMapMetaDataXml;
+import api.geo.Coords;
 import core.system.ResultImpl;
 import core.system.error.GameError;
 import core.system.event.EventImpl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.BeanFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
@@ -37,7 +34,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
@@ -58,6 +54,9 @@ public class ContextImpl implements Context {
 
   @Autowired
   private Core core;
+
+  @Autowired
+  BeanFactory beanFactory;
 
   private Player contextCreator;
   private GameRules gameRules;
@@ -445,6 +444,14 @@ public class ContextImpl implements Context {
     return ifGameDeleting(false)
             .map(fineContext -> findUserByName(userName)
                     .map(player -> fineContext.getLevelMap().castSpellByPlayer(player, spellClass, givenSpellParameters)));
+  }
+  //===================================================================================================
+
+  @Override
+  public Result<List<Result<InfluenceResult>>> castSpellByWarrior(String userName, String warriorId, String spellName, Map<Integer, String> givenSpellParameters) {
+    return ifGameDeleting(false)
+            .map(fineContext -> findUserByName(userName)
+                    .map(player -> fineContext.getLevelMap().castSpellByWarrior(player, warriorId, spellName, givenSpellParameters)));
   }
   //===================================================================================================
 

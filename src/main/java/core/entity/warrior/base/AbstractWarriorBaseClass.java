@@ -2,29 +2,31 @@ package core.entity.warrior.base;
 
 
 import api.core.Context;
-import api.core.Owner;
-import api.core.Result;
-import api.entity.warrior.Warrior;
-import api.enums.OwnerTypeEnum;
-import api.game.ability.Ability;
-import api.entity.warrior.WarriorBaseClass;
-import api.entity.weapon.Weapon;
-import api.enums.EventType;
+import api.core.Core;
 import api.core.Event;
+import api.core.Result;
+import api.entity.ability.Ability;
+import api.entity.magic.SpellInfo;
+import api.entity.warrior.Warrior;
+import api.entity.warrior.WarriorBaseClass;
+import api.entity.warrior.WarriorBaseClassInfo;
+import api.entity.weapon.Weapon;
+import api.enums.OwnerTypeEnum;
 import api.game.action.InfluenceResult;
-import api.game.map.Player;
 import core.entity.abstracts.AbstractOwnerImpl;
-import core.system.ResultImpl;
+import core.game.CoreImpl;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
+import static core.system.ResultImpl.fail;
+import static core.system.ResultImpl.success;
+import static core.system.error.GameErrors.SPELL_FOR_WARRIOR_NOT_FOUND_BY_NAME_FOR_CLASS;
 import static core.system.error.GameErrors.WARRIOR_BASE_ATTRS_IS_FINAL;
 
-public abstract class AbstractBaseWarriorClass extends AbstractOwnerImpl<Warrior> implements WarriorBaseClass {
+public abstract class AbstractWarriorBaseClass extends AbstractOwnerImpl<Warrior> implements WarriorBaseClass {
 
   protected WarriorSBaseAttributesImpl warriorSBaseAttributes;
   protected List<Class<? extends Weapon>> supportedWeapons;
@@ -32,7 +34,7 @@ public abstract class AbstractBaseWarriorClass extends AbstractOwnerImpl<Warrior
   //===================================================================================================
   //===================================================================================================
 
-  public AbstractBaseWarriorClass( String title, String description) {
+  public AbstractWarriorBaseClass(String title, String description) {
     super(null, OwnerTypeEnum.WARRIOR, "wrr", title, description);
     this.warriorSBaseAttributes = null;
   }
@@ -125,8 +127,58 @@ public abstract class AbstractBaseWarriorClass extends AbstractOwnerImpl<Warrior
 
   @Override
   public Result<InfluenceResult> defenceWarrior(InfluenceResult attackResult) {
-    return ResultImpl.success(attackResult);
+    return success(attackResult);
   }
   //===================================================================================================
+
+  @Override
+  public Result<SpellInfo> findSpell(String spellName) {
+    return getInfo().getSpellsInfo().stream()
+            .filter(spellInfo -> spellInfo.getName().equalsIgnoreCase(spellName))
+            .map(spellInfo -> success(spellInfo))
+            .findFirst()
+            .orElse(fail(SPELL_FOR_WARRIOR_NOT_FOUND_BY_NAME_FOR_CLASS.getError(spellName, getTitle())));
+  }
+  //===================================================================================================
+
+  @Override
+  public Result<List<SpellInfo>> getSpells() {
+    return success(getInfo().getSpellsInfo());
+  }
+  //===================================================================================================
+
+  protected abstract WarriorBaseClassInfo getInfo();
+  //===================================================================================================
+
+  /**
+   * Зарегистрировать игровой класс воина и получить информацию по нему
+   * @return
+   */
+  private WarriorBaseClassInfo registerInCatalog(Core core) {
+    WarriorBaseClassInfo info = getInfo();
+    // регистрируем класс воина
+    ((CoreImpl)core).innerRegisterWarriorBaseClass(info);
+    // регистрируем заклинания
+    info.getSpellsInfo().stream()
+            .forEach(spellInfo -> core.registerSpellForWarriorClass(spellInfo.getName(), spellInfo));
+    return info;
+  }
+  //===================================================================================================
+
+  /**
+   * СТАТИЧЕСКИЙ Метод для регистрации базового игрового класса воина в ядре
+   * @param warriorBaseClass
+   * @return
+   */
+  public static WarriorBaseClassInfo registerWarriorBaseClass(Core core, Class<? extends WarriorBaseClass> warriorBaseClass){
+//    // получим фабрику бинов
+//    BeanFactoryAutoWirer beanFactoryAutoWirer = new BeanFactoryAutoWirer();
+//    SpringBeanAutowiringSupport.processInjectionBasedOnCurrentContext(beanFactoryAutoWirer);
+    // получим экземпляр базового игрового класса
+    AbstractWarriorBaseClass baseWarriorClass = (AbstractWarriorBaseClass)((CoreImpl)core).getBeanFactory().getBean(warriorBaseClass);
+    return baseWarriorClass.registerInCatalog(core);
+  }
+  //===================================================================================================
+
 
 }

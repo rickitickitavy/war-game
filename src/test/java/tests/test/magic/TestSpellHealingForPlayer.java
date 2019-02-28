@@ -1,12 +1,12 @@
 package tests.test.magic;
 
+import api.entity.magic.SpellInfo;
 import api.enums.SignOfInfluenceEnum;
 import api.enums.SpellParameterEnum;
 import api.game.map.Player;
 import core.entity.ability.healing.AbilityLongTimeHealingForSpell;
-import core.entity.ability.lighting.AbilityLightingForSpell;
-import core.entity.ability.poison.AbilityPoisonArrowForSpell;
 import core.entity.magic.base.AbstractSpellImpl;
+import core.entity.magic.base.SpellInfoImpl;
 import core.entity.magic.base.SpellParameterImpl;
 import org.springframework.beans.factory.BeanFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,7 +23,11 @@ import javax.annotation.PostConstruct;
 @Scope(value = ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 public class TestSpellHealingForPlayer extends AbstractSpellImpl<Player> {
 
-  public static final String NAME = "Прилив жизни";
+  public static final SpellInfo spellinfo = new SpellInfoImpl(
+          "Прилив жизни"
+          , "Лечит в течение 2-х ходов"
+          , 10
+          , TestSpellHealingForPlayer.class);
 
   @Autowired
   BeanFactory beanFactory;
@@ -34,7 +38,7 @@ public class TestSpellHealingForPlayer extends AbstractSpellImpl<Player> {
   }
 
   public TestSpellHealingForPlayer(Player owner) {
-    super(owner, SignOfInfluenceEnum.POSITIVE, "SpellHealing_", NAME, "Лечит в течение 2-х ходов");
+    super(owner, SignOfInfluenceEnum.POSITIVE, spellinfo.getMannaCost(), "SpellHealing_", spellinfo.getName(), spellinfo.getDescription());
     this.requiredParams.put(0, SpellParameterImpl.spellParameter(
             "Выберете своего воина"
             , SpellParameterEnum.ALLIED_WARRIOR

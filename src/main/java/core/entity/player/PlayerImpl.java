@@ -483,7 +483,7 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
   @Override
   public Result<List<Result<InfluenceResult>>> castSpellByWarrior(String warriorId, String spellName, Map<Integer, String> givenSpellParameters) {
     // Найти spellcaster
-    return getContext().getLevelMap().findWarriorById(warriorId)
+    return findWarriorById(warriorId)
             // проверить, что этот юнит может атаковать в этом ходу
             .map(spellCasterWarrior -> ifWarriorCanActsAtThisTurn(spellCasterWarrior)
                     // Атаковать

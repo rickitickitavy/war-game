@@ -633,6 +633,7 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
     attributes.setLuckRangeAtack(getWarriorBaseClass().getBaseAttributes().getLuckRangeAtack());
     attributes.setLuckDefense(getWarriorBaseClass().getBaseAttributes().getLuckDefense());
     attributes.setDeltaCostMove(getWarriorBaseClass().getBaseAttributes().getDeltaCostMove());
+    attributes.setMannaRejuvenation(getWarriorBaseClass().getBaseAttributes().getMannaRejuvenation());
     // класс брони
     attributes.setArmorClass(
             // все руки

@@ -15,10 +15,7 @@ import tests.test.artifact.TestArtifactCapitansSabreForPlayer;
 import tests.test.artifact.TestArtifactHealinFialForPlayer;
 import tests.test.artifact.TestArtifactHugeHummerForPlayer;
 import tests.test.artifact.TestArtifactRainbowArrowForWarrior;
-import tests.test.magic.TestSpellCheckNoParameters;
-import tests.test.magic.TestSpellCheckParameters;
-import tests.test.magic.TestSpellHealingForPlayer;
-import tests.test.magic.TestSpellPoisonLightingForPlayer;
+import tests.test.magic.*;
 import tests.test.warrior.*;
 import tests.test.weapons.*;
 
@@ -88,6 +85,9 @@ public abstract class AbstractMapTest {
     gameWrapper.getCore().registerSpellForPlayerClass(TestSpellCheckParameters.spellinfo.getName(), TestSpellCheckParameters.spellinfo);
     gameWrapper.getCore().registerSpellForPlayerClass(TestSpellPoisonLightingForPlayer.spellinfo.getName(), TestSpellPoisonLightingForPlayer.spellinfo);
     gameWrapper.getCore().registerSpellForPlayerClass(TestSpellHealingForPlayer.spellinfo.getName(), TestSpellHealingForPlayer.spellinfo);
+
+    // регистрируем не даваемое никому заклинание
+    gameWrapper.getCore().registerSpellForWarriorClass(TestSpellNotRegisteredForWarrior.spellinfo.getName(), TestSpellNotRegisteredForWarrior.spellinfo);
 
     Result<Player> playerResult = gameWrapper.login(player1Name);
     assertSuccess(playerResult);

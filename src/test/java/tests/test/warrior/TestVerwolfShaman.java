@@ -13,6 +13,7 @@ import core.system.ResultImpl;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
+import tests.test.magic.TestSpellAbilityPointsForWarrior;
 import tests.test.magic.TestSpellPoisonLightingForWarrior;
 
 import java.util.Collections;
@@ -31,7 +32,10 @@ public class TestVerwolfShaman extends AbstractWarriorBaseClass {
           , "Воин-маг. Оборотень"
           , TestVerwolfShaman.class
           , Stream.of(
-          TestSpellPoisonLightingForWarrior.spellinfo)
+
+          TestSpellPoisonLightingForWarrior.spellinfo
+          , TestSpellAbilityPointsForWarrior.spellinfo)
+
           .collect(
                   Collectors.toList()
           )
@@ -47,7 +51,7 @@ public class TestVerwolfShaman extends AbstractWarriorBaseClass {
             .setMaxActionPoints(240)
             .setMaxAbilityActionPoints(1)
             .setArmorClass(ArmorClassEnum.ARMOR_0)
-            .setDeltaCostMove(-3)
+            .setDeltaCostMove(-1)
             .setMaxDefenseActionPoints(60)
             .setSummonable(false)
     );

@@ -47,6 +47,6 @@ public class TestSpellPoisonLightingForWarrior extends AbstractSpellImpl<Warrior
     this.requiredParams.put(0, SpellParameterImpl.spellParameter(
             "Выберете вражеского воина"
             , SpellParameterEnum.ENEMY_WARRIOR
-            , new Pair<>(null, 500)));
+            , new Pair<>(null, 290)));
   }
 }

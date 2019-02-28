@@ -49,7 +49,13 @@ public class SpellParameterImpl implements SpellParameter {
 
   @Override
   public Pair<Coords, Integer> getCoordsLimitations() {
-    return coordsLimitations == null ? null : new Pair<>(new Coords(coordsLimitations.getKey()), coordsLimitations.getValue());
+    return coordsLimitations == null
+            ? null
+            : new Pair<>(
+            coordsLimitations.getKey() != null
+                    ? new Coords(coordsLimitations.getKey())
+                    : null
+            , coordsLimitations.getValue());
   }
   //===================================================================================
 
@@ -181,14 +187,18 @@ public class SpellParameterImpl implements SpellParameter {
             ? new Pair<>(this.integerLimitations.getKey(), this.integerLimitations.getValue())
             : null;
     clon.coordsLimitations = coordsLimitations != null
-            ? new Pair<>(new Coords(this.coordsLimitations.getKey()), this.coordsLimitations.getValue())
+            ? new Pair<>(
+            this.coordsLimitations.getKey() == null
+                    ? null
+                    : new Coords(this.coordsLimitations.getKey())
+            , this.coordsLimitations.getValue())
             : null;
 
     return clon;
   }
   //===================================================================================
 
-  private void checkAndPrepareCoordsLimitations(Spell theSpell){
+  private void checkAndPrepareCoordsLimitations(Spell theSpell) {
     // если есть ограничения координат
     if (getCoordsLimitations() != null
             // и центр ограничивающей окружности не задан
@@ -196,7 +206,7 @@ public class SpellParameterImpl implements SpellParameter {
             // и владелец заклинания воин
             && theSpell.getThisOwnerType().equals(OwnerTypeEnum.WARRIOR)) {
       // зададим координаты текущей позицией воина. Фактическими, а не приведенными
-      coordsLimitations = new Pair<>(((Warrior)theSpell.getOwner()).getCoords(), coordsLimitations.getValue());
+      coordsLimitations = new Pair<>(((Warrior) theSpell.getOwner()).getCoords(), coordsLimitations.getValue());
     }
   }
   //===================================================================================

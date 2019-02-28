@@ -160,7 +160,7 @@ public abstract class AbstractWarriorBaseClass extends AbstractOwnerImpl<Warrior
     ((CoreImpl)core).innerRegisterWarriorBaseClass(info);
     // регистрируем заклинания
     info.getSpellsInfo().stream()
-            .forEach(spellInfo -> core.registerSpellForWarriorClass(info.getName(), spellInfo));
+            .forEach(spellInfo -> core.registerSpellForWarriorClass(spellInfo.getName(), spellInfo));
     return info;
   }
   //===================================================================================================

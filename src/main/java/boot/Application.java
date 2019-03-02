@@ -1,15 +1,16 @@
 package boot;
 
 import boot.config.ApplicationConfigurator;
+import boot.config.DatabaseConfiguration;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.ComponentScan;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
 
 @SpringBootApplication
 @ComponentScan(basePackages = {"core", "api"})
-@Import(ApplicationConfigurator.class)
+//@Import({ApplicationConfigurator.class})
+@Import({ApplicationConfigurator.class, DatabaseConfiguration.class})
 public class Application {
 
   public static void main(String[] args) {

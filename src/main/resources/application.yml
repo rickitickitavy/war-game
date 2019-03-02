@@ -1,5 +1,5 @@
 core.database.driverClassName: org.hsqldb.jdbcDriver
-core.database.url: jdbc:hsqldb:file:data/QDPBase;shutdown=true
+core.database.url: jdbc:hsqldb:file:database/war;shutdown=true
 core.database.username: sa
 core.database.password:
 core.database.hibernate.dialect: org.hibernate.dialect.HSQLDialect

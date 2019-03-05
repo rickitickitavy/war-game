@@ -11,14 +11,12 @@ import org.springframework.web.servlet.view.JstlView;
 
 @Configuration
 @EnableWebMvc
-@ComponentScan
+@ComponentScan(basePackages = {"boot.config.security"})
 public class MvcConfiguration extends WebMvcConfigurerAdapter
 {
 
   @Override
   public void addResourceHandlers(final ResourceHandlerRegistry registry) {
-//    registry.addResourceHandler("/js/**").addResourceLocations("classpath:/WEB-INF/js/");
-//    registry.addResourceHandler("/js/**").addResourceLocations("classpath:/WEB-INF/js/");
     registry.addResourceHandler("/js/**").addResourceLocations("/static/js/");
     registry.addResourceHandler("/webjars/bootstrap/3.3.7/css/**").addResourceLocations("/static/bootstrap-3.3.7-dist/css/");
     registry.addResourceHandler("/webjars/bootstrap/3.3.7/fonts/**").addResourceLocations("/static/bootstrap-3.3.7-dist/fonts/");

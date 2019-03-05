@@ -48,6 +48,8 @@ project.ext {
 
     hsqlDbVersion = '2.4.1'
 
+    apacheHttpVersion = '4.5.7'
+
 }
 
 configurations {
@@ -105,6 +107,7 @@ dependencies {
             }
 
     testCompile group: 'org.springframework.boot', name: 'spring-boot-starter-test', version: project.ext.springBootVersion
+    testCompile group: 'org.apache.httpcomponents', name: 'httpclient', version: project.ext.apacheHttpVersion
 }
 
 compileJava.options.encoding = 'UTF-8'
@@ -131,4 +134,10 @@ jacocoTestReport {
         csv.enabled false
         html.destination "${buildDir}/reports/coverage"
     }
+}
+
+compileJava.options.encoding = 'UTF-8'
+
+tasks.withType(JavaCompile) {
+    options.encoding = 'UTF-8'
 }

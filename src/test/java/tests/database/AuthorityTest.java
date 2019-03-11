@@ -3,6 +3,7 @@ package tests.database;
 import abstracts.AbstractMapTest;
 import api.game.wraper.GameWrapper;
 import boot.config.DatabaseConfiguration;
+import boot.config.security.SecurityConfig;
 import config.TestContextConfiguration;
 import org.hibernate.SessionFactory;
 import org.junit.Test;
@@ -19,7 +20,7 @@ import org.springframework.test.context.support.AnnotationConfigContextLoader;
  */
 @RunWith(SpringRunner.class)
 @SpringBootTest(classes = {AuthorityTest.class})
-@ContextConfiguration(loader = AnnotationConfigContextLoader.class, classes = {TestContextConfiguration.class, DatabaseConfiguration.class})
+@ContextConfiguration(loader = AnnotationConfigContextLoader.class, classes = {TestContextConfiguration.class, DatabaseConfiguration.class, SecurityConfig.class})
 @TestPropertySource(locations = { "classpath:application.yml" })
 public class AuthorityTest extends AbstractMapTest {
 

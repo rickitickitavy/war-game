@@ -6,7 +6,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 
 @Configuration
-@ComponentScan(basePackages = {"core", "api", "web", "boot.config.security", "tests"})
+@ComponentScan(basePackages = {"core", "api", "web", "tests"})
 @EnableTransactionManagement
 @ActiveProfiles("test")
 public class TestContextConfiguration {

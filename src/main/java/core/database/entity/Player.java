@@ -17,23 +17,26 @@ import java.util.Set;
  */
 @Entity
 @Cache(usage = CacheConcurrencyStrategy.TRANSACTIONAL)
-public class User extends BaseNamedEntity {
+public class Player extends BaseNamedEntity {
   private Set<Role> roles;
   private Date lockedUntil;
   private boolean enabled;
   private String passwordBlacke2;
 
-  public User(String name, String password) {
+  public Player(String name, String password) {
     super(name);
     this.passwordBlacke2 = SecurityUtils.blake2(password);
     roles = new HashSet<>();
     enabled = false;
-    passwordBlacke2 = "";
   }
 
-  public User(String name, String password, Long id) {
+  public Player(String name, String password, Long id) {
     this(name, password);
     this.setId(id);
+  }
+
+  public Player(){
+
   }
 
   /**

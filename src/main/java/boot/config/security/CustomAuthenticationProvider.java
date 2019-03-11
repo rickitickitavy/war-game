@@ -1,5 +1,6 @@
 package boot.config.security;
 
+import core.security.SecurityUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -7,7 +8,6 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 
@@ -23,18 +23,15 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
   public Authentication authenticate(Authentication authentication)
           throws AuthenticationException {
     String username = authentication.getName();
+    String password = (String) authentication.getCredentials();
+
     UserDetails userDetails =userDetailsService.loadUserByUsername(username);
-    if (userDetails == null){
-      throw new BadCredentialsException("ПОльзовательили парель не верны.");
+    if (userDetails == null || !userDetails.getPassword().equals(SecurityUtils.blake2(password))){
+      throw new BadCredentialsException("Пользователь или пароль не верны.");
     }
 
-    String password = (String) authentication.getCredentials();
     List<GrantedAuthority> grantedAuths = new ArrayList<>();
-
-
-    //validate and do your additionl logic and set the role type after your validation. in this code i am simply adding admin role type
-    grantedAuths.add(new SimpleGrantedAuthority("ROLE_ADMIN"));
-
+    grantedAuths.addAll(userDetails.getAuthorities());
 
     return new UsernamePasswordAuthenticationToken(username, password, grantedAuths);
   }

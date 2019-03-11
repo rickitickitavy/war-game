@@ -1,8 +1,8 @@
 package core.database;
 
 
+import core.database.entity.Player;
 import core.database.entity.Role;
-import core.database.entity.User;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.slf4j.Logger;
@@ -24,7 +24,7 @@ public class DatabaseInitializer {
 
   public static final String ROLES_COUNTER = "select count(id) as cnt from Role";
   public static final String ROLES_ALL = "from Role";
-  public static final String USERS_COUNTER = "select count(id) as cnt from User";
+  public static final String USERS_COUNTER = "select count(id) as cnt from Player";
 
   public static final String[] roleNames = new String[]{"ADMIN", "PLAYER"};
 
@@ -53,9 +53,9 @@ public class DatabaseInitializer {
     if ((Long) session.createQuery(USERS_COUNTER).uniqueResult() == 0) {
       // инитим пользователя-админа
       logger.warn("Пользователи пусты. Создадим администратора");
-      User user = new User("admin", "YjdsqGfhjkm2019");
-      user.setRoles(roles);
-      session.save(user);
+      Player player = new Player("admin", "YjdsqGfhjkm2019");
+      player.setRoles(roles);
+      session.save(player);
       session.flush();
     }
   }

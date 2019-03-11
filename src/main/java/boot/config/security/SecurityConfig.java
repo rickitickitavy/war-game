@@ -28,7 +28,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
     http
             .authorizeRequests()
             .antMatchers("/css/**", "/forum/**", "/static/js/**", "/index.*").permitAll()
-            .antMatchers("/game/**").hasRole("USER")
+            .antMatchers("/game/**").authenticated()//hasRole("PLAYER")
             .and()
             .formLogin()
             .loginPage("/login").loginProcessingUrl("/signin")

@@ -1,9 +1,12 @@
 package core.security;
 
+import core.database.entity.Player;
+import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.User;
@@ -22,21 +25,25 @@ import static javax.transaction.Transactional.TxType.REQUIRED;
 @Scope(value = ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 public class UserDetailsServiceImpl implements UserDetailsService {
 
+  private static final String GET_USER_BY_NAME = "from Player where name = :name";
+
   @Autowired
   SessionFactory sessionFactory;
 
   @Override
   @Transactional(REQUIRED)
   public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-    List<GrantedAuthority> auth = new ArrayList<>();
-    auth.add(new SimpleGrantedAuthority("ADMIN"));
-    User user = new User(username, "1", true, true, true, true
-            , auth);//userRepository.findUser(usernameAndDomain[0], usernameAndDomain[1]);
-    if (user == null) {
-      throw new UsernameNotFoundException("");
-//              String.format("Username not found for domain, username=%s, domain=%s",
-//                      usernameAndDomain[0], usernameAndDomain[1]));
+    Session session = sessionFactory.getCurrentSession();
+    Player player = (Player)session.createQuery(GET_USER_BY_NAME).setParameter("name", username).uniqueResult();
+    if (player == null){
+      throw new BadCredentialsException("Неверные логин или пароль");
     }
+    List<GrantedAuthority> auth = new ArrayList<>();
+    player.getRoles().stream().forEach(role -> auth.add(new SimpleGrantedAuthority(role.getName())));
+
+
+    User user = new User(username, player.getPasswordBlacke2(), player.isEnabled(), true, true, true
+            , auth);
     return user;
   }
 

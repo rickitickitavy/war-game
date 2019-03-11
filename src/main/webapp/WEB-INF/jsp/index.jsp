@@ -1,3 +1,5 @@
+<%@ page import="org.springframework.security.core.authority.SimpleGrantedAuthority" %>
+<%@ page import="org.springframework.security.core.context.SecurityContextHolder" %>
 <!DOCTYPE html>
 <%@ page contentType="text/html; charset=UTF-8"%>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
@@ -14,7 +16,7 @@
 	<spring:url value="/css/main.css" var="springCss" />
 	<link href="${springCss}" rel="stylesheet" />
 	 -->
-    <c:url value="/css/main.css" var="jstlCss"/>
+    <%--<c:url value="/css/main.css" var="jstlCss"/>--%>
     <link href="${jstlCss}" rel="stylesheet"/>
 </head>
 <body>
@@ -30,6 +32,9 @@
                 <li><a href="#about">Правила</a></li>
                 <li><a href="game/army">Моя армия</a></li>
                 <li><a href="game/game">Игра</a></li>
+                <% if (SecurityContextHolder.getContext().getAuthentication().getAuthorities().contains(new SimpleGrantedAuthority("PLAYER"))) { %>
+                <li><a href="game/game">ТУТ</a></li>
+                <% } %>
             </ul>
         </div>
     </div>

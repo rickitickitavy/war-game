@@ -6,7 +6,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
 import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 
@@ -31,8 +30,6 @@ public class OldSecurityConfig extends WebSecurityConfigurerAdapter {
   @Override
   protected void configure(HttpSecurity http) throws Exception {
     http
-            .addFilterBefore(new BaseAuthenticationFilter(),
-                    UsernamePasswordAuthenticationFilter.class)
             .authorizeRequests()
             .antMatchers("/css/**", "/forum/**", "/static/js/**", "/index.*").permitAll()
             .antMatchers("/game/**").hasRole("USER")

@@ -1,12 +1,11 @@
 package boot.config.security;
 
-import core.security.UserDetailsServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
+import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -27,8 +26,6 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
   @Override
   protected void configure(HttpSecurity http) throws Exception {
     http
-//            .addFilterBefore(new BaseAuthenticationFilter(),
-//                    UsernamePasswordAuthenticationFilter.class)
             .authorizeRequests()
             .antMatchers("/css/**", "/forum/**", "/static/js/**", "/index.*").permitAll()
             .antMatchers("/game/**").hasRole("USER")
@@ -42,9 +39,8 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
   }
 
   @Bean
-  @Override
-  public UserDetailsService userDetailsService(){
-    return new UserDetailsServiceImpl();
+  public AuthenticationProvider authenticationProvider(){
+    return new CustomAuthenticationProvider();
   }
 
   @RequestMapping(value = {"/login"}, method = RequestMethod.GET)

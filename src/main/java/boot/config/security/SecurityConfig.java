@@ -1,14 +1,17 @@
 package boot.config.security;
 
+import core.security.UserDetailsServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
+import org.springframework.context.annotation.Bean;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.builders.WebSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 
+import javax.sql.DataSource;
 import java.util.Map;
 
 /**
@@ -17,35 +20,36 @@ import java.util.Map;
 @EnableWebSecurity
 @Controller
 public class SecurityConfig extends WebSecurityConfigurerAdapter {
+
+  @Autowired
+  DataSource dataSource;
+
   @Override
   protected void configure(HttpSecurity http) throws Exception {
     http
+//            .addFilterBefore(new BaseAuthenticationFilter(),
+//                    UsernamePasswordAuthenticationFilter.class)
             .authorizeRequests()
             .antMatchers("/css/**", "/forum/**", "/static/js/**", "/index.*").permitAll()
             .antMatchers("/game/**").hasRole("USER")
             .and()
-
-//            .and()
             .formLogin()
-            .loginPage("/login").failureUrl("/login-error");
+            .loginPage("/login").loginProcessingUrl("/signin")
+            .usernameParameter("username").passwordParameter("password")
+//            .failureUrl("/login-error?error=true")
+            .and().logout().permitAll()
+            .and().csrf().disable();
   }
 
-  @Autowired
-  public void configureGlobal(AuthenticationManagerBuilder auth) throws Exception {
-    auth
-            .inMemoryAuthentication()
-            .withUser("user").password("password").roles("USER");
-  }
-
-  @RequestMapping({"/login"})
-  public String home(Map<String, Object> model) {
-    return "security/login";
-  }
-
+  @Bean
   @Override
-  public void configure(WebSecurity web) throws Exception {
-    web.ignoring().antMatchers("/css/*.css");
-    web.ignoring().antMatchers("/static/js/*.js");
+  public UserDetailsService userDetailsService(){
+    return new UserDetailsServiceImpl();
+  }
+
+  @RequestMapping(value = {"/login"}, method = RequestMethod.GET)
+  public String processLoginForm(Map<String, Object> model) {
+    return "security/login";
   }
 
 

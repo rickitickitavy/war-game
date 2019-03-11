@@ -12,9 +12,10 @@
     </Appenders>
 
     <Loggers>
-        <logger name="org.jgroups4" level="debug"/>
-        <logger name="org.infinispan" level="debug"/>
-        <Root level="warn">
+        <logger name="*" level="trace"/>
+        <logger name="org.jgroups4" level="trace"/>
+        <logger name="org.infinispan" level="trace"/>
+        <Root level="trace">
             <AppenderRef ref="Console"/>
         </Root>
     </Loggers>

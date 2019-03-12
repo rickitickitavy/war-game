@@ -5,6 +5,13 @@ core.database.password:
 core.database.hibernate.dialect: org.hibernate.dialect.HSQLDialect
 core.database.hibernate.ddl-auto: update
 
-server.port: 9876
+server.httpPort: 9090
+server.port: 2443
+server.ssl.key-store: keystore.p12
+server.ssl.key-store-password: tomcat
+server.ssl.keyStoreType: PKCS12
+server.ssl.keyAlias: tomcat
+
+
 spring.mvc.view.prefix: /WEB-INF/jsp/
 spring.mvc.view.suffix: .jsp

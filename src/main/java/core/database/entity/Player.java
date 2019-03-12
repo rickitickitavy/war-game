@@ -61,7 +61,7 @@ public class Player extends BaseNamedEntity {
   }
 
   /**
-   * Признак активности учетной запсис
+   * Признак активности учетной запсиси
    * @return
    */
   @Column(nullable = false)

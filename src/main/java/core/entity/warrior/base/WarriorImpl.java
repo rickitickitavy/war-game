@@ -18,6 +18,7 @@ import api.enums.*;
 import api.game.action.InfluenceResult;
 import api.game.map.Player;
 import api.geo.Coords;
+import com.google.gson.GsonBuilder;
 import core.entity.abstracts.AbstractOwnerImpl;
 import core.game.action.InfluenceResultImpl;
 import core.system.error.GameError;
@@ -49,6 +50,7 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
   protected boolean summoned;
   protected WarriorSBaseAttributes attributes;
   protected final Map<String, Influencer> influencers = new ConcurrentHashMap<>(50);
+  protected Long databaseId = null;
 
   protected volatile boolean touchedAtThisTurn = false;
   // контратака в этомцикле защиты уже сделана
@@ -90,6 +92,19 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
   @Override
   public Player getOwner() {
     return super.getOwner();
+  }
+  //===================================================================================================
+
+  @Override
+  public Long getDatabaseId() {
+    return databaseId;
+  }
+  //===================================================================================================
+
+  @Override
+  public Warrior setDatabaseId(Long databaseId) {
+    this.databaseId = databaseId;
+    return this;
   }
   //===================================================================================================
 
@@ -943,6 +958,21 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
   @Override
   public boolean isDead() {
     return dead.get();
+  }
+  //===================================================================================================
+
+  @Override
+  public String serializeToJson() {
+    AtomicInteger weaponCounter= new AtomicInteger(-1);
+    WarriorDto dto = new WarriorDto()
+            .setTitle(title)
+            .setDatabaseId(databaseId)
+            .setWarriorBaseClass(warriorBaseClass.getTitle())
+            .setArtifacts(artifacts.keySet())
+            .setWeapons(getWeapons().stream()
+            .collect(Collectors.toMap(weapon -> weapon.getTitle() + "##" + weaponCounter.incrementAndGet()
+                    , weapon -> Collections.EMPTY_LIST)));
+    return new GsonBuilder().create().toJson(dto);
   }
   //===================================================================================================
 

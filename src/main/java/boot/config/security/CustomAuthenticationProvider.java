@@ -14,6 +14,10 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Аутентификатор и Авторизатор пользователей
+ */
+
 public class CustomAuthenticationProvider implements AuthenticationProvider {
 
   @Autowired

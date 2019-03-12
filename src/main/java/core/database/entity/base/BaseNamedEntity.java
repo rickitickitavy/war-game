@@ -1,4 +1,4 @@
-package core.database.entity;
+package core.database.entity.base;
 
 import javax.persistence.*;
 
@@ -31,11 +31,6 @@ public class BaseNamedEntity {
 
   public BaseNamedEntity(String name){
     this.name = name;
-  }
-
-  public BaseNamedEntity(String name, Long id){
-    this(name);
-    this.id = id;
   }
 
   public BaseNamedEntity(){

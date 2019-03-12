@@ -141,3 +141,32 @@ compileJava.options.encoding = 'UTF-8'
 tasks.withType(JavaCompile) {
     options.encoding = 'UTF-8'
 }
+
+
+def clearTestDatabase(){
+    println("--------------------------------------")
+    File file = new File("testDatabase")
+    if (file.exists()){
+        println("Cleaning test database")
+        for (File subFile : file.listFiles()){
+            println("Deleting  " + subFile.absolutePath)
+            subFile.delete()
+        }
+        file.delete()
+    } else {
+        println("Test database is clean")
+    }
+    println(file.absolutePath)
+}
+
+clean{
+    doFirst {
+        clearTestDatabase()
+    }
+}
+
+test{
+    doLast {
+        clearTestDatabase()
+    }
+}

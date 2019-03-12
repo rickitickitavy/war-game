@@ -1,5 +1,6 @@
 package core.database.entity;
 
+import core.database.entity.base.BaseNamedEntity;
 import core.security.SecurityUtils;
 import org.hibernate.annotations.Cache;
 import org.hibernate.annotations.CacheConcurrencyStrategy;
@@ -28,11 +29,6 @@ public class Player extends BaseNamedEntity {
     this.passwordBlacke2 = SecurityUtils.blake2(password);
     roles = new HashSet<>();
     enabled = false;
-  }
-
-  public Player(String name, String password, Long id) {
-    this(name, password);
-    this.setId(id);
   }
 
   public Player(){

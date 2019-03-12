@@ -1,5 +1,6 @@
 package boot.config;
 
+import core.boot.BootEventListener;
 import org.apache.tomcat.dbcp.dbcp2.BasicDataSource;
 import org.hibernate.SessionFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -94,6 +95,12 @@ public class DatabaseConfiguration {
 
     return txManager;
   }
+
+  @Bean
+  public BootEventListener getDatabaseInitializer(){
+    return new BootEventListener();
+  }
+
 
 
 }

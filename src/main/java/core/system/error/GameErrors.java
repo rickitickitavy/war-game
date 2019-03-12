@@ -22,7 +22,7 @@ public enum GameErrors {
 
   , WARRIOR_ATTACK_TARGET_IS_OUT_OF_RANGE("WR-30", "В игре %s (id %s)  воин '%s %s' (id %s) игрока %s не может атаковать воина '%s %s' (id %s) игрока %s так как дистанция для атаки велика")
   , WARRIOR_ATTACK_WEAPON_IS_OUT_OF_CHARGES("WR-31", "В игре %s (id %s)  воин '%s %s' (id %s) игрока %s не может атаковать воина '%s %s' (id %s) игрока %s так как не осталось зарядов")
-  , WARRIOR_ATTACK_RANGED_NOT_POSIBLE_ENEMYS_IS_NEAR_ATTACKER("WR-32", "В игре %s (id %s)  воин '%s %s' (id %s) игрока %s не может дистанционно атаковать воина '%s %s' (id %s) игрока %s так как рядом есть враги")
+  , WARRIOR_ATTACK_RANGED_NOT_POSSIBLE_ENEMIES_ARE_NEAR_ATTACKER("WR-32", "В игре %s (id %s)  воин '%s %s' (id %s) игрока %s не может дистанционно атаковать воина '%s %s' (id %s) игрока %s так как рядом есть враги")
   , WARRIOR_ATTACK_TARGET_WARRIOR_IS_ALIED("WR-33", "В игре %s (id %s)  воин '%s %s' (id %s) не является врагом для воина '%s %s' (id %s) игрока %s %s")
   , WARRIOR_ATTACK_TARGET_WARRIOR_IS_NOT_ALIED("WR-34", "В игре %s (id %s)  воин '%s %s' (id %s) является врагом для воина '%s %s' (id %s) игрока %s %s")
   , WARRIOR_ATTACK_THERE_IS_NOT_ENOUGH_ACTION_POINTS("WR-35", "В игре %s (id %s)  воин '%s %s' (id %s) не может атаковать воина '%s %s' (id %s) игрока %s так как не хватает очков действия")

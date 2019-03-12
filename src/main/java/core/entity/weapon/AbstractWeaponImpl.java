@@ -275,25 +275,26 @@ public abstract class AbstractWeaponImpl extends AbstractOwnerImpl<Warrior> impl
               // есть рядом противники. дистанционная атака невозможна, а выбранный для атаки противник находится на
               // расстоянии более минимальной для дистанционной. Тут ближняя атака невозможна, даже если это допускает
               // оружие
-              attackResult = generateAttackError(WARRIOR_ATTACK_RANGED_NOT_POSIBLE_ENEMYS_IS_NEAR_ATTACKER, targetWarrior);
-            }
-            // проверки пройдены. Можно атаковать дистанционно
-            // если расстояние до цели более расстояния, после которого урон спадает, то пересчитаем максимальный и
-            // минимальный уроны
-            if (distanceToTarget > fadeRangeStart * mapUnitSize) {
-              // да. Надо пересчитывать макс и мин уроны
-              int fadeCoef = 100 - ((distanceToTarget - fadeRangeStart * mapUnitSize) * fadeDamagePercentPerLength + mapUnitSize / 2 + 1)
-                      / mapUnitSize;
-              maxDmg = (rangedMaxDamage * fadeCoef) / 100;
-              minDmg = (rangedMinDamage * fadeCoef) / 100;
+              attackResult = generateAttackError(WARRIOR_ATTACK_RANGED_NOT_POSSIBLE_ENEMIES_ARE_NEAR_ATTACKER, targetWarrior);
             } else {
-              maxDmg = rangedMaxDamage;
-              minDmg = rangedMinDamage;
+              // проверки пройдены. Можно атаковать дистанционно
+              // если расстояние до цели более расстояния, после которого урон спадает, то пересчитаем максимальный и
+              // минимальный уроны
+              if (distanceToTarget > fadeRangeStart * mapUnitSize) {
+                // да. Надо пересчитывать макс и мин уроны
+                int fadeCoef = 100 - ((distanceToTarget - fadeRangeStart * mapUnitSize) * fadeDamagePercentPerLength + mapUnitSize / 2 + 1)
+                        / mapUnitSize;
+                maxDmg = (rangedMaxDamage * fadeCoef) / 100;
+                minDmg = (rangedMinDamage * fadeCoef) / 100;
+              } else {
+                maxDmg = rangedMaxDamage;
+                minDmg = rangedMinDamage;
+              }
+              luck = owner.getAttributes().getLuckRangeAtack();
+              attackResult = ResultImpl.success(new InfluenceResultImpl(owner.getOwner(), owner
+                      , this, targetWarrior.getOwner(), targetWarrior, rangedAttackCost, parentAttack));
+              weaponName = title;
             }
-            luck = owner.getAttributes().getLuckRangeAtack();
-            attackResult = ResultImpl.success(new InfluenceResultImpl(owner.getOwner(), owner
-                    , this, targetWarrior.getOwner(), targetWarrior, rangedAttackCost, parentAttack));
-            weaponName = title;
           }
         }
       }

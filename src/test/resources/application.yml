@@ -1,6 +1,10 @@
 core.database.driverClassName: org.hsqldb.jdbcDriver
-core.database.url: jdbc:hsqldb:file:data/QDPBase;shutdown=true
+core.database.url: jdbc:hsqldb:file:testDatabase/test;shutdown=true
 core.database.username: sa
 core.database.password:
 core.database.hibernate.dialect: org.hibernate.dialect.HSQLDialect
 core.database.hibernate.ddl-auto: update
+
+server.port: 9876
+spring.mvc.view.prefix: /WEB-INF/jsp/
+spring.mvc.view.suffix: .jsp

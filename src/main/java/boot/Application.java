@@ -2,19 +2,22 @@ package boot;
 
 import boot.config.ApplicationConfigurator;
 import boot.config.DatabaseConfiguration;
+import boot.config.MvcConfiguration;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Import;
 
 @SpringBootApplication
-@ComponentScan(basePackages = {"core", "api"})
+@ComponentScan(basePackages = {"core", "api", "web", "boot.config.security"})
 //@Import({ApplicationConfigurator.class})
-@Import({ApplicationConfigurator.class, DatabaseConfiguration.class})
+@Import({ApplicationConfigurator.class, DatabaseConfiguration.class, MvcConfiguration.class})
 public class Application {
 
   public static void main(String[] args) {
-    SpringApplication.run(Application.class, args);
+    ConfigurableApplicationContext context = SpringApplication.run(Application.class, args);
+//    context.getBean(DatabaseInitializer.class).initDatabase();
   }
 
 }

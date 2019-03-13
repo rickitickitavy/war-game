@@ -55,6 +55,14 @@ public interface GameWrapper {
 
 
   /**
+   * Создать технический контекст
+   *
+   * @param ownerUserName
+   * @return
+   */
+  Result<Context> createTechnicalContext(String ownerUserName);
+
+  /**
    * Получить список игровых контекстов
    * @return
    */

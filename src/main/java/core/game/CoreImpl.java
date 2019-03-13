@@ -10,9 +10,11 @@ import api.entity.weapon.Weapon;
 import api.enums.EventType;
 import api.game.map.Player;
 import api.game.map.metadata.GameRules;
+import core.entity.map.GameRulesImpl;
 import core.entity.warrior.base.AbstractWarriorBaseClass;
 import core.system.ResultImpl;
 import core.system.event.EventImpl;
+import core.system.game.GameMetrics;
 import core.system.log.EventLogger;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -37,6 +39,9 @@ import static core.system.error.GameErrors.*;
  */
 @Component
 public class CoreImpl implements Core {
+
+  private static int ZERO = 0;
+  private static final String TECHNICAL_MAP_NAME = "technicalLevel.xml";
 
   private static final Logger logger = LoggerFactory.getLogger(CoreImpl.class);
 
@@ -63,6 +68,11 @@ public class CoreImpl implements Core {
 
   @Autowired
   EventLogger gameEventLogger;
+
+  @Autowired
+  private GameMetrics gameMetrics;
+
+
   //===================================================================================================
   //===================================================================================================
 
@@ -108,7 +118,7 @@ public class CoreImpl implements Core {
     // Если у пользователя была привязка к другим контекстам - надо разорвать ее
     return gameCreator.replaceContext(null).map(nullCtx ->
             // Создадим контекст новой игры
-            beanFactory.getBean(Context.class, gameCreator)
+            beanFactory.getBean(Context.class, gameCreator, false)
                     // Загрузим карту
                     .loadMap(gameRules, map, gameName, hidden).map(createdCtx ->
                     // сделаем вход пользователем в эту карту
@@ -117,6 +127,28 @@ public class CoreImpl implements Core {
                       // подменим в ответе добавленного пользователя на контекст
                       return ResultImpl.success(createdCtx);
                     })));
+  }
+  //===================================================================================================
+
+  @Override
+  public Result<Context> createTechnicalContext(Player ownerUser) {
+    GameRules techGameRules = new GameRulesImpl(30, ZERO, 1, ZERO, ZERO, ZERO, ZERO, gameMetrics.getUnitSizeInPix());
+    return ownerUser.replaceContext(null).map(nullCtx ->
+            // Создадим контекст новой игры
+            beanFactory.getBean(Context.class, ownerUser, true)
+                    // Загрузим карту
+                    .loadMap(techGameRules
+                            , this.getClass().getClassLoader().getResourceAsStream(TECHNICAL_MAP_NAME)
+                            , "." + ownerUser.getId()
+                            , true)
+                    .map(createdCtx ->
+                            // сделаем вход пользователем в эту карту
+                            createdCtx.connectPlayer(ownerUser)
+                                    .map(connectedPlayer -> {
+                                      contextMap.put(createdCtx.getContextId(), createdCtx);
+                                      // подменим в ответе добавленного пользователя на контекст
+                                      return ResultImpl.success(createdCtx);
+                                    })));
   }
   //===================================================================================================
 
@@ -323,10 +355,11 @@ public class CoreImpl implements Core {
 
   /**
    * добавляет в список базовых классов информацию о новом базовом игровом классе воина
+   *
    * @param baseClassInfo
    * @return
    */
-  public Core innerRegisterWarriorBaseClass(WarriorBaseClassInfo baseClassInfo){
+  public Core innerRegisterWarriorBaseClass(WarriorBaseClassInfo baseClassInfo) {
     registeredWarriorBaseClasses.put(baseClassInfo.getName(), baseClassInfo);
     return this;
   }

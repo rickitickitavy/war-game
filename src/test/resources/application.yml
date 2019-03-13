@@ -15,3 +15,6 @@ server.ssl.keyAlias: tomcat
 
 spring.mvc.view.prefix: /WEB-INF/jsp/
 spring.mvc.view.suffix: .jsp
+
+
+core.game.metrics.unitSizeInPix: 30

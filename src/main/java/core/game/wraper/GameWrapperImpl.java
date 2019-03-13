@@ -39,7 +39,7 @@ public class GameWrapperImpl implements GameWrapper {
   private static final Logger logger = LoggerFactory.getLogger(GameWrapperImpl.class);
 
   @Autowired
-  Core core;
+  private Core core;
 
   //===================================================================================================
 
@@ -87,6 +87,23 @@ public class GameWrapperImpl implements GameWrapper {
                     , this.getClass().getClassLoader().getResourceAsStream(mapName)
                     , gameName, hidden))
             .logIfError(logger);
+  }
+  //===================================================================================================
+
+  @Override
+  public Result<Context> createTechnicalContext(String ownerUserName) {
+    return core.findUserByName(ownerUserName)
+            .mapFail(errorResult -> {
+              core.fireEvent(new EventImpl(null, null
+                      , EventType.GAME_CONTEXT_CREATE
+                      , new EventDataContainer(errorResult
+                      , new String[]{"." + ownerUserName, ownerUserName}), null));
+              return errorResult
+                      .logIfError(logger);
+            })
+            .mapSafe(foundUser -> core.createTechnicalContext(foundUser))
+            .logIfError(logger);
+
   }
   //===================================================================================================
 

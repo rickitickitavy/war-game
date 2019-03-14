@@ -19,6 +19,20 @@ import java.util.Map;
  * Класс воина на карте
  */
 public interface Warrior extends Owner, HasCoordinates {
+
+  /**
+   * Получить код воина в базе
+   * @return
+   */
+  Long getDatabaseId();
+
+  /**
+   * Установить код воина под которым он записан в БД
+   * @param databaseId
+   * @return
+   */
+  Warrior setDatabaseId(Long databaseId);
+
   /**
    * Получить базовый класс
    *
@@ -339,6 +353,12 @@ public interface Warrior extends Owner, HasCoordinates {
   boolean isDead();
 
   void setTreatedActionPointsForMove(int treatedActionPointsForMove);
+
+  /**
+   * Сериализовать в Json для хранения в БД и обратного восстановления
+   * @return
+   */
+  String serializeToJson();
 
 
 }

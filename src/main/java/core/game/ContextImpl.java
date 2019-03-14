@@ -44,7 +44,7 @@ import static core.system.error.GameErrors.*;
 @Scope(value = ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 public class ContextImpl implements Context {
 
-  public static Context NULL_GAME_CONTEXT = new ContextImpl(null);
+  public static Context NULL_GAME_CONTEXT = new ContextImpl(null, true);
 
   private static final Logger logger = LoggerFactory.getLogger(Context.class);
   private String contextId = UUID.randomUUID().toString();
@@ -62,14 +62,23 @@ public class ContextImpl implements Context {
   private GameRules gameRules;
   private String gameName;
   private boolean hidden;
+  private boolean technical;
   private final AtomicBoolean gameRan = new AtomicBoolean(false);
   protected final AtomicBoolean deleting = new AtomicBoolean(false);
 
   //===================================================================================================
   //===================================================================================================
 
-  public ContextImpl(Player creator) {
+  public ContextImpl(Player creator, boolean technical) {
     this.contextCreator = creator;
+    // признак технического контекста
+    this.technical = technical;
+  }
+  //===================================================================================================
+
+  @Override
+  public boolean isTechnical() {
+    return technical;
   }
   //===================================================================================================
 
@@ -280,12 +289,13 @@ public class ContextImpl implements Context {
   /**
    * Проверяет есть ли у игрока, потерявшего воина еще воины. Если нет, то выводит игрока из игры как проигравшего
    * Если после этого в игре остаетсятолько один игрок, то он считается победителем
+   *
    * @param event
    */
-  private void checkPlayerLooseTheMatch(Event event){
+  private void checkPlayerLooseTheMatch(Event event) {
     InfluenceResult result = event.getSource(InfluenceResult.class);
     // проверим, что есть еще юниты
-    if (result.getTargetPlayer().getWarriors().size() == 0){
+    if (result.getTargetPlayer().getWarriors().size() == 0) {
       // воинов больше нету. Выведем его из игры
       // отправим сообщение
       fireGameEvent(event, PLAYER_LOOSE_THE_MATCH, new EventDataContainer(result.getTargetPlayer()), null);
@@ -293,13 +303,13 @@ public class ContextImpl implements Context {
       result.getTargetPlayer().replaceContextSilent(null);
       levelMap.kickOffPlayer(result.getTargetPlayer());
       // если владелец контекста удаляемый игрок, то сделаем владельцем контекста первого из оставшихся игроков
-      if (result.getTargetPlayer() == contextCreator){
+      if (result.getTargetPlayer() == contextCreator) {
         contextCreator = levelMap.getPlayers().get(0);
       }
       levelMap.kickOffPlayer(result.getTargetPlayer());
 
       // Проверим сколько игроков осталось.
-      if (levelMap.getPlayers().size() == 1){
+      if (levelMap.getPlayers().size() == 1) {
         // остался победитель.
         gameRan.set(false);
         // отправим сообщение

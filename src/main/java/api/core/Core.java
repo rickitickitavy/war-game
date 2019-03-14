@@ -31,6 +31,14 @@ public interface Core {
   Result<Context> createGameContext(Player userGameCreator, GameRules gameRules, InputStream map, String gameName, boolean hidden);
 
   /**
+   * Создать технический контекст
+   *
+   * @param ownerUser
+   * @return
+   */
+  Result<Context> createTechnicalContext(Player ownerUser);
+
+  /**
    * Найти контекст по его UID
    * @param contextId
    * @return

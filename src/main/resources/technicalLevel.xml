@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map>
+    <name>technicalLevel</name>
+    <description>Техническая карта для экипировки отрядов</description>
+    <simpleUnitSize>30</simpleUnitSize>
+    <width>200</width>
+    <height>200</height>
+    <maxPlayersCount>1</maxPlayersCount>
+    <playerStartZones>
+        <startZone>
+            <topLeftConner>
+                <x>0</x>
+                <y>0</y>
+            </topLeftConner>
+            <bottomRightConner>
+                <x>199</x>
+                <y>199</y>
+            </bottomRightConner>
+        </startZone>
+    </playerStartZones>
+    <artifactRules>
+        <maxStartCount>0</maxStartCount>
+        <maxStartCost>0</maxStartCost>
+        <additionalArtifactRoundNumbers></additionalArtifactRoundNumbers>
+    </artifactRules>
+
+</map>

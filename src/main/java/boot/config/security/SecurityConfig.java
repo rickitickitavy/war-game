@@ -1,7 +1,6 @@
 package boot.config.security;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -21,12 +20,6 @@ import java.util.Map;
 @Controller
 public class SecurityConfig extends WebSecurityConfigurerAdapter {
 
-  @Value("${server.port}")
-  int httpsPort;
-
-  @Value("${server.httpPort}")
-  int httpPort;
-
   @Autowired
   DataSource dataSource;
 
@@ -44,7 +37,6 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
             .usernameParameter("username").passwordParameter("password")
 //            .failureUrl("/login-error?error=true")
             .and().logout().permitAll()
-            .and().portMapper().http(httpPort).mapsTo(httpsPort)
             .and().csrf().disable();
   }
 

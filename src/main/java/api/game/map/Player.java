@@ -23,6 +23,12 @@ import java.util.Map;
 public interface Player extends Owner {
 
   /**
+   * Получить код пользователя в БД
+   * @return
+   */
+  Long getDatabaseId();
+
+  /**
    * Добавить в коллекцию воина
    *
    * @param coords

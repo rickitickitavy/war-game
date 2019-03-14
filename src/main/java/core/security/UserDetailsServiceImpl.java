@@ -1,6 +1,6 @@
 package core.security;
 
-import core.database.entity.Player;
+import core.database.entity.security.EntityPlayer;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,6 +17,7 @@ import org.springframework.stereotype.Component;
 
 import javax.transaction.Transactional;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
 import static javax.transaction.Transactional.TxType.REQUIRED;
@@ -34,17 +35,32 @@ public class UserDetailsServiceImpl implements UserDetailsService {
   @Transactional(REQUIRED)
   public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
     Session session = sessionFactory.getCurrentSession();
-    Player player = (Player)session.createQuery(GET_USER_BY_NAME).setParameter("name", username).uniqueResult();
-    if (player == null){
+    EntityPlayer player = (EntityPlayer) session.createQuery(GET_USER_BY_NAME).setParameter("name", username).uniqueResult();
+    if (player == null) {
       throw new BadCredentialsException("Неверные логин или пароль");
     }
     List<GrantedAuthority> auth = new ArrayList<>();
     player.getRoles().stream().forEach(role -> auth.add(new SimpleGrantedAuthority(role.getName())));
 
 
-    User user = new User(username, player.getPasswordBlacke2(), player.isEnabled(), true, true, true
-            , auth);
+    User user = new ExpandedUserDetails(username, player.getPasswordBlacke2(), player.isEnabled(), true, true, true
+            , auth, player.getId());
     return user;
   }
 
+  public class ExpandedUserDetails extends User {
+    private Long databaseId;
+
+    public ExpandedUserDetails(String username, String password, boolean enabled
+            , boolean accountNonExpired, boolean credentialsNonExpired
+            , boolean accountNonLocked, Collection<? extends GrantedAuthority> authorities
+            , Long databaseId) {
+      super(username, password, enabled, accountNonExpired, credentialsNonExpired, accountNonLocked, authorities);
+      this.databaseId = databaseId;
+    }
+
+    public Long getDatabaseId() {
+      return databaseId;
+    }
+  }
 }

@@ -79,12 +79,12 @@ public class CreateWarriorsWeaponsUsersTest {
     Assert.isTrue(baseWeaponClassResult.isSuccess(), "Не найден базовый класс оружия");
 
     logger.info("step " + step++);
-    Result<Player> playerLoginResult = gameWrapper.login("test");
+    Result<Player> playerLoginResult = gameWrapper.login("test", 0L);
     Assert.notNull(playerLoginResult.isSuccess(), "Игрок не создан");
     Player player = playerLoginResult.getResult();
 
     logger.info("step " + step++);
-    Result<Player> playerLoginResult2 = gameWrapper.login("test 2");
+    Result<Player> playerLoginResult2 = gameWrapper.login("test 2", 0L);
     Assert.notNull(playerLoginResult2.isSuccess(), "Игрок 2 не создан");
     Player player2 = playerLoginResult2.getResult();
 

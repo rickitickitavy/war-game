@@ -962,7 +962,7 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
   //===================================================================================================
 
   @Override
-  public String serializeToJson() {
+  public String serializeEquipmentToJson() {
     AtomicInteger weaponCounter= new AtomicInteger(-1);
     WarriorDto dto = new WarriorDto()
             .setTitle(title)

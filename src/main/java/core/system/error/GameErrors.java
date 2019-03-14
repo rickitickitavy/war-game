@@ -58,6 +58,7 @@ public enum GameErrors {
   , USER_NOT_CONNECTED_TO_THIS_GAME("U-6", "Пользователь %s не подключен к игре %s (id %s)")
   , USER_IS_READY_TO_PLAY("U-7", "Пользователь %s в к игре %s (id %s) завершил приготовления и не может ни чего менять")
   , USER_UNKNOWN_ID("U-80", "Пользователь с UID %s не найден.")
+  , USER_UNKNOWN_NAME("U-81", "Пользователь с именем %s не найден.")
 
   , CONTEXT_REMOVE_NOT_FOUND("CT-1", "Удаляемый контекст не существует или не активен")
   , CONTEXT_NOT_FOUND_BY_ID("CT-2", "Контекст %s не существует или уничтожен.")
@@ -66,6 +67,8 @@ public enum GameErrors {
   , CONTEXT_IS_IN_DELETING_STATE("CT-5", "игра '%s' (context %s) в процессе удаления.")
   , CONTEXT_IS_NOT_IN_DELETING_STATE("CT-6", "игра '%s' (context %s) не находится в процессе удаления.")
   , CONTEXT_IN_GAME_RAN_STATE("CT-7", "игра '%s' (context %s) уже в процессе игры.")
+  , CONTEXT_IS_TECHNICAL("CT-8", "игра '%s' (context %s) не является игровым.")
+  , CONTEXT_IS_NOT_TECHNICAL("CT-9", "игра '%s' (context %s) не является техническим.")
 
   , SPELL_TARGET_IS_NOT_ALLIED("SP-1", "в игре %s  %s пробовал применить заклинание '%s', но цель '%s %s' собственный воин.")
   , SPELL_TARGET_IS_ALLIED("SP-2", "в игре %s  %s пробовал применить заклинание '%s', но цель '%s %s' вражеский воин.")

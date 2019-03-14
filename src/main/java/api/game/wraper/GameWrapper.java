@@ -27,7 +27,7 @@ public interface GameWrapper {
   /**
    * Содание экземпляра авторизованного пользователя
    */
-  Result<Player> login(String userName);
+  Result<Player> login(String userName, Long userId);
 
   /**
    * Подключиться к игре
@@ -271,4 +271,15 @@ public interface GameWrapper {
   Result<Integer> getRoundsCount(String contextId);
 
   Core getCore();
+
+
+  /**
+   * Сохранить в БД экипировку воина пользователя
+   * @param contextId
+   * @param userName
+   * @param warriorId
+   * @param ammunitionName
+   * @return
+   */
+  Result<Warrior> saveWarriorAmmunition(String contextId, String userName, String warriorId, String ammunitionName);
 }

@@ -48,6 +48,7 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
   private final Map<String, Warrior> warriors = new ConcurrentHashMap();
   private final Map<String, Artifact<Player>> artifacts = new ConcurrentHashMap<>(10);
   private volatile boolean readyToPlay;
+  private Long databaseId;
 
   /**
    * Заклинания, использованные в данном ходе и доступные для использования
@@ -60,8 +61,9 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
    */
   private final AtomicInteger mannaPoints = new AtomicInteger(0);
 
-  public PlayerImpl(String userName) {
+  public PlayerImpl(String userName, Long databaseId) {
     super(null, PLAYER, "ply", userName, "Игрок '" + userName + "'");
+    this.databaseId = databaseId;
     this.userName = userName;
     this.readyToPlay = false;
     spellUsedAtThisTurn.put(ALL_SPELLS_NAME, false);// признак для свободно выбранного заклинания, что не
@@ -88,6 +90,12 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
                       getContext().fireGameEvent(null, WARRIOR_ADDED, new EventDataContainer(warrior, result), Collections.EMPTY_MAP);
                       return result;
                     }));
+  }
+  //===================================================================================================
+
+  @Override
+  public Long getDatabaseId() {
+    return databaseId;
   }
   //===================================================================================================
 

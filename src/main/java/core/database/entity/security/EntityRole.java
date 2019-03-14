@@ -1,4 +1,4 @@
-package core.database.entity;
+package core.database.entity.security;
 
 import core.database.entity.base.BaseNamedEntity;
 import org.hibernate.annotations.Cache;
@@ -9,14 +9,14 @@ import javax.persistence.Entity;
 /**
  * Сущность роли в базе
  */
-@Entity
+@Entity(name = "Role")
 @Cache(usage = CacheConcurrencyStrategy.TRANSACTIONAL)
-public class Role extends BaseNamedEntity {
-  public Role(String name) {
+public class EntityRole extends BaseNamedEntity {
+  public EntityRole(String name) {
     super(name);
   }
 
-  public Role() {
+  public EntityRole() {
     super();
   }
 }

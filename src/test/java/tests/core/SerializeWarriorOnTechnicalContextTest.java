@@ -47,12 +47,12 @@ public class SerializeWarriorOnTechnicalContextTest extends AbstractRegistratorT
   public void innerDoTest() {
     initMap(gameWrapper);
 
-    assertSuccess(gameWrapper.login(PLAYER_NAME));
+    assertSuccess(gameWrapper.login(PLAYER_NAME, 0L));
 
     Result<Context> contextResult = gameWrapper.createTechnicalContext(PLAYER_NAME);
     gameContext = contextResult.getResult().getContextId();
 
-    Result<Player> playerResult = gameWrapper.login(PLAYER_NAME);
+    Result<Player> playerResult = gameWrapper.login(PLAYER_NAME, 0L);
     assertSuccess(playerResult);
     player1 = playerResult.getResult().getId();
 
@@ -83,7 +83,7 @@ public class SerializeWarriorOnTechnicalContextTest extends AbstractRegistratorT
     assertSuccess(artifactResult);
 
     // выполним сериализацию воина 1 игрока 1
-    String serializedWarrior = warrior1p1Impl.serializeToJson();
+    String serializedWarrior = warrior1p1Impl.serializeEquipmentToJson();
     Assert.isTrue("{\"weapons\":{\"Тестовый короткий меч##1\":[],\"Тестовый короткий меч##0\":[]},\"warriorBaseClass\":\"Тестовый бронированный скелет\",\"artifacts\":[\"Золотая стрела удачи 2 ур\"],\"title\":\"Гоша 1\"}"
     .equals(serializedWarrior),"Неверно сериализован воин 1 игрока 1");
     // на этом все. Игра кончилась.

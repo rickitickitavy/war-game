@@ -28,6 +28,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -126,8 +127,10 @@ public class LevelMapImpl implements LevelMap {
     this.maxPlayersCount = levelMapMetaData.maxPlayersCount;
     this.maxArtifactsCountPerPlayer = levelMapMetaData.artifactRules.maxStartCount;
     this.maxStartArtifactsCostPerPlayer = levelMapMetaData.artifactRules.maxStartCost;
-    Arrays.stream(levelMapMetaData.artifactRules.additionalArtifactRoundNumbers.split(","))
-            .forEach(s -> this.gameRoundNumbersWhenNewArtifactForPlayerAvailable.add(Integer.valueOf(s)));
+    if (!StringUtils.isEmpty(levelMapMetaData.artifactRules.additionalArtifactRoundNumbers)) {
+      Arrays.stream(levelMapMetaData.artifactRules.additionalArtifactRoundNumbers.split(","))
+              .forEach(s -> this.gameRoundNumbersWhenNewArtifactForPlayerAvailable.add(Integer.valueOf(s)));
+    }
     playerStartZones = new LinkedList();
 
     levelMapMetaData.playerStartZones.stream().forEach(rectangle ->

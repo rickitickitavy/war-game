@@ -1,6 +1,6 @@
 package core.security;
 
-import core.database.entity.security.EntityPlayer;
+import core.database.entity.security.User;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -9,7 +9,6 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -26,7 +25,7 @@ import static javax.transaction.Transactional.TxType.REQUIRED;
 @Scope(value = ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 public class UserDetailsServiceImpl implements UserDetailsService {
 
-  private static final String GET_USER_BY_NAME = "from Player where name = :name";
+  private static final String GET_USER_BY_NAME = "from User where name = :name";
 
   @Autowired
   SessionFactory sessionFactory;
@@ -35,7 +34,7 @@ public class UserDetailsServiceImpl implements UserDetailsService {
   @Transactional(REQUIRED)
   public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
     Session session = sessionFactory.getCurrentSession();
-    EntityPlayer player = (EntityPlayer) session.createQuery(GET_USER_BY_NAME).setParameter("name", username).uniqueResult();
+    User player = (User) session.createQuery(GET_USER_BY_NAME).setParameter("name", username).uniqueResult();
     if (player == null) {
       throw new BadCredentialsException("Неверные логин или пароль");
     }
@@ -43,12 +42,12 @@ public class UserDetailsServiceImpl implements UserDetailsService {
     player.getRoles().stream().forEach(role -> auth.add(new SimpleGrantedAuthority(role.getName())));
 
 
-    User user = new ExpandedUserDetails(username, player.getPasswordBlacke2(), player.isEnabled(), true, true, true
+    org.springframework.security.core.userdetails.User user = new ExpandedUserDetails(username, player.getPasswordBlacke2(), player.isEnabled(), true, true, true
             , auth, player.getId());
     return user;
   }
 
-  public class ExpandedUserDetails extends User {
+  public class ExpandedUserDetails extends org.springframework.security.core.userdetails.User {
     private Long databaseId;
 
     public ExpandedUserDetails(String username, String password, boolean enabled

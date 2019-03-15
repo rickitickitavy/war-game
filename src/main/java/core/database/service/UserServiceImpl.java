@@ -2,7 +2,7 @@ package core.database.service;
 
 import api.core.Result;
 import api.core.database.service.UserService;
-import core.database.entity.security.EntityPlayer;
+import core.database.entity.security.User;
 import core.database.service.base.AbstractService;
 import core.system.error.GameErrors;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
@@ -22,15 +22,16 @@ import static core.system.ResultImpl.success;
 @Transactional(Transactional.TxType.REQUIRED)
 public class UserServiceImpl extends AbstractService implements UserService{
 
-  private static final String FIND_USER_BY_NAME_QUERY="from EntityPlayer where name = :userName";
+  private static final String FIND_USER_BY_NAME_QUERY="from User where name = :userName";
 
   @Override
-  public Result<EntityPlayer> loadByName(String userName) {
+  public Result<User> loadByName(String userName) {
     return success(true)
             .mapSafe(o -> {
-              EntityPlayer entityPlayer = (EntityPlayer)getSession()
+              User entityPlayer = (User)getSession()
                       .createQuery(FIND_USER_BY_NAME_QUERY)
-                      .setParameter("userName", userName);
+                      .setParameter("userName", userName)
+                      .uniqueResult();
               return entityPlayer == null
               ? fail(GameErrors.USER_UNKNOWN_NAME.getError(userName))
               : success(entityPlayer);

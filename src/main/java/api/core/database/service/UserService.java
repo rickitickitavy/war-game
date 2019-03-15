@@ -1,7 +1,7 @@
 package api.core.database.service;
 
 import api.core.Result;
-import core.database.entity.security.EntityPlayer;
+import core.database.entity.security.User;
 
 /**
  * Сервис работы с пользователями
@@ -13,6 +13,6 @@ public interface UserService {
    * @param userName
    * @return
    */
-  Result<EntityPlayer> loadByName(String userName);
+  Result<User> loadByName(String userName);
 
 }

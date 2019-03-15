@@ -1,7 +1,7 @@
 package core.database.entity.security;
 
 import core.database.entity.base.BaseNamedEntity;
-import core.database.entity.warrior.EntityWarrior;
+import core.database.entity.warrior.PlayerWarrior;
 import core.security.SecurityUtils;
 import org.hibernate.annotations.Cache;
 import org.hibernate.annotations.CacheConcurrencyStrategy;
@@ -14,23 +14,23 @@ import java.util.Set;
 /**
  * Пользователь
  */
-@Entity(name = "Player")
+@Entity
 @Cache(usage = CacheConcurrencyStrategy.TRANSACTIONAL)
-public class EntityPlayer extends BaseNamedEntity {
-  private Set<EntityRole> roles;
+public class User extends BaseNamedEntity {
+  private Set<Role> roles;
   private Date lockedUntil;
   private boolean enabled;
   private String passwordBlacke2;
-  private Set<EntityWarrior> warriors = new HashSet<>();
+  private Set<PlayerWarrior> warriors = new HashSet<>();
 
-  public EntityPlayer(String name, String password) {
+  public User(String name, String password) {
     super(name);
     this.passwordBlacke2 = SecurityUtils.blake2(password);
     roles = new HashSet<>();
     enabled = false;
   }
 
-  public EntityPlayer(){
+  public User(){
 
   }
   //----------------------------------------------------------
@@ -41,11 +41,11 @@ public class EntityPlayer extends BaseNamedEntity {
    * @return
    */
   @ManyToMany(cascade = CascadeType.DETACH)
-  public Set<EntityRole> getRoles() {
+  public Set<Role> getRoles() {
     return roles;
   }
 
-  public void setRoles(Set<EntityRole> roles) {
+  public void setRoles(Set<Role> roles) {
     this.roles = roles;
   }
   //----------------------------------------------------------
@@ -95,11 +95,11 @@ public class EntityPlayer extends BaseNamedEntity {
    * @return
    */
   @OneToMany(fetch = FetchType.LAZY, orphanRemoval = true, mappedBy = "player")
-  public Set<EntityWarrior> getWarriors() {
+  public Set<PlayerWarrior> getWarriors() {
     return warriors;
   }
 
-  public void setWarriors(Set<EntityWarrior> warriors) {
+  public void setWarriors(Set<PlayerWarrior> warriors) {
     this.warriors = warriors;
   }
   //----------------------------------------------------------

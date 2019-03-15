@@ -29,6 +29,15 @@ public interface GameWrapper {
    */
   Result<Player> login(String userName, Long userId);
 
+
+  /**
+   * выполнить выход игрока из логическогоядра.
+   *
+   * @param playerName
+   * @return
+   */
+  Result logout(String playerName);
+
   /**
    * Подключиться к игре
    * @param userName

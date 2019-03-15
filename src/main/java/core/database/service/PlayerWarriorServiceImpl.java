@@ -5,18 +5,20 @@ import api.core.database.service.PlayerWarriorService;
 import api.core.database.service.UserService;
 import api.entity.warrior.Warrior;
 import api.game.map.Player;
-import core.database.entity.warrior.EntityWarrior;
-import core.database.entity.warrior.EntityWarriorEquipment;
+import core.database.entity.warrior.PlayerWarrior;
+import core.database.entity.warrior.WarriorEquipment;
 import core.database.service.base.AbstractService;
+import core.system.ResultImpl;
+import core.system.error.GameErrors;
 import org.hibernate.Session;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
+import org.springframework.context.annotation.Profile;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import javax.transaction.Transactional;
 import java.util.List;
-import java.util.Optional;
 
 import static core.system.ResultImpl.success;
 
@@ -26,16 +28,18 @@ import static core.system.ResultImpl.success;
 @Component
 @Scope(value = ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 @Transactional(Transactional.TxType.REQUIRED)
+@Profile("!mockDb")
 public class PlayerWarriorServiceImpl extends AbstractService implements PlayerWarriorService {
 
-  private static final String GET_ALL_WARRIORS_QUERY = "from EntityWarrior ew where ew.player.name = :userName";
-  private static final String GET_WARRIOR_FOR_PLAYER_AND_NAME_QUERY = "from EntityWarrior ew where ew.player.id = :userId and ew.name = :warriorName";
+  private static final String GET_ALL_WARRIORS_QUERY = "from PlayerWarrior ew where ew.player.name = :userName";
+  private static final String GET_WARRIOR_FOR_USER_ID_AND_NAME_QUERY = "from PlayerWarrior ew where ew.player.id = :userId and ew.name = :warriorName";
+  private static final String GET_WARRIOR_FOR_USER_NAME_AND_NAME_QUERY = "from PlayerWarrior ew where ew.player.name = :userName and ew.name = :warriorName";
 
   @Autowired
   UserService userService;
 
   @Override
-  public Result<List<EntityWarrior>> findAllWarriors(String userName) {
+  public Result<List<PlayerWarrior>> findAllWarriors(String userName) {
     return success(true)
             .mapSafe(o -> success(getSession().createQuery(GET_ALL_WARRIORS_QUERY)
                     .setParameter("userName", userName)
@@ -43,43 +47,55 @@ public class PlayerWarriorServiceImpl extends AbstractService implements PlayerW
   }
 
   @Override
-  public Result<EntityWarrior> findWarriorByName(String userName, String warriorName) {
-    return null;
+  public Result<PlayerWarrior> findWarriorByName(String userName, String warriorName) {
+    return success(true)
+            .mapSafe(o -> success(getSession().createQuery(GET_WARRIOR_FOR_USER_NAME_AND_NAME_QUERY)
+                    .setParameter("userName", userName)
+                    .setParameter("warriorName", warriorName)
+                    .uniqueResult()));
   }
 
   @Override
-  public Result<EntityWarriorEquipment> saveWarriorEquipment(Player player, Warrior warrior, String warriorEquipmentName) {
+  public Result<WarriorEquipment> saveWarriorEquipment(Player player, Warrior warrior, String warriorEquipmentName) {
     return success(true)
             .mapSafe(o -> {
               final Session session = getSession();
               // Найдем запись воине
-              EntityWarrior entityWarrior = (EntityWarrior) session.createQuery(GET_WARRIOR_FOR_PLAYER_AND_NAME_QUERY)
+              PlayerWarrior entityWarrior = (PlayerWarrior) session.createQuery(GET_WARRIOR_FOR_USER_ID_AND_NAME_QUERY)
                       .setParameter("userId", player.getDatabaseId())
                       .setParameter("warriorName", warrior.getTitle())
                       .uniqueResult();
-//              Result<>
               return (entityWarrior == null
-                      ? Optional.ofNullable((Result<EntityWarrior>) null)
-                      : Optional.ofNullable((Result<EntityWarrior>) success(entityWarrior)))
-                      .orElse(// в базе еще нет структуры данного воина
+                      ? ResultImpl.fail(GameErrors.SYSTEM_RUNTIME_ERROR.getError("fake"))
+                      : ResultImpl.success(entityWarrior))
+                      .mapFail(o1 -> // в базе еще нет структуры данного воина
                               // Создадим ее. Найдем запись плеера
                               userService.loadByName(player.getId())
-                                      .map(entityPlayer -> {
+                                      .map(user -> {
                                         // Создадим запись воина в БД
-                                        EntityWarrior newEntityWarrior = new EntityWarrior(entityPlayer, warrior.getWarriorBaseClass().getTitle());
-                                        newEntityWarrior.setId((Long) session.save(newEntityWarrior));
-                                        return success(newEntityWarrior);
+                                        PlayerWarrior newPlayerWarrior = new PlayerWarrior(user, warrior.getWarriorBaseClass().getTitle(), warrior.getTitle());
+                                        newPlayerWarrior.setId((Long) session.save(newPlayerWarrior));
+                                        return success(newPlayerWarrior);
                                       }))
                       // теперь сохраним саму конфигурацию аммуниции
-                      .map(presentEntityWarrior -> {
-                        EntityWarriorEquipment entityWarriorEquipment =
-                                new EntityWarriorEquipment((EntityWarrior) presentEntityWarrior
+                      .map(presentPlayerWarrior -> {
+                        // если есть набораммунициистаким названием, то заменим его
+                        for (WarriorEquipment entityWarriorEquipment : ((PlayerWarrior)presentPlayerWarrior).getWarriorEquipments()){
+                          if (entityWarriorEquipment.getName().equalsIgnoreCase(warriorEquipmentName)){
+                            entityWarrior.getWarriorEquipments().remove(entityWarriorEquipment);
+                            session.remove(entityWarriorEquipment);
+                            break;
+                          }
+                        }
+
+                        WarriorEquipment warriorEquipment =
+                                new WarriorEquipment((PlayerWarrior) presentPlayerWarrior
                                         , warriorEquipmentName
                                         , warrior.serializeEquipmentToJson());
-                        session.saveOrUpdate(entityWarriorEquipment);
-                        session.saveOrUpdate(presentEntityWarrior);
+                        session.saveOrUpdate(warriorEquipment);
+                        session.saveOrUpdate(presentPlayerWarrior);
                         session.flush();
-                        return success(entityWarriorEquipment);
+                        return success(warriorEquipment);
                       });
             });
   }

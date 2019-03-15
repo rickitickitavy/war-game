@@ -3,6 +3,7 @@ package tests.database;
 import abstracts.AbstractMapTest;
 import api.core.Context;
 import api.core.Result;
+import api.core.database.service.PlayerWarriorService;
 import api.entity.stuff.Artifact;
 import api.entity.warrior.Warrior;
 import api.entity.weapon.Weapon;
@@ -11,6 +12,8 @@ import api.geo.Coords;
 import boot.config.DatabaseConfiguration;
 import boot.config.security.SecurityConfig;
 import config.TestContextConfiguration;
+import core.database.entity.warrior.PlayerWarrior;
+import core.database.entity.warrior.WarriorEquipment;
 import org.hibernate.SessionFactory;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -24,6 +27,7 @@ import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.junit4.SpringRunner;
 import org.springframework.test.context.support.AnnotationConfigContextLoader;
 import org.springframework.util.Assert;
+import tests.core.entity.artifact.TestArtifactEmptyForWarrior;
 import tests.core.entity.artifact.TestArtifactRainbowArrowForWarrior;
 import tests.core.entity.warrior.TestArmoredSkeleton;
 import tests.core.entity.weapons.TestShortSword;
@@ -49,6 +53,9 @@ public class AuthorityAndDatabaseTest extends AbstractMapTest {
 
   @Autowired
   AuthenticationProvider authenticationProvider;
+
+  @Autowired
+  PlayerWarriorService playerWarriorService;
 
   private Context gameContext;
 
@@ -116,9 +123,33 @@ public class AuthorityAndDatabaseTest extends AbstractMapTest {
     Result<Artifact<Warrior>> artifactResult = gameWrapper.giveArtifactToWarrior(gameContext.getContextId(), player1, warrior1p1, TestArtifactRainbowArrowForWarrior.CLASS_NAME);
     assertSuccess(artifactResult);
 
+    // сохраним в базу
     warriorResult = gameWrapper.saveWarriorAmmunition(gameContext.getContextId(), USER_NAME, warrior1p1, "test1");
     assertSuccess(warriorResult);
+    // проверим, что в базе есть эти записи
+    Result<PlayerWarrior> playerWarriorResult = playerWarriorService.findWarriorByName(player1, warrior1p1Impl.getTitle());
+    assertSuccess(playerWarriorResult);
+    Assert.isTrue(playerWarriorResult.getResult() != null, "Не найденазапись с воином");
 
+    // Еще дадим воину артефакт
+    artifactResult = gameWrapper.giveArtifactToWarrior(gameContext.getContextId(), player1, warrior1p1, TestArtifactEmptyForWarrior.CLASS_NAME);
+    assertSuccess(artifactResult);
+
+    // Еще раз сохраним в базу
+    warriorResult = gameWrapper.saveWarriorAmmunition(gameContext.getContextId(), USER_NAME, warrior1p1, "test1");
+    assertSuccess(warriorResult);
+    // проверим, что в базе есть эти записи
+    playerWarriorResult = playerWarriorService.findWarriorByName(player1, warrior1p1Impl.getTitle());
+    assertSuccess(playerWarriorResult);
+    Assert.isTrue(playerWarriorResult.getResult() != null, "Не найденазапись с воином");
+    // проверим, что там именно то, что надо
+    Assert.isTrue(playerWarriorResult.getResult().getWarriorEquipments()
+            .toArray(new WarriorEquipment[]{})[0].getSerializedJson()
+            .equals("{\"weapons\":{\"Тестовый короткий меч##1\":[],\"Тестовый короткий меч##0\":[]},\"warriorBaseClass\":\"Тестовый бронированный скелет\",\"artifacts\":[\"Сачок\",\"Золотая стрела удачи 2 ур\"],\"title\":\"Гоша 1\"}")
+            , "В базе неверно записаны данные аммуниции");
+
+    // Пробуем logout
+    assertSuccess(gameWrapper.logout(player1));
   }
 
   @Test

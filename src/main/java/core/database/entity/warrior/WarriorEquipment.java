@@ -10,32 +10,25 @@ import javax.persistence.ManyToOne;
 /**
  * Вариант омуниции воина. Хранится в сериализованном в JSON виде для десериализации
  */
-@Entity(name = "WarriorEquipment")
-public class EntityWarriorEquipment extends BaseNamedEntity {
+@Entity
+public class WarriorEquipment extends BaseNamedEntity {
   private int cost;
   private String serializedJson;
-  private EntityWarrior warrior;
+  private PlayerWarrior warrior;
   //----------------------------------------------------------
   //----------------------------------------------------------
 
-  public EntityWarriorEquipment(){
+  public WarriorEquipment(){
     cost = 0;
   }
   //----------------------------------------------------------
 
-  public EntityWarriorEquipment(EntityWarrior entityWarrior, String name, String serializedJson){
+  public WarriorEquipment(PlayerWarrior entityWarrior, String name, String serializedJson){
     this();
     this.setName(name);
     this.warrior = entityWarrior;
     this.serializedJson = serializedJson;
     // добавим набор аммуниции в наборы аммуниции дляэтого воина.
-    // если есть набораммунициистаким названием, то заменим его
-    for (EntityWarriorEquipment entityWarriorEquipment : entityWarrior.getWarriorEquipments()){
-      if (entityWarriorEquipment.getName().equalsIgnoreCase(name)){
-        entityWarrior.getWarriorEquipments().remove(entityWarriorEquipment);
-        break;
-      }
-    }
     entityWarrior.getWarriorEquipments().add(this);
   }
   //----------------------------------------------------------
@@ -68,11 +61,11 @@ public class EntityWarriorEquipment extends BaseNamedEntity {
   //----------------------------------------------------------
 
   @ManyToOne(optional = false, fetch = FetchType.LAZY)
-  public EntityWarrior getWarrior() {
+  public PlayerWarrior getWarrior() {
     return warrior;
   }
 
-  public void setWarrior(EntityWarrior warrior) {
+  public void setWarrior(PlayerWarrior warrior) {
     this.warrior = warrior;
   }
   //----------------------------------------------------------

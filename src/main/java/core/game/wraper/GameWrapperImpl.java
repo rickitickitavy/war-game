@@ -68,6 +68,13 @@ public class GameWrapperImpl implements GameWrapper {
   //===================================================================================================
 
   @Override
+  public Result<Player> logout(String userName) {
+    return core.logoutPlayer(userName)
+            .logIfError(logger);
+  }
+  //===================================================================================================
+
+  @Override
   public Result<Context> createGame(String ownerUserName
           , GameRules gameRules
           , String mapName

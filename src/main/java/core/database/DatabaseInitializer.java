@@ -1,8 +1,8 @@
 package core.database;
 
 
-import core.database.entity.security.EntityPlayer;
-import core.database.entity.security.EntityRole;
+import core.database.entity.security.Role;
+import core.database.entity.security.User;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.slf4j.Logger;
@@ -24,7 +24,7 @@ public class DatabaseInitializer {
 
   public static final String ROLES_COUNTER = "select count(id) as cnt from Role";
   public static final String ROLES_ALL = "from Role";
-  public static final String USERS_COUNTER = "select count(id) as cnt from Player";
+  public static final String USERS_COUNTER = "select count(id) as cnt from User";
 
   public static final String[] roleNames = new String[]{"ADMIN", "PLAYER"};
 
@@ -34,13 +34,13 @@ public class DatabaseInitializer {
   @Transactional(Transactional.TxType.REQUIRED)
   public void initDatabase() {
     Session session = sessionFactory.getCurrentSession();
-    Set<EntityRole> roles = new HashSet<>();
+    Set<Role> roles = new HashSet<>();
 
     if ((Long) session.createQuery(ROLES_COUNTER).uniqueResult() == 0) {
       // инитим роли
       logger.warn("Роли пусты. Заполнение справочника ролей");
       Arrays.stream(roleNames).forEach(roleName -> {
-        EntityRole role = new EntityRole(roleName);
+        Role role = new Role(roleName);
         role.setId((Long) session.save(role));
         roles.add(role);
       });
@@ -53,7 +53,7 @@ public class DatabaseInitializer {
     if ((Long) session.createQuery(USERS_COUNTER).uniqueResult() == 0) {
       // инитим пользователя-админа
       logger.warn("Пользователи пусты. Создадим администратора");
-      EntityPlayer player = new EntityPlayer("admin", "YjdsqGfhjkm2019");
+      User player = new User("admin", "YjdsqGfhjkm2019");
       player.setRoles(roles);
       session.save(player);
       session.flush();

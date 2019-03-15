@@ -9,14 +9,14 @@ import javax.persistence.Entity;
 /**
  * Сущность роли в базе
  */
-@Entity(name = "Role")
+@Entity
 @Cache(usage = CacheConcurrencyStrategy.TRANSACTIONAL)
-public class EntityRole extends BaseNamedEntity {
-  public EntityRole(String name) {
+public class Role extends BaseNamedEntity {
+  public Role(String name) {
     super(name);
   }
 
-  public EntityRole() {
+  public Role() {
     super();
   }
 }

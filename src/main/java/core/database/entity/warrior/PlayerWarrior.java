@@ -1,7 +1,7 @@
 package core.database.entity.warrior;
 
 import core.database.entity.base.BaseNamedEntity;
-import core.database.entity.security.EntityPlayer;
+import core.database.entity.security.User;
 import org.hibernate.annotations.Cache;
 import org.hibernate.annotations.CacheConcurrencyStrategy;
 
@@ -15,29 +15,30 @@ import java.util.Set;
 /**
  * сущности воинов. Каждый воин может иметь несколько видов омуниции
  */
-@Entity(name = "Warrior")
+@Entity
 @Cache(usage = CacheConcurrencyStrategy.TRANSACTIONAL)
-public class EntityWarrior extends BaseNamedEntity {
+public class PlayerWarrior extends BaseNamedEntity {
 
-  private EntityPlayer player;
+  private User player;
   private Long expirience;
   private Integer deathCount;
-  private Set<EntityWarriorEquipment> warriorEquipments;
+  private Set<WarriorEquipment> warriorEquipments;
   private String warriorBaseClassName;
 
   //----------------------------------------------------------
 
-  public EntityWarrior(){
+  public PlayerWarrior(){
     deathCount = 0;
     expirience = 0L;
     warriorEquipments = new HashSet<>();
   }
   //----------------------------------------------------------
 
-  public EntityWarrior(EntityPlayer entityPlayer, String warriorBaseClassName) {
+  public PlayerWarrior(User entityPlayer, String warriorBaseClassName, String name) {
     this();
     this.warriorBaseClassName = warriorBaseClassName;
     this.player = entityPlayer;
+    this.setName(name);
   }
   //----------------------------------------------------------
   //----------------------------------------------------------
@@ -47,11 +48,11 @@ public class EntityWarrior extends BaseNamedEntity {
    * @return
    */
   @ManyToOne(fetch = FetchType.LAZY, optional = false)
-  public EntityPlayer getPlayer() {
+  public User getPlayer() {
     return player;
   }
 
-  public void setPlayer(EntityPlayer player) {
+  public void setPlayer(User player) {
     this.player = player;
   }
   //----------------------------------------------------------
@@ -85,12 +86,12 @@ public class EntityWarrior extends BaseNamedEntity {
    * варианты омуниции для этого воина
    * @return
    */
-  @OneToMany(orphanRemoval = true, mappedBy = "warrior")
-  public Set<EntityWarriorEquipment> getWarriorEquipments() {
+  @OneToMany(orphanRemoval = true, mappedBy = "warrior",  fetch = FetchType.EAGER)
+  public Set<WarriorEquipment> getWarriorEquipments() {
     return warriorEquipments;
   }
 
-  public void setWarriorEquipments(Set<EntityWarriorEquipment> warriorEquipments) {
+  public void setWarriorEquipments(Set<WarriorEquipment> warriorEquipments) {
     this.warriorEquipments = warriorEquipments;
   }
   //----------------------------------------------------------

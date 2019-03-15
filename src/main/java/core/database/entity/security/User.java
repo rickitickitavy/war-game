@@ -1,14 +1,12 @@
-package core.database.entity;
+package core.database.entity.security;
 
 import core.database.entity.base.BaseNamedEntity;
+import core.database.entity.warrior.PlayerWarrior;
 import core.security.SecurityUtils;
 import org.hibernate.annotations.Cache;
 import org.hibernate.annotations.CacheConcurrencyStrategy;
 
-import javax.persistence.CascadeType;
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.ManyToMany;
+import javax.persistence.*;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.Set;
@@ -18,22 +16,25 @@ import java.util.Set;
  */
 @Entity
 @Cache(usage = CacheConcurrencyStrategy.TRANSACTIONAL)
-public class Player extends BaseNamedEntity {
+public class User extends BaseNamedEntity {
   private Set<Role> roles;
   private Date lockedUntil;
   private boolean enabled;
   private String passwordBlacke2;
+  private Set<PlayerWarrior> warriors = new HashSet<>();
 
-  public Player(String name, String password) {
+  public User(String name, String password) {
     super(name);
     this.passwordBlacke2 = SecurityUtils.blake2(password);
     roles = new HashSet<>();
     enabled = false;
   }
 
-  public Player(){
+  public User(){
 
   }
+  //----------------------------------------------------------
+  //----------------------------------------------------------
 
   /**
    * Роли пользователя
@@ -47,6 +48,7 @@ public class Player extends BaseNamedEntity {
   public void setRoles(Set<Role> roles) {
     this.roles = roles;
   }
+  //----------------------------------------------------------
 
   /**
    * Дата до которой заблокирован пользователь. Если не задана,то не заблокирован
@@ -59,6 +61,7 @@ public class Player extends BaseNamedEntity {
   public void setLockedUntil(Date lockedUntil) {
     this.lockedUntil = lockedUntil;
   }
+  //----------------------------------------------------------
 
   /**
    * Признак активности учетной запсиси
@@ -72,6 +75,7 @@ public class Player extends BaseNamedEntity {
   public void setEnabled(boolean enabled) {
     this.enabled = enabled;
   }
+  //----------------------------------------------------------
 
   /**
    * Хэш от пароля пользователя по алгоритму BLAKE2
@@ -84,4 +88,19 @@ public class Player extends BaseNamedEntity {
   public void setPasswordBlacke2(String passwordBlacke2) {
     this.passwordBlacke2 = passwordBlacke2;
   }
+  //----------------------------------------------------------
+
+  /**
+   * Воины
+   * @return
+   */
+  @OneToMany(fetch = FetchType.LAZY, orphanRemoval = true, mappedBy = "player")
+  public Set<PlayerWarrior> getWarriors() {
+    return warriors;
+  }
+
+  public void setWarriors(Set<PlayerWarrior> warriors) {
+    this.warriors = warriors;
+  }
+  //----------------------------------------------------------
 }

@@ -37,11 +37,11 @@ public abstract class AbstractMapTest extends AbstractRegistratorTest {
 
     super.initMap(gameWrapper);
 
-    Result<Player> playerResult = gameWrapper.login(player1Name);
+    Result<Player> playerResult = gameWrapper.login(player1Name, 0L);
     assertSuccess(playerResult);
     player1 = playerResult.getResult().getId();
 
-    playerResult = gameWrapper.login(player2Name);
+    playerResult = gameWrapper.login(player2Name, 0L);
     assertSuccess(playerResult);
     player2 = playerResult.getResult().getId();
 

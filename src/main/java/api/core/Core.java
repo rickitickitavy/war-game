@@ -84,9 +84,18 @@ public interface Core {
    * подключить к игре игрока.
    *
    * @param playerName
+   * @param playerId
    * @return
    */
-  Result loginPlayer(String playerName);
+  Result loginPlayer(String playerName, Long playerId);
+
+  /**
+   * выполнить выход игрока из логическогоядра.
+   *
+   * @param playerName
+   * @return
+   */
+  Result logoutPlayer(String playerName);
 
   /**
    * Вернуть пользователя из списка вошедших в игру

@@ -1,4 +1,4 @@
-package core.database.entity;
+package core.database.entity.security;
 
 import core.database.entity.base.BaseNamedEntity;
 import org.hibernate.annotations.Cache;

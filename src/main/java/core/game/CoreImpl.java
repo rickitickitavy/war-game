@@ -12,7 +12,7 @@ import api.game.map.Player;
 import api.game.map.metadata.GameRules;
 import core.entity.map.GameRulesImpl;
 import core.entity.warrior.base.AbstractWarriorBaseClass;
-import core.system.ResultImpl;
+import core.system.error.GameErrors;
 import core.system.event.EventImpl;
 import core.system.game.GameMetrics;
 import core.system.log.EventLogger;
@@ -32,6 +32,8 @@ import java.util.stream.Stream;
 import static api.enums.EventType.GAME_CONTEXT_REMOVED;
 import static api.enums.EventType.PLAYER_LOGGED_IN;
 import static core.game.ContextImpl.NULL_GAME_CONTEXT;
+import static core.system.ResultImpl.fail;
+import static core.system.ResultImpl.success;
 import static core.system.error.GameErrors.*;
 
 /**
@@ -125,7 +127,7 @@ public class CoreImpl implements Core {
                     createdCtx.connectPlayer(gameCreator).map(connectedPlayer -> {
                       contextMap.put(createdCtx.getContextId(), createdCtx);
                       // подменим в ответе добавленного пользователя на контекст
-                      return ResultImpl.success(createdCtx);
+                      return success(createdCtx);
                     })));
   }
   //===================================================================================================
@@ -147,7 +149,7 @@ public class CoreImpl implements Core {
                                     .map(connectedPlayer -> {
                                       contextMap.put(createdCtx.getContextId(), createdCtx);
                                       // подменим в ответе добавленного пользователя на контекст
-                                      return ResultImpl.success(createdCtx);
+                                      return success(createdCtx);
                                     })));
   }
   //===================================================================================================
@@ -155,8 +157,8 @@ public class CoreImpl implements Core {
   @Override
   public Result<Context> findGameContextByUID(String contextId) {
     return Optional.ofNullable(contextMap.get(contextId))
-            .map(foundContext -> ResultImpl.success(foundContext))
-            .orElse(ResultImpl.fail(CONTEXT_NOT_FOUND_BY_ID.getError(contextId)));
+            .map(foundContext -> success(foundContext))
+            .orElse(fail(CONTEXT_NOT_FOUND_BY_ID.getError(contextId)));
   }
   //===================================================================================================
 
@@ -175,7 +177,7 @@ public class CoreImpl implements Core {
               // вычеркнуть контекст из списка
               contextMap.remove(foundContext.getContextId());
               // отправимсообщение об удалении контекста
-              Result result = ResultImpl.success(foundContext);
+              Result result = success(foundContext);
               foundContext.fireGameEvent(null, GAME_CONTEXT_REMOVED, new EventDataContainer(foundContext, result), null);
               // удалить все подписи данного контекста  на события
               eventConsumers.remove(foundContext);
@@ -261,7 +263,7 @@ public class CoreImpl implements Core {
                 .forEach(stringConsumerMap -> stringConsumerMap.remove(consumerId));
       }
     }
-    return ResultImpl.success(context);
+    return success(context);
   }
   //===================================================================================================
 
@@ -271,19 +273,36 @@ public class CoreImpl implements Core {
   //===================================================================================================
 
   @Override
-  public Result loginPlayer(String playerName) {
-    Player player = players.computeIfAbsent(playerName, playerNameKey -> beanFactory.getBean(Player.class, playerNameKey));
-    Result result = ResultImpl.success(player);
+  public Result loginPlayer(String playerName, Long playerId) {
+    Player player = players.computeIfAbsent(playerName, playerNameKey -> beanFactory.getBean(Player.class, playerNameKey, playerId));
+    Result result = success(player);
     fireEvent(new EventImpl(null, null, PLAYER_LOGGED_IN, new EventDataContainer(player, result), null));
     return result;
   }
   //===================================================================================================
 
   @Override
+  public Result logoutPlayer(String playerName) {
+    Player player = players.get(playerName);
+    if ( player == null){
+      return fail(GameErrors.USER_NOT_LOGGED_IN.getError(playerName));
+    } else {
+      // плеер есть. надо закрыть все контексты, если таковые есть, и сделать выход
+      if (player.getContext() != null){
+        // Есть контекст.надо его закрыть
+        player.replaceContext(null);
+      }
+      players.remove(player);
+    }
+    return success(true);
+  }
+  //===================================================================================================
+
+  @Override
   public Result<Player> findUserByName(String playerName) {
     return Optional.ofNullable(players.get(playerName))
-            .map(player -> ResultImpl.success(player))
-            .orElse(ResultImpl.fail(USER_NOT_LOGGED_IN.getError(playerName)));
+            .map(player -> success(player))
+            .orElse(fail(USER_NOT_LOGGED_IN.getError(playerName)));
   }
   //===================================================================================================
 
@@ -295,61 +314,61 @@ public class CoreImpl implements Core {
 
   @Override
   public Result<List<String>> getBaseWarriorClasses() {
-    return ResultImpl.success(new ArrayList(registeredWarriorBaseClasses.keySet()));
+    return success(new ArrayList(registeredWarriorBaseClasses.keySet()));
   }
   //===================================================================================================
 
   @Override
   public Result<List<String>> getWeaponClasses() {
-    return ResultImpl.success(new ArrayList(registeredWeaponClasses.keySet()));
+    return success(new ArrayList(registeredWeaponClasses.keySet()));
   }
   //===================================================================================================
 
   @Override
   public Result<WarriorBaseClassInfo> findWarriorBaseClassByName(String className) {
     return Optional.ofNullable(registeredWarriorBaseClasses.get(className))
-            .map(info -> ResultImpl.success(info))
-            .orElse(ResultImpl.fail(WARRIOR_BASE_CLASS_NOT_FOUND_BY_NAME.getError(className)));
+            .map(info -> success(info))
+            .orElse(fail(WARRIOR_BASE_CLASS_NOT_FOUND_BY_NAME.getError(className)));
   }
   //===================================================================================================
 
   @Override
   public Result<Class<? extends Weapon>> findWeaponByName(String weaponName) {
     return Optional.ofNullable(registeredWeaponClasses.get(weaponName))
-            .map(clazz -> ResultImpl.success(clazz))
-            .orElse(ResultImpl.fail(WEAPON_BASE_CLASS_NOT_FOUND_BY_NAME.getError(weaponName)));
+            .map(clazz -> success(clazz))
+            .orElse(fail(WEAPON_BASE_CLASS_NOT_FOUND_BY_NAME.getError(weaponName)));
   }
   //===================================================================================================
 
   @Override
   public Result<Class<? extends Artifact<Warrior>>> findArtifactForWarrior(String artifactName) {
     return Optional.ofNullable(registeredArtifactForWarriorClasses.get(artifactName))
-            .map(clazz -> ResultImpl.success(clazz))
-            .orElse(ResultImpl.fail(ARTIFACT_BASE_CLASS_ARTIFACT_OF_WARRIOR_NOT_FOUND_BY_NAME.getError(artifactName)));
+            .map(clazz -> success(clazz))
+            .orElse(fail(ARTIFACT_BASE_CLASS_ARTIFACT_OF_WARRIOR_NOT_FOUND_BY_NAME.getError(artifactName)));
   }
   //===================================================================================================
 
   @Override
   public Result<Class<? extends Artifact<Player>>> findArtifactForPlayer(String artifactName) {
     return Optional.ofNullable(registeredArtifactForPlayerClasses.get(artifactName))
-            .map(clazz -> ResultImpl.success(clazz))
-            .orElse(ResultImpl.fail(ARTIFACT_BASE_CLASS_ARTIFACT_OF_PLAYER_NOT_FOUND_BY_NAME.getError(artifactName)));
+            .map(clazz -> success(clazz))
+            .orElse(fail(ARTIFACT_BASE_CLASS_ARTIFACT_OF_PLAYER_NOT_FOUND_BY_NAME.getError(artifactName)));
   }
   //===================================================================================================
 
   @Override
   public Result<SpellInfo> findSpellForPlayer(String spellName) {
     return Optional.ofNullable(registeredSpellForPlayerClasses.get(spellName))
-            .map(clazz -> ResultImpl.success(clazz))
-            .orElse(ResultImpl.fail(SPELL_FOR_PLAYER_NOT_FOUND_BY_NAME.getError(spellName)));
+            .map(clazz -> success(clazz))
+            .orElse(fail(SPELL_FOR_PLAYER_NOT_FOUND_BY_NAME.getError(spellName)));
   }
   //===================================================================================================
 
   @Override
   public Result<SpellInfo> findSpellForWarrior(String spellName) {
     return Optional.ofNullable(registeredSpellForWarriorClasses.get(spellName))
-            .map(clazz -> ResultImpl.success(clazz))
-            .orElse(ResultImpl.fail(SPELL_FOR_WARRIOR_NOT_FOUND_BY_NAME.getError(spellName)));
+            .map(clazz -> success(clazz))
+            .orElse(fail(SPELL_FOR_WARRIOR_NOT_FOUND_BY_NAME.getError(spellName)));
   }
   //===================================================================================================
 

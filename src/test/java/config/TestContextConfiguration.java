@@ -1,7 +1,9 @@
 package config;
 
-import org.springframework.context.annotation.ComponentScan;
-import org.springframework.context.annotation.Configuration;
+import api.core.database.service.PlayerWarriorService;
+import org.mockito.Mockito;
+import org.springframework.beans.factory.config.ConfigurableBeanFactory;
+import org.springframework.context.annotation.*;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 
@@ -10,5 +12,11 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
 @EnableTransactionManagement
 @ActiveProfiles("test")
 public class TestContextConfiguration {
+  @Bean
+  @Scope(value = ConfigurableBeanFactory.SCOPE_PROTOTYPE)
+  @Profile("mockDb")
+  PlayerWarriorService getPlayerWarriorService(){
+    return Mockito.mock(PlayerWarriorService.class);
+  }
 
 }

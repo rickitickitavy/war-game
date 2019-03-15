@@ -61,8 +61,15 @@ public class GameWrapperImpl implements GameWrapper {
   //===================================================================================================
 
   @Override
-  public Result<Player> login(String userName) {
-    return core.loginPlayer(userName)
+  public Result<Player> login(String userName, Long userId) {
+    return core.loginPlayer(userName, userId)
+            .logIfError(logger);
+  }
+  //===================================================================================================
+
+  @Override
+  public Result<Player> logout(String userName) {
+    return core.logoutPlayer(userName)
             .logIfError(logger);
   }
   //===================================================================================================
@@ -307,7 +314,6 @@ public class GameWrapperImpl implements GameWrapper {
   @Override
   public Result<Player> nextTurn(String contextId, String userName) {
     return core.findGameContextByUID(contextId)
-            .mapSafe(context -> context.ifGameDeleting(false))
             .mapSafe(fineContext -> fineContext.nextTurn(userName))
             .logIfError(logger);
   }
@@ -316,7 +322,6 @@ public class GameWrapperImpl implements GameWrapper {
   @Override
   public Result<List<Influencer>> getWarriorSInfluencers(String contextId, String userName, String warriorId) {
     return core.findGameContextByUID(contextId)
-            .mapSafe(context -> context.ifGameDeleting(false))
             .mapSafe(context -> context.getWarriorSInfluencers(userName, warriorId))
             .logIfError(logger);
   }
@@ -326,6 +331,14 @@ public class GameWrapperImpl implements GameWrapper {
   public Result<Integer> getRoundsCount(String contextId) {
     return core.findGameContextByUID(contextId)
             .mapSafe(context -> context.getRoundsCount());
+  }
+  //===================================================================================================
+
+  @Override
+  public Result<Warrior> saveWarriorAmmunition(String contextId, String userName, String warriorId, String ammunitionName) {
+    return core.findGameContextByUID(contextId)
+            .mapSafe(context -> context.saveWarriorAmmunition(userName, warriorId, ammunitionName))
+            .logIfError(logger);
   }
   //===================================================================================================
 

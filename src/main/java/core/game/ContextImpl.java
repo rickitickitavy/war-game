@@ -1,6 +1,7 @@
 package core.game;
 
 import api.core.*;
+import api.core.database.service.PlayerWarriorService;
 import api.entity.ability.Influencer;
 import api.entity.magic.Spell;
 import api.entity.stuff.Artifact;
@@ -38,6 +39,7 @@ import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 import static api.enums.EventType.*;
+import static core.system.ResultImpl.success;
 import static core.system.error.GameErrors.*;
 
 @Component
@@ -57,6 +59,9 @@ public class ContextImpl implements Context {
 
   @Autowired
   BeanFactory beanFactory;
+
+  @Autowired
+  PlayerWarriorService playerWarriorService;
 
   private Player contextCreator;
   private GameRules gameRules;
@@ -85,7 +90,7 @@ public class ContextImpl implements Context {
   @Override
   public Result<List<String>> getFrozenListOfPlayers() {
     return gameRan.get()
-            ? ResultImpl.success(getLevelMap().getGameProcessData().frozenListOfPlayers.values().stream()
+            ? success(getLevelMap().getGameProcessData().frozenListOfPlayers.values().stream()
             .map(player -> player.getId()).collect(Collectors.toList()))
             : ResultImpl.fail(CONTEXT_GAME_NOT_STARTED.getError(getGameName(), getContextId()));
   }
@@ -107,7 +112,7 @@ public class ContextImpl implements Context {
   public Result<Context> initDelete() {
     return deleting.get()
             ? ResultImpl.fail(CONTEXT_DELETE_ALREADY_IN_PROGRESS.getError(getGameName(), getContextId()))
-            : ResultImpl.success(this).peak(context -> deleting.set(true));
+            : success(this).peak(context -> deleting.set(true));
   }
   //===================================================================================================
 
@@ -169,7 +174,7 @@ public class ContextImpl implements Context {
         levelMap.init(this, mapMetadata);
 
         this.gameRules = gameRules;
-        result = ResultImpl.success(this);
+        result = success(this);
       } catch (JAXBException e) {
         result = ResultImpl.fail(MAP_LOAD_ERROR.getError(e.getMessage() == null ? "NPE" : e.getMessage()));
       }
@@ -249,7 +254,7 @@ public class ContextImpl implements Context {
   //===================================================================================================
 
   public Result<Context> ifGameRan(boolean state) {
-    return isGameRan() == state ? ResultImpl.success(this) : ResultImpl.fail(
+    return isGameRan() == state ? success(this) : ResultImpl.fail(
             state
                     ? CONTEXT_GAME_NOT_STARTED.getError(getGameName(), getContextId())
                     : CONTEXT_IN_GAME_RAN_STATE.getError(getGameName(), getContextId()));
@@ -257,10 +262,19 @@ public class ContextImpl implements Context {
   //===================================================================================================
 
   public Result<Context> ifGameDeleting(boolean state) {
-    return isDeleting() == state ? ResultImpl.success(this) : ResultImpl.fail(
+    return isDeleting() == state ? success(this) : ResultImpl.fail(
             state
                     ? CONTEXT_IS_NOT_IN_DELETING_STATE.getError(getGameName(), getContextId())
                     : CONTEXT_IS_IN_DELETING_STATE.getError(getGameName(), getContextId()));
+  }
+  //===================================================================================================
+
+  @Override
+  public Result<Context> ifTechnicalStatusIs(boolean isTechnical) {
+    return isTechnical() == isTechnical ? success(this) : ResultImpl.fail(
+            isTechnical
+                    ? CONTEXT_IS_NOT_TECHNICAL.getError(getGameName(), getContextId())
+                    : CONTEXT_IS_TECHNICAL.getError(getGameName(), getContextId()));
   }
   //===================================================================================================
 
@@ -282,7 +296,7 @@ public class ContextImpl implements Context {
     subscribeEvent(this::checkPlayerLooseTheMatch, WARRIOR_WAS_DIE);
 
     // сообщение кинем, что контекст создался
-    fireGameEvent(null, GAME_CONTEXT_CREATED, new EventDataContainer(ResultImpl.success(this), getContextCreator()), null);
+    fireGameEvent(null, GAME_CONTEXT_CREATED, new EventDataContainer(success(this), getContextCreator()), null);
   }
   //===================================================================================================
 
@@ -323,7 +337,7 @@ public class ContextImpl implements Context {
   public Result<Integer> getRoundsCount() {
     return ifGameDeleting(false)
             .map(context -> context.ifGameRan(true)
-                    .map(fineContext -> ResultImpl.success(levelMap.getRoundsCount())));
+                    .map(fineContext -> success(levelMap.getRoundsCount())));
   }
   //===================================================================================================
 
@@ -335,7 +349,7 @@ public class ContextImpl implements Context {
   private Result<Context> beginGame() {
     gameRan.set(true);
     getLevelMap().beginGame();
-    Result result = ResultImpl.success(this);
+    Result result = success(this);
     fireGameEvent(null, GAME_CONTEXT_GAME_HAS_BEGAN, new EventDataContainer(this, result), null);
     return result;
   }
@@ -352,7 +366,7 @@ public class ContextImpl implements Context {
     if (newState != isGameRan()) {
       (isGameRan()
               ? ResultImpl.fail(CONTEXT_IN_GAME_RAN_STATE.getError(getGameName(), getContextId()))
-              : ResultImpl.success(this))
+              : success(this))
               .map(fineContext -> ((ContextImpl) fineContext).beginGame())
               .doIfFail(error -> logger.error(((GameError) error).getMessage()));
     }
@@ -361,7 +375,7 @@ public class ContextImpl implements Context {
 
   @Override
   public Result<Context> ifNewWarriorSCoordinatesAreAvailable(Warrior warrior, Coords newCoords) {
-    return ResultImpl.success(this);
+    return success(this);
   }
   //===================================================================================================
 
@@ -403,7 +417,7 @@ public class ContextImpl implements Context {
   @Override
   public Result<Player> findUserByName(String userName) {
     return Optional.ofNullable(getLevelMap().getPlayer(userName))
-            .map(player -> ResultImpl.success(player))
+            .map(player -> success(player))
             .orElse(ResultImpl.fail(USER_NOT_CONNECTED_TO_THIS_GAME.getError(userName, getGameName(), getContextId())));
   }
   //===================================================================================================
@@ -509,7 +523,8 @@ public class ContextImpl implements Context {
 
   @Override
   public Result<Player> nextTurn(String userName) {
-    return ifGameRan(true)
+    return ifGameDeleting(false)
+            .map(contextX -> contextX.ifGameRan(true))
             .map(fineContext -> fineContext.findUserByName(userName))
             .map(player -> getLevelMap().nextTurn(player));
   }
@@ -517,7 +532,8 @@ public class ContextImpl implements Context {
 
   @Override
   public Result<List<Influencer>> getWarriorSInfluencers(String userName, String warriorId) {
-    return findUserByName(userName)
+    return ifGameDeleting(false)
+            .map(contextX -> findUserByName(userName))
             .map(player -> getLevelMap().getWarriorSInfluencers(player, warriorId));
   }
   //===================================================================================================
@@ -526,6 +542,25 @@ public class ContextImpl implements Context {
   public int calcDistance(Coords from, Coords to) {
     return (int) Math.round(Math.sqrt((double) ((from.getX() - to.getX()) * (from.getX() - to.getX())
             + (from.getY() - to.getY()) * (from.getY() - to.getY()))));
+  }
+  //===================================================================================================
+
+  @Override
+  public Result<Warrior> saveWarriorAmmunition(String userName, String warriorId, String ammunitionName) {
+    return ifGameDeleting(false)
+            .map(contextX -> ifTechnicalStatusIs(true))
+            .map(fineContext -> ifGameRan(false))
+            .map(context -> context.findUserByName(userName)
+                    // найдем у игрока воина
+                    .map(player -> player.findWarriorById(warriorId)
+                            .map(warrior ->
+                                    // теперь все есть. Сохраним
+                                    playerWarriorService.saveWarriorEquipment(player, warrior, ammunitionName)
+
+                                            .map(entityWarriorEquipment -> success(warrior))
+                            )
+                    )
+            );
   }
   //===================================================================================================
 }

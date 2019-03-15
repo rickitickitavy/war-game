@@ -4,10 +4,7 @@ import api.core.Result;
 import api.game.wraper.GameWrapper;
 import core.entity.magic.SpellLighting;
 import org.springframework.util.Assert;
-import tests.core.entity.artifact.TestArtifactCapitansSabreForPlayer;
-import tests.core.entity.artifact.TestArtifactHealinFialForPlayer;
-import tests.core.entity.artifact.TestArtifactHugeHummerForPlayer;
-import tests.core.entity.artifact.TestArtifactRainbowArrowForWarrior;
+import tests.core.entity.artifact.*;
 import tests.core.entity.magic.*;
 import tests.core.entity.warrior.*;
 import tests.core.entity.weapons.*;
@@ -39,6 +36,7 @@ public abstract class AbstractRegistratorTest {
 
     // регистрируем артефакт для воина
     gameWrapper.getCore().registerArtifactForWarriorClass(TestArtifactRainbowArrowForWarrior.CLASS_NAME, TestArtifactRainbowArrowForWarrior.class);
+    gameWrapper.getCore().registerArtifactForWarriorClass(TestArtifactEmptyForWarrior.CLASS_NAME, TestArtifactEmptyForWarrior.class);
 
     // регистрируем артефакты для игрока
     gameWrapper.getCore().registerArtifactForPlayerClass(TestArtifactHealinFialForPlayer.CLASS_NAME, TestArtifactHealinFialForPlayer.class);

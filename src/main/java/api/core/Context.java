@@ -88,6 +88,13 @@ public interface Context {
   Result<Context> ifGameDeleting(boolean state);
 
   /**
+   * Утверждает,чтотип контекстасовпадает с указанным. Если так, то успех
+   * @param isTechnical
+   * @return
+   */
+  Result<Context> ifTechnicalStatusIs(boolean isTechnical);
+
+  /**
    * Проверка допустимости новых координат воина
    * @param warrior
    * @param newCoords
@@ -388,5 +395,13 @@ public interface Context {
   Result<Integer> getRoundsCount();
 
 
+  /**
+   * Сохранить в БД экипировку воина пользователя
+   * @param userName
+   * @param warriorId
+   * @param ammunitionName
+   * @return
+   */
+  Result<Warrior> saveWarriorAmmunition(String userName, String warriorId, String ammunitionName);
 
 }

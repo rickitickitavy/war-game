@@ -358,7 +358,7 @@ public interface Warrior extends Owner, HasCoordinates {
    * Сериализовать в Json для хранения в БД и обратного восстановления
    * @return
    */
-  String serializeToJson();
+  String serializeEquipmentToJson();
 
 
 }

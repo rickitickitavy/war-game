@@ -399,9 +399,36 @@ public interface Context {
    * Сохранить в БД экипировку воина пользователя
    * @param userName
    * @param warriorId
-   * @param ammunitionName
+   * @param equipmentName
    * @return
    */
-  Result<Warrior> saveWarriorAmmunition(String userName, String warriorId, String ammunitionName);
+  Result<Warrior> saveWarriorAmmunition(String userName, String warriorId, String equipmentName);
+
+
+  /**
+   * Загрузить из БД экипировку воина пользователя
+   * @param userName
+   * @param warriorId
+   * @param equipmentName
+   * @return
+   */
+  Result<Warrior> loadWarriorAmmunition(String userName, String warriorId, String equipmentName);
+
+  /**
+   * Сохранить воина в БД.
+   * @param userName
+   * @param warriorId
+   * @return
+   */
+  Result<Warrior> saveWarrior(String userName, String warriorId);
+
+  /**
+   * Загрузить воина из БД
+   * @param userName
+   * @param warriorId
+   * @return
+   */
+  Result<Warrior> loadWarrior(String userName, String warriorId);
+
 
 }

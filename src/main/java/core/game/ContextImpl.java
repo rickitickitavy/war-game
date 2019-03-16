@@ -546,7 +546,7 @@ public class ContextImpl implements Context {
   //===================================================================================================
 
   @Override
-  public Result<Warrior> saveWarriorAmmunition(String userName, String warriorId, String ammunitionName) {
+  public Result<Warrior> saveWarriorAmmunition(String userName, String warriorId, String equipmentName) {
     return ifGameDeleting(false)
             .map(contextX -> ifTechnicalStatusIs(true))
             .map(fineContext -> ifGameRan(false))
@@ -555,12 +555,51 @@ public class ContextImpl implements Context {
                     .map(player -> player.findWarriorById(warriorId)
                             .map(warrior ->
                                     // теперь все есть. Сохраним
-                                    playerWarriorService.saveWarriorEquipment(player, warrior, ammunitionName)
+                                    playerWarriorService.saveWarriorEquipment(player, warrior, equipmentName)
 
                                             .map(entityWarriorEquipment -> success(warrior))
                             )
                     )
             );
+  }
+  //===================================================================================================
+
+  @Override
+  public Result<Warrior> loadWarriorAmmunition(String userName, String warriorId, String equipmentName) {
+    return ifGameDeleting(false)
+            .map(context -> ifGameRan(false))
+            .map(fineContext -> fineContext.findUserByName(userName))
+            .map(player -> player.findWarriorById(warriorId)
+                    .map(warrior -> playerWarriorService.loadWarriorEquipment(player, warrior, equipmentName)
+                            .map(warriorEquipment -> {
+                              // распарсим загруженные данные
+                              return warrior.deserializeEquipmentFromJson(warriorEquipment.getSerializedJson(), equipmentName);
+                            }))
+            );
+  }
+  //===================================================================================================
+
+  @Override
+  public Result<Warrior> saveWarrior(String userName, String warriorId) {
+    return ifGameDeleting(false)
+            .map(contextX -> ifTechnicalStatusIs(true))
+            .map(fineContext -> ifGameRan(false))
+            .map(context -> context.findUserByName(userName)
+                    // найдем у игрока воина
+                    .map(player -> player.findWarriorById(warriorId)
+                            .map(warrior ->
+                                    // теперь все есть. Сохраним
+                                    playerWarriorService.saveWarrior(player, warrior)
+                                            .map(entityWarriorEquipment -> success(warrior))
+                            )
+                    )
+            );
+  }
+  //===================================================================================================
+
+  @Override
+  public Result<Warrior> loadWarrior(String userName, String warriorId) {
+    return null;
   }
   //===================================================================================================
 }

@@ -287,7 +287,7 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
   @Override
   public Result<Artifact<Warrior>> giveArtifactToWarrior(String warriorId, Class<? extends Artifact<Warrior>> artifactClass) {
     return findWarriorById(warriorId)
-            .map(foundWarrior -> foundWarrior.giveArtifactToWarrior(artifactClass));
+            .map(foundWarrior -> foundWarrior.takeArtifact(artifactClass));
   }
   //===================================================================================================
 

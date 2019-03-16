@@ -337,7 +337,7 @@ public class GameWrapperImpl implements GameWrapper {
   @Override
   public Result<Warrior> saveWarriorAmmunition(String contextId, String userName, String warriorId, String ammunitionName) {
     return core.findGameContextByUID(contextId)
-            .mapSafe(context -> context.saveWarriorAmmunition(userName, warriorId, ammunitionName))
+            .mapSafe(context -> context.saveWarriorEquipment(userName, warriorId, ammunitionName))
             .logIfError(logger);
   }
   //===================================================================================================

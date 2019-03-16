@@ -546,7 +546,7 @@ public class ContextImpl implements Context {
   //===================================================================================================
 
   @Override
-  public Result<Warrior> saveWarriorAmmunition(String userName, String warriorId, String equipmentName) {
+  public Result<Warrior> saveWarriorEquipment(String userName, String warriorId, String equipmentName) {
     return ifGameDeleting(false)
             .map(contextX -> ifTechnicalStatusIs(true))
             .map(fineContext -> ifGameRan(false))
@@ -565,7 +565,7 @@ public class ContextImpl implements Context {
   //===================================================================================================
 
   @Override
-  public Result<Warrior> loadWarriorAmmunition(String userName, String warriorId, String equipmentName) {
+  public Result<Warrior> loadWarriorEquipment(String userName, String warriorId, String equipmentName) {
     return ifGameDeleting(false)
             .map(context -> ifGameRan(false))
             .map(fineContext -> fineContext.findUserByName(userName))
@@ -586,20 +586,21 @@ public class ContextImpl implements Context {
             .map(fineContext -> ifGameRan(false))
             .map(context -> context.findUserByName(userName)
                     // найдем у игрока воина
-                    .map(player -> player.findWarriorById(warriorId)
-                            .map(warrior ->
-                                    // теперь все есть. Сохраним
-                                    playerWarriorService.saveWarrior(player, warrior)
-                                            .map(entityWarriorEquipment -> success(warrior))
-                            )
-                    )
+                    .map(player -> player.saveWarrior(warriorId))
             );
   }
   //===================================================================================================
 
   @Override
-  public Result<Warrior> loadWarrior(String userName, String warriorId) {
-    return null;
+  public Result<Warrior> loadWarrior(String userName, String warriorTitle) {
+    return ifGameDeleting(false)
+            .map(contextX -> ifTechnicalStatusIs(true))
+            .map(fineContext -> ifGameRan(false))
+            .map(context -> context.findUserByName(userName)
+                    // найдем у игрока воина
+                    .map(player -> player.loadWarrior(warriorTitle))
+            );
+
   }
   //===================================================================================================
 }

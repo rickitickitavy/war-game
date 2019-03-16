@@ -304,4 +304,19 @@ public interface Player extends Owner {
    */
   Result<List<Artifact<Player>>> getArtifacts();
 
+  /**
+   * Сохранить воина в БД.
+   * @param warriorId
+   * @return
+   */
+  Result<Warrior> saveWarrior(String warriorId);
+
+  /**
+   * Загрузить воина из БД
+   * @param warriorTitle
+   * @return
+   */
+  Result<Warrior> loadWarrior(String warriorTitle);
+
+
 }

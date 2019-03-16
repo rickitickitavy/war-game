@@ -145,7 +145,7 @@ public class AuthorityAndDatabaseTest extends AbstractMapTest {
     // проверим, что там именно то, что надо
     Assert.isTrue(playerWarriorResult.getResult().getWarriorEquipments()
             .toArray(new WarriorEquipment[]{})[0].getSerializedJson()
-            .equals("{\"weapons\":{\"Тестовый короткий меч##1\":[],\"Тестовый короткий меч##0\":[]},\"warriorBaseClass\":\"Тестовый бронированный скелет\",\"artifacts\":[\"Сачок\",\"Золотая стрела удачи 2 ур\"],\"title\":\"Гоша 1\"}")
+            .equals("{\"weapons\":{\"Тестовый короткий меч##1\":[],\"Тестовый короткий меч##0\":[]},\"artifacts\":[\"Сачок\",\"Золотая стрела удачи 2 ур\"]}")
             , "В базе неверно записаны данные аммуниции");
 
     // Пробуем logout

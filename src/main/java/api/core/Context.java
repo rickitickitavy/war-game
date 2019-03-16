@@ -402,7 +402,7 @@ public interface Context {
    * @param equipmentName
    * @return
    */
-  Result<Warrior> saveWarriorAmmunition(String userName, String warriorId, String equipmentName);
+  Result<Warrior> saveWarriorEquipment(String userName, String warriorId, String equipmentName);
 
 
   /**
@@ -412,7 +412,7 @@ public interface Context {
    * @param equipmentName
    * @return
    */
-  Result<Warrior> loadWarriorAmmunition(String userName, String warriorId, String equipmentName);
+  Result<Warrior> loadWarriorEquipment(String userName, String warriorId, String equipmentName);
 
   /**
    * Сохранить воина в БД.

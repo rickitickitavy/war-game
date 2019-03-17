@@ -292,7 +292,7 @@ public class CoreImpl implements Core {
         // Есть контекст.надо его закрыть
         player.replaceContext(null);
       }
-      players.remove(player);
+      players.remove(playerName);
     }
     return success(true);
   }

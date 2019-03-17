@@ -4,6 +4,7 @@ import api.core.Context;
 import api.core.EventDataContainer;
 import api.core.Owner;
 import api.core.Result;
+import api.core.database.service.PlayerWarriorService;
 import api.entity.ability.Influencer;
 import api.entity.ability.Modifier;
 import api.entity.magic.Spell;
@@ -33,6 +34,7 @@ import java.util.stream.Collectors;
 import static api.enums.EventType.*;
 import static api.enums.OwnerTypeEnum.PLAYER;
 import static core.system.ResultImpl.fail;
+import static core.system.ResultImpl.success;
 import static core.system.error.GameErrors.*;
 
 @Component
@@ -43,6 +45,10 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
 
   @Autowired
   BeanFactory beanFactory;
+
+  @Autowired
+  PlayerWarriorService playerWarriorService;
+
   private String userName;
   private Rectangle startZone;
   private final Map<String, Warrior> warriors = new ConcurrentHashMap();
@@ -287,7 +293,7 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
   @Override
   public Result<Artifact<Warrior>> giveArtifactToWarrior(String warriorId, Class<? extends Artifact<Warrior>> artifactClass) {
     return findWarriorById(warriorId)
-            .map(foundWarrior -> foundWarrior.giveArtifactToWarrior(artifactClass));
+            .map(foundWarrior -> foundWarrior.takeArtifact(artifactClass));
   }
   //===================================================================================================
 
@@ -599,6 +605,38 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
   @Override
   public Result<List<Artifact<Player>>> getArtifacts() {
     return ResultImpl.success(new ArrayList(artifacts.values()));
+  }
+  //===================================================================================================
+
+  @Override
+  public Result<Warrior> saveWarrior(String warriorId) {
+    return findWarriorById(warriorId)
+            .map(warrior ->
+                    // теперь все есть. Сохраним
+                    playerWarriorService.saveWarrior(this, warrior)
+                            .map(entityWarriorEquipment -> success(warrior))
+            );
+  }
+  //===================================================================================================
+
+  @Override
+  public Result<Warrior> loadWarrior(String warriorTitle, Coords coords) {
+    // Подгрузим из БД воина
+    return playerWarriorService.loadWarrior(this, warriorTitle)
+            .map(playerWarrior -> {
+              // найдем воина с таким же именем у пользователя.
+              warriors.values().stream()
+                      .filter(warrior -> warrior.getTitle().equalsIgnoreCase(warriorTitle))
+                      .findFirst()
+                      // Если он есть, то удалим его;
+                      .ifPresent(warrior -> {
+                        warriors.remove(warrior.getId());
+                      });
+              // Теперь создадим нового воина
+              return createWarrior(playerWarrior.getWarriorBaseClassName(), coords)
+                      .map(warrior -> success(warrior.setTitle(playerWarrior.getName())));
+            });
+
   }
   //===================================================================================================
 

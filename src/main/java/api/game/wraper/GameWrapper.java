@@ -287,8 +287,39 @@ public interface GameWrapper {
    * @param contextId
    * @param userName
    * @param warriorId
-   * @param ammunitionName
+   * @param equipmentName
    * @return
    */
-  Result<Warrior> saveWarriorAmmunition(String contextId, String userName, String warriorId, String ammunitionName);
+  Result<Warrior> saveWarriorEquipment(String contextId, String userName, String warriorId, String equipmentName);
+
+
+  /**
+   * Загрузить из БД экипировку воина пользователя
+   * @param contextId
+   * @param userName
+   * @param warriorId
+   * @param equipmentName
+   * @return
+   */
+  Result<Warrior> loadWarriorEquipment(String contextId, String userName, String warriorId, String equipmentName);
+
+  /**
+   * Сохранить воина в БД.
+   * @param contextId
+   * @param userName
+   * @param warriorId
+   * @return
+   */
+  Result<Warrior> saveWarrior(String contextId, String userName, String warriorId);
+
+  /**
+   * Загрузить воина из БД
+   * @param contextId
+   * @param userName
+   * @param warriorTitle
+   * @param coords
+   * @return
+   */
+  Result<Warrior> loadWarrior(String contextId, String userName, String warriorTitle, Coords coords);
+
 }

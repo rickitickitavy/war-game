@@ -1025,14 +1025,14 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
                         .map(o1 -> {
                           // выдадим артефакты
                           Optional<Result<Weapon>> innerOptionalWeaponResult = warriorDto.weapons.keySet().stream()
-                                  .map(weaponName -> getContext().getCore().findWeaponByName(weaponName)
+                                  .map(weaponName -> getContext().getCore().findWeaponByName(weaponName.split("##")[0])
                                           .map(weaponClass -> takeWeapon(weaponClass)))
                                   .filter(weaponResult -> weaponResult.isFail())
                                   .findFirst();
 
                           return innerOptionalWeaponResult.isPresent()
                                   ? innerOptionalWeaponResult.get()
-                                  : success(true);
+                                  : success(this);
                         });
               } else {
                 // Ошибка загрузки данныхизJSON
@@ -1048,7 +1048,5 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
             });
   }
   //===================================================================================================
-
-
 
 }

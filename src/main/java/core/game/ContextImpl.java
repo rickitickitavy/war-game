@@ -592,13 +592,13 @@ public class ContextImpl implements Context {
   //===================================================================================================
 
   @Override
-  public Result<Warrior> loadWarrior(String userName, String warriorTitle) {
+  public Result<Warrior> loadWarrior(String userName, String warriorTitle, Coords coords) {
     return ifGameDeleting(false)
             .map(contextX -> ifTechnicalStatusIs(true))
             .map(fineContext -> ifGameRan(false))
             .map(context -> context.findUserByName(userName)
                     // найдем у игрока воина
-                    .map(player -> player.loadWarrior(warriorTitle))
+                    .map(player -> player.loadWarrior(warriorTitle, coords))
             );
 
   }

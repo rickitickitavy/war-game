@@ -620,8 +620,23 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
   //===================================================================================================
 
   @Override
-  public Result<Warrior> loadWarrior(String warriorTitle) {
-    return null;
+  public Result<Warrior> loadWarrior(String warriorTitle, Coords coords) {
+    // Подгрузим из БД воина
+    return playerWarriorService.loadWarrior(this, warriorTitle)
+            .map(playerWarrior -> {
+              // найдем воина с таким же именем у пользователя.
+              warriors.values().stream()
+                      .filter(warrior -> warrior.getTitle().equalsIgnoreCase(warriorTitle))
+                      .findFirst()
+                      // Если он есть, то удалим его;
+                      .ifPresent(warrior -> {
+                        warriors.remove(warrior.getId());
+                      });
+              // Теперь создадим нового воина
+              return createWarrior(playerWarrior.getWarriorBaseClassName(), coords)
+                      .map(warrior -> success(warrior.setTitle(playerWarrior.getName())));
+            });
+
   }
   //===================================================================================================
 

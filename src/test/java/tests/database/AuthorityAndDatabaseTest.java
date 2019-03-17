@@ -30,7 +30,10 @@ import org.springframework.util.Assert;
 import tests.core.entity.artifact.TestArtifactEmptyForWarrior;
 import tests.core.entity.artifact.TestArtifactRainbowArrowForWarrior;
 import tests.core.entity.warrior.TestArmoredSkeleton;
+import tests.core.entity.weapons.TestFixedSword;
 import tests.core.entity.weapons.TestShortSword;
+
+import static core.system.error.GameErrors.*;
 
 /**
  * Проверка Пользователей и авторизации
@@ -38,12 +41,15 @@ import tests.core.entity.weapons.TestShortSword;
 @RunWith(SpringRunner.class)
 @SpringBootTest(classes = {AuthorityAndDatabaseTest.class})
 @ContextConfiguration(loader = AnnotationConfigContextLoader.class, classes = {TestContextConfiguration.class, DatabaseConfiguration.class, SecurityConfig.class})
-@TestPropertySource(locations = { "classpath:application.yml" })
+@TestPropertySource(locations = {"classpath:application.yml"})
 public class AuthorityAndDatabaseTest extends AbstractMapTest {
-  public static final String USER_NAME= "admin";
-  public static final String USER_PASSWORD = "YjdsqGfhjkm2019";
-  public static final String USER_BAD_NAME= "admin12";
-  public static final String USER_BAD_PASSWORD = "121212";
+  private static final String USER_NAME = "admin";
+  private static final String USER_PASSWORD = "YjdsqGfhjkm2019";
+  private static final String USER_BAD_NAME = "admin12";
+  private static final String USER_BAD_PASSWORD = "121212";
+  private static final String WARRIOR_NAME = "Гоша 1";
+  private static final String EQUIPMENT_NAME = "круть";
+  private static final String EQUIPMENT2_NAME = "лох";
 
   @Autowired
   GameWrapper gameWrapper;
@@ -69,21 +75,21 @@ public class AuthorityAndDatabaseTest extends AbstractMapTest {
     try {
       authenticationProvider.authenticate(new UsernamePasswordAuthenticationToken(USER_BAD_NAME, USER_PASSWORD, null));
       Assert.isTrue(false, "Авторизация не верным пользователем прошла");
-    } catch (Throwable th){
-      Assert.isTrue(th instanceof BadCredentialsException,"Авторизация администратором не прошла");
+    } catch (Throwable th) {
+      Assert.isTrue(th instanceof BadCredentialsException, "Авторизация администратором не прошла");
     }
 
     try {
       authenticationProvider.authenticate(new UsernamePasswordAuthenticationToken(USER_NAME, USER_BAD_PASSWORD, null));
       Assert.isTrue(false, "Авторизация не верным пользователем прошла");
-    } catch (Throwable th){
-      Assert.isTrue(th instanceof BadCredentialsException,"Авторизация администратором не прошла");
+    } catch (Throwable th) {
+      Assert.isTrue(th instanceof BadCredentialsException, "Авторизация администратором не прошла");
     }
 
     try {
       authenticationProvider.authenticate(new UsernamePasswordAuthenticationToken(USER_NAME, USER_PASSWORD, null));
-    } catch (Throwable th){
-      Assert.isTrue( false,"Авторизация администратором не прошла");
+    } catch (Throwable th) {
+      Assert.isTrue(false, "Авторизация администратором не прошла");
     }
 
   }
@@ -103,7 +109,7 @@ public class AuthorityAndDatabaseTest extends AbstractMapTest {
             , TestArmoredSkeleton.classInfo.getName()
             , new Coords(200, 400));
     assertSuccess(warriorResult);
-    warriorResult.getResult().setTitle("Гоша 1");
+    warriorResult.getResult().setTitle(WARRIOR_NAME);
     warrior1p1 = warriorResult.getResult().getId();
 
     // Дадим воину 1 игрока 1 меч
@@ -112,44 +118,143 @@ public class AuthorityAndDatabaseTest extends AbstractMapTest {
     String sword1Warrior1p1 = weaponResult.getResult().getId();
 
     // Дадим воину 1 игрока 1 второй меч
-    weaponResult = gameWrapper.giveWeaponToWarrior(gameContext.getContextId(), player1, warrior1p1, TestShortSword.CLASS_NAME);
+    weaponResult = gameWrapper.giveWeaponToWarrior(gameContext.getContextId(), player1, warrior1p1, TestFixedSword.CLASS_NAME);
     assertSuccess(weaponResult);
     String sword2Warrior1p1 = weaponResult.getResult().getId();
-    Warrior warrior1p1Impl = (Warrior)weaponResult.getResult().getOwner();
+    Warrior warrior1p1Impl = (Warrior) weaponResult.getResult().getOwner();
     // проверим, что меча 2
     Assert.isTrue(warrior1p1Impl.getWeapons().size() == 2, String.format("Воин 1 игрока 1 имеет не 2 меча (%s)", warrior1p1Impl.getWeapons().size()));
 
     // Дадим воину артефакты
     Result<Artifact<Warrior>> artifactResult = gameWrapper.giveArtifactToWarrior(gameContext.getContextId(), player1, warrior1p1, TestArtifactRainbowArrowForWarrior.CLASS_NAME);
     assertSuccess(artifactResult);
+    String artifact1_p1_w1 = artifactResult.getResult().getId();
 
-    // сохраним в базу
-    warriorResult = gameWrapper.saveWarriorAmmunition(gameContext.getContextId(), USER_NAME, warrior1p1, "test1");
+    // сохраним аммуницию до сохранения воина
+    warriorResult = gameWrapper.saveWarriorEquipment(gameContext.getContextId(), USER_NAME, warrior1p1, EQUIPMENT_NAME);
+    Assert.isTrue(warriorResult.isFail(WARRIOR_RECORD_NOT_FOUND), "Загружена аммуниция для не загруженного воина");
+
+    // сохраним в базу воина
+    warriorResult = gameWrapper.saveWarrior(gameContext.getContextId(), player1, warrior1p1);
+    assertSuccess(warriorResult);
+    Result<PlayerWarrior> playerWarriorResult = playerWarriorService.loadWarrior(gameWrapper.getCore().findUserByName(player1).getResult(), warrior1p1Impl.getTitle());
+    assertSuccess(playerWarriorResult);
+
+    // Повторно сохраним в базу воина
+    warriorResult = gameWrapper.saveWarrior(gameContext.getContextId(), player1, warrior1p1);
+    assertSuccess(warriorResult);
+    playerWarriorResult = playerWarriorService.loadWarrior(gameWrapper.getCore().findUserByName(player1).getResult(), warrior1p1Impl.getTitle());
+    assertSuccess(playerWarriorResult);
+    // проверим, что в базе есть эти записи
+    playerWarriorResult = playerWarriorService.findWarriorByName(player1, warrior1p1Impl.getTitle());
+    assertSuccess(playerWarriorResult);
+
+    // сохраним аммуницию
+    warriorResult = gameWrapper.saveWarriorEquipment(gameContext.getContextId(), USER_NAME, warrior1p1, EQUIPMENT_NAME);
     assertSuccess(warriorResult);
     // проверим, что в базе есть эти записи
-    Result<PlayerWarrior> playerWarriorResult = playerWarriorService.findWarriorByName(player1, warrior1p1Impl.getTitle());
-    assertSuccess(playerWarriorResult);
-    Assert.isTrue(playerWarriorResult.getResult() != null, "Не найденазапись с воином");
+    Result<WarriorEquipment> warriorEquipmentResult = playerWarriorService.loadWarriorEquipment(gameWrapper.getCore().findUserByName(player1).getResult(), warrior1p1Impl, EQUIPMENT_NAME);
+    assertSuccess(warriorEquipmentResult);
 
     // Еще дадим воину артефакт
     artifactResult = gameWrapper.giveArtifactToWarrior(gameContext.getContextId(), player1, warrior1p1, TestArtifactEmptyForWarrior.CLASS_NAME);
     assertSuccess(artifactResult);
 
     // Еще раз сохраним в базу
-    warriorResult = gameWrapper.saveWarriorAmmunition(gameContext.getContextId(), USER_NAME, warrior1p1, "test1");
+    warriorResult = gameWrapper.saveWarriorEquipment(gameContext.getContextId(), USER_NAME, warrior1p1, EQUIPMENT_NAME);
     assertSuccess(warriorResult);
     // проверим, что в базе есть эти записи
     playerWarriorResult = playerWarriorService.findWarriorByName(player1, warrior1p1Impl.getTitle());
     assertSuccess(playerWarriorResult);
     Assert.isTrue(playerWarriorResult.getResult() != null, "Не найденазапись с воином");
-    // проверим, что там именно то, что надо
-    Assert.isTrue(playerWarriorResult.getResult().getWarriorEquipments()
-            .toArray(new WarriorEquipment[]{})[0].getSerializedJson()
-            .equals("{\"weapons\":{\"Тестовый короткий меч##1\":[],\"Тестовый короткий меч##0\":[]},\"artifacts\":[\"Сачок\",\"Золотая стрела удачи 2 ур\"]}")
-            , "В базе неверно записаны данные аммуниции");
+
+    // Уберем у воина один меч и один артефакт
+    assertSuccess(gameWrapper.dropWeaponByWarrior(gameContext.getContextId(), USER_NAME, warrior1p1, sword2Warrior1p1));
+    assertSuccess(gameWrapper.dropArtifactByWarrior(gameContext.getContextId(), USER_NAME, warrior1p1, artifact1_p1_w1));
+
+    // Сохраним еще однин набор аммуниции
+    warriorResult = gameWrapper.saveWarriorEquipment(gameContext.getContextId(), USER_NAME, warrior1p1, EQUIPMENT2_NAME);
+    assertSuccess(warriorResult);
+    // проверим, что в базе есть эти записи
+    warriorEquipmentResult = playerWarriorService.loadWarriorEquipment(gameWrapper.getCore().findUserByName(player1).getResult(), warrior1p1Impl, EQUIPMENT2_NAME);
+    assertSuccess(warriorEquipmentResult);
 
     // Пробуем logout
     assertSuccess(gameWrapper.logout(player1));
+
+    // пробуем создать технический контекст.Должен бытьотказтаккаквыполнен логаут
+    contextResult = gameWrapper.createTechnicalContext(USER_NAME);
+    Assert.isTrue(contextResult.isFail(USER_NOT_LOGGED_IN), "Контекст создан разлогиненным пользователем");
+  }
+
+  private void doInnerLoadWarriorTest() {
+    // теперь делаем логин
+    try {
+      authenticationProvider.authenticate(new UsernamePasswordAuthenticationToken(USER_NAME, USER_PASSWORD, null));
+    } catch (Throwable th) {
+      Assert.isTrue(false, "Авторизация администратором не прошла");
+    }
+
+    // Создадим технический контекст
+    Result<Context> contextResult = gameWrapper.createTechnicalContext(USER_NAME);
+    assertSuccess(contextResult);
+    gameContext = contextResult.getResult();
+
+    // Грузим аммуницию для не загруженного еще воина. Должен быть отказ
+    Result<Warrior> warriorResult = gameWrapper.loadWarriorEquipment(gameContext.getContextId(), USER_NAME, WARRIOR_NAME, EQUIPMENT_NAME);
+    Assert.isTrue(warriorResult.isFail(WARRIOR_NOT_FOUND_AT_PLAYER_BY_NAME), "Загружена аммуниция для несуществующего воина");
+
+    // пробуем загрузить не существующего воина
+    warriorResult = gameWrapper.loadWarrior(gameContext.getContextId(), USER_NAME, "qqq", new Coords(100, 100));
+    Assert.isTrue(warriorResult.isFail(WARRIOR_RECORD_NOT_FOUND), "Загружен не существующий воин");
+
+    // грузим в него воина из БД. Должен быть успех
+    warriorResult = gameWrapper.loadWarrior(gameContext.getContextId(), USER_NAME, WARRIOR_NAME, new Coords(100, 100));
+    assertSuccess(warriorResult);
+    Assert.isTrue(gameWrapper.getCore().findUserByName(player1).getResult().getWarriors().size() == 1
+            , "Игрок не имеет загруженного воина");
+    warrior1p1 = warriorResult.getResult().getId();
+    Assert.isTrue(warriorResult.getResult().getTitle().equals(WARRIOR_NAME), "Не загруженио имя воина");
+    Assert.isTrue(warriorResult.getResult().getWarriorBaseClass().getTitle().equals(TestArmoredSkeleton.classInfo.getName()), "Не загруженио имя воина");
+
+
+    // Загрузим для загруженного воина несуществующую аммуницию
+    warriorResult = gameWrapper.loadWarriorEquipment(gameContext.getContextId(), USER_NAME, warrior1p1, "wewewe");
+    Assert.isTrue(warriorResult.isFail(WARRIOR_EQUIPMENT_NOT_FOUND), "Загружена аммуниция для несуществующего воина");
+
+    // Загрузим для загруженного воина нормальную аммуницию
+    warriorResult = gameWrapper.loadWarriorEquipment(gameContext.getContextId(), USER_NAME, warrior1p1, EQUIPMENT_NAME);
+    assertSuccess(warriorResult);
+    // Проверим вооружение
+    Assert.isTrue(warriorResult.getResult().getWeapons().size() == 2, "Загружено не все вооружение");
+    Assert.isTrue((warriorResult.getResult().getWeapons().get(0).getTitle().equalsIgnoreCase(TestFixedSword.CLASS_NAME)
+                    && warriorResult.getResult().getWeapons().get(1).getTitle().equalsIgnoreCase(TestShortSword.CLASS_NAME))
+                    || (warriorResult.getResult().getWeapons().get(0).getTitle().equalsIgnoreCase(TestShortSword.CLASS_NAME)
+                    && warriorResult.getResult().getWeapons().get(1).getTitle().equalsIgnoreCase(TestFixedSword.CLASS_NAME))
+            , "Не верно загружено оружие  ");
+
+    // Проверим артефакты
+    Assert.isTrue(warriorResult.getResult().getArtifacts().getResult().size() == 2, "Загружено не все артефакты");
+    Assert.isTrue((warriorResult.getResult().getArtifacts().getResult().get(0).getTitle().equalsIgnoreCase(TestArtifactRainbowArrowForWarrior.CLASS_NAME)
+                    && warriorResult.getResult().getArtifacts().getResult().get(1).getTitle().equalsIgnoreCase(TestArtifactEmptyForWarrior.CLASS_NAME))
+                    || (warriorResult.getResult().getArtifacts().getResult().get(0).getTitle().equalsIgnoreCase(TestArtifactEmptyForWarrior.CLASS_NAME)
+                    && warriorResult.getResult().getArtifacts().getResult().get(1).getTitle().equalsIgnoreCase(TestArtifactRainbowArrowForWarrior.CLASS_NAME))
+            , "Не верно загружены артефакты");
+
+    // Загрузим второй набор амуниции поверх имеющегося
+    warriorResult = gameWrapper.loadWarriorEquipment(gameContext.getContextId(), USER_NAME, warrior1p1, EQUIPMENT2_NAME);
+    assertSuccess(warriorResult);
+    // Проверим вооружение
+    Assert.isTrue(warriorResult.getResult().getWeapons().size() == 1, "Загружено не все вооружение");
+    Assert.isTrue(warriorResult.getResult().getWeapons().get(0).getTitle().equalsIgnoreCase(TestShortSword.CLASS_NAME)
+            , "Не верно загружено оружие  ");
+
+    // Проверим артефакты
+    Assert.isTrue(warriorResult.getResult().getArtifacts().getResult().size() == 1, "Загружено не все артефакты");
+    Assert.isTrue(warriorResult.getResult().getArtifacts().getResult().get(0).getTitle().equalsIgnoreCase(TestArtifactEmptyForWarrior.CLASS_NAME)
+            , "Не верно загружены артефакты  ");
+
+
   }
 
   @Test
@@ -160,5 +265,7 @@ public class AuthorityAndDatabaseTest extends AbstractMapTest {
     innerDoLoginTest();
 
     innerDoMapTest();
+
+    doInnerLoadWarriorTest();
   }
 }

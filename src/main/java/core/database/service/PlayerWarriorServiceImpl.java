@@ -39,7 +39,7 @@ public class PlayerWarriorServiceImpl extends AbstractService implements PlayerW
 
   private static final String GET_WARRIOR_FOR_USER_ID_AND_NAME_QUERY =
           "from PlayerWarrior ew " +
-                  "where ew.player.id = :userId " +
+                  "where ew.player.name = :userName " +
                   "and ew.name = :warriorName";
 
   private static final String GET_WARRIOR_FOR_USER_NAME_AND_NAME_QUERY =
@@ -48,9 +48,9 @@ public class PlayerWarriorServiceImpl extends AbstractService implements PlayerW
                   "and ew.name = :warriorName";
 
   private static final String GET_EQUIPMENT_QUERY =
-          "from WarriorEquipment we " +
+          "select we from WarriorEquipment we " +
                   "join we.warrior wr " +
-                  "join wr.player pl" +
+                  "join wr.player pl " +
                   "where pl.name = :userName " +
                   "and wr.name = :warriorName " +
                   "and we.name = :equipmentName";
@@ -84,21 +84,17 @@ public class PlayerWarriorServiceImpl extends AbstractService implements PlayerW
               final Session session = getSession();
               // Найдем запись воине
               PlayerWarrior entityWarrior = (PlayerWarrior) session.createQuery(GET_WARRIOR_FOR_USER_ID_AND_NAME_QUERY)
-                      .setParameter("userId", player.getDatabaseId())
+                      .setParameter("userName", player.getId())
                       .setParameter("warriorName", warrior.getTitle())
                       .uniqueResult();
               return (entityWarrior == null
                       ? fail(GameErrors.SYSTEM_RUNTIME_ERROR.getError("fake"))
                       : ResultImpl.success(entityWarrior))
-                      .mapFail(o1 -> // в базе еще нет структуры данного воина
-                              // Создадим ее. Найдем запись плеера
-                              userService.loadByName(player.getId())
-                                      .map(user -> {
-                                        // Создадим запись воина в БД
-                                        PlayerWarrior newPlayerWarrior = new PlayerWarrior(user, warrior.getWarriorBaseClass().getTitle(), warrior.getTitle());
-                                        newPlayerWarrior.setId((Long) session.save(newPlayerWarrior));
-                                        return success(newPlayerWarrior);
-                                      }))
+                      .mapFail(o1 -> fail(GameErrors.WARRIOR_RECORD_NOT_FOUND.getError(
+                              warrior.getContext().getGameName()
+                              , warrior.getTitle()
+                              , player.getId()))
+                      )
                       // теперь сохраним саму конфигурацию аммуниции
                       .map(presentPlayerWarrior -> {
                         // если есть набораммунициистаким названием, то заменим его
@@ -152,7 +148,7 @@ public class PlayerWarriorServiceImpl extends AbstractService implements PlayerW
               Session session = getSession();
               PlayerWarrior playerWarrior = (PlayerWarrior) session
                       .createQuery(GET_WARRIOR_FOR_USER_ID_AND_NAME_QUERY)
-                      .setParameter("userId", player.getId())
+                      .setParameter("userName", player.getId())
                       .setParameter("warriorName", warrior.getTitle())
                       .uniqueResult();
               if (playerWarrior == null) {
@@ -187,7 +183,7 @@ public class PlayerWarriorServiceImpl extends AbstractService implements PlayerW
               Session session = getSession();
               PlayerWarrior playerWarrior = (PlayerWarrior) session
                       .createQuery(GET_WARRIOR_FOR_USER_ID_AND_NAME_QUERY)
-                      .setParameter("userId", player.getId())
+                      .setParameter("userName", player.getId())
                       .setParameter("warriorName", warriorTitle)
                       .uniqueResult();
 

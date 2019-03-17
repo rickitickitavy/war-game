@@ -404,7 +404,6 @@ public interface Context {
    */
   Result<Warrior> saveWarriorEquipment(String userName, String warriorId, String equipmentName);
 
-
   /**
    * Загрузить из БД экипировку воина пользователя
    * @param userName
@@ -425,10 +424,11 @@ public interface Context {
   /**
    * Загрузить воина из БД
    * @param userName
-   * @param warriorId
+   * @param warriorTitle
+   * @param coords
    * @return
    */
-  Result<Warrior> loadWarrior(String userName, String warriorId);
+  Result<Warrior> loadWarrior(String userName, String warriorTitle, Coords coords);
 
 
 }

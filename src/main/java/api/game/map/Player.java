@@ -314,9 +314,10 @@ public interface Player extends Owner {
   /**
    * Загрузить воина из БД
    * @param warriorTitle
+   * @param coords
    * @return
    */
-  Result<Warrior> loadWarrior(String warriorTitle);
+  Result<Warrior> loadWarrior(String warriorTitle, Coords coords);
 
 
 }

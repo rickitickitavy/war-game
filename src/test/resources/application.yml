@@ -7,9 +7,9 @@ core.database.hibernate.ddl-auto: update
 
 server.httpPort: 9090
 server.port: 2443
-server.ssl.key-store: keystore.p12
-server.ssl.key-store-password: tomcat
-server.ssl.keyStoreType: PKCS12
+server.ssl.key-store: war-game-biz.jks
+server.ssl.key-store-password: tomcat2019
+server.ssl.keyStoreType: JKS
 server.ssl.keyAlias: tomcat
 
 

@@ -5,6 +5,7 @@ import boot.config.DatabaseConfiguration;
 import boot.config.MvcConfiguration;
 import boot.config.security.HttpRedirectConfig;
 import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.context.annotation.ComponentScan;
@@ -13,6 +14,7 @@ import org.springframework.context.annotation.Import;
 @SpringBootApplication
 @ComponentScan(basePackages = {"core", "api", "web", "boot.config.security"})
 //@Import({ApplicationConfigurator.class})
+@EnableAutoConfiguration(exclude = {org.springframework.boot.autoconfigure.gson.GsonAutoConfiguration.class})
 @Import({ApplicationConfigurator.class, DatabaseConfiguration.class, MvcConfiguration.class, HttpRedirectConfig.class})
 public class Application {
 

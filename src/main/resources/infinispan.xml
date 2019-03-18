@@ -2,13 +2,13 @@
 <infinispan xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
             xsi:schemaLocation="urn:infinispan:config:8.2 http://www.infinispan.org/schemas/infinispan-config-8.2.xsd"
             xmlns="urn:infinispan:config:8.2">
-    <jgroups>
-        <stack-file name="udp" path="jgroups-udp.xml"/>
-    </jgroups>
+    <!--<jgroups>-->
+        <!--<stack-file name="udp" path="jgroups-udp.xml"/>-->
+    <!--</jgroups>-->
 
     <cache-container default-cache="repl" statistics="false">
         <!--<transport cluster="qdp"/>-->
-        <transport cluster="qdp" stack="udp"/>
+        <!--<transport cluster="qdp" stack="udp"/>-->
         <!--<jmx enabled="false" cacheManagerName="HibernateSearch" allowDuplicateDomains="true" />-->
 
         <!--<invalidation-cache-configuration name="invalidation*" mode="ASYNC">-->
@@ -32,9 +32,9 @@
         <local-cache name="local">
             <eviction strategy="LRU" size="10000"/>
         </local-cache>
-        <replicated-cache mode="ASYNC" name="repl">
-            <eviction strategy="LRU" size="10000"/>
-            <state-transfer enabled="false"/>
-        </replicated-cache>
+        <!--<replicated-cache mode="ASYNC" name="repl">-->
+            <!--<eviction strategy="LRU" size="10000"/>-->
+            <!--<state-transfer enabled="false"/>-->
+        <!--</replicated-cache>-->
     </cache-container>
 </infinispan>

@@ -93,6 +93,7 @@ public enum GameErrors {
   , SYSTEM_OBJECT_ALREADY_INITIALIZED("SE-4", "Объект %s уже инициализирован (%s). Повторное переопределение значения невозможно.")
   , SYSTEM_BAD_PARAMETER("SE-5", "Недопустимое значение параметра %s (%s). %s")
   , SYSTEM_BAD_PARAMETERS("SE-6", "Недопустимый набор параметров. %s")
+  , SYSTEM_NOT_AUTHORIZED("SE-7", "Пользователь не авторизован")
 
 
   ;

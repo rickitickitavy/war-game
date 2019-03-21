@@ -5,6 +5,7 @@ package tests;
  */
 public class Consts {
   public static final String USER_NAME= "admin";
-  public static final String USER_PASSWORD = "YjdsqGfhjkm2019";
+  public static final String USER_PASSWORD = "1234";
+//  public static final String USER_PASSWORD = "YjdsqGfhjkm2019";
 
 }

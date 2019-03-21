@@ -11,7 +11,7 @@ import org.springframework.web.servlet.view.JstlView;
 
 @Configuration
 @EnableWebMvc
-@ComponentScan(basePackages = {"boot.config.security"})
+@ComponentScan(basePackages = {"boot.config.security", "web.controller"})
 public class MvcConfiguration extends WebMvcConfigurerAdapter
 {
 

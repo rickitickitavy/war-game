@@ -15,6 +15,7 @@ import api.game.map.Player;
 import api.game.map.metadata.GameRules;
 import api.game.wraper.GameWrapper;
 import api.geo.Coords;
+import core.database.entity.warrior.PlayerWarrior;
 import core.entity.map.GameRulesImpl;
 import core.entity.warrior.Skeleton;
 import core.entity.warrior.Viking;
@@ -193,7 +194,7 @@ public class GameWrapperImpl implements GameWrapper {
   public Result<List<Result<InfluenceResult>>> castSpellByPlayer(String contextId, String userName, String spellName, Map<Integer, String> givenSpellParameters) {
     return core.findGameContextByUID(contextId)
             .mapSafe(fineContext -> core.findSpellForPlayer(spellName)
-                    .map(spellInfo -> fineContext.castSpellByPlayer(userName, (Class<? extends Spell<Player>>)spellInfo.getSpellClass(), givenSpellParameters)))
+                    .map(spellInfo -> fineContext.castSpellByPlayer(userName, (Class<? extends Spell<Player>>) spellInfo.getSpellClass(), givenSpellParameters)))
             .logIfError(logger);
   }
 //===================================================================================================
@@ -338,6 +339,14 @@ public class GameWrapperImpl implements GameWrapper {
   public Result<Warrior> saveWarriorAmmunition(String contextId, String userName, String warriorId, String ammunitionName) {
     return core.findGameContextByUID(contextId)
             .mapSafe(context -> context.saveWarriorAmmunition(userName, warriorId, ammunitionName))
+            .logIfError(logger);
+  }
+  //===================================================================================================
+
+  @Override
+  public Result<List<PlayerWarrior>> getPayerHeroes(String contextId, String userName) {
+    return core.findGameContextByUID(contextId)
+            .mapSafe(context -> context.getPlayerHeroes(userName))
             .logIfError(logger);
   }
   //===================================================================================================

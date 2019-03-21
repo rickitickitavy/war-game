@@ -11,6 +11,7 @@ import api.game.action.InfluenceResult;
 import api.game.map.Player;
 import api.game.map.metadata.GameRules;
 import api.geo.Coords;
+import core.database.entity.warrior.PlayerWarrior;
 
 import java.util.List;
 import java.util.Map;
@@ -291,4 +292,14 @@ public interface GameWrapper {
    * @return
    */
   Result<Warrior> saveWarriorAmmunition(String contextId, String userName, String warriorId, String ammunitionName);
+
+  /**
+   * Получить список героев пользователя
+   * @param contextId
+   * @param userName
+   * @return
+   */
+  Result<List<PlayerWarrior>> getPayerHeroes(String contextId, String userName);
+
+
 }

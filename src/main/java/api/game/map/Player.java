@@ -13,6 +13,7 @@ import api.enums.LifeTimeUnit;
 import api.game.action.InfluenceResult;
 import api.geo.Coords;
 import api.geo.Rectangle;
+import core.database.entity.warrior.PlayerWarrior;
 
 import java.util.List;
 import java.util.Map;
@@ -303,5 +304,12 @@ public interface Player extends Owner {
    * @return
    */
   Result<List<Artifact<Player>>> getArtifacts();
+
+
+  /**
+   * Получить список героев (созданных воинов)
+   * @return
+   */
+  Result<List<PlayerWarrior>> getAllHeroes();
 
 }

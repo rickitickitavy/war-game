@@ -64,6 +64,11 @@ public class ResultResponse {
     return this;
   }
 
+  public ResultResponse setResult(Object result) {
+    this.result = new GsonBuilder().create().toJson(result);
+    return this;
+  }
+
   /**
    * Преобразоватьв Json
    * @return
@@ -115,6 +120,18 @@ public class ResultResponse {
    * @return
    */
   public static String succeedAsJson(String result){
+    return new ResultResponse()
+            .setFailed(false)
+            .setResult(result)
+            .toString();
+  }
+
+  /**
+   * Сформировать успешный ответ
+   * @param result
+   * @return
+   */
+  public static String succeedAsJson(Object result){
     return new ResultResponse()
             .setFailed(false)
             .setResult(result)

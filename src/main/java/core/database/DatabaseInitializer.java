@@ -53,7 +53,8 @@ public class DatabaseInitializer {
     if ((Long) session.createQuery(USERS_COUNTER).uniqueResult() == 0) {
       // инитим пользователя-админа
       logger.warn("Пользователи пусты. Создадим администратора");
-      User player = new User("admin", "YjdsqGfhjkm2019");
+//      User player = new User("admin", "YjdsqGfhjkm2019");
+      User player = new User("admin", "1234");
       player.setRoles(roles);
       session.save(player);
       session.flush();

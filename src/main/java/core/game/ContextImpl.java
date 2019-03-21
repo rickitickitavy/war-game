@@ -14,6 +14,7 @@ import api.game.map.Player;
 import api.game.map.metadata.GameRules;
 import api.game.map.metadata.xml.LevelMapMetaDataXml;
 import api.geo.Coords;
+import core.database.entity.warrior.PlayerWarrior;
 import core.system.ResultImpl;
 import core.system.error.GameError;
 import core.system.event.EventImpl;
@@ -561,6 +562,17 @@ public class ContextImpl implements Context {
                             )
                     )
             );
+  }
+  //===================================================================================================
+
+  @Override
+  public Result<List<PlayerWarrior>> getPlayerHeroes(String userName) {
+    return ifGameDeleting(false)
+            .map(contextX -> ifTechnicalStatusIs(true))
+            .map(fineContext -> ifGameRan(false))
+            .map(context -> context.findUserByName(userName)
+                    // найдем у игрока воина
+                    .map(player -> player.getAllHeroes()));
   }
   //===================================================================================================
 }

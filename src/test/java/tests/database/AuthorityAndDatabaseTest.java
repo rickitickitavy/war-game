@@ -32,17 +32,21 @@ import tests.core.entity.artifact.TestArtifactRainbowArrowForWarrior;
 import tests.core.entity.warrior.TestArmoredSkeleton;
 import tests.core.entity.weapons.TestShortSword;
 
+import static tests.Consts.USER_NAME;
+import static tests.Consts.USER_PASSWORD;
+
 /**
  * Проверка Пользователей и авторизации
  */
 @RunWith(SpringRunner.class)
 @SpringBootTest(classes = {AuthorityAndDatabaseTest.class})
 @ContextConfiguration(loader = AnnotationConfigContextLoader.class, classes = {TestContextConfiguration.class, DatabaseConfiguration.class, SecurityConfig.class})
-@TestPropertySource(locations = { "classpath:application.yml" })
+@TestPropertySource(locations = {"classpath:application.yml"})
+
+//@Component
+//@Scope(value = ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 public class AuthorityAndDatabaseTest extends AbstractMapTest {
-  public static final String USER_NAME= "admin";
-  public static final String USER_PASSWORD = "YjdsqGfhjkm2019";
-  public static final String USER_BAD_NAME= "admin12";
+  public static final String USER_BAD_NAME = "admin12";
   public static final String USER_BAD_PASSWORD = "121212";
 
   @Autowired
@@ -60,35 +64,31 @@ public class AuthorityAndDatabaseTest extends AbstractMapTest {
   private Context gameContext;
 
 
-  public AuthorityAndDatabaseTest setGameWrapper(GameWrapper gameWrapper) {
-    this.gameWrapper = gameWrapper;
-    return this;
-  }
-
-  public void innerDoLoginTest() {
+  public AuthorityAndDatabaseTest innerDoLoginTest() {
     try {
       authenticationProvider.authenticate(new UsernamePasswordAuthenticationToken(USER_BAD_NAME, USER_PASSWORD, null));
       Assert.isTrue(false, "Авторизация не верным пользователем прошла");
-    } catch (Throwable th){
-      Assert.isTrue(th instanceof BadCredentialsException,"Авторизация администратором не прошла");
+    } catch (Throwable th) {
+      Assert.isTrue(th instanceof BadCredentialsException, "Авторизация администратором не прошла");
     }
 
     try {
       authenticationProvider.authenticate(new UsernamePasswordAuthenticationToken(USER_NAME, USER_BAD_PASSWORD, null));
       Assert.isTrue(false, "Авторизация не верным пользователем прошла");
-    } catch (Throwable th){
-      Assert.isTrue(th instanceof BadCredentialsException,"Авторизация администратором не прошла");
+    } catch (Throwable th) {
+      Assert.isTrue(th instanceof BadCredentialsException, "Авторизация администратором не прошла");
     }
 
     try {
       authenticationProvider.authenticate(new UsernamePasswordAuthenticationToken(USER_NAME, USER_PASSWORD, null));
-    } catch (Throwable th){
-      Assert.isTrue( false,"Авторизация администратором не прошла");
+    } catch (Throwable th) {
+      Assert.isTrue(false, "Авторизация администратором не прошла");
     }
 
+    return this;
   }
 
-  public void innerDoMapTest() {
+  public AuthorityAndDatabaseTest innerDoMapTest() {
     initMap(gameWrapper);
 
     // Создадим технический контекст
@@ -115,7 +115,7 @@ public class AuthorityAndDatabaseTest extends AbstractMapTest {
     weaponResult = gameWrapper.giveWeaponToWarrior(gameContext.getContextId(), player1, warrior1p1, TestShortSword.CLASS_NAME);
     assertSuccess(weaponResult);
     String sword2Warrior1p1 = weaponResult.getResult().getId();
-    Warrior warrior1p1Impl = (Warrior)weaponResult.getResult().getOwner();
+    Warrior warrior1p1Impl = (Warrior) weaponResult.getResult().getOwner();
     // проверим, что меча 2
     Assert.isTrue(warrior1p1Impl.getWeapons().size() == 2, String.format("Воин 1 игрока 1 имеет не 2 меча (%s)", warrior1p1Impl.getWeapons().size()));
 
@@ -144,21 +144,26 @@ public class AuthorityAndDatabaseTest extends AbstractMapTest {
     Assert.isTrue(playerWarriorResult.getResult() != null, "Не найденазапись с воином");
     // проверим, что там именно то, что надо
     Assert.isTrue(playerWarriorResult.getResult().getWarriorEquipments()
-            .toArray(new WarriorEquipment[]{})[0].getSerializedJson()
-            .equals("{\"weapons\":{\"Тестовый короткий меч##1\":[],\"Тестовый короткий меч##0\":[]},\"warriorBaseClass\":\"Тестовый бронированный скелет\",\"artifacts\":[\"Сачок\",\"Золотая стрела удачи 2 ур\"],\"title\":\"Гоша 1\"}")
+                    .toArray(new WarriorEquipment[]{})[0].getSerializedJson()
+                    .equals("{\"weapons\":{\"Тестовый короткий меч##1\":[],\"Тестовый короткий меч##0\":[]},\"warriorBaseClass\":\"Тестовый бронированный скелет\",\"artifacts\":[\"Сачок\",\"Золотая стрела удачи 2 ур\"],\"title\":\"Гоша 1\"}")
             , "В базе неверно записаны данные аммуниции");
 
     // Пробуем logout
     assertSuccess(gameWrapper.logout(player1));
+
+    return this;
+  }
+
+  public AuthorityAndDatabaseTest init() {
+    player1 = USER_NAME;
+    return this;
   }
 
   @Test
   public void doTest() {
 
-    player1 = USER_NAME;
-
-    innerDoLoginTest();
-
-    innerDoMapTest();
+    init()
+            .innerDoLoginTest()
+            .innerDoMapTest();
   }
 }

@@ -4,6 +4,7 @@ import api.core.Context;
 import api.core.EventDataContainer;
 import api.core.Owner;
 import api.core.Result;
+import api.core.database.service.PlayerWarriorService;
 import api.entity.ability.Influencer;
 import api.entity.ability.Modifier;
 import api.entity.magic.Spell;
@@ -16,6 +17,7 @@ import api.game.action.InfluenceResult;
 import api.game.map.Player;
 import api.geo.Coords;
 import api.geo.Rectangle;
+import core.database.entity.warrior.PlayerWarrior;
 import core.entity.abstracts.AbstractOwnerImpl;
 import core.entity.warrior.base.WarriorImpl;
 import core.system.ResultImpl;
@@ -43,6 +45,10 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
 
   @Autowired
   BeanFactory beanFactory;
+
+  @Autowired
+  PlayerWarriorService playerWarriorService;
+
   private String userName;
   private Rectangle startZone;
   private final Map<String, Warrior> warriors = new ConcurrentHashMap();
@@ -535,15 +541,6 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
         // добавим артефакт
         artifacts.put(artifact.getTitle(), artifact);
 
-        // применим
-//        warriors.values().stream()
-//                .forEach(warrior -> {
-//                  if (!warrior.isTouchedAtThisTurn()) {
-//                    if (getContext().isGameRan())
-//                    warrior.prepareToAttackPhase();
-//                  }
-//                });
-
         artifactWasDroppedOrTakenAtThisRound = getContext().isGameRan();
 
         // кинуть сообщение
@@ -599,6 +596,12 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
   @Override
   public Result<List<Artifact<Player>>> getArtifacts() {
     return ResultImpl.success(new ArrayList(artifacts.values()));
+  }
+  //===================================================================================================
+
+  @Override
+  public Result<List<PlayerWarrior>> getAllHeroes() {
+    return playerWarriorService.findAllWarriors(getId());
   }
   //===================================================================================================
 

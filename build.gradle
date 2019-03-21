@@ -20,6 +20,7 @@ apply plugin: 'java'
 apply plugin: "jacoco"
 apply plugin: 'org.springframework.boot'
 apply plugin: "war"
+//apply plugin: 'io.spring.dependency-management'
 
 sourceCompatibility = 1.8
 //version = '0.99'
@@ -49,7 +50,7 @@ project.ext {
 
     hsqlDbVersion = '2.4.1'
     apacheHttpVersion = '4.5.7'
-    gsonVersion = '2.3.1'
+    gsonVersion = '2.8.5'
 
 }
 
@@ -62,18 +63,16 @@ configurations {
 }
 
 dependencies {
-    compile group: 'org.springframework.boot', name: 'spring-boot-starter', version: project.ext.springBootVersion
     compile(group: 'org.springframework', name: 'spring-context', version: project.ext.springVersion) {
         exclude group: 'commons-logging', module: 'commons-logging'
     }
 
     // WEB
     compile group: 'org.springframework.boot', name: 'spring-boot-starter-web', version: springBootVersion
-    compile group: 'org.springframework', name: 'spring-webmvc', version: project.ext.springVersion
-    compile group: 'org.springframework', name: 'spring-web', version: project.ext.springVersion
 
-    // Web security
+    // Web  security
     compile group: 'org.springframework.security', name: 'spring-security-web', version: project.ext.springVersion
+//    compile 'org.springframework.security:spring-security-web:'
     compile group: 'org.springframework.security', name: 'spring-security-config', version: project.ext.springVersion
     compile group: 'org.thymeleaf.extras', name: 'thymeleaf-extras-springsecurity5', version: project.ext.thymeleafVersion
 
@@ -84,17 +83,9 @@ dependencies {
 
     // Database
     compile group: 'org.hsqldb', name: 'hsqldb', version: project.ext.hsqlDbVersion
-    compile group: 'org.springframework', name: 'spring-core', version: project.ext.springVersion
     compile group: 'org.springframework', name: 'spring-aspects', version: project.ext.springVersion
     compile group: 'javax.validation', name: 'validation-api', version: '2.0.1.Final'
-
-    compile group: 'com.google.code.gson', name: 'gson', version: rootProject.ext.gsonVersion
-
-    compile group: 'org.apache.tomcat', name: 'tomcat-dbcp', version: '9.0.6'
-    compile group: 'org.springframework', name: 'spring-tx', version: project.ext.springVersion
-    compile group: 'org.springframework', name: 'spring-orm', version: project.ext.springVersion
-    compile group: 'javax.transaction', name: 'javax.transaction-api', version: '1.3'
-    compile(group: 'org.hibernate', name: 'hibernate-infinispan', version: rootProject.ext.infinispanHibernateVersion)
+    compile(group: 'org.hibernate', name:  'hibernate-infinispan', version: rootProject.ext.infinispanHibernateVersion)
     compile group: 'org.hibernate', name: 'hibernate-core', version: project.ext.hibernateVersion
     compile(group: 'org.hibernate', name: 'hibernate-infinispan', version: rootProject.ext.infinispanHibernateVersion)
             {
@@ -108,7 +99,17 @@ dependencies {
                 exclude group: 'org.jboss.logging'
                 exclude group: 'org.apache.logging.log4j'
             }
+//    compile 'org.springframework:spring-tx'
+    compile group: 'org.springframework', name: 'spring-tx', version: project.ext.springVersion
+//    compile 'org.springframework:spring-orm'
+    compile group: 'org.springframework', name: 'spring-orm', version: project.ext.springVersion
 
+    compile group: 'com.google.code.gson', name: 'gson', version: rootProject.ext.gsonVersion
+
+    compile group: 'org.apache.tomcat', name: 'tomcat-dbcp', version: '9.0.6'
+    compile group: 'javax.transaction', name: 'javax.transaction-api', version: '1.3'
+
+//    testCompile 'org.springframework.boot:spring-boot-starter-test'
     testCompile group: 'org.springframework.boot', name: 'spring-boot-starter-test', version: project.ext.springBootVersion
     testCompile group: 'org.apache.httpcomponents', name: 'httpclient', version: project.ext.apacheHttpVersion
 }

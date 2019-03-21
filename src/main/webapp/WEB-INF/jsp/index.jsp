@@ -30,10 +30,10 @@
             <ul class="nav navbar-nav">
                 <li class="active"><a href="#">Главная</a></li>
                 <li><a href="#about">Правила</a></li>
-                <li><a href="game/army">Моя армия</a></li>
-                <li><a href="game/game">Игра</a></li>
+                <li><a href="army">Моя армия</a></li>
+                <li><a href="game">Игра</a></li>
                 <% if (SecurityContextHolder.getContext().getAuthentication().getAuthorities().contains(new SimpleGrantedAuthority("PLAYER"))) { %>
-                <li><a href="game/game">ТУТ</a></li>
+                <li><a href="game">ТУТ</a></li>
                 <% } %>
             </ul>
         </div>

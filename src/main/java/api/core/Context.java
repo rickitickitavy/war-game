@@ -11,6 +11,7 @@ import api.game.map.LevelMap;
 import api.game.map.Player;
 import api.game.map.metadata.GameRules;
 import api.geo.Coords;
+import core.database.entity.warrior.PlayerWarrior;
 
 import java.io.InputStream;
 import java.util.List;
@@ -403,5 +404,14 @@ public interface Context {
    * @return
    */
   Result<Warrior> saveWarriorAmmunition(String userName, String warriorId, String ammunitionName);
+
+
+  /**
+   * Получить список героев пользователя
+   * @param userName
+   * @return
+   */
+  Result<List<PlayerWarrior>> getPlayerHeroes(String userName);
+
 
 }

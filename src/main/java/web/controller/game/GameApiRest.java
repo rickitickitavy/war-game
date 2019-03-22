@@ -3,7 +3,6 @@ package web.controller.game;
 import api.core.Context;
 import api.core.Result;
 import api.game.wraper.GameWrapper;
-import core.database.entity.warrior.PlayerWarrior;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -11,8 +10,6 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 import web.controller.base.AbstractRestService;
 import web.controller.base.ResultResponse;
-
-import java.util.List;
 
 import static org.springframework.web.bind.annotation.RequestMethod.GET;
 
@@ -22,6 +19,9 @@ import static org.springframework.web.bind.annotation.RequestMethod.GET;
 @RestController
 @RequestMapping({"game/api"})
 public class GameApiRest extends AbstractRestService {
+  public static final String CREATE_TECHNICAL_CONTEXT_METHOD = "createTechnicalContext";
+  public static final String GET_PLAYER_HEROES_METHOD = "getPlayerHeroes";
+  public static final String GET_BASE_WARRIOR_CLASSES_METHOD = "getBaseWarriorClasses";
 
   @Autowired
   GameWrapper gameWrapper;
@@ -31,31 +31,46 @@ public class GameApiRest extends AbstractRestService {
    *
    * @return
    */
-  @RequestMapping(method = GET, path = {"/createTechnicalContext"}, produces = "application/json; charset=utf-8")
+  @RequestMapping(method = GET, path = {"/" + CREATE_TECHNICAL_CONTEXT_METHOD}, produces = "application/json; charset=utf-8")
   @ResponseBody
   public String createTechnicalContext() {
     Result<Context> contextResult = getLoggedinUserName()
             .map(userName -> gameWrapper.createTechnicalContext(userName));
     return contextResult.isFail()
-            ? ResultResponse.failedAsJson(contextResult.getError())
-            : ResultResponse.succeedAsJson(contextResult.getResult().getContextId());
+            ? ResultResponse.failedAsJson(CREATE_TECHNICAL_CONTEXT_METHOD, contextResult.getError())
+            : ResultResponse.succeedAsJson(CREATE_TECHNICAL_CONTEXT_METHOD, contextResult.getResult().getContextId());
   }
   //===================================================================================
 
   /**
    * Получить список сохраненных воинов
+   *
    * @return
    */
-  @RequestMapping(method = GET, path = {"/loadPlayerHeroes"}, produces = "application/json; charset=utf-8")
+  @RequestMapping(method = GET, path = {"/" + GET_PLAYER_HEROES_METHOD}, produces = "application/json; charset=utf-8")
   @ResponseBody
-  public String getWarriorsList(@RequestParam(value="contextId") String contextId) {
-    Result<List<PlayerWarrior>> contextResult = getLoggedinUserName()
-            .map(userName -> gameWrapper.getPayerHeroes(contextId, userName));
+  public String getWarriorsList(@RequestParam(value = "contextId") String contextId) {
+    Result<String> contextResult = getLoggedinUserName()
+            .map(userName -> gameWrapper.getPayerHeroesAsJson(contextId, userName));
     return contextResult.isFail()
-            ? ResultResponse.failedAsJson(contextResult.getError())
-            : ResultResponse.succeedAsJson(contextResult.getResult());
+            ? ResultResponse.failedAsJson(GET_PLAYER_HEROES_METHOD, contextResult.getError())
+            : ResultResponse.succeedAsJson(GET_PLAYER_HEROES_METHOD, contextResult.getResult());
   }
 
+  /**
+   * Получить список базовых классов воинов
+   *
+   * @return
+   */
+  @RequestMapping(method = GET, path = {"/" + GET_BASE_WARRIOR_CLASSES_METHOD}, produces = "application/json; charset=utf-8")
+  @ResponseBody
+  public String getBaseWarriorClasses(@RequestParam(value = "contextId") String contextId) {
+    Result<String> contextResult = getLoggedinUserName()
+            .map(userName -> gameWrapper.getWarriorBaseClassesAsJson(contextId));
+    return contextResult.isFail()
+            ? ResultResponse.failedAsJson(GET_BASE_WARRIOR_CLASSES_METHOD, contextResult.getError())
+            : ResultResponse.succeedAsJson(GET_BASE_WARRIOR_CLASSES_METHOD, contextResult.getResult());
+  }
 
 
   //@RequestParam(value="name", required=false, defaultValue="World") String name

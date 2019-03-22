@@ -1,13 +1,27 @@
-class Army {
+var Army = class {
 
     static apiUrl = "game/api/";
+
+    gameMetadata;
 
     /**
      * UUID контекста
      * @type {String}
      */
     gameContextUUID = undefined;
+
+    /**
+     * Контекст
+     */
     self;
+
+    /**
+     * Показать сообщение об ошибке
+     * @param errorMessage
+     */
+    showError(errorMessage){
+        allert(errorMessage);
+    }
 
     /**
      * Признак,что контекст технический
@@ -15,6 +29,10 @@ class Army {
      */
     constructor() {
         self = this;
+
+        // объект загрузки метаданных игры
+        this.gameMetadata = new GameMetadata(this.showError);
+
         // контекст технический
         $.ajax({
             url: Army.apiUrl + "createTechnicalContext",
@@ -33,17 +51,21 @@ class Army {
             alert(response.errorMessage);
         } else {
             self.gameContextUUID = response.result;
+
             // и загрузим список героев игрока
             self.loadHeroes();
+
+            // изагрузим метеданные
+            self.gameMetadata.loadAll();
         }
     }
 
     /**
-     * Загрузка списка героевигрока
+     * Загрузка списка героев игрока
      */
     loadHeroes(){
         $.ajax({
-            url: Army.apiUrl + "loadPlayerHeroes",
+            url: Army.apiUrl + "getPlayerHeroes",
             data: "contextId=" + self.gameContextUUID,
             success: self.receiveHeroesListResult,
             dataType: "json"
@@ -54,7 +76,7 @@ class Army {
      * Ответна запроссписка героев
      * @param result
      */
-    receiveHeroesListResult(result){
+    receiveHeroesListResult(response){
         if (response.failed) {
             alert(response.errorMessage);
         } else {

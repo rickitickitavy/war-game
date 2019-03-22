@@ -38,6 +38,7 @@
 </div>
 
 <script src="js/jquery-3.3.1.js"></script>
+<script src="js/gameMetadata.js"></script>
 <script src="js/army.js"></script>
 </body>
 

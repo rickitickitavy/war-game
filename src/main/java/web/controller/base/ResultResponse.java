@@ -11,6 +11,7 @@ public class ResultResponse {
   private String errorMessage;
   private boolean failed;
   private String result;
+  private String doneMethod;
 
   /**
    * Текстовыйкод ошибки, если таковая имеет место быть
@@ -70,6 +71,19 @@ public class ResultResponse {
   }
 
   /**
+   * выполненный метод
+   * @return
+   */
+  public String getDoneMethod() {
+    return doneMethod;
+  }
+
+  public ResultResponse setDoneMethod(String doneMethod) {
+    this.doneMethod = doneMethod;
+    return this;
+  }
+
+  /**
    * Преобразоватьв Json
    * @return
    */
@@ -83,10 +97,11 @@ public class ResultResponse {
    * @param gameError
    * @return
    */
-  public static ResultResponse failed(GameError gameError){
+  public static ResultResponse failed(String doneMethod, GameError gameError){
     return new ResultResponse()
             .setFailed(true)
             .setErrorCode(gameError.getCode())
+            .setDoneMethod(doneMethod)
             .setErrorMessage(gameError.getMessage());
   }
 
@@ -95,9 +110,10 @@ public class ResultResponse {
    * @param result
    * @return
    */
-  public static ResultResponse succeed(String result){
+  public static ResultResponse succeed(String doneMethod, String result){
     return new ResultResponse()
             .setFailed(false)
+            .setDoneMethod(doneMethod)
             .setResult(result);
   }
 
@@ -106,10 +122,11 @@ public class ResultResponse {
    * @param gameError
    * @return
    */
-  public static String failedAsJson(GameError gameError){
+  public static String failedAsJson(String doneMethod, GameError gameError){
     return new ResultResponse()
             .setFailed(true)
             .setErrorCode(gameError.getCode())
+            .setDoneMethod(doneMethod)
             .setErrorMessage(gameError.getMessage())
             .toString();
   }
@@ -119,10 +136,11 @@ public class ResultResponse {
    * @param result
    * @return
    */
-  public static String succeedAsJson(String result){
+  public static String succeedAsJson(String doneMethod, String result){
     return new ResultResponse()
             .setFailed(false)
             .setResult(result)
+            .setDoneMethod(doneMethod)
             .toString();
   }
 
@@ -131,10 +149,12 @@ public class ResultResponse {
    * @param result
    * @return
    */
-  public static String succeedAsJson(Object result){
+  public static String succeedAsJson(String doneMethod, Object result){
     return new ResultResponse()
             .setFailed(false)
             .setResult(result)
+            .setDoneMethod(doneMethod)
             .toString();
   }
+
 }

@@ -15,7 +15,7 @@ import api.game.map.Player;
 import api.game.map.metadata.GameRules;
 import api.game.wraper.GameWrapper;
 import api.geo.Coords;
-import core.database.entity.warrior.PlayerWarrior;
+import com.google.gson.GsonBuilder;
 import core.entity.map.GameRulesImpl;
 import core.entity.warrior.Skeleton;
 import core.entity.warrior.Viking;
@@ -23,16 +23,20 @@ import core.entity.warrior.Vityaz;
 import core.entity.weapon.Bow;
 import core.entity.weapon.ShortSword;
 import core.entity.weapon.Sword;
-import core.system.ResultImpl;
 import core.system.event.EventImpl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import web.controller.game.structures.HeroBaseClassJsonWrapper;
+import web.controller.game.structures.PlayerHeroJsonWrapper;
 
 import javax.annotation.PostConstruct;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
+
+import static core.system.ResultImpl.success;
 
 @Component
 public class GameWrapperImpl implements GameWrapper {
@@ -120,14 +124,14 @@ public class GameWrapperImpl implements GameWrapper {
     return core.findUserByName(userName)
             .mapSafe(foundUser -> core.findGameContextByUID(contextId)
                     .map(foundContext -> foundContext.connectPlayer(foundUser))
-                    .map(ctx -> (Result<Player>) ResultImpl.success(foundUser)))
+                    .map(ctx -> (Result<Player>) success(foundUser)))
             .logIfError(logger);
   }
   //===================================================================================================
 
   @Override
   public Result getGamesList() {
-    return ResultImpl.success(core.getContextList());
+    return success(core.getContextList());
   }
   //===================================================================================================
 
@@ -344,9 +348,31 @@ public class GameWrapperImpl implements GameWrapper {
   //===================================================================================================
 
   @Override
-  public Result<List<PlayerWarrior>> getPayerHeroes(String contextId, String userName) {
+  public Result<String> getPayerHeroesAsJson(String contextId, String userName) {
     return core.findGameContextByUID(contextId)
-            .mapSafe(context -> context.getPlayerHeroes(userName))
+            .mapSafe(context -> context.getPlayerHeroes(userName)
+                    .map(playerWarriors -> (Result<String>) success(new GsonBuilder().create().toJson(
+                            PlayerHeroJsonWrapper.listFromEntity(playerWarriors))
+                    ))
+            )
+            .logIfError(logger);
+  }
+  //===================================================================================================
+
+  @Override
+  public Result<String> getWarriorBaseClassesAsJson(String contextId) {
+    return core.findGameContextByUID(contextId)
+            .mapSafe(context ->
+                    core.getBaseWarriorClasses()
+                            .map(baseClassNames -> success(
+                                    baseClassNames.stream()
+                                            .map(baseClassName -> HeroBaseClassJsonWrapper.fromEntity(
+                                                    core.findWarriorBaseClassByName(baseClassName).getResult()))
+                                            .collect(Collectors.toList())
+                                    )
+                            )
+                            .map(o -> (Result<String>) success(new GsonBuilder().create().toJson(o)))
+            )
             .logIfError(logger);
   }
   //===================================================================================================

@@ -7,6 +7,8 @@ import boot.config.security.HttpRedirectConfig;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.autoconfigure.gson.GsonAutoConfiguration;
+import org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Import;
@@ -14,7 +16,8 @@ import org.springframework.context.annotation.Import;
 @SpringBootApplication
 @ComponentScan(basePackages = {"core", "api", "web", "boot.config.security"})
 //@Import({ApplicationConfigurator.class})
-@EnableAutoConfiguration(exclude = {org.springframework.boot.autoconfigure.gson.GsonAutoConfiguration.class})
+@EnableAutoConfiguration(exclude = {GsonAutoConfiguration.class
+        , HibernateJpaAutoConfiguration.class})
 @Import({ApplicationConfigurator.class, DatabaseConfiguration.class, MvcConfiguration.class, HttpRedirectConfig.class})
 public class Application {
 

@@ -14,6 +14,11 @@ public class WarriorDto {
   public Map<String, List<String>> weapons;
 
   /**
+   * базовый класс
+   */
+  public String warriorBaseClass;
+
+  /**
    * Код в базе
    */
   public Long databaseId;
@@ -23,8 +28,18 @@ public class WarriorDto {
    */
   public Set<String> artifacts;
 
+  /**
+   * Имя воина
+   */
+  public String title;
+
   public WarriorDto setWeapons(Map<String, List<String>> weapons) {
     this.weapons = weapons;
+    return this;
+  }
+
+  public WarriorDto setWarriorBaseClass(String warriorBaseClass) {
+    this.warriorBaseClass = warriorBaseClass;
     return this;
   }
 
@@ -35,6 +50,11 @@ public class WarriorDto {
 
   public WarriorDto setArtifacts(Set<String> artifacts) {
     this.artifacts = artifacts;
+    return this;
+  }
+
+  public WarriorDto setTitle(String title) {
+    this.title = title;
     return this;
   }
 }

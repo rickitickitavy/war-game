@@ -318,7 +318,7 @@ public interface Warrior extends Owner, HasCoordinates {
    * @param artifactClass класс даваемого артефакта
    * @return
    */
-  Result<Artifact<Warrior>> takeArtifact(Class<? extends Artifact<Warrior>> artifactClass);
+  Result<Artifact<Warrior>> giveArtifactToWarrior(Class<? extends Artifact<Warrior>> artifactClass);
 
   /**
    * добавить уже существующий артифакт. Если такой артифакт уже есть, то добавить второй нельзя
@@ -360,11 +360,5 @@ public interface Warrior extends Owner, HasCoordinates {
    */
   String serializeEquipmentToJson();
 
-  /**
-   * Загрузка аммуниции из JSON
-   * @param serializedJSONEquipment
-   * @return
-   */
-  Result<Warrior> deserializeEquipmentFromJson(String serializedJSONEquipment, String equipmentName);
 
 }

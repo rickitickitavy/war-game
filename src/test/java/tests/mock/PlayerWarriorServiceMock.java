@@ -27,19 +27,4 @@ public class PlayerWarriorServiceMock implements PlayerWarriorService {
   public Result<WarriorEquipment> saveWarriorEquipment(Player player, Warrior warrior, String warriorEquipmentName) {
     return null;
   }
-
-  @Override
-  public Result<WarriorEquipment> loadWarriorEquipment(Player player, Warrior warrior, String warriorEquipmentName) {
-    return null;
-  }
-
-  @Override
-  public Result<PlayerWarrior> saveWarrior(Player player, Warrior warrior) {
-    return null;
-  }
-
-  @Override
-  public Result<PlayerWarrior> loadWarrior(Player player, String warriorTitle) {
-    return null;
-  }
 }

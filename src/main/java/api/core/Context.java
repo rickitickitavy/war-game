@@ -400,37 +400,10 @@ public interface Context {
    * Сохранить в БД экипировку воина пользователя
    * @param userName
    * @param warriorId
-   * @param equipmentName
+   * @param ammunitionName
    * @return
    */
-  Result<Warrior> saveWarriorEquipment(String userName, String warriorId, String equipmentName);
-
-  /**
-   * Загрузить из БД экипировку воина пользователя
-   * @param userName
-   * @param warriorId
-   * @param equipmentName
-   * @return
-   */
-  Result<Warrior> loadWarriorEquipment(String userName, String warriorId, String equipmentName);
-
-  /**
-   * Сохранить воина в БД.
-   * @param userName
-   * @param warriorId
-   * @return
-   */
-  Result<Warrior> saveWarrior(String userName, String warriorId);
-
-  /**
-   * Загрузить воина из БД
-   * @param userName
-   * @param warriorTitle
-   * @param coords
-   * @return
-   */
-  Result<Warrior> loadWarrior(String userName, String warriorTitle, Coords coords);
-
+  Result<Warrior> saveWarriorAmmunition(String userName, String warriorId, String ammunitionName);
 
 
   /**

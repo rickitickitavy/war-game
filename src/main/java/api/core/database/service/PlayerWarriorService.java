@@ -39,28 +39,5 @@ public interface PlayerWarriorService {
    */
   Result<WarriorEquipment> saveWarriorEquipment(Player player, Warrior warrior, String warriorEquipmentName);
 
-  /**
-   * Сохранить аммуницию воина
-   * @param player
-   * @param warriorEquipmentName
-   * @return
-   */
-  Result<WarriorEquipment> loadWarriorEquipment(Player player, Warrior warrior, String warriorEquipmentName);
-
-  /**
-   * Сохранить в БД воина пользователя
-   * @param player
-   * @param warrior
-   * @return
-   */
-  Result<PlayerWarrior> saveWarrior(Player player, Warrior warrior);
-
-  /**
-   * Загрузить из БД воина с указанным именем
-   * @param player
-   * @param warriorTitle
-   * @return
-   */
-  Result<PlayerWarrior> loadWarrior(Player player, String warriorTitle);
 
 }

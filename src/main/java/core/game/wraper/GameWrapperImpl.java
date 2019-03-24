@@ -340,33 +340,9 @@ public class GameWrapperImpl implements GameWrapper {
   //===================================================================================================
 
   @Override
-  public Result<Warrior> saveWarriorEquipment(String contextId, String userName, String warriorId, String equipmentName) {
+  public Result<Warrior> saveWarriorAmmunition(String contextId, String userName, String warriorId, String ammunitionName) {
     return core.findGameContextByUID(contextId)
-            .mapSafe(context -> context.saveWarriorEquipment(userName, warriorId, equipmentName))
-            .logIfError(logger);
-  }
-  //===================================================================================================
-
-  @Override
-  public Result<Warrior> loadWarriorEquipment(String contextId, String userName, String warriorId, String equipmentName) {
-    return core.findGameContextByUID(contextId)
-            .mapSafe(context -> context.loadWarriorEquipment(userName, warriorId, equipmentName))
-            .logIfError(logger);
-  }
-  //===================================================================================================
-
-  @Override
-  public Result<Warrior> loadWarrior(String contextId, String userName, String warriorTitle, Coords coords) {
-    return core.findGameContextByUID(contextId)
-            .mapSafe(context -> context.loadWarrior(userName, warriorTitle, coords))
-            .logIfError(logger);
-  }
-  //===================================================================================================
-
-  @Override
-  public Result<Warrior> saveWarrior(String contextId, String userName, String warriorId) {
-    return core.findGameContextByUID(contextId)
-            .mapSafe(context -> context.saveWarrior(userName, warriorId))
+            .mapSafe(context -> context.saveWarriorAmmunition(userName, warriorId, ammunitionName))
             .logIfError(logger);
   }
   //===================================================================================================

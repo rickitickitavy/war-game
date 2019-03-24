@@ -11,11 +11,6 @@ var Army = class {
     gameContextUUID = undefined;
 
     /**
-     * Контекст
-     */
-    self;
-
-    /**
      * Показать сообщение об ошибке
      * @param errorMessage
      */
@@ -28,8 +23,6 @@ var Army = class {
      * @param isTechical
      */
     constructor() {
-        self = this;
-
         // объект загрузки метаданных игры
         this.gameMetadata = new GameMetadata(this.showError);
 
@@ -37,7 +30,7 @@ var Army = class {
         $.ajax({
             url: Army.apiUrl + "createTechnicalContext",
             data: "",
-            success: this.receiveCreateContextResult,
+            success: this.receiveCreateContextResult.bind(this),
             dataType: "json"
         });
     }
@@ -50,14 +43,19 @@ var Army = class {
         if (response.failed) {
             alert(response.errorMessage);
         } else {
-            self.gameContextUUID = response.result;
+            this.gameContextUUID = response.result;
 
             // и загрузим список героев игрока
-            self.loadHeroes();
+            this.loadHeroes();
 
             // изагрузим метеданные
-            self.gameMetadata.loadAll();
+            this.gameMetadata.setGameContextId(this.gameContextUUID);
+            this.gameMetadata.loadAll(this.metadataLoadedCallback.bind(this));
         }
+    }
+
+    metadataLoadedCallback(){
+        alert("metadata loaded");
     }
 
     /**
@@ -66,8 +64,8 @@ var Army = class {
     loadHeroes(){
         $.ajax({
             url: Army.apiUrl + "getPlayerHeroes",
-            data: "contextId=" + self.gameContextUUID,
-            success: self.receiveHeroesListResult,
+            data: "contextId=" + this.gameContextUUID,
+            success: this.receiveHeroesListResult.bind(this),
             dataType: "json"
         });
     }

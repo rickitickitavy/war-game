@@ -9,6 +9,14 @@ var GameMetadata = class {
      */
     self;
 
+    /**
+     * Контекст пользователя
+     */
+    gameContextUUID;
+
+    /**
+     * массив методов загрузки данных, выполнеямых последовательно методом LoadAll()
+     */
     loadMethodsList;
 
     /**
@@ -17,17 +25,26 @@ var GameMetadata = class {
     showErrorMethod;
 
     constructor(externalShowErrorMethod){
-        loadMethodsList = [];
-        self = this;
-        showErrorMethod = externalShowErrorMethod;
+        this.loadMethodsList = [];
+        this.self = this;
+        this.showErrorMethod = externalShowErrorMethod.bind(this);
+    }
+
+    /**
+     * Задать контекст игры
+     * @param contextId
+     */
+    setGameContextId(gameContextUUID){
+        this.gameContextUUID = gameContextUUID;
     }
 
     /**
      * Загрузить все метаданные
      */
-    loadAll(){
-        loadMethodsList.push(self.loadWarriorBaseClasses);
-        resultReceived(undefined);
+    loadAll(loadMetadataIsDoneCallback){
+        this.loadMethodsList.push(this.loadWarriorBaseClasses);
+        this.loadMethodsList.push(loadMetadataIsDoneCallback);
+        this.resultReceived(undefined);
     }
 
     /**
@@ -36,8 +53,8 @@ var GameMetadata = class {
     loadWarriorBaseClasses(){
         $.ajax({
             url: Army.apiUrl + "getBaseWarriorClasses",
-            data: "contextId=" + self.gameContextUUID,
-            success: self.resultReceived,
+            data: "contextId=" + this.gameContextUUID,
+            success: this.resultReceived.bind(this),
             dataType: "json"
         });
     }
@@ -46,23 +63,23 @@ var GameMetadata = class {
      * прием всех ответов на запрос загрузки данных
      * @param response
      */
-    resultReceived(response){
-        if (response.failed && response != undefined){
-            self.showErrorMethod(response.errorMessage);
+    resultReceived (response){
+        if (response != undefined && response.failed ){
+            this.showErrorMethod(response.errorMessage);
         } else {
             // а тут разберем что за ответ и приткнем данные куда надо
             if (response != undefined) {
                 switch (response.doneMethod) {
                     case "getBaseWarriorClasses" : {
-                        self.warriorsBaseClasses = response.result;
+                        this.warriorsBaseClasses = JSON.parse(response.result);
                         break;
                     }
                 }
             }
 
             // а теперь вызовем следующий метод загрузки, если таковой есть
-            if (self.loadMethodsList.length > 0){
-                loadMethod = self.loadMethodsList.shift();
+            if (this.loadMethodsList.length > 0){
+                var loadMethod = this.loadMethodsList.shift().bind(this);
                 loadMethod();
             }
         }

@@ -28,6 +28,14 @@ public enum GameErrors {
   , WARRIOR_ATTACK_THERE_IS_NOT_ENOUGH_ACTION_POINTS("WR-35", "В игре %s (id %s)  воин '%s %s' (id %s) не может атаковать воина '%s %s' (id %s) игрока %s так как не хватает очков действия")
   , WARRIOR_ATTACK_UNKNOW_REASON_SHAISE("WR-35", "В игре %s (id %s)  воин '%s %s' (id %s) не может атаковать воина '%s %s' (id %s) игрока %s так как не ясно почему. Шайсе...")
 
+
+  , WARRIOR_EQUIPMENT_NOT_FOUND("WD-1", "В игре %s не найден вариант аммуниции '%s' для воина '%s' игрока %s.")
+  , WARRIOR_EQUIPMENT_ERROR_LOAD_FROM_JSON("WD-2", "В игре %s ошибка загрузки аммуниции '%s' для воина %s игрока %s.")
+
+  , WARRIOR_RECORD_NOT_FOUND("WD-3", "В игре %s не найдена запись воина '%s' игрока %s.")
+
+
+
   , ABILITY_USE_COUNT_PER_TURN_HAS_EXCEEDED("AB-1", "В игре %s способность %s не может быть применена более %s раз")
 
   , WEAPON_BASE_CLASS_NOT_FOUND_BY_NAME("WP-1", "Класс оружия с именем %s не существует")

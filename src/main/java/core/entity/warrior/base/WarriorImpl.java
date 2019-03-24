@@ -109,7 +109,7 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
   //===================================================================================================
 
   @Override
-  public Result<Artifact<Warrior>> giveArtifactToWarrior(Class<? extends Artifact<Warrior>> artifactClass) {
+  public Result<Artifact<Warrior>> takeArtifact(Class<? extends Artifact<Warrior>> artifactClass) {
     Result<Artifact<Warrior>> result = success(null);
     return result.mapSafe(nullArt -> {
       Artifact<Warrior> artifact = beanFactory.getBean(artifactClass
@@ -277,7 +277,7 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
   //===================================================================================================
 
   @Override
-  public Result takeWeapon(Class<? extends Weapon> weaponClass) {
+  public Result<Weapon> takeWeapon(Class<? extends Weapon> weaponClass) {
     Result result = null;
     Weapon weapon = beanFactory.getBean(weaponClass);
     if (weapon.getNeededHandsCountToTakeWeapon() > 0) {
@@ -404,7 +404,7 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
                     , spellName))
                     : success(spellInfo))
             // проверить есть ли запас магии
-            .map(spellInfo -> ((SpellInfo)spellInfo).getMannaCost() > 0 && attributes.getManna() < ((SpellInfo)spellInfo).getMannaCost()
+            .map(spellInfo -> ((SpellInfo) spellInfo).getMannaCost() > 0 && attributes.getManna() < ((SpellInfo) spellInfo).getMannaCost()
                     // "Для заклинания %s воину '%s %s' не хватает магии."
                     ? fail(SPELL_FOR_WARRIOR_THERE_IS_NOT_ENOUGH_MANNA.getError(
                     spellName
@@ -412,8 +412,8 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
                     , title))
                     : success(spellInfo))
             // проверить есть ли очки действия
-            .map(spellInfo -> ((SpellInfo)spellInfo).getActionPointsCost() > 0
-                    && (attributes.getActionPoints() - treatedActionPointsForMove) < ((SpellInfo)spellInfo).getActionPointsCost()
+            .map(spellInfo -> ((SpellInfo) spellInfo).getActionPointsCost() > 0
+                    && (attributes.getActionPoints() - treatedActionPointsForMove) < ((SpellInfo) spellInfo).getActionPointsCost()
                     // "Для заклинания %s воину '%s %s' не хватает магии."
                     ? fail(SPELL_FOR_WARRIOR_THERE_IS_NOT_ENOUGH_ACTION_POINTS.getError(
                     spellName
@@ -422,7 +422,7 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
                     : (Result<SpellInfo>) success(spellInfo))
             .map(spellInfo -> {
               // создадим экземпляр класса заклинания
-              Spell<Warrior> spell = beanFactory.getBean(((SpellInfo)spellInfo).getSpellClass(), this);
+              Spell<Warrior> spell = beanFactory.getBean(((SpellInfo) spellInfo).getSpellClass(), this);
               return spell.parseParameters(givenSpellParameters)
                       .map(spellParameterMap -> spell.cast(spellParameterMap))
                       .peak(results -> {
@@ -434,11 +434,11 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
                         // признак, что в этом ходе юнит задействован
                         setTouchedOnThisTurn(true);
                         // уменьшим магию воина
-                        attributes.addManna(-((SpellInfo)spellInfo).getMannaCost());
+                        attributes.addManna(-((SpellInfo) spellInfo).getMannaCost());
                         // очки способностей
-                        attributes.addAbilityActionPoints(-((SpellInfo)spellInfo).getAbilityActionPointsCost());
+                        attributes.addAbilityActionPoints(-((SpellInfo) spellInfo).getAbilityActionPointsCost());
                         // очки действия
-                        attributes.addActionPoints(-((SpellInfo)spellInfo).getActionPointsCost());
+                        attributes.addActionPoints(-((SpellInfo) spellInfo).getActionPointsCost());
                       });
             });
   }
@@ -963,16 +963,89 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
 
   @Override
   public String serializeEquipmentToJson() {
-    AtomicInteger weaponCounter= new AtomicInteger(-1);
+    AtomicInteger weaponCounter = new AtomicInteger(-1);
     WarriorDto dto = new WarriorDto()
-            .setTitle(title)
             .setDatabaseId(databaseId)
-            .setWarriorBaseClass(warriorBaseClass.getTitle())
             .setArtifacts(artifacts.keySet())
             .setWeapons(getWeapons().stream()
-            .collect(Collectors.toMap(weapon -> weapon.getTitle() + "##" + weaponCounter.incrementAndGet()
-                    , weapon -> Collections.EMPTY_LIST)));
+                    .collect(Collectors.toMap(weapon -> weapon.getTitle() + "##" + weaponCounter.incrementAndGet()
+                            , weapon -> Collections.EMPTY_LIST)));
     return new GsonBuilder().create().toJson(dto);
+  }
+  //===================================================================================================
+
+  @Override
+  public Result<Warrior> deserializeEquipmentFromJson(String serializedJSONEquipment, String equipmentName) {
+    Result result = success(true);
+    // уберем у воина все оружие
+    Optional<Result<Weapon>> optionalWeaponResult = getWeapons().stream()
+            .map(weapon -> dropWeapon(weapon.getId()))
+            .filter(innerWeaponResult -> innerWeaponResult.isFail())
+            .findFirst();
+    if (optionalWeaponResult.isPresent()) {
+      result = optionalWeaponResult.get();
+    }
+
+    return result
+            .map(o ->
+                    // уберем все артефакты
+                    getArtifacts()
+                            .map(artifacts -> {
+
+                              Optional<Result<Artifact<Warrior>>> optionalArtifactResult = artifacts.stream()
+                                      .map(artifact -> dropArtifact(artifact.getId()))
+                                      .filter(artifactResult -> artifactResult.isFail())
+                                      .findFirst();
+
+                              // если есть ошибка, то вернем ее
+                              return optionalArtifactResult.isPresent()
+                                      ? optionalArtifactResult.get()
+                                      : success(true);
+
+                            })
+            )
+            .map(o -> {
+              Result innerResult2 = success(true);
+              // распарсим JSON
+              WarriorDto warriorDto = new GsonBuilder().create().fromJson(serializedJSONEquipment, WarriorDto.class);
+              if (warriorDto != null) {
+                // Распарсили успешно
+                // выдадим артефакты
+                Optional<Result<Artifact<Warrior>>> innerOptionalArtifactResult = warriorDto.artifacts.stream()
+                        .map(artifactName -> getContext().getCore().findArtifactForWarrior(artifactName)
+                                .map(artifactClass -> takeArtifact(artifactClass)))
+                        .filter(artifactResult -> artifactResult.isFail())
+                        .findFirst();
+                if (innerOptionalArtifactResult.isPresent()) {
+                  // Произошла ошибка при выдаче артефакта
+                  innerResult2 = innerOptionalArtifactResult.get();
+                }
+                // едем далее
+                innerResult2 = innerResult2
+                        .map(o1 -> {
+                          // выдадим артефакты
+                          Optional<Result<Weapon>> innerOptionalWeaponResult = warriorDto.weapons.keySet().stream()
+                                  .map(weaponName -> getContext().getCore().findWeaponByName(weaponName.split("##")[0])
+                                          .map(weaponClass -> takeWeapon(weaponClass)))
+                                  .filter(weaponResult -> weaponResult.isFail())
+                                  .findFirst();
+
+                          return innerOptionalWeaponResult.isPresent()
+                                  ? innerOptionalWeaponResult.get()
+                                  : success(this);
+                        });
+              } else {
+                // Ошибка загрузки данныхизJSON
+                // "В игре %s ошибка загрузки аммуниции '%s' для воина %s игрока %s."
+                innerResult2 = fail(WARRIOR_EQUIPMENT_ERROR_LOAD_FROM_JSON.getError(
+                        getContext().getGameName()
+                        , equipmentName
+                        , getTitle()
+                        , getOwner().getId()));
+              }
+
+              return innerResult2;
+            });
   }
   //===================================================================================================
 

@@ -125,7 +125,7 @@ public abstract class AbstractWeaponImpl extends AbstractOwnerImpl<Warrior> impl
   //===================================================================================================
 
   @Override
-  public boolean canDealMelleDamage() {
+  public boolean isCanDealMelleDamage() {
     return dealsMeleeDamage;
   }
   //===================================================================================================
@@ -301,7 +301,7 @@ public abstract class AbstractWeaponImpl extends AbstractOwnerImpl<Warrior> impl
     }
     // если мы тут , то либо не вышло с дистанционкой, либо ее нет у этого оружия
     if (attackResult == null) {
-      if (canDealMelleDamage()) {
+      if (isCanDealMelleDamage()) {
         // нет рукопашной атаки или не хватает единиц действия
         // если оружие дистанционное, то дистанцией для рукопашки берем не параметры рукопашной атаки, а минимальную
         // дистанцию дистанционно атаки.

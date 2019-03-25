@@ -77,10 +77,10 @@ public class HeroBaseClassJsonWrapper {
   }
   //===============================================================================
 
-  public static HeroBaseClassJsonWrapper fromEntity(WarriorBaseClassInfo warriorBaseClass) {
+  public static HeroBaseClassJsonWrapper fromInfo(WarriorBaseClassInfo warriorBaseClass) {
     return new HeroBaseClassJsonWrapper()
-            .setAbilities(AbilityJsonWrapper.listFromEntities(warriorBaseClass.getAbilitiesInfo()))
-            .setSpells(SpellJsonWrapper.listFromEntities(warriorBaseClass.getSpellsInfo()))
+            .setAbilities(AbilityJsonWrapper.listFromInfos(warriorBaseClass.getAbilitiesInfo()))
+            .setSpells(SpellJsonWrapper.listFromInfos(warriorBaseClass.getSpellsInfo()))
             .setTitle(warriorBaseClass.getName())
             .setDescription(warriorBaseClass.getDescription());
 
@@ -88,9 +88,9 @@ public class HeroBaseClassJsonWrapper {
   }
   //===============================================================================
 
-  public static List<HeroBaseClassJsonWrapper> listFromEntities(List<WarriorBaseClassInfo> warriorBaseClasses) {
+  public static List<HeroBaseClassJsonWrapper> listFromInfos(List<WarriorBaseClassInfo> warriorBaseClasses) {
     return warriorBaseClasses.stream()
-            .map(warriorBaseClass -> HeroBaseClassJsonWrapper.fromEntity(warriorBaseClass))
+            .map(warriorBaseClass -> HeroBaseClassJsonWrapper.fromInfo(warriorBaseClass))
             .collect(Collectors.toList());
   }
   //===============================================================================

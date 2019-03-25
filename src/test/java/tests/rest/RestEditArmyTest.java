@@ -22,6 +22,7 @@ import tests.Consts;
 import web.controller.base.ResultResponse;
 import web.controller.game.GameApiRest;
 import web.controller.game.structures.PlayerHeroJsonWrapper;
+import web.controller.game.structures.WeaponJsonWrapper;
 
 import java.util.List;
 
@@ -79,7 +80,7 @@ public class RestEditArmyTest extends AbstractRegistratorTest {
     Assert.isTrue(rr != null, "Ответ на запрос воинов игрока не является объектом" );
     Assert.isTrue(!rr.isFailed(), rr.getErrorMessage());
 
-    // запросим базовыеклассы воинов
+    // запросим базовые классы воинов
     restResult = gameApiRest.getBaseWarriorClasses(contextId);
     rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
     Assert.isTrue(rr != null, "Ответ на запрос базовых классов воинов не является объектом" );
@@ -88,12 +89,25 @@ public class RestEditArmyTest extends AbstractRegistratorTest {
     Assert.isTrue(classesList !=null, "Парсинг классов неверен");
     Assert.isTrue(classesList.classesList.size() >= 10, "Парсинг классов неверен. мало классов");
 
+    // запросим базовые классы вооружения
+    restResult = gameApiRest.getWeaponClasses(contextId);
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    Assert.isTrue(rr != null, "Ответ на запрос базовых классов Оружия не является объектом" );
+    Assert.isTrue(!rr.isFailed(), rr.getErrorMessage());
+    WeaponsList weaponsList = new GsonBuilder().create().fromJson("{weaponsList:" +rr.getResult() +"}", WeaponsList.class);
+    Assert.isTrue(weaponsList !=null, "Парсинг классов оружия неверен");
+    Assert.isTrue(weaponsList.weaponsList.size() >= 11, "Парсинг классов оружия неверен. мало классов");
+
     doLogout();
     return this;
   }
 
   public class ClassesList {
     public List<PlayerHeroJsonWrapper> classesList;
+  }
+
+  public class WeaponsList {
+    public List<WeaponJsonWrapper> weaponsList;
   }
 
   @Test

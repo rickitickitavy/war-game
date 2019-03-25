@@ -308,5 +308,12 @@ public interface GameWrapper {
    */
   Result<String> getWarriorBaseClassesAsJson(String contextId);
 
+  /**
+   * Получить список видов оружия
+   * @param contextId
+   * @return
+   */
+  Result<String> getWeaponClassesAsJson(String contextId);
+
 
 }

@@ -102,7 +102,7 @@ public interface Weapon extends Owner{
    * Может ли наносить атаку в ближнем бою
    * @return
    */
-  boolean canDealMelleDamage();
+  boolean isCanDealMelleDamage();
 
   /**
    * Возвращает сколько рук нужно для данного оружия

@@ -5,6 +5,11 @@ var GameMetadata = class {
     warriorsBaseClasses;
 
     /**
+     * Классы оружия
+     */
+    weaponClasses;
+
+    /**
      * контекст
      */
     self;
@@ -43,6 +48,7 @@ var GameMetadata = class {
      */
     loadAll(loadMetadataIsDoneCallback){
         this.loadMethodsList.push(this.loadWarriorBaseClasses);
+        this.loadMethodsList.push(this.loadWeaponClasses);
         this.loadMethodsList.push(loadMetadataIsDoneCallback);
         this.resultReceived(undefined);
     }
@@ -53,6 +59,18 @@ var GameMetadata = class {
     loadWarriorBaseClasses(){
         $.ajax({
             url: Army.apiUrl + "getBaseWarriorClasses",
+            data: "contextId=" + this.gameContextUUID,
+            success: this.resultReceived.bind(this),
+            dataType: "json"
+        });
+    }
+
+    /**
+     * Загрузка классов оружия
+     */
+    loadWeaponClasses(){
+        $.ajax({
+            url: Army.apiUrl + "getWeaponClasses",
             data: "contextId=" + this.gameContextUUID,
             success: this.resultReceived.bind(this),
             dataType: "json"
@@ -72,6 +90,10 @@ var GameMetadata = class {
                 switch (response.doneMethod) {
                     case "getBaseWarriorClasses" : {
                         this.warriorsBaseClasses = JSON.parse(response.result);
+                        break;
+                    }
+                    case "getWeaponClasses" : {
+                        this.weaponClasses = JSON.parse(response.result);
                         break;
                     }
                 }

@@ -171,9 +171,6 @@ public abstract class AbstractWarriorBaseClass extends AbstractOwnerImpl<Warrior
    * @return
    */
   public static WarriorBaseClassInfo registerWarriorBaseClass(Core core, Class<? extends WarriorBaseClass> warriorBaseClass){
-//    // получим фабрику бинов
-//    BeanFactoryAutoWirer beanFactoryAutoWirer = new BeanFactoryAutoWirer();
-//    SpringBeanAutowiringSupport.processInjectionBasedOnCurrentContext(beanFactoryAutoWirer);
     // получим экземпляр базового игрового класса
     AbstractWarriorBaseClass baseWarriorClass = (AbstractWarriorBaseClass)((CoreImpl)core).getBeanFactory().getBean(warriorBaseClass);
     return baseWarriorClass.registerInCatalog(core);

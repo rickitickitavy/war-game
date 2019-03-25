@@ -75,7 +75,7 @@ public class SpellJsonWrapper {
   //===============================================================================
   //===============================================================================
 
-  public static SpellJsonWrapper fromEntity(SpellInfo spell){
+  public static SpellJsonWrapper fromInfo(SpellInfo spell){
     return new SpellJsonWrapper()
             .setTitle(spell.getName())
             .setDescription(spell.getDescription())
@@ -84,9 +84,9 @@ public class SpellJsonWrapper {
   }
   //===============================================================================
 
-  public static List<SpellJsonWrapper> listFromEntities(List<SpellInfo> spells){
+  public static List<SpellJsonWrapper> listFromInfos(List<SpellInfo> spells){
     return spells.stream()
-            .map(spell -> SpellJsonWrapper.fromEntity(spell))
+            .map(spell -> SpellJsonWrapper.fromInfo(spell))
             .collect(Collectors.toList());
   }
   //===============================================================================

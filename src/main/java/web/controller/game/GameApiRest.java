@@ -22,6 +22,7 @@ public class GameApiRest extends AbstractRestService {
   public static final String CREATE_TECHNICAL_CONTEXT_METHOD = "createTechnicalContext";
   public static final String GET_PLAYER_HEROES_METHOD = "getPlayerHeroes";
   public static final String GET_BASE_WARRIOR_CLASSES_METHOD = "getBaseWarriorClasses";
+  public static final String GET_WEAPON_CLASSES_METHOD = "getWeaponClasses";
 
   @Autowired
   GameWrapper gameWrapper;
@@ -56,6 +57,7 @@ public class GameApiRest extends AbstractRestService {
             ? ResultResponse.failedAsJson(GET_PLAYER_HEROES_METHOD, contextResult.getError())
             : ResultResponse.succeedAsJson(GET_PLAYER_HEROES_METHOD, contextResult.getResult());
   }
+  //===================================================================================
 
   /**
    * Получить список базовых классов воинов
@@ -71,6 +73,19 @@ public class GameApiRest extends AbstractRestService {
             ? ResultResponse.failedAsJson(GET_BASE_WARRIOR_CLASSES_METHOD, contextResult.getError())
             : ResultResponse.succeedAsJson(GET_BASE_WARRIOR_CLASSES_METHOD, contextResult.getResult());
   }
+  //===================================================================================
+
+  @RequestMapping(method = GET, path = {"/" + GET_WEAPON_CLASSES_METHOD}, produces = "application/json; charset=utf-8")
+  @ResponseBody
+  public String getWeaponClasses(@RequestParam(value = "contextId") String contextId) {
+    Result<String> contextResult = getLoggedinUserName()
+            .map(userName -> gameWrapper.getWeaponClassesAsJson(contextId));
+    return contextResult.isFail()
+            ? ResultResponse.failedAsJson(GET_WEAPON_CLASSES_METHOD, contextResult.getError())
+            : ResultResponse.succeedAsJson(GET_WEAPON_CLASSES_METHOD, contextResult.getResult());
+  }
+  //===================================================================================
+
 
 
   //@RequestParam(value="name", required=false, defaultValue="World") String name

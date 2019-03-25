@@ -1,31 +1,49 @@
 package tests.rest;
 
 import abstracts.AbstractRegistratorTest;
+import api.game.wraper.GameWrapper;
+import boot.config.DatabaseConfiguration;
+import boot.config.security.SecurityConfig;
+import com.google.gson.GsonBuilder;
+import config.TestContextConfiguration;
+import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.junit4.SpringRunner;
+import org.springframework.test.context.support.AnnotationConfigContextLoader;
 import org.springframework.util.Assert;
 import tests.Consts;
+import web.controller.base.ResultResponse;
+import web.controller.game.GameApiRest;
+import web.controller.game.structures.PlayerHeroJsonWrapper;
+import web.controller.game.structures.WeaponJsonWrapper;
+
+import java.util.List;
 
 /**
  * тест REST
  */
-//@RunWith(SpringRunner.class)
-//@ContextConfiguration(loader = AnnotationConfigContextLoader.class, classes = {TestContextConfiguration.class, DatabaseConfiguration.class, SecurityConfig.class})
-//@TestPropertySource(locations = { "classpath:application.yml" })
-//@WebMvcTest(controllers = GameApiRest.class, secure = true)
+@RunWith(SpringRunner.class)
+@ContextConfiguration(loader = AnnotationConfigContextLoader.class, classes = {TestContextConfiguration.class, DatabaseConfiguration.class, SecurityConfig.class})
+@TestPropertySource(locations = { "classpath:application.yml" })
+@WebMvcTest(controllers = GameApiRest.class, secure = true)
 //@WebAppConfiguration
 public class RestEditArmyTest extends AbstractRegistratorTest {
 
   @Autowired
   AuthenticationProvider authenticationProvider;
 
-//  @Autowired
-//  private WebApplicationContext webAppContext;
   @Autowired
-  private MockMvc mvc;
+  GameWrapper gameWrapper;
+
+  @Autowired
+  GameApiRest gameApiRest;
 
   private void doLogin() {
     try {
@@ -49,14 +67,52 @@ public class RestEditArmyTest extends AbstractRegistratorTest {
   public RestEditArmyTest innerDoTest() {
     doLogin();
 
+    // создадим технический контекст
+    String restResult = gameApiRest.createTechnicalContext();
+    ResultResponse rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    Assert.isTrue(rr != null, "Ответ на запрос временного контекста не является объектом" );
+    Assert.isTrue(!rr.isFailed(), rr.getErrorMessage());
+    String contextId = rr.getResult();
 
+    // запросим всех воинов игрока
+    restResult = gameApiRest.getWarriorsList(contextId);
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    Assert.isTrue(rr != null, "Ответ на запрос воинов игрока не является объектом" );
+    Assert.isTrue(!rr.isFailed(), rr.getErrorMessage());
+
+    // запросим базовые классы воинов
+    restResult = gameApiRest.getBaseWarriorClasses(contextId);
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    Assert.isTrue(rr != null, "Ответ на запрос базовых классов воинов не является объектом" );
+    Assert.isTrue(!rr.isFailed(), rr.getErrorMessage());
+    ClassesList classesList = new GsonBuilder().create().fromJson("{classesList:" +rr.getResult() +"}", ClassesList.class);
+    Assert.isTrue(classesList !=null, "Парсинг классов неверен");
+    Assert.isTrue(classesList.classesList.size() >= 10, "Парсинг классов неверен. мало классов");
+
+    // запросим базовые классы вооружения
+    restResult = gameApiRest.getWeaponClasses(contextId);
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    Assert.isTrue(rr != null, "Ответ на запрос базовых классов Оружия не является объектом" );
+    Assert.isTrue(!rr.isFailed(), rr.getErrorMessage());
+    WeaponsList weaponsList = new GsonBuilder().create().fromJson("{weaponsList:" +rr.getResult() +"}", WeaponsList.class);
+    Assert.isTrue(weaponsList !=null, "Парсинг классов оружия неверен");
+    Assert.isTrue(weaponsList.weaponsList.size() >= 11, "Парсинг классов оружия неверен. мало классов");
 
     doLogout();
     return this;
   }
 
-//  @Test
+  public class ClassesList {
+    public List<PlayerHeroJsonWrapper> classesList;
+  }
+
+  public class WeaponsList {
+    public List<WeaponJsonWrapper> weaponsList;
+  }
+
+  @Test
   public void test(){
+    initMap(gameWrapper);
     innerDoTest();
   }
 }

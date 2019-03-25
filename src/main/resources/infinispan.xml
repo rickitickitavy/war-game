@@ -7,9 +7,10 @@
     <!--</jgroups>-->
 
     <cache-container default-cache="repl" statistics="false">
+        <!--<mbean-export registration="ignoreExisting"/>-->
         <!--<transport cluster="qdp"/>-->
         <!--<transport cluster="qdp" stack="udp"/>-->
-        <!--<jmx enabled="false" cacheManagerName="HibernateSearch" allowDuplicateDomains="true" />-->
+        <jmx duplicate-domains="true"/>
 
         <!--<invalidation-cache-configuration name="invalidation*" mode="ASYNC">-->
         <!--<eviction strategy="LRU" max-entries="10000"/>-->

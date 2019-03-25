@@ -463,7 +463,7 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
     // соберем все оружие БЛИЖНЕЙ атаки, что есть
     getWeapons().stream()
             // оружие должно наносить урон в ближнем бою
-            .filter(weapon -> weapon.canDealMelleDamage()
+            .filter(weapon -> weapon.isCanDealMelleDamage()
                     // должно хватать очков действия для удара
                     && weapon.getMeleeAttackCost() <= attributes.getActionPoints()
                     // и оно должно достать до обидчика

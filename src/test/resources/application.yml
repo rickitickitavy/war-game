@@ -12,6 +12,7 @@ server.ssl.key-store-password: tomcat2019
 server.ssl.keyStoreType: JKS
 server.ssl.keyAlias: tomcat
 
+spring.cache.type: none
 
 spring.mvc.view.prefix: /WEB-INF/jsp/
 spring.mvc.view.suffix: .jsp

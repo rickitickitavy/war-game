@@ -365,6 +365,12 @@ public class CoreImpl implements Core {
   //===================================================================================================
 
   @Override
+  public Result<List<SpellInfo>> getSpellsForPlayer() {
+    return success(new ArrayList(registeredSpellForPlayerClasses.values()));
+  }
+  //===================================================================================================
+
+  @Override
   public Result<SpellInfo> findSpellForWarrior(String spellName) {
     return Optional.ofNullable(registeredSpellForWarriorClasses.get(spellName))
             .map(clazz -> success(clazz))

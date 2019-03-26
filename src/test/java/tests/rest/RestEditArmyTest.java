@@ -22,6 +22,7 @@ import tests.Consts;
 import web.controller.base.ResultResponse;
 import web.controller.game.GameApiRest;
 import web.controller.game.structures.PlayerHeroJsonWrapper;
+import web.controller.game.structures.SpellJsonWrapper;
 import web.controller.game.structures.WeaponJsonWrapper;
 
 import java.util.List;
@@ -98,6 +99,15 @@ public class RestEditArmyTest extends AbstractRegistratorTest {
     Assert.isTrue(weaponsList !=null, "Парсинг классов оружия неверен");
     Assert.isTrue(weaponsList.weaponsList.size() >= 11, "Парсинг классов оружия неверен. мало классов");
 
+    // запросим базовые классы вооружения
+    restResult = gameApiRest.getPlayerSpells(contextId);
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    Assert.isTrue(rr != null, "Ответ на запрос заклинаний игрока не является объектом" );
+    Assert.isTrue(!rr.isFailed(), rr.getErrorMessage());
+    PlayerSpellsList spellsList = new GsonBuilder().create().fromJson("{spellsList:" +rr.getResult() +"}", PlayerSpellsList.class);
+    Assert.isTrue(spellsList !=null, "Парсинг классов заклинаний игрока неверен");
+    Assert.isTrue(spellsList.spellsList.size() >= 5, "Парсинг заклинаний неверен. мало классов");
+
     doLogout();
     return this;
   }
@@ -108,6 +118,10 @@ public class RestEditArmyTest extends AbstractRegistratorTest {
 
   public class WeaponsList {
     public List<WeaponJsonWrapper> weaponsList;
+  }
+
+  public class PlayerSpellsList {
+    public List<SpellJsonWrapper> spellsList;
   }
 
   @Test

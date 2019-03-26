@@ -31,6 +31,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import web.controller.game.structures.HeroBaseClassJsonWrapper;
 import web.controller.game.structures.PlayerHeroJsonWrapper;
+import web.controller.game.structures.SpellJsonWrapper;
 import web.controller.game.structures.WeaponJsonWrapper;
 
 import javax.annotation.PostConstruct;
@@ -396,6 +397,17 @@ public class GameWrapperImpl implements GameWrapper {
                             )
                             .map(o -> (Result<String>) success(new GsonBuilder().create().toJson(o)))
             )
+            .logIfError(logger);
+  }
+  //===================================================================================================
+
+  @Override
+  public Result<String> getPlayerSpellsAsJson(String contextId) {
+    return core.findGameContextByUID(contextId)
+            .mapSafe(context ->
+                    core.getSpellsForPlayer()
+                            .map(spellInfos -> success(SpellJsonWrapper.listFromInfos(spellInfos)))
+                            .map(o -> (Result<String>) success(new GsonBuilder().create().toJson(o))))
             .logIfError(logger);
   }
   //===================================================================================================

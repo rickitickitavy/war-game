@@ -10,6 +10,11 @@ var GameMetadata = class {
     weaponClasses;
 
     /**
+     * Заклинания игрока
+     */
+    playerSpells;
+
+    /**
      * контекст
      */
     self;
@@ -49,6 +54,7 @@ var GameMetadata = class {
     loadAll(loadMetadataIsDoneCallback){
         this.loadMethodsList.push(this.loadWarriorBaseClasses);
         this.loadMethodsList.push(this.loadWeaponClasses);
+        this.loadMethodsList.push(this.loadPlayerSpells);
         this.loadMethodsList.push(loadMetadataIsDoneCallback);
         this.resultReceived(undefined);
     }
@@ -78,6 +84,18 @@ var GameMetadata = class {
     }
 
     /**
+     * Загрузка заклинаний игрока
+     */
+    loadPlayerSpells(){
+        $.ajax({
+            url: Army.apiUrl + "getPlayerSpells",
+            data: "contextId=" + this.gameContextUUID,
+            success: this.resultReceived.bind(this),
+            dataType: "json"
+        });
+    }
+
+    /**
      * прием всех ответов на запрос загрузки данных
      * @param response
      */
@@ -94,6 +112,10 @@ var GameMetadata = class {
                     }
                     case "getWeaponClasses" : {
                         this.weaponClasses = JSON.parse(response.result);
+                        break;
+                    }
+                    case "getPlayerSpells" : {
+                        this.playerSpells = JSON.parse(response.result);
                         break;
                     }
                 }

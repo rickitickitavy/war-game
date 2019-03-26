@@ -315,5 +315,12 @@ public interface GameWrapper {
    */
   Result<String> getWeaponClassesAsJson(String contextId);
 
+  /**
+   * Получить список заклинаний игрока
+   * @param contextId
+   * @return
+   */
+  Result<String> getPlayerSpellsAsJson(String contextId);
+
 
 }

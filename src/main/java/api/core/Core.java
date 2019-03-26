@@ -158,6 +158,12 @@ public interface Core {
   Result<SpellInfo> findSpellForPlayer(String spellName);
 
   /**
+   * Возвращает список звклинаний игрока
+   * @return
+   */
+  Result<List<SpellInfo>> getSpellsForPlayer();
+
+  /**
    * Ищет базовый класс заклинания для воина по его названию
    * @param spellName
    * @return

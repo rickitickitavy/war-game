@@ -10,9 +10,19 @@ var GameMetadata = class {
     weaponClasses;
 
     /**
+     * Артефакты для героев
+     */
+    warriorArtifacts;
+
+    /**
      * Заклинания игрока
      */
     playerSpells;
+
+    /**
+     * Артефакты для игроков
+     */
+    playerArtifacts;
 
     /**
      * контекст
@@ -55,6 +65,8 @@ var GameMetadata = class {
         this.loadMethodsList.push(this.loadWarriorBaseClasses);
         this.loadMethodsList.push(this.loadWeaponClasses);
         this.loadMethodsList.push(this.loadPlayerSpells);
+        this.loadMethodsList.push(this.loadWarriorArtifacts);
+        this.loadMethodsList.push(this.loadPlayerArtifacts);
         this.loadMethodsList.push(loadMetadataIsDoneCallback);
         this.resultReceived(undefined);
     }
@@ -62,7 +74,10 @@ var GameMetadata = class {
     /**
      * Загрузка базовых классов воинов
      */
-    loadWarriorBaseClasses(){
+    loadWarriorBaseClasses(callback){
+        if (callback != undefined){
+            this.loadMethodsList.push(callback);
+        }
         $.ajax({
             url: Army.apiUrl + "getBaseWarriorClasses",
             data: "contextId=" + this.gameContextUUID,
@@ -74,7 +89,10 @@ var GameMetadata = class {
     /**
      * Загрузка классов оружия
      */
-    loadWeaponClasses(){
+    loadWeaponClasses(callback){
+        if (callback != undefined){
+            this.loadMethodsList.push(callback);
+        }
         $.ajax({
             url: Army.apiUrl + "getWeaponClasses",
             data: "contextId=" + this.gameContextUUID,
@@ -86,9 +104,42 @@ var GameMetadata = class {
     /**
      * Загрузка заклинаний игрока
      */
-    loadPlayerSpells(){
+    loadPlayerSpells(callback){
+        if (callback != undefined){
+            this.loadMethodsList.push(callback);
+        }
         $.ajax({
             url: Army.apiUrl + "getPlayerSpells",
+            data: "contextId=" + this.gameContextUUID,
+            success: this.resultReceived.bind(this),
+            dataType: "json"
+        });
+    }
+
+    /**
+     * Загрузка артефактов для воинов
+     */
+    loadWarriorArtifacts(callback){
+        if (callback != undefined){
+            this.loadMethodsList.push(callback);
+        }
+        $.ajax({
+            url: Army.apiUrl + "getWarriorArtifacts",
+            data: "contextId=" + this.gameContextUUID,
+            success: this.resultReceived.bind(this),
+            dataType: "json"
+        });
+    }
+
+    /**
+     * Загрузка артефактов для игроков
+     */
+    loadPlayerArtifacts(callback){
+        if (callback != undefined){
+            this.loadMethodsList.push(callback);
+        }
+        $.ajax({
+            url: Army.apiUrl + "getPlayerArtifacts",
             data: "contextId=" + this.gameContextUUID,
             success: this.resultReceived.bind(this),
             dataType: "json"
@@ -116,6 +167,14 @@ var GameMetadata = class {
                     }
                     case "getPlayerSpells" : {
                         this.playerSpells = JSON.parse(response.result);
+                        break;
+                    }
+                    case "getWarriorArtifacts" : {
+                        this.warriorArtifacts = JSON.parse(response.result);
+                        break;
+                    }
+                    case "getPlayerArtifacts" : {
+                        this.playerArtifacts = JSON.parse(response.result);
                         break;
                     }
                 }

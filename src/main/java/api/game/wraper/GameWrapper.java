@@ -322,5 +322,19 @@ public interface GameWrapper {
    */
   Result<String> getPlayerSpellsAsJson(String contextId);
 
+/**
+   * Получить список артефактов воина
+   * @param contextId
+   * @return
+   */
+  Result<String> getWarriorArtifactsAsJson(String contextId);
+
+/**
+   * Получить список артефактов игрока
+   * @param contextId
+   * @return
+   */
+  Result<String> getPlayerArtifactsAsJson(String contextId);
+
 
 }

@@ -27,6 +27,7 @@ import java.io.InputStream;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static api.enums.EventType.GAME_CONTEXT_REMOVED;
@@ -284,11 +285,11 @@ public class CoreImpl implements Core {
   @Override
   public Result logoutPlayer(String playerName) {
     Player player = players.get(playerName);
-    if ( player == null){
+    if (player == null) {
       return fail(GameErrors.USER_NOT_LOGGED_IN.getError(playerName));
     } else {
       // плеер есть. надо закрыть все контексты, если таковые есть, и сделать выход
-      if (player.getContext() != null){
+      if (player.getContext() != null) {
         // Есть контекст.надо его закрыть
         player.replaceContext(null);
       }
@@ -353,6 +354,38 @@ public class CoreImpl implements Core {
     return Optional.ofNullable(registeredArtifactForPlayerClasses.get(artifactName))
             .map(clazz -> success(clazz))
             .orElse(fail(ARTIFACT_BASE_CLASS_ARTIFACT_OF_PLAYER_NOT_FOUND_BY_NAME.getError(artifactName)));
+  }
+  //===================================================================================================
+
+  @Override
+  public Result<List<Artifact>> getWarriorArtifacts() {
+    return success(true)
+            .mapSafe(t -> success(registeredArtifactForWarriorClasses.values().stream()
+                    .map(aClass -> {
+                      try {
+                        return aClass.getConstructor(Warrior.class).newInstance(new Object[]{null});
+                      } catch (Throwable th) {
+                        throw new RuntimeException(th);
+                      }
+                    })
+                    .collect(Collectors.toList()))
+            );
+  }
+  //===================================================================================================
+
+  @Override
+  public Result<List<Artifact>> getPlayerArtifacts() {
+    return success(true)
+            .mapSafe(t -> success(registeredArtifactForPlayerClasses.values().stream()
+                    .map(aClass -> {
+                      try {
+                        return aClass.getConstructor(Player.class).newInstance(new Object[]{null});
+                      } catch (Throwable th) {
+                        throw new RuntimeException(th);
+                      }
+                    })
+                    .collect(Collectors.toList()))
+            );
   }
   //===================================================================================================
 

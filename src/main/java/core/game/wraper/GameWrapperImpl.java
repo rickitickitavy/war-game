@@ -29,10 +29,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.BeanFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
-import web.controller.game.structures.HeroBaseClassJsonWrapper;
-import web.controller.game.structures.PlayerHeroJsonWrapper;
-import web.controller.game.structures.SpellJsonWrapper;
-import web.controller.game.structures.WeaponJsonWrapper;
+import web.controller.game.structures.*;
 
 import javax.annotation.PostConstruct;
 import java.util.List;
@@ -407,6 +404,28 @@ public class GameWrapperImpl implements GameWrapper {
             .mapSafe(context ->
                     core.getSpellsForPlayer()
                             .map(spellInfos -> success(SpellJsonWrapper.listFromInfos(spellInfos)))
+                            .map(o -> (Result<String>) success(new GsonBuilder().create().toJson(o))))
+            .logIfError(logger);
+  }
+  //===================================================================================================
+
+  @Override
+  public Result<String> getWarriorArtifactsAsJson(String contextId) {
+    return core.findGameContextByUID(contextId)
+            .mapSafe(context ->
+                    core.getWarriorArtifacts()
+                            .map(artifacts -> success(ArtifactJsonWrapper.listFromEntities(artifacts)))
+                            .map(o -> (Result<String>) success(new GsonBuilder().create().toJson(o))))
+            .logIfError(logger);
+  }
+  //===================================================================================================
+
+  @Override
+  public Result<String> getPlayerArtifactsAsJson(String contextId) {
+    return core.findGameContextByUID(contextId)
+            .mapSafe(context ->
+                    core.getPlayerArtifacts()
+                            .map(artifacts -> success(ArtifactJsonWrapper.listFromEntities(artifacts)))
                             .map(o -> (Result<String>) success(new GsonBuilder().create().toJson(o))))
             .logIfError(logger);
   }

@@ -151,6 +151,18 @@ public interface Core {
   Result<Class<? extends Artifact<Player>>> findArtifactForPlayer(String artifactName);
 
   /**
+   * Возвращает все артефакты для воина
+   * @return
+   */
+  Result<List<Artifact>> getWarriorArtifacts();
+
+  /**
+   * Возвращает все артефакты для игрока
+   * @return
+   */
+  Result<List<Artifact>> getPlayerArtifacts();
+
+  /**
    * Ищет базовый класс заклинания для игрока по его названию
    * @param spellName
    * @return

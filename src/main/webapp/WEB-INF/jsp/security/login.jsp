@@ -14,14 +14,14 @@
         }
 
         .loginFormContainer {
-            width: 500px;
+            width: 560px;
             height: 280px;
             background-color: #f2f2af;
             round-clip: 3px;
             position: absolute;
             left: 50%;
             top: 50%;
-            margin-left: -250px;
+            margin-left: -280px;
             margin-top: -200px;
             padding: 10px;
             border-radius: 15px;
@@ -45,7 +45,7 @@
         }
 
         .loginFormFieldTitle {
-            width: 300px;
+            width: 200px;
             font-size: 25px;
         }
 
@@ -57,19 +57,28 @@
             height: 20px;
         }
 
+        .resetPasswordButton{
+            width: 180px;
+        }
+
+        .registerButton{
+            width: 140px;
+        }
+
         .loginButton{
             width: 150px;
+        }
+
+        .button{
             height: 30px;
-            font-size: 22px;
-            left: 100%;
-            position: absolute;
-            margin-left: -180px;
+            font-size: 20px;
             border-radius: 7px;
+            margin-left: 20px;
         }
 
         input{
             height: 30px;
-            width: 300px;
+            width: 380px;
             font-size: 25px;
         }
 
@@ -130,7 +139,9 @@
                 </tr>
                 <tr class="loginFormFieldButtonContainer">
                     <td colspan="2">
-                        <button class="loginButton" type="submit">Войти</button>
+                        <button class="resetPasswordButton button" type="button">забыли пароль?</button>
+                        <button class="button registerButton" type="button">Регистрация</button>
+                        <button class="button loginButton" type="submit">Войти</button>
                     </td>
                 </tr>
             </table>

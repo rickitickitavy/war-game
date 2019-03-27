@@ -20,9 +20,9 @@ public class WeaponJsonWrapper {
   private int chargesCount;
 
   private boolean hasMeleeAttack;
-  private int minMelleDamage;
-  private int maxMelleDamage;
-  private int maxMelleRange;
+  private int minMeleeDamage;
+  private int maxMeleeDamage;
+  private int maxMeleeRange;
   private int requiredHandles;
 
   private int attackCost;
@@ -168,12 +168,12 @@ public class WeaponJsonWrapper {
    * минимальный урон ближней атаки
    * @return
    */
-  public int getMinMelleDamage() {
-    return minMelleDamage;
+  public int getMinMeleeDamage() {
+    return minMeleeDamage;
   }
 
-  public WeaponJsonWrapper setMinMelleDamage(int minMelleDamage) {
-    this.minMelleDamage = minMelleDamage;
+  public WeaponJsonWrapper setMinMeleeDamage(int minMeleeDamage) {
+    this.minMeleeDamage = minMeleeDamage;
     return this;
   }
   //===============================================================================
@@ -182,12 +182,12 @@ public class WeaponJsonWrapper {
    * максимальный урон ближней атаки
    * @return
    */
-  public int getMaxMelleDamage() {
-    return maxMelleDamage;
+  public int getMaxMeleeDamage() {
+    return maxMeleeDamage;
   }
 
-  public WeaponJsonWrapper setMaxMelleDamage(int maxMelleDamage) {
-    this.maxMelleDamage = maxMelleDamage;
+  public WeaponJsonWrapper setMaxMeleeDamage(int maxMeleeDamage) {
+    this.maxMeleeDamage = maxMeleeDamage;
     return this;
   }
   //===============================================================================
@@ -196,12 +196,12 @@ public class WeaponJsonWrapper {
    * максимальная дальность ближней атаки
    * @return
    */
-  public int getMaxMelleRange() {
-    return maxMelleRange;
+  public int getMaxMeleeRange() {
+    return maxMeleeRange;
   }
 
-  public WeaponJsonWrapper setMaxMelleRange(int maxMelleRange) {
-    this.maxMelleRange = maxMelleRange;
+  public WeaponJsonWrapper setMaxMeleeRange(int maxMeleeRange) {
+    this.maxMeleeRange = maxMeleeRange;
     return this;
   }
   //===============================================================================
@@ -303,9 +303,9 @@ public class WeaponJsonWrapper {
             .setMinRangeDistance(weapon.getRangedAttackMinRange())
             .setMaxRangeDistance(weapon.getRangedAttackMaxRange())
             .setHasMeleeAttack(weapon.isCanDealMelleDamage())
-            .setMinMelleDamage(weapon.getMeleeMinDamage())
-            .setMaxMelleDamage(weapon.getMeleeMaxDamage())
-            .setMaxMelleRange(weapon.getMeleeAttackRange())
+            .setMinMeleeDamage(weapon.getMeleeMinDamage())
+            .setMaxMeleeDamage(weapon.getMeleeMaxDamage())
+            .setMaxMeleeRange(weapon.getMeleeAttackRange())
             .setArmor(weapon.getArmorClass() == null ? "" : weapon.getArmorClass().getTitle())
             .setAbilities(AbilityJsonWrapper.listFromEntities(weapon.getAbilities()));
   }

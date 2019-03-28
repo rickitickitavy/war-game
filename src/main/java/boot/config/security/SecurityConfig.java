@@ -30,11 +30,8 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
     http
             .authorizeRequests()
             .antMatchers("/css/**", "/forum/**", "/static/js/**", "/index.*").permitAll()
-//            .antMatchers("/game/**").permitAll()//hasRole("PLAYER")
             .antMatchers("/game/**").authenticated()//hasRole("PLAYER")
             .antMatchers("/army").authenticated()//hasRole("PLAYER")
-//            .antMatchers("/army").permitAll()//hasRole("PLAYER")
-//            .antMatchers("/army/**").authenticated()//hasRole("PLAYER")
             .and()
             .formLogin()
             .loginPage("/login").loginProcessingUrl("/signin")
@@ -49,9 +46,34 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
     return new CustomAuthenticationProvider();
   }
 
+  /**
+   * Авторизация
+   * @param model
+   * @return
+   */
   @RequestMapping(value = {"/login"}, method = RequestMethod.GET)
   public String processLoginForm(Map<String, Object> model) {
     return "security/login";
+  }
+
+  /**
+   * Регистрация нового пользователя
+   * @param model
+   * @return
+   */
+  @RequestMapping(value = {"/register"}, method = RequestMethod.GET)
+  public String processRegisterForm(Map<String, Object> model) {
+    return "security/register";
+  }
+
+  /**
+   * Восстановление пароля
+   * @param model
+   * @return
+   */
+  @RequestMapping(value = {"/restorePassword"}, method = RequestMethod.GET)
+  public String processRestorePasswordForm(Map<String, Object> model) {
+    return "security/restorePassword";
   }
 
 

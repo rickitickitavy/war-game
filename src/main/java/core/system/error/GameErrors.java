@@ -100,6 +100,7 @@ public enum GameErrors {
   , USER_EMAIL_IS_EMPTY("US-3", "Адрес электронной почты не задан")
   , USER_NAME_IS_EMPTY("US-4", "Не задано имя пользователя")
   , USER_NAME_ALREADY_USED("US-5", "Пользователь '%s' уже существует")
+  , USER_CONFIRM_CODE_IS_OUTDATED("US-6", "Ссылка не верна, либо срок действия истек");
 
   ;
 

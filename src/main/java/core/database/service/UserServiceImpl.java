@@ -4,6 +4,7 @@ import api.core.Result;
 import api.core.database.dao.SecurityDao;
 import api.core.database.service.UserService;
 import core.database.entity.security.RegisterUserRequest;
+import core.database.entity.security.Role;
 import core.database.entity.security.User;
 import core.system.error.GameErrors;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,6 +15,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
 import javax.transaction.Transactional;
+import java.util.Collections;
 
 import static core.system.ResultImpl.fail;
 import static core.system.ResultImpl.success;
@@ -73,8 +75,31 @@ public class UserServiceImpl implements UserService {
             // проверки пройдены
             .map(o -> securityDao.saveRegisterUserRequest(userName, password, eMail));
   }
+  //========================================================================================
 
+  @Override
+  public Result<User> confirmRegisterUser(String confirmCode) {
+    return securityDao.findLiveRegisterUserRequestByConfirmCode(confirmCode)
+            .map(registerUserRequest -> ((Result<RegisterUserRequest>) (registerUserRequest == null
+                    ? fail(GameErrors.USER_CONFIRM_CODE_IS_OUTDATED.getError())
+                    : success(registerUserRequest))))
+            // ссылка действительна.
+            .map(registerUserRequest -> securityDao.findRoleByName(Role.ROLE_PLAYER_NAME)
+                    .map(role ->
+                            // Создадим пользователя на основе записи запроса
+                            securityDao.saveUser(((User) new User()
+                                    .setName(registerUserRequest.getName()))
+                                    .setPasswordBlacke2(registerUserRequest.getPasswordBlacke2())
+                                    .setRoles(Collections.singleton(role))
+                                    .seteMail(registerUserRequest.geteMail()))
+                                    .map(user ->
+                                            // удалим ненужную теперь запись о регистрации
+                                            securityDao.removeRegisterUserRequest(registerUserRequest)
+                                                    .map(registerUserRequest1 -> success(user)))
+                    )
 
+            );
+  }
   //========================================================================================
 
 }

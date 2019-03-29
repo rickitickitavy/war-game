@@ -46,8 +46,9 @@ public class User extends BaseNamedEntity {
     return roles;
   }
 
-  public void setRoles(Set<Role> roles) {
+  public User setRoles(Set<Role> roles) {
     this.roles = roles;
+    return this;
   }
   //----------------------------------------------------------
 
@@ -59,8 +60,9 @@ public class User extends BaseNamedEntity {
     return lockedUntil;
   }
 
-  public void setLockedUntil(Date lockedUntil) {
+  public User setLockedUntil(Date lockedUntil) {
     this.lockedUntil = lockedUntil;
+    return this;
   }
   //----------------------------------------------------------
 
@@ -73,8 +75,9 @@ public class User extends BaseNamedEntity {
     return enabled;
   }
 
-  public void setEnabled(boolean enabled) {
+  public User setEnabled(boolean enabled) {
     this.enabled = enabled;
+    return this;
   }
   //----------------------------------------------------------
 
@@ -87,8 +90,9 @@ public class User extends BaseNamedEntity {
     return passwordBlacke2;
   }
 
-  public void setPasswordBlacke2(String passwordBlacke2) {
+  public User setPasswordBlacke2(String passwordBlacke2) {
     this.passwordBlacke2 = passwordBlacke2;
+    return this;
   }
   //----------------------------------------------------------
 
@@ -101,8 +105,9 @@ public class User extends BaseNamedEntity {
     return warriors;
   }
 
-  public void setWarriors(Set<PlayerWarrior> warriors) {
+  public User setWarriors(Set<PlayerWarrior> warriors) {
     this.warriors = warriors;
+    return this;
   }
   //----------------------------------------------------------
 

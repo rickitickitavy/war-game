@@ -12,6 +12,11 @@ import javax.persistence.Entity;
 @Entity
 @Cache(usage = CacheConcurrencyStrategy.TRANSACTIONAL)
 public class Role extends BaseNamedEntity {
+
+  public static final String ROLE_PLAYER_NAME = "plyer";
+  public static final String ROLE_ADMIN_NAME = "admin";
+
+
   public Role(String name) {
     super(name);
   }

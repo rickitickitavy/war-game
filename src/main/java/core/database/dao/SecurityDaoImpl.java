@@ -4,6 +4,7 @@ import api.core.Result;
 import api.core.database.dao.SecurityDao;
 import core.database.dao.base.AbstractDao;
 import core.database.entity.security.RegisterUserRequest;
+import core.database.entity.security.Role;
 import core.database.entity.security.User;
 import core.security.SecurityUtils;
 import core.system.error.GameErrors;
@@ -28,9 +29,12 @@ public class SecurityDaoImpl extends AbstractDao implements SecurityDao {
   private static final String FIND_USER_BY_EMAIL_QUERY="from User where eMail = :eMail";
   private static final String FIND_REGISTER_USER_REQUEST_BY_EMAIL_QUERY="from RegisterUserRequest where eMail = :eMail and created > :created";
   private static final String FIND_REGISTER_USER_REQUEST_BY_NAME_QUERY="from RegisterUserRequest where name = :userName and created > :created";
+  private static final String FIND_REGISTER_USER_REQUEST_BY_CONFIRM_CODE_QUERY="from RegisterUserRequest where confirmCode = :confirmCode and created > :created";
+
+  private static final String FIND_ROLE_BY_NAME_QUERY="from Role where name = :roleName";
 
   @Value("${core.security.register.timeout:600}")
-  public static int REGISTER_USER_REQUEST_TIMEOUT;
+  private int REGISTER_USER_REQUEST_TIMEOUT;
 
   @Override
   public Result<User> loadByName(String userName) {
@@ -57,6 +61,17 @@ public class SecurityDaoImpl extends AbstractDao implements SecurityDao {
                       , SecurityUtils.blake2Free(256, userName + "##" + password + "##" + eMail + "##" + new Date()));
               getSession().save(request);
               return success(request);
+            });
+  }
+  //========================================================================================
+
+  @Override
+  public Result<RegisterUserRequest> removeRegisterUserRequest(RegisterUserRequest registerUserRequest) {
+    return success(true)
+            .mapSafe(o -> {
+              getSession().delete(registerUserRequest);
+              getSession().flush();
+              return registerUserRequest;
             });
   }
   //========================================================================================
@@ -90,6 +105,20 @@ public class SecurityDaoImpl extends AbstractDao implements SecurityDao {
   //========================================================================================
 
   @Override
+  public Result<RegisterUserRequest> findLiveRegisterUserRequestByConfirmCode(String confirmCode) {
+    return success(true)
+            .mapSafe(o -> {
+              RegisterUserRequest registerUserRequest = (RegisterUserRequest)getSession()
+                      .createQuery(FIND_REGISTER_USER_REQUEST_BY_CONFIRM_CODE_QUERY)
+                      .setParameter("confirmCode", confirmCode)
+                      .setParameter("created", new Date(new Date().getTime() - REGISTER_USER_REQUEST_TIMEOUT * 1000))
+                      .uniqueResult();
+              return success(registerUserRequest);
+            });
+  }
+  //========================================================================================
+
+  @Override
   public Result<User> findUserByeMail(String eMail) {
     return success(true)
             .mapSafe(o -> {
@@ -112,6 +141,25 @@ public class SecurityDaoImpl extends AbstractDao implements SecurityDao {
                       .uniqueResult();
               return success(user);
             });
+  }
+  //========================================================================================
+
+  @Override
+  public Result<Role> findRoleByName(String roleName) {
+    return success(true)
+            .mapSafe(o -> {
+              Role role = (Role)getSession()
+                      .createQuery(FIND_ROLE_BY_NAME_QUERY)
+                      .setParameter("roleName", roleName)
+                      .uniqueResult();
+              return success(role);
+            });
+  }
+  //========================================================================================
+
+  @Override
+  public Result<User> saveUser(User user) {
+    return null;
   }
   //========================================================================================
 

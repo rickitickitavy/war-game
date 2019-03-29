@@ -32,13 +32,12 @@ public class RegisterUserTest extends AbstractMapTest {
   public static final String USER_NAME_1 = "player1";
   public static final String USER_BAD_NAME_1 = "";
   public static final String USER_PASSWORD_1 = "pwd1";
+  public static final String USER_BAD_PASSWORD_1 = "pwd2";
   public static final String USER_EMAIL_1 = "player1@gmail.com";
   public static final String USER_DUP_EMAIL_1 = "admin@admin.ru";
   public static final String USER_BAD_EMAIL_1 = "";
 
-  public static final String USER_NAME_2 = "player1";
-  public static final String USER_BAD_NAME_2 = "player1";
-  public static final String USER_BAD_EMAIL_2 = "player1@gmail.com";
+  public static final String USER_NAME_2 = "player2";
   public static final String USER_EMAIL_2 = "player2@gmail.com";
 
 
@@ -62,6 +61,14 @@ public class RegisterUserTest extends AbstractMapTest {
     Assert.isTrue(rr.isFailed(), "Пользователь с пустым именем создался");
     Assert.isTrue(rr.getErrorCode().equals(GameErrors.USER_NAME_IS_EMPTY.getError().getCode())
             , "Неверная ошибка для создания пользователь с пустым именем.");
+
+    // Регистрируем с разными паролями, один из которых пустой. Ошибка
+    restResult = registerUserRestController.registerUser(USER_NAME_1, USER_PASSWORD_1, USER_BAD_PASSWORD_1, USER_EMAIL_1);
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    Assert.isTrue(rr != null, "Ответ на запрос регистрации с кривыми паролями не объект" );
+    Assert.isTrue(rr.isFailed(), "Пользователь с кривыми паролями создался");
+    Assert.isTrue(rr.getErrorCode().equals(GameErrors.USER_PASSWORDS_NOT_EQUALS.getError().getCode())
+            , "Неверная ошибка для создания пользователь с кривыми паролями");
 
     // Регистрируем с разными паролями. Ошибка
     restResult = registerUserRestController.registerUser(USER_NAME_1, USER_PASSWORD_1, "", USER_EMAIL_1);
@@ -91,14 +98,45 @@ public class RegisterUserTest extends AbstractMapTest {
     rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
     Assert.isTrue(rr != null, "Ответ на запрос регистрации с существующим пользователем не объект" );
     Assert.isTrue(rr.isFailed(), "Пользователь с существующим пользователем создался");
-    Assert.isTrue(rr.getErrorCode().equals(GameErrors.USER_NAME_ALREADY_USED.getError("").getCode()));
+    Assert.isTrue(rr.getErrorCode().equals(GameErrors.USER_NAME_ALREADY_USED.getError("").getCode())
+            , "Неверный тип ошибки при отказе регистрации пользователя с существующим пользователем");
 
     // Регистрируем второго пользователя с повторным eMail-ом от admin. ошибка
-    restResult = registerUserRestController.registerUser(USER_NAME_1, USER_PASSWORD_1, USER_PASSWORD_1, USER_DUP_EMAIL_1);
+    restResult = registerUserRestController.registerUser(USER_NAME_2, USER_PASSWORD_1, USER_PASSWORD_1, USER_DUP_EMAIL_1);
     rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
     Assert.isTrue(rr != null, "Ответ на запрос регистрации с существующим eMail у пользователя admin не объект" );
     Assert.isTrue(rr.isFailed(), "Пользователь с существующим eMail у пользователя admin создался");
-    Assert.isTrue(rr.getErrorCode().equals(GameErrors.USER_EMAIL_ALREADY_USED.getError("").getCode()));
+    Assert.isTrue(rr.getErrorCode().equals(GameErrors.USER_EMAIL_ALREADY_USED.getError("").getCode())
+            , "Неверный тип ошибки при отказе регистрации пользователя с существующим eMail у пользователя admin");
+
+    // Регистрируем третьего пользователя с повторным логином от первого зарегистрированного. ошибка
+    restResult = registerUserRestController.registerUser(USER_NAME_1, USER_PASSWORD_1, USER_PASSWORD_1, USER_EMAIL_2);
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    Assert.isTrue(rr != null, "Ответ на запрос регистрации с существующим регистрантом не объект" );
+    Assert.isTrue(rr.isFailed(), "Пользователь с существующим пользователем создался");
+    Assert.isTrue(rr.getErrorCode().equals(GameErrors.USER_NAME_ALREADY_USED.getError("").getCode())
+            , "Неверный тип ошибки при отказе регистрации пользователя с существующим регистрантом");
+
+    // Регистрируем пользователя с повторным eMail от первого зарегистрированного. ошибка
+    restResult = registerUserRestController.registerUser(USER_NAME_2, USER_PASSWORD_1, USER_PASSWORD_1, USER_EMAIL_1);
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    Assert.isTrue(rr != null, "Ответ на запрос регистрации с eMail существующего регистранта не объект" );
+    Assert.isTrue(rr.isFailed(), "Пользователь с eMail существующего регистранта создался");
+    Assert.isTrue(rr.getErrorCode().equals(GameErrors.USER_EMAIL_ALREADY_USED.getError("").getCode())
+            , "Неверный тип ошибки при отказе регистрации пользователя с eMail существующего регистранта");
+
+    // ждем время, отводящееся на подтверждение регестриации, после которого запись уже не считается
+    try{
+      Thread.sleep(3000);
+    } catch (Throwable th){
+
+    }
+
+    // Регистрируем пользователя с повторным логином от первого зарегистрированного. Успех, так как запись устарела
+    restResult = registerUserRestController.registerUser(USER_NAME_1, USER_PASSWORD_1, USER_PASSWORD_1, USER_EMAIL_2);
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    Assert.isTrue(rr != null, "Ответ на запрос регистрации с правильными данными не объект" );
+    Assert.isTrue(!rr.isFailed(), rr.getErrorMessage());
 
     return this;
   }

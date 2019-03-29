@@ -16,8 +16,9 @@ public class BaseNamedEntity {
     return id;
   }
 
-  public void setId(Long id) {
+  public BaseNamedEntity setId(Long id) {
     this.id = id;
+    return this;
   }
 
   @Column(nullable = false, length = 64)
@@ -25,8 +26,9 @@ public class BaseNamedEntity {
     return name;
   }
 
-  public void setName(String name) {
+  public BaseNamedEntity setName(String name) {
     this.name = name;
+    return this;
   }
 
   public BaseNamedEntity(String name){

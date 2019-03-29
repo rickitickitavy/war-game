@@ -25,6 +25,13 @@ public interface UserService {
    */
   Result<RegisterUserRequest> registerUser(String userName, String password, String replyPassword, String eMail);
 
-
+  /**
+   * Подтверждение регистрации пользователя. Проходитт по коду подтверждения, выданному при регистрации в методе
+   * registerUser
+   *
+   * @param confirmCode
+   * @return
+   */
+  Result<User> confirmRegisterUser(String confirmCode);
 
 }

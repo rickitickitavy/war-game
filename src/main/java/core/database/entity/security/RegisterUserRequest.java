@@ -18,13 +18,14 @@ public class RegisterUserRequest extends BaseNamedEntity {
   private Date created;
   private String passwordBlacke2;
   private String eMail;
-  private String controlString;
+  private String confirmCode;
 
-  public RegisterUserRequest(String name, String password, String eMail, String controlString) {
+  public RegisterUserRequest(String name, String password, String eMail, String confirmCode) {
     super(name);
     this.passwordBlacke2 = SecurityUtils.blake2(password);
     this.eMail = eMail;
-    this.controlString = controlString;
+    this.confirmCode = confirmCode;
+    this.created = new Date();
   }
 
   public RegisterUserRequest(){
@@ -80,12 +81,12 @@ public class RegisterUserRequest extends BaseNamedEntity {
    * Проверочная последовательность для подтверждения пользователя по ссылке, отправленной на почту
    * @return
    */
-  public String getControlString() {
-    return controlString;
+  public String getConfirmCode() {
+    return confirmCode;
   }
 
-  public RegisterUserRequest setControlString(String controlString) {
-    this.controlString = controlString;
+  public RegisterUserRequest setConfirmCode(String confirmCode) {
+    this.confirmCode = confirmCode;
     return this;
   }
   //----------------------------------------------------------

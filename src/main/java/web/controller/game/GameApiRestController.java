@@ -18,7 +18,7 @@ import static org.springframework.web.bind.annotation.RequestMethod.GET;
  */
 @RestController
 @RequestMapping({"game/api"})
-public class GameApiRest extends AbstractRestService {
+public class GameApiRestController extends AbstractRestService {
   public static final String CREATE_TECHNICAL_CONTEXT_METHOD = "createTechnicalContext";
   public static final String GET_PLAYER_HEROES_METHOD = "getPlayerHeroes";
   public static final String GET_BASE_WARRIOR_CLASSES_METHOD = "getBaseWarriorClasses";

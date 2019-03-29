@@ -30,7 +30,7 @@
                         Логин :
                     </td>
                     <td>
-                        <input name="username" type="text" class="form-control" placeholder="Username"
+                        <input name="username" type="text" class="form-control" placeholder="пользователь"
                                autofocus="true"/>
                     </td>
                 </tr>
@@ -39,7 +39,7 @@
                         Пароль :
                     </td>
                     <td>
-                        <input name="password" type="password" class="form-control" placeholder="Password"/>
+                        <input name="password" type="password" class="form-control" placeholder="пароль"/>
                     </td>
                 </tr>
                 <tr>

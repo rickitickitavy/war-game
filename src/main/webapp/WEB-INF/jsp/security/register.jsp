@@ -11,7 +11,7 @@
 <body>
 
 <div class="mainContainer">
-    <form method="POST" action="${contextPath}/register">
+    <form method="POST" action="${contextPath}/security/registerUser">
         <div class="anyFormContainer registerFormContainer">
             <table class="loginFormTable">
                 <tr>
@@ -24,7 +24,7 @@
                         Логин :
                     </td>
                     <td>
-                        <input name="username" type="text" class="form-control" placeholder="Username"
+                        <input name="username" type="text" class="form-control" placeholder="пользователь"
                                autofocus="true"/>
                     </td>
                 </tr>
@@ -33,7 +33,7 @@
                         Пароль :
                     </td>
                     <td>
-                        <input name="password" type="password" class="form-control" placeholder="Password"/>
+                        <input name="password" type="password" class="form-control" placeholder="пароль"/>
                     </td>
                 </tr>
                 <tr>
@@ -41,7 +41,7 @@
                         Повтор пароля :
                     </td>
                     <td>
-                        <input name="retryPassword" type="password" class="form-control" placeholder="Password"/>
+                        <input name="retryPassword" type="password" class="form-control" placeholder="повтор пароля"/>
                     </td>
                 </tr>
                 <tr>
@@ -49,7 +49,7 @@
                         электронная почта :
                     </td>
                     <td>
-                        <input name="e-mail" type="text" class="form-control" placeholder="Username"
+                        <input name="e-mail" type="text" class="form-control" placeholder="электронная почта"
                                autofocus="true"/>
                     </td>
                 </tr>

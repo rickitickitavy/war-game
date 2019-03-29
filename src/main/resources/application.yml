@@ -18,3 +18,5 @@ spring.mvc.view.suffix: .jsp
 
 
 core.game.metrics.unitSizeInPix: 30
+
+core.security.register.timeout: 600

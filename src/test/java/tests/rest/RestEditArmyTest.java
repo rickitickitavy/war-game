@@ -20,7 +20,7 @@ import org.springframework.test.context.support.AnnotationConfigContextLoader;
 import org.springframework.util.Assert;
 import tests.Consts;
 import web.controller.base.ResultResponse;
-import web.controller.game.GameApiRest;
+import web.controller.game.GameApiRestController;
 import web.controller.game.structures.ArtifactJsonWrapper;
 import web.controller.game.structures.PlayerHeroJsonWrapper;
 import web.controller.game.structures.SpellJsonWrapper;
@@ -34,7 +34,7 @@ import java.util.List;
 @RunWith(SpringRunner.class)
 @ContextConfiguration(loader = AnnotationConfigContextLoader.class, classes = {TestContextConfiguration.class, DatabaseConfiguration.class, SecurityConfig.class})
 @TestPropertySource(locations = { "classpath:application.yml" })
-@WebMvcTest(controllers = GameApiRest.class, secure = true)
+@WebMvcTest(controllers = GameApiRestController.class, secure = true)
 //@WebAppConfiguration
 public class RestEditArmyTest extends AbstractRegistratorTest {
 
@@ -45,7 +45,7 @@ public class RestEditArmyTest extends AbstractRegistratorTest {
   GameWrapper gameWrapper;
 
   @Autowired
-  GameApiRest gameApiRest;
+  GameApiRestController gameApiRest;
 
   private void doLogin() {
     try {

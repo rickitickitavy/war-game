@@ -29,7 +29,11 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
             .requiresChannel().anyRequest().requiresSecure();
     http
             .authorizeRequests()
-            .antMatchers("/css/**", "/forum/**", "/static/js/**", "/index.*").permitAll()
+            .antMatchers("/css/**"
+                    , "/forum/**"
+                    , "/static/js/**"
+                    , "/index.*"
+                    , "/security/**").permitAll()
             .antMatchers("/game/**").authenticated()//hasRole("PLAYER")
             .antMatchers("/army").authenticated()//hasRole("PLAYER")
             .and()
@@ -48,6 +52,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
 
   /**
    * Авторизация
+   *
    * @param model
    * @return
    */
@@ -58,6 +63,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
 
   /**
    * Регистрация нового пользователя
+   *
    * @param model
    * @return
    */
@@ -68,6 +74,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
 
   /**
    * Восстановление пароля
+   *
    * @param model
    * @return
    */

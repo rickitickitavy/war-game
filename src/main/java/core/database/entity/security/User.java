@@ -22,6 +22,7 @@ public class User extends BaseNamedEntity {
   private boolean enabled;
   private String passwordBlacke2;
   private Set<PlayerWarrior> warriors = new HashSet<>();
+  private String eMail;
 
   public User(String name, String password) {
     super(name);
@@ -81,6 +82,7 @@ public class User extends BaseNamedEntity {
    * Хэш от пароля пользователя по алгоритму BLAKE2
    * @return
    */
+  @Column(length = 128, nullable = false)
   public String getPasswordBlacke2() {
     return passwordBlacke2;
   }
@@ -101,6 +103,20 @@ public class User extends BaseNamedEntity {
 
   public void setWarriors(Set<PlayerWarrior> warriors) {
     this.warriors = warriors;
+  }
+  //----------------------------------------------------------
+
+  /**
+   * адрес электронной почты
+   * @return
+   */
+  @Column(length = 128)
+  public String geteMail() {
+    return eMail;
+  }
+
+  public void seteMail(String eMail) {
+    this.eMail = eMail;
   }
   //----------------------------------------------------------
 }

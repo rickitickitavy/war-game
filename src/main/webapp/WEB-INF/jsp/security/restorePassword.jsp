@@ -30,7 +30,7 @@
                         Или логин :
                     </td>
                     <td>
-                        <input name="username" type="text" class="form-control" placeholder="Username"
+                        <input name="username" type="text" class="form-control" placeholder="пользователь"
                                autofocus="true"/>
                     </td>
                 </tr>
@@ -39,7 +39,7 @@
                         Или электронная почта :
                     </td>
                     <td>
-                        <input name="e-mail" type="text" class="form-control" placeholder="Username"
+                        <input name="e-mail" type="text" class="form-control" placeholder="электронная почта"
                                autofocus="true"/>
                     </td>
                 </tr>

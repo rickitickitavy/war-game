@@ -1,0 +1,99 @@
+package core.database.dao;
+
+import api.core.Result;
+import api.core.database.dao.PlayerWarriorDao;
+import api.core.database.dao.SecurityDao;
+import api.entity.warrior.Warrior;
+import api.game.map.Player;
+import core.database.dao.base.AbstractDao;
+import core.database.entity.warrior.PlayerWarrior;
+import core.database.entity.warrior.WarriorEquipment;
+import core.system.ResultImpl;
+import core.system.error.GameErrors;
+import org.hibernate.Session;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.config.ConfigurableBeanFactory;
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
+
+import java.util.List;
+
+import static core.system.ResultImpl.success;
+
+/**
+ * доступ к данным воинов игрока в БД
+ */
+@Component
+@Scope(value = ConfigurableBeanFactory.SCOPE_PROTOTYPE)
+public class PlayerWarriorDaoImpl extends AbstractDao implements PlayerWarriorDao {
+
+  private static final String GET_ALL_WARRIORS_QUERY = "from PlayerWarrior ew where ew.player.name = :userName";
+  private static final String GET_WARRIOR_FOR_USER_ID_AND_NAME_QUERY = "from PlayerWarrior ew where ew.player.id = :userId and ew.name = :warriorName";
+  private static final String GET_WARRIOR_FOR_USER_NAME_AND_NAME_QUERY = "from PlayerWarrior ew where ew.player.name = :userName and ew.name = :warriorName";
+
+  @Autowired
+  SecurityDao securityDao;
+
+  @Override
+  public Result<List<PlayerWarrior>> findAllWarriors(String userName) {
+    return success(true)
+            .mapSafe(o -> success(getSession().createQuery(GET_ALL_WARRIORS_QUERY)
+                    .setParameter("userName", userName)
+                    .list()));
+  }
+
+  @Override
+  public Result<PlayerWarrior> findWarriorByName(String userName, String warriorName) {
+    return success(true)
+            .mapSafe(o -> success(getSession().createQuery(GET_WARRIOR_FOR_USER_NAME_AND_NAME_QUERY)
+                    .setParameter("userName", userName)
+                    .setParameter("warriorName", warriorName)
+                    .uniqueResult()));
+  }
+
+  @Override
+  public Result<WarriorEquipment> saveWarriorEquipment(Player player, Warrior warrior, String warriorEquipmentName) {
+    return success(true)
+            .mapSafe(o -> {
+              final Session session = getSession();
+              // Найдем запись воине
+              PlayerWarrior entityWarrior = (PlayerWarrior) session.createQuery(GET_WARRIOR_FOR_USER_ID_AND_NAME_QUERY)
+                      .setParameter("userId", player.getDatabaseId())
+                      .setParameter("warriorName", warrior.getTitle())
+                      .uniqueResult();
+              return (entityWarrior == null
+                      ? ResultImpl.fail(GameErrors.SYSTEM_RUNTIME_ERROR.getError("fake"))
+                      : ResultImpl.success(entityWarrior))
+                      .mapFail(o1 -> // в базе еще нет структуры данного воина
+                              // Создадим ее. Найдем запись плеера
+                              securityDao.loadByName(player.getId())
+                                      .map(user -> {
+                                        // Создадим запись воина в БД
+                                        PlayerWarrior newPlayerWarrior = new PlayerWarrior(user, warrior.getWarriorBaseClass().getTitle(), warrior.getTitle());
+                                        newPlayerWarrior.setId((Long) session.save(newPlayerWarrior));
+                                        return success(newPlayerWarrior);
+                                      }))
+                      // теперь сохраним саму конфигурацию аммуниции
+                      .map(presentPlayerWarrior -> {
+                        // если есть набораммунициистаким названием, то заменим его
+                        for (WarriorEquipment entityWarriorEquipment : ((PlayerWarrior)presentPlayerWarrior).getWarriorEquipments()){
+                          if (entityWarriorEquipment.getName().equalsIgnoreCase(warriorEquipmentName)){
+                            entityWarrior.getWarriorEquipments().remove(entityWarriorEquipment);
+                            session.remove(entityWarriorEquipment);
+                            break;
+                          }
+                        }
+
+                        WarriorEquipment warriorEquipment =
+                                new WarriorEquipment((PlayerWarrior) presentPlayerWarrior
+                                        , warriorEquipmentName
+                                        , warrior.serializeEquipmentToJson());
+                        session.saveOrUpdate(warriorEquipment);
+                        session.saveOrUpdate(presentPlayerWarrior);
+                        session.flush();
+                        return success(warriorEquipment);
+                      });
+            });
+  }
+
+}

@@ -35,7 +35,6 @@ import java.util.List;
 @ContextConfiguration(loader = AnnotationConfigContextLoader.class, classes = {TestContextConfiguration.class, DatabaseConfiguration.class, SecurityConfig.class})
 @TestPropertySource(locations = { "classpath:application.yml" })
 @WebMvcTest(controllers = GameApiRestController.class, secure = true)
-//@WebAppConfiguration
 public class RestEditArmyTest extends AbstractRegistratorTest {
 
   @Autowired

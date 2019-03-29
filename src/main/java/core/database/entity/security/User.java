@@ -115,8 +115,9 @@ public class User extends BaseNamedEntity {
     return eMail;
   }
 
-  public void seteMail(String eMail) {
+  public User seteMail(String eMail) {
     this.eMail = eMail;
+    return this;
   }
   //----------------------------------------------------------
 }

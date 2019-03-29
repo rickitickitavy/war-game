@@ -54,7 +54,7 @@ public class DatabaseInitializer {
       // инитим пользователя-админа
       logger.warn("Пользователи пусты. Создадим администратора");
 //      User player = new User("admin", "YjdsqGfhjkm2019");
-      User player = new User("admin", "1234");
+      User player = new User("admin", "1234").seteMail("admin@admin.ru");
       player.setRoles(roles);
       session.save(player);
       session.flush();

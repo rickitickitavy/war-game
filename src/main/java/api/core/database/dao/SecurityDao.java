@@ -11,7 +11,7 @@ public interface SecurityDao {
   /**
    * Загрузить пользователя по имени
    * @param userName
-   * @return
+   * @return   существующий пользователь, либо ошибка
    */
   Result<User> loadByName(String userName);
 
@@ -45,5 +45,13 @@ public interface SecurityDao {
    * @return
    */
   Result<User> findUserByeMail(String eMail);
+
+  /**
+   * Найти пользователя по имени.
+   *
+   * @param userName
+   * @return   - ошибку , либо результат поиска
+   */
+  Result<User> findUserByName(String userName);
 
 }

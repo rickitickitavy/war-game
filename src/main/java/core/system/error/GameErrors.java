@@ -95,6 +95,11 @@ public enum GameErrors {
   , SYSTEM_BAD_PARAMETERS("SE-6", "Недопустимый набор параметров. %s")
   , SYSTEM_NOT_AUTHORIZED("SE-7", "Пользователь не авторизован")
 
+  , USER_PASSWORDS_NOT_EQUALS("US-1", "Пароли пусты или не совпадают")
+  , USER_EMAIL_ALREADY_USED("US-2", "Адрес электронной почты '%s' уже используется")
+  , USER_EMAIL_IS_EMPTY("US-3", "Адрес электронной почты не задан")
+  , USER_NAME_IS_EMPTY("US-4", "Не задано имя пользователя")
+  , USER_NAME_ALREADY_USED("US-5", "Пользователь '%s' уже существует")
 
   ;
 

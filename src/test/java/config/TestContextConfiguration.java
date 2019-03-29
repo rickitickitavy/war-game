@@ -1,6 +1,7 @@
 package config;
 
 import api.core.database.service.PlayerWarriorService;
+import api.core.database.service.UserService;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.*;
@@ -17,6 +18,13 @@ public class TestContextConfiguration {
   @Profile("mockDb")
   PlayerWarriorService getPlayerWarriorService(){
     return Mockito.mock(PlayerWarriorService.class);
+  }
+
+  @Bean
+  @Scope(value = ConfigurableBeanFactory.SCOPE_PROTOTYPE)
+  @Profile("mockDb")
+  UserService getUserService(){
+    return Mockito.mock(UserService.class);
   }
 
 }

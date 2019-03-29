@@ -1,0 +1,116 @@
+package tests.rest;
+
+import abstracts.AbstractMapTest;
+import api.core.database.dao.SecurityDao;
+import boot.config.DatabaseConfiguration;
+import boot.config.security.SecurityConfig;
+import com.google.gson.GsonBuilder;
+import config.TestContextConfiguration;
+import core.system.error.GameErrors;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.security.authentication.AuthenticationProvider;
+import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.junit4.SpringRunner;
+import org.springframework.test.context.support.AnnotationConfigContextLoader;
+import org.springframework.util.Assert;
+import web.controller.base.ResultResponse;
+import web.controller.security.RegisterUserRestController;
+
+/**
+ * Проверка регистрации пользователей
+ */
+@RunWith(SpringRunner.class)
+@ContextConfiguration(loader = AnnotationConfigContextLoader.class, classes = {TestContextConfiguration.class, DatabaseConfiguration.class, SecurityConfig.class})
+@TestPropertySource(locations = { "classpath:application.yml" })
+@WebMvcTest(controllers = RegisterUserRestController.class, secure = true)
+public class RegisterUserTest extends AbstractMapTest {
+  public static final String USER_DUP_NAME_1 = "admin";
+  public static final String USER_NAME_1 = "player1";
+  public static final String USER_BAD_NAME_1 = "";
+  public static final String USER_PASSWORD_1 = "pwd1";
+  public static final String USER_EMAIL_1 = "player1@gmail.com";
+  public static final String USER_DUP_EMAIL_1 = "admin@admin.ru";
+  public static final String USER_BAD_EMAIL_1 = "";
+
+  public static final String USER_NAME_2 = "player1";
+  public static final String USER_BAD_NAME_2 = "player1";
+  public static final String USER_BAD_EMAIL_2 = "player1@gmail.com";
+  public static final String USER_EMAIL_2 = "player2@gmail.com";
+
+
+
+  @Autowired
+  AuthenticationProvider authenticationProvider;
+
+  @Autowired
+  SecurityDao securityDao;
+
+  @Autowired
+  RegisterUserRestController registerUserRestController;
+
+
+  public RegisterUserTest innerDoMapTest() {
+
+    // Регистрируем с пустым именем пользователя. Ошибка
+    String restResult = registerUserRestController.registerUser(USER_BAD_NAME_1, USER_PASSWORD_1, USER_PASSWORD_1, USER_EMAIL_1);
+    ResultResponse rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    Assert.isTrue(rr != null, "Ответ на запрос регистрации с пустым пользователем не объект" );
+    Assert.isTrue(rr.isFailed(), "Пользователь с пустым именем создался");
+    Assert.isTrue(rr.getErrorCode().equals(GameErrors.USER_NAME_IS_EMPTY.getError().getCode())
+            , "Неверная ошибка для создания пользователь с пустым именем.");
+
+    // Регистрируем с разными паролями. Ошибка
+    restResult = registerUserRestController.registerUser(USER_NAME_1, USER_PASSWORD_1, "", USER_EMAIL_1);
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    Assert.isTrue(rr != null, "Ответ на запрос регистрации с кривыми паролями не объект" );
+    Assert.isTrue(rr.isFailed(), "Пользователь с кривыми паролями создался");
+    Assert.isTrue(rr.getErrorCode().equals(GameErrors.USER_PASSWORDS_NOT_EQUALS.getError().getCode())
+            , "Неверная ошибка для создания пользователь с кривыми паролями");
+
+    // Регистрируем с пустым eMail. Ошибка
+    restResult = registerUserRestController.registerUser(USER_NAME_1, USER_PASSWORD_1, USER_PASSWORD_1, USER_BAD_EMAIL_1);
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    Assert.isTrue(rr != null, "Ответ на запрос регистрации с кривым eMail не объект" );
+    Assert.isTrue(rr.isFailed(), "Пользователь с кривым eMail создался");
+    Assert.isTrue(rr.getErrorCode().equals(GameErrors.USER_EMAIL_IS_EMPTY.getError().getCode())
+            , "Неверная ошибка для создания пользователь с кривым eMail");
+
+    // Регистрируем правильно. Успех
+    restResult = registerUserRestController.registerUser(USER_NAME_1, USER_PASSWORD_1, USER_PASSWORD_1, USER_EMAIL_1);
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    Assert.isTrue(rr != null, "Ответ на запрос регистрации с правильными данными не объект" );
+    Assert.isTrue(!rr.isFailed(), rr.getErrorMessage());
+
+
+    // Регистрируем второго пользователя с повторным логином admin. ошибка
+    restResult = registerUserRestController.registerUser(USER_DUP_NAME_1, USER_PASSWORD_1, USER_PASSWORD_1, USER_EMAIL_1);
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    Assert.isTrue(rr != null, "Ответ на запрос регистрации с существующим пользователем не объект" );
+    Assert.isTrue(rr.isFailed(), "Пользователь с существующим пользователем создался");
+    Assert.isTrue(rr.getErrorCode().equals(GameErrors.USER_NAME_ALREADY_USED.getError("").getCode()));
+
+    // Регистрируем второго пользователя с повторным eMail-ом от admin. ошибка
+    restResult = registerUserRestController.registerUser(USER_NAME_1, USER_PASSWORD_1, USER_PASSWORD_1, USER_DUP_EMAIL_1);
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    Assert.isTrue(rr != null, "Ответ на запрос регистрации с существующим eMail у пользователя admin не объект" );
+    Assert.isTrue(rr.isFailed(), "Пользователь с существующим eMail у пользователя admin создался");
+    Assert.isTrue(rr.getErrorCode().equals(GameErrors.USER_EMAIL_ALREADY_USED.getError("").getCode()));
+
+    return this;
+  }
+
+  public RegisterUserTest init() {
+    return this;
+  }
+
+  @Test
+  public void doTest() {
+
+    init()
+            .innerDoMapTest();
+  }
+}

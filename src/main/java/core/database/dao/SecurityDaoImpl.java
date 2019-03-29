@@ -76,12 +76,12 @@ public class SecurityDaoImpl extends AbstractDao implements SecurityDao {
   //========================================================================================
 
   @Override
-  public Result<RegisterUserRequest> findLiveRegisterUserRequestByUsername(String UserName) {
+  public Result<RegisterUserRequest> findLiveRegisterUserRequestByUsername(String userName) {
     return success(true)
             .mapSafe(o -> {
               RegisterUserRequest registerUserRequest = (RegisterUserRequest)getSession()
                       .createQuery(FIND_REGISTER_USER_REQUEST_BY_NAME_QUERY)
-                      .setParameter("UserName", UserName)
+                      .setParameter("userName", userName)
                       .setParameter("created", new Date(new Date().getTime() - REGISTER_USER_REQUEST_TIMEOUT * 1000))
                       .uniqueResult();
               return success(registerUserRequest);
@@ -93,11 +93,24 @@ public class SecurityDaoImpl extends AbstractDao implements SecurityDao {
   public Result<User> findUserByeMail(String eMail) {
     return success(true)
             .mapSafe(o -> {
-              User registerUserRequest = (User)getSession()
+              User user = (User)getSession()
                       .createQuery(FIND_USER_BY_EMAIL_QUERY)
                       .setParameter("eMail", eMail)
                       .uniqueResult();
-              return success(registerUserRequest);
+              return success(user);
+            });
+  }
+  //========================================================================================
+
+  @Override
+  public Result<User> findUserByName(String userName) {
+    return success(true)
+            .mapSafe(o -> {
+              User user = (User)getSession()
+                      .createQuery(FIND_USER_BY_NAME_QUERY)
+                      .setParameter("userName", userName)
+                      .uniqueResult();
+              return success(user);
             });
   }
   //========================================================================================

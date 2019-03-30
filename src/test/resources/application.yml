@@ -21,3 +21,20 @@ spring.mvc.view.suffix: .jsp
 core.game.metrics.unitSizeInPix: 30
 
 core.security.register.timeout: 2
+
+
+spring.mail.host: smtp.yandex.ru
+spring.mail.port: 465
+spring.mail.username: war-game.biz.test
+spring.mail.password: war-game.biz.test1
+spring.mail.jndi-name: mailer
+spring.mail.protocol: smtp
+spring.mail.properties.mail.smtp.starttls.enable: true
+spring.mail.properties.mail.smtp.starttls.required: true
+spring.mail.properties.mail.smtp.auth: true
+spring.mail.properties.mail.smtp.connectiontimeout: 5000
+spring.mail.properties.mail.smtp.timeout: 5000
+spring.mail.properties.mail.smtp.writetimeout: 5000
+
+core.security.register.letterTemplateName: registerLetter.html
+core.security.register.letter.subject: Регистрация на WAR-GAME.BIZ TEST

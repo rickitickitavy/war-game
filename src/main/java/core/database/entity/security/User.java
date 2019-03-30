@@ -20,13 +20,13 @@ public class User extends BaseNamedEntity {
   private Set<Role> roles;
   private Date lockedUntil;
   private boolean enabled;
-  private String passwordBlacke2;
+  private String passwordBlake2;
   private Set<PlayerWarrior> warriors = new HashSet<>();
   private String eMail;
 
   public User(String name, String password) {
     super(name);
-    this.passwordBlacke2 = SecurityUtils.blake2(password);
+    this.passwordBlake2 = SecurityUtils.blake2(password);
     roles = new HashSet<>();
     enabled = false;
   }
@@ -35,6 +35,13 @@ public class User extends BaseNamedEntity {
 
   }
   //----------------------------------------------------------
+  //----------------------------------------------------------
+
+  @Override
+  @Column(unique = true)
+  public String getName() {
+    return super.getName();
+  }
   //----------------------------------------------------------
 
   /**
@@ -86,12 +93,12 @@ public class User extends BaseNamedEntity {
    * @return
    */
   @Column(length = 128, nullable = false)
-  public String getPasswordBlacke2() {
-    return passwordBlacke2;
+  public String getPasswordBlake2() {
+    return passwordBlake2;
   }
 
-  public User setPasswordBlacke2(String passwordBlacke2) {
-    this.passwordBlacke2 = passwordBlacke2;
+  public User setPasswordBlake2(String passwordBlake2) {
+    this.passwordBlake2 = passwordBlake2;
     return this;
   }
   //----------------------------------------------------------

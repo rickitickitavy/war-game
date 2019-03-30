@@ -25,13 +25,13 @@ import static core.system.ResultImpl.success;
 @Scope(value = ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 public class SecurityDaoImpl extends AbstractDao implements SecurityDao {
 
-  private static final String FIND_USER_BY_NAME_QUERY="from User where name = :userName";
-  private static final String FIND_USER_BY_EMAIL_QUERY="from User where eMail = :eMail";
-  private static final String FIND_REGISTER_USER_REQUEST_BY_EMAIL_QUERY="from RegisterUserRequest where eMail = :eMail and created > :created";
-  private static final String FIND_REGISTER_USER_REQUEST_BY_NAME_QUERY="from RegisterUserRequest where name = :userName and created > :created";
-  private static final String FIND_REGISTER_USER_REQUEST_BY_CONFIRM_CODE_QUERY="from RegisterUserRequest where confirmCode = :confirmCode and created > :created";
+  private static final String FIND_USER_BY_NAME_QUERY = "from User where name = :userName";
+  private static final String FIND_USER_BY_EMAIL_QUERY = "from User where eMail = :eMail";
+  private static final String FIND_REGISTER_USER_REQUEST_BY_EMAIL_QUERY = "from RegisterUserRequest where eMail = :eMail and created > :created";
+  private static final String FIND_REGISTER_USER_REQUEST_BY_NAME_QUERY = "from RegisterUserRequest where name = :userName and created > :created";
+  private static final String FIND_REGISTER_USER_REQUEST_BY_CONFIRM_CODE_QUERY = "from RegisterUserRequest where confirmCode = :confirmCode and created > :created";
 
-  private static final String FIND_ROLE_BY_NAME_QUERY="from Role where name = :roleName";
+  private static final String FIND_ROLE_BY_NAME_QUERY = "from Role where name = :roleName";
 
   @Value("${core.security.register.timeout:600}")
   private int REGISTER_USER_REQUEST_TIMEOUT;
@@ -40,7 +40,7 @@ public class SecurityDaoImpl extends AbstractDao implements SecurityDao {
   public Result<User> loadByName(String userName) {
     return success(true)
             .mapSafe(o -> {
-              User entityPlayer = (User)getSession()
+              User entityPlayer = (User) getSession()
                       .createQuery(FIND_USER_BY_NAME_QUERY)
                       .setParameter("userName", userName)
                       .uniqueResult();
@@ -56,7 +56,7 @@ public class SecurityDaoImpl extends AbstractDao implements SecurityDao {
     return success(true)
             .mapSafe(o -> {
               RegisterUserRequest request = new RegisterUserRequest(userName
-                      , SecurityUtils.blake2(password)
+                      , password
                       , eMail
                       , SecurityUtils.blake2Free(256, userName + "##" + password + "##" + eMail + "##" + new Date()));
               getSession().save(request);
@@ -71,7 +71,7 @@ public class SecurityDaoImpl extends AbstractDao implements SecurityDao {
             .mapSafe(o -> {
               getSession().delete(registerUserRequest);
               getSession().flush();
-              return registerUserRequest;
+              return success(registerUserRequest);
             });
   }
   //========================================================================================
@@ -80,7 +80,7 @@ public class SecurityDaoImpl extends AbstractDao implements SecurityDao {
   public Result<RegisterUserRequest> findLiveRegisterUserRequestByeMail(String eMail) {
     return success(true)
             .mapSafe(o -> {
-              RegisterUserRequest registerUserRequest = (RegisterUserRequest)getSession()
+              RegisterUserRequest registerUserRequest = (RegisterUserRequest) getSession()
                       .createQuery(FIND_REGISTER_USER_REQUEST_BY_EMAIL_QUERY)
                       .setParameter("eMail", eMail)
                       .setParameter("created", new Date(new Date().getTime() - REGISTER_USER_REQUEST_TIMEOUT * 1000))
@@ -94,7 +94,7 @@ public class SecurityDaoImpl extends AbstractDao implements SecurityDao {
   public Result<RegisterUserRequest> findLiveRegisterUserRequestByUsername(String userName) {
     return success(true)
             .mapSafe(o -> {
-              RegisterUserRequest registerUserRequest = (RegisterUserRequest)getSession()
+              RegisterUserRequest registerUserRequest = (RegisterUserRequest) getSession()
                       .createQuery(FIND_REGISTER_USER_REQUEST_BY_NAME_QUERY)
                       .setParameter("userName", userName)
                       .setParameter("created", new Date(new Date().getTime() - REGISTER_USER_REQUEST_TIMEOUT * 1000))
@@ -108,7 +108,7 @@ public class SecurityDaoImpl extends AbstractDao implements SecurityDao {
   public Result<RegisterUserRequest> findLiveRegisterUserRequestByConfirmCode(String confirmCode) {
     return success(true)
             .mapSafe(o -> {
-              RegisterUserRequest registerUserRequest = (RegisterUserRequest)getSession()
+              RegisterUserRequest registerUserRequest = (RegisterUserRequest) getSession()
                       .createQuery(FIND_REGISTER_USER_REQUEST_BY_CONFIRM_CODE_QUERY)
                       .setParameter("confirmCode", confirmCode)
                       .setParameter("created", new Date(new Date().getTime() - REGISTER_USER_REQUEST_TIMEOUT * 1000))
@@ -122,7 +122,7 @@ public class SecurityDaoImpl extends AbstractDao implements SecurityDao {
   public Result<User> findUserByeMail(String eMail) {
     return success(true)
             .mapSafe(o -> {
-              User user = (User)getSession()
+              User user = (User) getSession()
                       .createQuery(FIND_USER_BY_EMAIL_QUERY)
                       .setParameter("eMail", eMail)
                       .uniqueResult();
@@ -135,7 +135,7 @@ public class SecurityDaoImpl extends AbstractDao implements SecurityDao {
   public Result<User> findUserByName(String userName) {
     return success(true)
             .mapSafe(o -> {
-              User user = (User)getSession()
+              User user = (User) getSession()
                       .createQuery(FIND_USER_BY_NAME_QUERY)
                       .setParameter("userName", userName)
                       .uniqueResult();
@@ -148,7 +148,7 @@ public class SecurityDaoImpl extends AbstractDao implements SecurityDao {
   public Result<Role> findRoleByName(String roleName) {
     return success(true)
             .mapSafe(o -> {
-              Role role = (Role)getSession()
+              Role role = (Role) getSession()
                       .createQuery(FIND_ROLE_BY_NAME_QUERY)
                       .setParameter("roleName", roleName)
                       .uniqueResult();
@@ -159,7 +159,11 @@ public class SecurityDaoImpl extends AbstractDao implements SecurityDao {
 
   @Override
   public Result<User> saveUser(User user) {
-    return null;
+    return success(true)
+            .mapSafe(o -> {
+              getSession().saveOrUpdate(user);
+              return success(user);
+            });
   }
   //========================================================================================
 

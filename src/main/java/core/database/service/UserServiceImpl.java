@@ -1,5 +1,6 @@
 package core.database.service;
 
+import api.core.MailService;
 import api.core.Result;
 import api.core.database.dao.SecurityDao;
 import api.core.database.service.UserService;
@@ -8,6 +9,7 @@ import core.database.entity.security.Role;
 import core.database.entity.security.User;
 import core.system.error.GameErrors;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Profile;
 import org.springframework.context.annotation.Scope;
@@ -16,6 +18,8 @@ import org.springframework.util.StringUtils;
 
 import javax.transaction.Transactional;
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
 
 import static core.system.ResultImpl.fail;
 import static core.system.ResultImpl.success;
@@ -31,6 +35,15 @@ public class UserServiceImpl implements UserService {
 
   @Autowired
   SecurityDao securityDao;
+
+  @Autowired
+  MailService mailService;
+
+  @Value("${core.security.register.letterTemplateName:registerLetter.html}")
+  String registerTemplateName;
+
+  @Value("${core.security.register.letterSubject:Регистрация на WAR-GAME.BIZ}")
+  String registerSubject;
 
   @Override
   public Result<User> loadByName(String userName) {
@@ -72,8 +85,15 @@ public class UserServiceImpl implements UserService {
             .map(o -> o != null
                     ? fail(GameErrors.USER_EMAIL_ALREADY_USED.getError(eMail))
                     : success(true))
-            // проверки пройдены
-            .map(o -> securityDao.saveRegisterUserRequest(userName, password, eMail));
+            // проверки пройдены. Создадим запись о регистрации
+            .map(o -> securityDao.saveRegisterUserRequest(userName, password, eMail))
+            // отправим письмо на почту
+            .map(o -> {
+              Map<String, String> params = new HashMap<>(1);
+              params.put("confirmCode", ((RegisterUserRequest) o).getConfirmCode());
+              return mailService.sendTemplateMail(eMail, registerSubject, registerTemplateName, params)
+                      .map(s -> success(o));
+            });
   }
   //========================================================================================
 
@@ -89,7 +109,7 @@ public class UserServiceImpl implements UserService {
                             // Создадим пользователя на основе записи запроса
                             securityDao.saveUser(((User) new User()
                                     .setName(registerUserRequest.getName()))
-                                    .setPasswordBlacke2(registerUserRequest.getPasswordBlacke2())
+                                    .setPasswordBlake2(registerUserRequest.getPasswordBlacke2())
                                     .setRoles(Collections.singleton(role))
                                     .seteMail(registerUserRequest.geteMail()))
                                     .map(user ->

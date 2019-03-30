@@ -26,7 +26,7 @@ public class DatabaseInitializer {
   public static final String ROLES_ALL = "from Role";
   public static final String USERS_COUNTER = "select count(id) as cnt from User";
 
-  public static final String[] roleNames = new String[]{"ADMIN", "PLAYER"};
+  public static final String[] roleNames = new String[]{Role.ROLE_ADMIN_NAME, Role.ROLE_PLAYER_NAME};
 
   @Autowired
   SessionFactory sessionFactory;

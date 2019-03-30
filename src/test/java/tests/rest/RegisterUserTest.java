@@ -6,12 +6,16 @@ import boot.config.DatabaseConfiguration;
 import boot.config.security.SecurityConfig;
 import com.google.gson.GsonBuilder;
 import config.TestContextConfiguration;
+import core.database.entity.security.RegisterUserRequest;
 import core.system.error.GameErrors;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.security.authentication.AuthenticationProvider;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.junit4.SpringRunner;
@@ -27,6 +31,7 @@ import web.controller.security.RegisterUserRestController;
 @ContextConfiguration(loader = AnnotationConfigContextLoader.class, classes = {TestContextConfiguration.class, DatabaseConfiguration.class, SecurityConfig.class})
 @TestPropertySource(locations = { "classpath:application.yml" })
 @WebMvcTest(controllers = RegisterUserRestController.class, secure = true)
+@ActiveProfiles("mockMail")
 public class RegisterUserTest extends AbstractMapTest {
   public static final String USER_DUP_NAME_1 = "admin";
   public static final String USER_NAME_1 = "player1";
@@ -113,7 +118,7 @@ public class RegisterUserTest extends AbstractMapTest {
     restResult = registerUserRestController.registerUser(USER_NAME_1, USER_PASSWORD_1, USER_PASSWORD_1, USER_EMAIL_2);
     rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
     Assert.isTrue(rr != null, "Ответ на запрос регистрации с существующим регистрантом не объект" );
-    Assert.isTrue(rr.isFailed(), "Пользователь с существующим пользователем создался");
+    Assert.isTrue(rr.isFailed(), "Пользователь с существующим регистрантом создался");
     Assert.isTrue(rr.getErrorCode().equals(GameErrors.USER_NAME_ALREADY_USED.getError("").getCode())
             , "Неверный тип ошибки при отказе регистрации пользователя с существующим регистрантом");
 
@@ -137,6 +142,33 @@ public class RegisterUserTest extends AbstractMapTest {
     rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
     Assert.isTrue(rr != null, "Ответ на запрос регистрации с правильными данными не объект" );
     Assert.isTrue(!rr.isFailed(), rr.getErrorMessage());
+    RegisterUserRequest registerUserRequest = new GsonBuilder().create().fromJson(rr.getResult(), RegisterUserRequest.class);
+
+    //Пробуем выполнить подтверждение регистрации. Даем неверный код. Ошибка
+    restResult = registerUserRestController.confirmRegisterUser("asasasas");
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    Assert.isTrue(rr != null, "Ответ на запрос подтверждения регистрации не объект" );
+    Assert.isTrue(rr.isFailed(), "подтверждения регистрации с неверным confirmCode не вернуло ошибки");
+    Assert.isTrue(rr.getErrorCode().equals(GameErrors.USER_CONFIRM_CODE_IS_OUTDATED.getError("").getCode())
+            , "Неверный тип ошибки при отказе подтверждения регистрации с неверным confirmCode ");
+
+    //Пробуем выполнить подтверждение регистрации с верным кодом. Успех
+    restResult = registerUserRestController.confirmRegisterUser(registerUserRequest.getConfirmCode());
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    Assert.isTrue(rr != null, "Ответ на запрос подтверждения регистрации не объект" );
+    Assert.isTrue(!rr.isFailed(), rr.getErrorMessage());
+
+    // Попытка авторизоваться созданным пользователем
+    try {
+      SecurityContextHolder.getContext().setAuthentication(
+              authenticationProvider.authenticate(
+                      new UsernamePasswordAuthenticationToken(
+                              USER_NAME_1
+                              , USER_PASSWORD_1
+                              , null)));
+    } catch (Throwable th) {
+      Assert.isTrue(false, "Авторизация созданным и подтвержденным пользователем не прошла");
+    }
 
     return this;
   }

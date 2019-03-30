@@ -100,7 +100,13 @@ public enum GameErrors {
   , USER_EMAIL_IS_EMPTY("US-3", "Адрес электронной почты не задан")
   , USER_NAME_IS_EMPTY("US-4", "Не задано имя пользователя")
   , USER_NAME_ALREADY_USED("US-5", "Пользователь '%s' уже существует")
-  , USER_CONFIRM_CODE_IS_OUTDATED("US-6", "Ссылка не верна, либо срок действия истек");
+  , USER_CONFIRM_CODE_IS_OUTDATED("US-6", "Ссылка не верна, либо срок действия истек")
+
+  , EMAIL_SEND_ERROR("EM-1", "Ошибка отправки письма: %s")
+  , EMAIL_RECEIVE_ERROR("EM-2", "Ошибка отправки письма: %s")
+  , EMAIL_LETTER_TEMPLATE_READ_ERROR("EM-3", "Не удалось загрузить шаблон письма '%s");
+
+
 
   ;
 
@@ -121,7 +127,7 @@ public enum GameErrors {
     throw getError(args);
   }
 
-  private GameErrors(String errorCode, String message){
+  GameErrors(String errorCode, String message){
     this.errorCode = errorCode;
     this.message = message;
   }

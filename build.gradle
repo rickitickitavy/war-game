@@ -72,6 +72,9 @@ dependencies {
     // WEB
     compile group: 'org.springframework.boot', name: 'spring-boot-starter-web', version: springBootVersion
 
+    //eMail
+    compile group: 'org.springframework.boot', name: 'spring-boot-starter-mail', version: springBootVersion
+
     // Web  security
     compile group: 'org.springframework.security', name: 'spring-security-web', version: project.ext.springVersion
     compile group: 'org.springframework.security', name: 'spring-security-config', version: project.ext.springVersion

@@ -7,8 +7,16 @@
     <meta charset="UTF-8">
     <meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
     <link rel="stylesheet" type="text/css" href="css/login.css" />
+    <link rel="stylesheet" href="css/jquery-ui.css">
+    <script src="js/jquery-3.3.1.js"></script>
+    <script src="js/jquery-ui.js"></script>
+    <script src="js/registerUser.js"></script>
 </head>
 <body>
+
+<div id="dialog" title="Регистрация пользователя">
+    <p id="message">.</p>
+</div>
 
 <div class="mainContainer">
     <form method="POST" action="${contextPath}/security/registerUser">
@@ -24,7 +32,7 @@
                         Логин :
                     </td>
                     <td>
-                        <input name="username" type="text" class="form-control" placeholder="пользователь"
+                        <input id="username" name="username" type="text" class="form-control" placeholder="пользователь"
                                autofocus="true"/>
                     </td>
                 </tr>
@@ -33,7 +41,7 @@
                         Пароль :
                     </td>
                     <td>
-                        <input name="password" type="password" class="form-control" placeholder="пароль"/>
+                        <input id="password" name="password" type="password" class="form-control" placeholder="пароль"/>
                     </td>
                 </tr>
                 <tr>
@@ -41,7 +49,7 @@
                         Повтор пароля :
                     </td>
                     <td>
-                        <input name="retryPassword" type="password" class="form-control" placeholder="повтор пароля"/>
+                        <input id="retryPassword" name="retryPassword" type="password" class="form-control" placeholder="повтор пароля"/>
                     </td>
                 </tr>
                 <tr>
@@ -49,13 +57,13 @@
                         электронная почта :
                     </td>
                     <td>
-                        <input name="e-mail" type="text" class="form-control" placeholder="электронная почта"
+                        <input id="e-mail" name="e-mail" type="text" class="form-control" placeholder="электронная почта"
                                autofocus="true"/>
                     </td>
                 </tr>
                 <tr class="loginFormFieldButtonContainer">
                     <td colspan="2">
-                        <button class="button registerButton" style="margin-left: 190px" type="submit">Регистрация</button>
+                        <button class="button registerButton" onclick="doRegister();" style="margin-left: 190px" type="button">Регистрация</button>
                         <button class="button cancelButton" type="button" onclick="window.location='${contextPath}/login'">Отмена</button>
                     </td>
                 </tr>

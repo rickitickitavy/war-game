@@ -1,13 +1,13 @@
-package core.database.service.base;
+package core.database.dao.base;
 
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 
 /**
- * Абстрактный сервис
+ * Абстрактный DAO
  */
-public abstract class AbstractService {
+public abstract class AbstractDao {
   @Autowired
   protected SessionFactory sessionFactory;
 

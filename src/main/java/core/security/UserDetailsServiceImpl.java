@@ -42,7 +42,7 @@ public class UserDetailsServiceImpl implements UserDetailsService {
     player.getRoles().stream().forEach(role -> auth.add(new SimpleGrantedAuthority(role.getName())));
 
 
-    org.springframework.security.core.userdetails.User user = new ExpandedUserDetails(username, player.getPasswordBlacke2(), player.isEnabled(), true, true, true
+    org.springframework.security.core.userdetails.User user = new ExpandedUserDetails(username, player.getPasswordBlake2(), player.isEnabled(), true, true, true
             , auth, player.getId());
     return user;
   }

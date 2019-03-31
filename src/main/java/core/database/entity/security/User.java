@@ -20,12 +20,13 @@ public class User extends BaseNamedEntity {
   private Set<Role> roles;
   private Date lockedUntil;
   private boolean enabled;
-  private String passwordBlacke2;
+  private String passwordBlake2;
   private Set<PlayerWarrior> warriors = new HashSet<>();
+  private String eMail;
 
   public User(String name, String password) {
     super(name);
-    this.passwordBlacke2 = SecurityUtils.blake2(password);
+    this.passwordBlake2 = SecurityUtils.blake2(password);
     roles = new HashSet<>();
     enabled = false;
   }
@@ -34,6 +35,13 @@ public class User extends BaseNamedEntity {
 
   }
   //----------------------------------------------------------
+  //----------------------------------------------------------
+
+  @Override
+  @Column(unique = true)
+  public String getName() {
+    return super.getName();
+  }
   //----------------------------------------------------------
 
   /**
@@ -45,8 +53,9 @@ public class User extends BaseNamedEntity {
     return roles;
   }
 
-  public void setRoles(Set<Role> roles) {
+  public User setRoles(Set<Role> roles) {
     this.roles = roles;
+    return this;
   }
   //----------------------------------------------------------
 
@@ -58,8 +67,9 @@ public class User extends BaseNamedEntity {
     return lockedUntil;
   }
 
-  public void setLockedUntil(Date lockedUntil) {
+  public User setLockedUntil(Date lockedUntil) {
     this.lockedUntil = lockedUntil;
+    return this;
   }
   //----------------------------------------------------------
 
@@ -72,8 +82,9 @@ public class User extends BaseNamedEntity {
     return enabled;
   }
 
-  public void setEnabled(boolean enabled) {
+  public User setEnabled(boolean enabled) {
     this.enabled = enabled;
+    return this;
   }
   //----------------------------------------------------------
 
@@ -81,12 +92,14 @@ public class User extends BaseNamedEntity {
    * Хэш от пароля пользователя по алгоритму BLAKE2
    * @return
    */
-  public String getPasswordBlacke2() {
-    return passwordBlacke2;
+  @Column(length = 128, nullable = false)
+  public String getPasswordBlake2() {
+    return passwordBlake2;
   }
 
-  public void setPasswordBlacke2(String passwordBlacke2) {
-    this.passwordBlacke2 = passwordBlacke2;
+  public User setPasswordBlake2(String passwordBlake2) {
+    this.passwordBlake2 = passwordBlake2;
+    return this;
   }
   //----------------------------------------------------------
 
@@ -99,8 +112,24 @@ public class User extends BaseNamedEntity {
     return warriors;
   }
 
-  public void setWarriors(Set<PlayerWarrior> warriors) {
+  public User setWarriors(Set<PlayerWarrior> warriors) {
     this.warriors = warriors;
+    return this;
+  }
+  //----------------------------------------------------------
+
+  /**
+   * адрес электронной почты
+   * @return
+   */
+  @Column(length = 128)
+  public String geteMail() {
+    return eMail;
+  }
+
+  public User seteMail(String eMail) {
+    this.eMail = eMail;
+    return this;
   }
   //----------------------------------------------------------
 }

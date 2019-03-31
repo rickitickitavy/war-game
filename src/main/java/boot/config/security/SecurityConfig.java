@@ -29,12 +29,13 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
             .requiresChannel().anyRequest().requiresSecure();
     http
             .authorizeRequests()
-            .antMatchers("/css/**", "/forum/**", "/static/js/**", "/index.*").permitAll()
-//            .antMatchers("/game/**").permitAll()//hasRole("PLAYER")
+            .antMatchers("/css/**"
+                    , "/forum/**"
+                    , "/static/js/**"
+                    , "/index.*"
+                    , "/security/**").permitAll()
             .antMatchers("/game/**").authenticated()//hasRole("PLAYER")
             .antMatchers("/army").authenticated()//hasRole("PLAYER")
-//            .antMatchers("/army").permitAll()//hasRole("PLAYER")
-//            .antMatchers("/army/**").authenticated()//hasRole("PLAYER")
             .and()
             .formLogin()
             .loginPage("/login").loginProcessingUrl("/signin")
@@ -49,9 +50,48 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
     return new CustomAuthenticationProvider();
   }
 
+  /**
+   * Авторизация
+   *
+   * @param model
+   * @return
+   */
   @RequestMapping(value = {"/login"}, method = RequestMethod.GET)
   public String processLoginForm(Map<String, Object> model) {
     return "security/login";
+  }
+
+  /**
+   * Регистрация нового пользователя
+   *
+   * @param model
+   * @return
+   */
+  @RequestMapping(value = {"/register"}, method = RequestMethod.GET)
+  public String processRegisterForm(Map<String, Object> model) {
+    return "security/register";
+  }
+
+  /**
+   * Подтверждение регистрации нового пользователя
+   *
+   * @param model
+   * @return
+   */
+  @RequestMapping(value = {"/confirm"}, method = {RequestMethod.GET, RequestMethod.POST})
+  public String processConfirmForm(Map<String, Object> model) {
+    return "security/confirm";
+  }
+
+  /**
+   * Восстановление пароля
+   *
+   * @param model
+   * @return
+   */
+  @RequestMapping(value = {"/restorePassword"}, method = RequestMethod.GET)
+  public String processRestorePasswordForm(Map<String, Object> model) {
+    return "security/restorePassword";
   }
 
 

@@ -18,7 +18,7 @@ import static org.springframework.web.bind.annotation.RequestMethod.GET;
  */
 @RestController
 @RequestMapping({"game/api"})
-public class GameApiRest extends AbstractRestService {
+public class GameApiRestController extends AbstractRestService {
   public static final String CREATE_TECHNICAL_CONTEXT_METHOD = "createTechnicalContext";
   public static final String GET_PLAYER_HEROES_METHOD = "getPlayerHeroes";
   public static final String GET_BASE_WARRIOR_CLASSES_METHOD = "getBaseWarriorClasses";
@@ -54,11 +54,11 @@ public class GameApiRest extends AbstractRestService {
   @RequestMapping(method = GET, path = {"/" + GET_PLAYER_HEROES_METHOD}, produces = "application/json; charset=utf-8")
   @ResponseBody
   public String getWarriorsList(@RequestParam(value = "contextId") String contextId) {
-    Result<String> contextResult = getLoggedinUserName()
+    Result<String> warriorsListResult = getLoggedinUserName()
             .map(userName -> gameWrapper.getPayerHeroesAsJson(contextId, userName));
-    return contextResult.isFail()
-            ? ResultResponse.failedAsJson(GET_PLAYER_HEROES_METHOD, contextResult.getError())
-            : ResultResponse.succeedAsJson(GET_PLAYER_HEROES_METHOD, contextResult.getResult());
+    return warriorsListResult.isFail()
+            ? ResultResponse.failedAsJson(GET_PLAYER_HEROES_METHOD, warriorsListResult.getError())
+            : ResultResponse.succeedAsJson(GET_PLAYER_HEROES_METHOD, warriorsListResult.getResult());
   }
   //===================================================================================
 
@@ -70,55 +70,55 @@ public class GameApiRest extends AbstractRestService {
   @RequestMapping(method = GET, path = {"/" + GET_BASE_WARRIOR_CLASSES_METHOD}, produces = "application/json; charset=utf-8")
   @ResponseBody
   public String getBaseWarriorClasses(@RequestParam(value = "contextId") String contextId) {
-    Result<String> contextResult = getLoggedinUserName()
+    Result<String> warriorClassesResult = getLoggedinUserName()
             .map(userName -> gameWrapper.getWarriorBaseClassesAsJson(contextId));
-    return contextResult.isFail()
-            ? ResultResponse.failedAsJson(GET_BASE_WARRIOR_CLASSES_METHOD, contextResult.getError())
-            : ResultResponse.succeedAsJson(GET_BASE_WARRIOR_CLASSES_METHOD, contextResult.getResult());
+    return warriorClassesResult.isFail()
+            ? ResultResponse.failedAsJson(GET_BASE_WARRIOR_CLASSES_METHOD, warriorClassesResult.getError())
+            : ResultResponse.succeedAsJson(GET_BASE_WARRIOR_CLASSES_METHOD, warriorClassesResult.getResult());
   }
   //===================================================================================
 
   @RequestMapping(method = GET, path = {"/" + GET_WEAPON_CLASSES_METHOD}, produces = "application/json; charset=utf-8")
   @ResponseBody
   public String getWeaponClasses(@RequestParam(value = "contextId") String contextId) {
-    Result<String> contextResult = getLoggedinUserName()
+    Result<String> weaponsResult = getLoggedinUserName()
             .map(userName -> gameWrapper.getWeaponClassesAsJson(contextId));
-    return contextResult.isFail()
-            ? ResultResponse.failedAsJson(GET_WEAPON_CLASSES_METHOD, contextResult.getError())
-            : ResultResponse.succeedAsJson(GET_WEAPON_CLASSES_METHOD, contextResult.getResult());
+    return weaponsResult.isFail()
+            ? ResultResponse.failedAsJson(GET_WEAPON_CLASSES_METHOD, weaponsResult.getError())
+            : ResultResponse.succeedAsJson(GET_WEAPON_CLASSES_METHOD, weaponsResult.getResult());
   }
   //===================================================================================
 
   @RequestMapping(method = GET, path = {"/" + GET_PLAYER_SPELL_METHOD}, produces = "application/json; charset=utf-8")
   @ResponseBody
   public String getPlayerSpells(@RequestParam(value = "contextId") String contextId) {
-    Result<String> contextResult = getLoggedinUserName()
+    Result<String> playerSpellsResult = getLoggedinUserName()
             .map(userName -> gameWrapper.getPlayerSpellsAsJson(contextId));
-    return contextResult.isFail()
-            ? ResultResponse.failedAsJson(GET_PLAYER_SPELL_METHOD, contextResult.getError())
-            : ResultResponse.succeedAsJson(GET_PLAYER_SPELL_METHOD, contextResult.getResult());
+    return playerSpellsResult.isFail()
+            ? ResultResponse.failedAsJson(GET_PLAYER_SPELL_METHOD, playerSpellsResult.getError())
+            : ResultResponse.succeedAsJson(GET_PLAYER_SPELL_METHOD, playerSpellsResult.getResult());
   }
   //===================================================================================
 
   @RequestMapping(method = GET, path = {"/" + GET_PLAYER_ARTIFACTS_METHOD}, produces = "application/json; charset=utf-8")
   @ResponseBody
   public String getPlayerArtifacts(@RequestParam(value = "contextId") String contextId) {
-    Result<String> contextResult = getLoggedinUserName()
+    Result<String> playerArtifactsResult = getLoggedinUserName()
             .map(userName -> gameWrapper.getPlayerArtifactsAsJson(contextId));
-    return contextResult.isFail()
-            ? ResultResponse.failedAsJson(GET_PLAYER_ARTIFACTS_METHOD, contextResult.getError())
-            : ResultResponse.succeedAsJson(GET_PLAYER_ARTIFACTS_METHOD, contextResult.getResult());
+    return playerArtifactsResult.isFail()
+            ? ResultResponse.failedAsJson(GET_PLAYER_ARTIFACTS_METHOD, playerArtifactsResult.getError())
+            : ResultResponse.succeedAsJson(GET_PLAYER_ARTIFACTS_METHOD, playerArtifactsResult.getResult());
   }
   //===================================================================================
 
   @RequestMapping(method = GET, path = {"/" + GET_WARRIOR_ARTIFACTS_METHOD}, produces = "application/json; charset=utf-8")
   @ResponseBody
   public String getWarriorArtifacts(@RequestParam(value = "contextId") String contextId) {
-    Result<String> contextResult = getLoggedinUserName()
+    Result<String> warriorArtifactsResult = getLoggedinUserName()
             .map(userName -> gameWrapper.getWarriorArtifactsAsJson(contextId));
-    return contextResult.isFail()
-            ? ResultResponse.failedAsJson(GET_WARRIOR_ARTIFACTS_METHOD, contextResult.getError())
-            : ResultResponse.succeedAsJson(GET_WARRIOR_ARTIFACTS_METHOD, contextResult.getResult());
+    return warriorArtifactsResult.isFail()
+            ? ResultResponse.failedAsJson(GET_WARRIOR_ARTIFACTS_METHOD, warriorArtifactsResult.getError())
+            : ResultResponse.succeedAsJson(GET_WARRIOR_ARTIFACTS_METHOD, warriorArtifactsResult.getResult());
   }
   //===================================================================================
 

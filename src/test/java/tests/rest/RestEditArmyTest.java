@@ -13,6 +13,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.junit4.SpringRunner;
@@ -20,7 +21,7 @@ import org.springframework.test.context.support.AnnotationConfigContextLoader;
 import org.springframework.util.Assert;
 import tests.Consts;
 import web.controller.base.ResultResponse;
-import web.controller.game.GameApiRest;
+import web.controller.game.GameApiRestController;
 import web.controller.game.structures.ArtifactJsonWrapper;
 import web.controller.game.structures.PlayerHeroJsonWrapper;
 import web.controller.game.structures.SpellJsonWrapper;
@@ -34,8 +35,8 @@ import java.util.List;
 @RunWith(SpringRunner.class)
 @ContextConfiguration(loader = AnnotationConfigContextLoader.class, classes = {TestContextConfiguration.class, DatabaseConfiguration.class, SecurityConfig.class})
 @TestPropertySource(locations = { "classpath:application.yml" })
-@WebMvcTest(controllers = GameApiRest.class, secure = true)
-//@WebAppConfiguration
+@WebMvcTest(controllers = GameApiRestController.class, secure = true)
+@ActiveProfiles("mockMail")
 public class RestEditArmyTest extends AbstractRegistratorTest {
 
   @Autowired
@@ -45,7 +46,7 @@ public class RestEditArmyTest extends AbstractRegistratorTest {
   GameWrapper gameWrapper;
 
   @Autowired
-  GameApiRest gameApiRest;
+  GameApiRestController gameApiRest;
 
   private void doLogin() {
     try {

@@ -1,15 +1,25 @@
 package core.database.service;
 
+import api.core.MailService;
 import api.core.Result;
+import api.core.database.dao.SecurityDao;
 import api.core.database.service.UserService;
+import core.database.entity.security.RegisterUserRequest;
+import core.database.entity.security.Role;
 import core.database.entity.security.User;
-import core.database.service.base.AbstractService;
 import core.system.error.GameErrors;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
+import org.springframework.context.annotation.Profile;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 
 import javax.transaction.Transactional;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
 
 import static core.system.ResultImpl.fail;
 import static core.system.ResultImpl.success;
@@ -20,21 +30,96 @@ import static core.system.ResultImpl.success;
 @Component
 @Scope(value = ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 @Transactional(Transactional.TxType.REQUIRED)
-public class UserServiceImpl extends AbstractService implements UserService{
+@Profile("!mockDb")
+public class UserServiceImpl implements UserService {
 
-  private static final String FIND_USER_BY_NAME_QUERY="from User where name = :userName";
+  @Autowired
+  SecurityDao securityDao;
+
+  @Autowired
+  MailService mailService;
+
+  @Value("${core.security.register.letterTemplateName:registerLetter.html}")
+  String registerTemplateName;
+
+  @Value("${core.security.register.letterSubject:Регистрация на WAR-GAME.BIZ}")
+  String registerSubject;
 
   @Override
   public Result<User> loadByName(String userName) {
-    return success(true)
-            .mapSafe(o -> {
-              User entityPlayer = (User)getSession()
-                      .createQuery(FIND_USER_BY_NAME_QUERY)
-                      .setParameter("userName", userName)
-                      .uniqueResult();
-              return entityPlayer == null
-              ? fail(GameErrors.USER_UNKNOWN_NAME.getError(userName))
-              : success(entityPlayer);
+    return securityDao.loadByName(userName);
+  }
+  //========================================================================================
+
+  @Override
+  public Result<RegisterUserRequest> registerUser(String userName, String password, String replyPassword, String eMail) {
+    // проверка паролей
+    return StringUtils.isEmpty(password.trim())
+            || StringUtils.isEmpty(replyPassword.trim())
+            || !password.equals(replyPassword)
+            ? fail(GameErrors.USER_PASSWORDS_NOT_EQUALS.getError())
+            : success(true)
+            // заполненность имени пользователя
+            .map(o -> StringUtils.isEmpty(userName.trim())
+                    ? fail(GameErrors.USER_NAME_IS_EMPTY.getError())
+                    : success(true))
+            // заполненность электронной почты
+            .map(o -> StringUtils.isEmpty(eMail.trim())
+                    ? fail(GameErrors.USER_EMAIL_IS_EMPTY.getError())
+                    : success(true))
+            // проверка на повтор имени пользователя
+            .map(o -> securityDao.findLiveRegisterUserRequestByUsername(userName))
+            .map(o -> o != null
+                    ? fail(GameErrors.USER_NAME_ALREADY_USED.getError(userName))
+                    : success(true))
+            .map(o -> securityDao.findUserByName(userName))
+            .map(o -> o != null
+                    ? fail(GameErrors.USER_NAME_ALREADY_USED.getError(userName))
+                    : success(true))
+            // проверка на повтор использования почты
+            .map(o -> securityDao.findLiveRegisterUserRequestByeMail(eMail))
+            .map(o -> o != null
+                    ? fail(GameErrors.USER_EMAIL_ALREADY_USED.getError(eMail))
+                    : success(true))
+            .map(o -> securityDao.findUserByeMail(eMail))
+            .map(o -> o != null
+                    ? fail(GameErrors.USER_EMAIL_ALREADY_USED.getError(eMail))
+                    : success(true))
+            // проверки пройдены. Создадим запись о регистрации
+            .map(o -> securityDao.saveRegisterUserRequest(userName, password, eMail))
+            // отправим письмо на почту
+            .map(o -> {
+              Map<String, String> params = new HashMap<>(1);
+              params.put("confirmCode", ((RegisterUserRequest) o).getConfirmCode());
+              return mailService.sendTemplateMail(eMail, registerSubject, registerTemplateName, params)
+                      .map(s -> success(o));
             });
   }
+  //========================================================================================
+
+  @Override
+  public Result<User> confirmRegisterUser(String confirmCode) {
+    return securityDao.findLiveRegisterUserRequestByConfirmCode(confirmCode)
+            .map(registerUserRequest -> ((Result<RegisterUserRequest>) (registerUserRequest == null
+                    ? fail(GameErrors.USER_CONFIRM_CODE_IS_OUTDATED.getError())
+                    : success(registerUserRequest))))
+            // ссылка действительна.
+            .map(registerUserRequest -> securityDao.findRoleByName(Role.ROLE_PLAYER_NAME)
+                    .map(role ->
+                            // Создадим пользователя на основе записи запроса
+                            securityDao.saveUser(((User) new User()
+                                    .setName(registerUserRequest.getName()))
+                                    .setPasswordBlake2(registerUserRequest.getPasswordBlacke2())
+                                    .setRoles(Collections.singleton(role))
+                                    .seteMail(registerUserRequest.geteMail()))
+                                    .map(user ->
+                                            // удалим ненужную теперь запись о регистрации
+                                            securityDao.removeRegisterUserRequest(registerUserRequest)
+                                                    .map(registerUserRequest1 -> success(user)))
+                    )
+
+            );
+  }
+  //========================================================================================
+
 }

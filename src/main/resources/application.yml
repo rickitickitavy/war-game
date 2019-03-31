@@ -5,6 +5,7 @@ core.database.password:
 core.database.hibernate.dialect: org.hibernate.dialect.HSQLDialect
 core.database.hibernate.ddl-auto: update
 
+server.httpsredirect.port: 443
 server.httpPort: 8080
 server.port: 8443
 server.ssl.key-store: war-game.biz.p12
@@ -18,3 +19,23 @@ spring.mvc.view.suffix: .jsp
 
 
 core.game.metrics.unitSizeInPix: 30
+
+core.security.register.timeout: 600
+
+
+spring.mail.host: smtp.yandex.ru
+spring.mail.port: 587
+spring.mail.from.server: yandex.ru
+spring.mail.username: war-game.biz.test
+spring.mail.password: war-game.biz.test1
+spring.mail.jndi-name: mailer
+spring.mail.protocol: smtp
+spring.mail.properties.mail.smtp.starttls.enable: true
+spring.mail.properties.mail.smtp.starttls.required: true
+spring.mail.properties.mail.smtp.auth: true
+spring.mail.properties.mail.smtp.connectiontimeout: 15000
+spring.mail.properties.mail.smtp.timeout: 15000
+spring.mail.properties.mail.smtp.writetimeout: 15000
+
+core.security.register.letterTemplateName: registerLetter.html
+core.security.register.letter.subject: Регистрация на WAR-GAME.BIZ

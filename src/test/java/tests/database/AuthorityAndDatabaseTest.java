@@ -22,6 +22,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.junit4.SpringRunner;
@@ -42,9 +43,7 @@ import static tests.Consts.USER_PASSWORD;
 @SpringBootTest(classes = {AuthorityAndDatabaseTest.class})
 @ContextConfiguration(loader = AnnotationConfigContextLoader.class, classes = {TestContextConfiguration.class, DatabaseConfiguration.class, SecurityConfig.class})
 @TestPropertySource(locations = {"classpath:application.yml"})
-
-//@Component
-//@Scope(value = ConfigurableBeanFactory.SCOPE_PROTOTYPE)
+@ActiveProfiles("mockMail")
 public class AuthorityAndDatabaseTest extends AbstractMapTest {
   public static final String USER_BAD_NAME = "admin12";
   public static final String USER_BAD_PASSWORD = "121212";

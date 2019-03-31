@@ -26,7 +26,7 @@ public class DatabaseInitializer {
   public static final String ROLES_ALL = "from Role";
   public static final String USERS_COUNTER = "select count(id) as cnt from User";
 
-  public static final String[] roleNames = new String[]{"ADMIN", "PLAYER"};
+  public static final String[] roleNames = new String[]{Role.ROLE_ADMIN_NAME, Role.ROLE_PLAYER_NAME};
 
   @Autowired
   SessionFactory sessionFactory;
@@ -54,7 +54,7 @@ public class DatabaseInitializer {
       // инитим пользователя-админа
       logger.warn("Пользователи пусты. Создадим администратора");
 //      User player = new User("admin", "YjdsqGfhjkm2019");
-      User player = new User("admin", "1234");
+      User player = new User("admin", "1234").seteMail("admin@admin.ru");
       player.setRoles(roles);
       session.save(player);
       session.flush();

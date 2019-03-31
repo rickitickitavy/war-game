@@ -91,6 +91,7 @@ public class UserServiceImpl implements UserService {
             .map(o -> {
               Map<String, String> params = new HashMap<>(1);
               params.put("confirmCode", ((RegisterUserRequest) o).getConfirmCode());
+              params.put("userName", ((RegisterUserRequest) o).getName());
               return mailService.sendTemplateMail(eMail, registerSubject, registerTemplateName, params)
                       .map(s -> success(o));
             });

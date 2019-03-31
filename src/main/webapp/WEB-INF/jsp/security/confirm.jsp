@@ -12,7 +12,7 @@
     <script src="js/jquery-ui.js"></script>
     <script src="js/confirmUser.js"></script>
 </head>
-<body>
+<body onload="doConfirm()">
 
 <div id="dialog" title="Подтверждение регистрации пользователя">
     <p id="message">.</p>

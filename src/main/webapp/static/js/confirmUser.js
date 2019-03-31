@@ -7,6 +7,8 @@ function showMessage(message, callback){
 }
 
 function doConfirm() {
+    $('body').append('<div id="requestOverlay" class="overlay"></div>');
+
     var url = new URL(window.location.href);
     var confirmCode = url.searchParams.get("confirmCode");
 
@@ -21,10 +23,12 @@ function doConfirm() {
 }
 
 function responseConfirmUserFailed(result){
+    $("#requestOverlay").hide();
     showMessage(result.responseJSON.error);
 }
 
 function responseConfirmUser(result){
+    $("#requestOverlay").hide();
     registerResult = result;
     if (result.failed){
         showMessage(result.errorMessage);
@@ -50,4 +54,3 @@ $( function() {
     });
 } );
 
-doConfirm();

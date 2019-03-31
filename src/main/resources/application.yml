@@ -5,6 +5,7 @@ core.database.password:
 core.database.hibernate.dialect: org.hibernate.dialect.HSQLDialect
 core.database.hibernate.ddl-auto: update
 
+server.httpsredirect.port: 443
 server.httpPort: 8080
 server.port: 8443
 server.ssl.key-store: war-game.biz.p12

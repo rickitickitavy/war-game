@@ -16,7 +16,7 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class HttpRedirectConfig {
 
-  @Value("${server.port}")
+  @Value("${server.httpsredirect.port:8443}")
   int httpsPort;
 
   @Value("${server.httpPort}")

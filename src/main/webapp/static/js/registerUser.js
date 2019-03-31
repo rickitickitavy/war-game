@@ -17,8 +17,13 @@ function doRegister() {
         url: "security/registerUser",
         data: params,
         success: responseRegisterUser.bind(this),
+        error: responseRegisterUserFailed.bind(this),
         dataType: "json"
     });
+}
+
+function responseRegisterUserFailed(result){
+    showMessage(result.responseJSON.error);
 }
 
 function responseRegisterUser(result){
@@ -34,6 +39,7 @@ $( function() {
     $( "#dialog" ).dialog({
         modal: true,
         autoOpen: false,
+        width: "550px",
         buttons: {
             Ok: function() {
                 $( this ).dialog( "close" );

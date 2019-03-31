@@ -73,6 +73,17 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
   }
 
   /**
+   * Подтверждение регистрации нового пользователя
+   *
+   * @param model
+   * @return
+   */
+  @RequestMapping(value = {"/confirm"}, method = {RequestMethod.GET, RequestMethod.POST})
+  public String processConfirmForm(Map<String, Object> model) {
+    return "security/confirm";
+  }
+
+  /**
    * Восстановление пароля
    *
    * @param model

@@ -5,6 +5,7 @@ import api.core.MailService;
 import api.core.Result;
 import core.system.error.GameErrors;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -33,6 +34,11 @@ public class MailServiceImpl implements MailService {
   @Autowired
   private JavaMailSender mailSender;
 
+  @Value("${spring.mail.from.server}")
+  String mailServerFrom;
+
+  @Value("${spring.mail.username}")
+  String mailUserName;
 
   @Override
   public Result<String> sendMail(String recipient, String subject, String body) {
@@ -43,6 +49,7 @@ public class MailServiceImpl implements MailService {
       helper.setTo(recipient);
       helper.setText(body, true);
       helper.setSubject(subject);
+      helper.setFrom(mailUserName + "@" + mailServerFrom);
 //      ClassPathResource file = new ClassPathResource("cat.jpg");
 //      helper.addInline("id101", file);
       mailSender.send(message);
@@ -76,3 +83,4 @@ public class MailServiceImpl implements MailService {
     return sendMail(recipient, subject, templateBody);
   }
 }
+// war-game.biz@yandex.ru

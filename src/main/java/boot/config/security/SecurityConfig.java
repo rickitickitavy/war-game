@@ -89,9 +89,9 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
    * @param model
    * @return
    */
-  @RequestMapping(value = {"/restorePassword"}, method = RequestMethod.GET)
+  @RequestMapping(value = {"/restoreUserAccess"}, method = RequestMethod.GET)
   public String processRestorePasswordForm(Map<String, Object> model) {
-    return "security/restorePassword";
+    return "security/restoreUserAccess";
   }
 
 

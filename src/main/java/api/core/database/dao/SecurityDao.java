@@ -1,9 +1,9 @@
 package api.core.database.dao;
 
 import api.core.Result;
-import core.database.entity.security.RegisterUserRequest;
 import core.database.entity.security.Role;
 import core.database.entity.security.User;
+import core.database.entity.security.UserAccountOperationRequest;
 
 /**
  * Доступ к данным в базе для безопасности и всем, что связано с пользователями
@@ -23,35 +23,42 @@ public interface SecurityDao {
    * @param eMail
    * @return
    */
-  Result<RegisterUserRequest> saveRegisterUserRequest(String userName, String password, String eMail);
+  Result<UserAccountOperationRequest> saveRegisterUserRequest(String userName, String password, String eMail);
+
+  /**
+   * Создание записи запроса на восстановление доступа к учетной записи (к смене пароля)
+   * @param user
+   * @return
+   */
+  Result<UserAccountOperationRequest> saveRestoreUserAccountAccessPhase1(User user);
 
   /**
    * Удалить запись о регистрации пользователя
    * @param registerUserRequest - код подтверждения, запись которого надо удалить
    * @return
    */
-  Result<RegisterUserRequest> removeRegisterUserRequest(RegisterUserRequest registerUserRequest);
+  Result<UserAccountOperationRequest> removeRegisterUserRequest(UserAccountOperationRequest registerUserRequest);
 
   /**
    * Найти не просроченный запрос на создание пользователя по почте
    * @param eMail
    * @return
    */
-  Result<RegisterUserRequest> findLiveRegisterUserRequestByeMail(String eMail);
+  Result<UserAccountOperationRequest> findLiveRegisterUserRequestByeMail(String eMail);
 
   /**
    * Найти не просроченный запрос на создание пользователя по почте
    * @param UserName
    * @return
    */
-  Result<RegisterUserRequest> findLiveRegisterUserRequestByUsername(String UserName);
+  Result<UserAccountOperationRequest> findLiveRegisterUserRequestByUsername(String UserName);
 
   /**
    * Найти не просроченный запрос на создание пользователя по коду подтверждения регистрации
    * @param confirmCode
    * @return
    */
-  Result<RegisterUserRequest> findLiveRegisterUserRequestByConfirmCode(String confirmCode);
+  Result<UserAccountOperationRequest> findLiveRegisterUserRequestByConfirmCode(String confirmCode);
 
   /**
    * Найти пользователя по почте

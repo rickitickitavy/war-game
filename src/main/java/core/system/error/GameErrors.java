@@ -101,6 +101,8 @@ public enum GameErrors {
   , USER_NAME_IS_EMPTY("US-4", "Не задано имя пользователя")
   , USER_NAME_ALREADY_USED("US-5", "Пользователь '%s' уже существует")
   , USER_CONFIRM_CODE_IS_OUTDATED("US-6", "Ссылка не верна, либо срок действия истек")
+  , USER_RESTORE_ACCOUNT_FIELDS_ARE_EMPTY("US-7", "Долно быть заполнено или поле электронной почты или поле логина")
+  , USER_RESTORE_ACCOUNT_DOES_NOT_EXISTS("US-8", "Пользователь не найден")
 
   , EMAIL_SEND_ERROR("EM-1", "Ошибка отправки письма: %s")
   , EMAIL_RECEIVE_ERROR("EM-2", "Ошибка отправки письма: %s")

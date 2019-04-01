@@ -10,25 +10,31 @@ import javax.persistence.Entity;
 import java.util.Date;
 
 /**
- * запрос на регистрацию пользователя
+ * запрос на действие с учетной записью пользователя
  */
 @Entity
 @Cache(usage = CacheConcurrencyStrategy.TRANSACTIONAL)
-public class RegisterUserRequest extends BaseNamedEntity {
+public class UserAccountOperationRequest extends BaseNamedEntity {
   private Date created;
   private String passwordBlacke2;
   private String eMail;
   private String confirmCode;
+  private AccountOperation accountOperation;
 
-  public RegisterUserRequest(String name, String password, String eMail, String confirmCode) {
+  public UserAccountOperationRequest(String name
+          , String password
+          , String eMail
+          , String confirmCode
+          , AccountOperation accountOperation) {
     super(name);
     this.passwordBlacke2 = SecurityUtils.blake2(password);
     this.eMail = eMail;
     this.confirmCode = confirmCode;
+    this.accountOperation = accountOperation;
     this.created = new Date();
   }
 
-  public RegisterUserRequest(){
+  public UserAccountOperationRequest(){
     created = new Date();
   }
   //----------------------------------------------------------
@@ -42,7 +48,7 @@ public class RegisterUserRequest extends BaseNamedEntity {
     return passwordBlacke2;
   }
 
-  public RegisterUserRequest setPasswordBlacke2(String passwordBlacke2) {
+  public UserAccountOperationRequest setPasswordBlacke2(String passwordBlacke2) {
     this.passwordBlacke2 = passwordBlacke2;
     return this;
   }
@@ -57,7 +63,7 @@ public class RegisterUserRequest extends BaseNamedEntity {
     return eMail;
   }
 
-  public RegisterUserRequest seteMail(String eMail) {
+  public UserAccountOperationRequest seteMail(String eMail) {
     this.eMail = eMail;
     return this;
   }
@@ -71,7 +77,7 @@ public class RegisterUserRequest extends BaseNamedEntity {
     return created;
   }
 
-  public RegisterUserRequest setCreated(Date created) {
+  public UserAccountOperationRequest setCreated(Date created) {
     this.created = created;
     return this;
   }
@@ -85,12 +91,30 @@ public class RegisterUserRequest extends BaseNamedEntity {
     return confirmCode;
   }
 
-  public RegisterUserRequest setConfirmCode(String confirmCode) {
+  public UserAccountOperationRequest setConfirmCode(String confirmCode) {
     this.confirmCode = confirmCode;
+    return this;
+  }
+  //----------------------------------------------------------
+
+  /**
+   * тип операции
+   * @return
+   */
+  public AccountOperation getAccountOperation() {
+    return accountOperation;
+  }
+  //----------------------------------------------------------
+
+  public UserAccountOperationRequest setAccountOperation(AccountOperation accountOperation) {
+    this.accountOperation = accountOperation;
     return this;
   }
   //----------------------------------------------------------
   //----------------------------------------------------------
 
 
+  public enum AccountOperation{
+    REGISTER, RESTORES_ACCESS_PHASE1, RESTORES_ACCESS_PHASE2;
+  }
 }

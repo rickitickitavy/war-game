@@ -50,7 +50,7 @@
                 </tr>
                 <tr class="loginFormFieldButtonContainer">
                     <td colspan="2">
-                        <button class="resetPasswordButton button" type="button" onclick="window.location='${contextPath}/restorePassword'">забыли пароль?</button>
+                        <button class="resetPasswordButton button" type="button" onclick="window.location='${contextPath}/restoreUserAccess'">забыли пароль?</button>
                         <button class="button registerButton" type="button" onclick="window.location='${contextPath}/register'">Регистрация</button>
                         <button class="button loginButton" type="submit">Войти</button>
                     </td>

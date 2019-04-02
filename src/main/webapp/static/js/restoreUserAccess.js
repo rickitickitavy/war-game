@@ -1,56 +1,58 @@
-
 var registerResult;
 
-function showMessage(message, callback){
+function showMessage(message) {
     window.document.getElementById("message").innerHTML = message;
-    $( "#dialog" ).dialog( "open" );
+    $("#dialog").dialog("open");
 }
 
-function doConfirm() {
+function createOverlay() {
     $('body').append('<div id="requestOverlay" class="overlay"></div>');
+    $("#requestOverlay").hide();
+}
 
-    var url = new URL(window.location.href);
-    var confirmCode = url.searchParams.get("confirmCode");
-
+function doRequestRestore() {
+    $("#requestOverlay").show();
+    var params = "userName=" + window.document.getElementById("username").value
+        + "&eMail=" + window.document.getElementById("e-mail").value;
     $.ajax({
         type: "POST",
-        url: "security/confirmUser",
-        data: "confirmCode=" + confirmCode,
-        success: responseConfirmUser.bind(this),
-        error: responseConfirmUserFailed.bind(this),
+        url: "security/restoreAccountAccess",
+        data: params,
+        success: responseSuccess.bind(this),
+        error: responseFailed.bind(this),
         dataType: "json"
     });
 }
 
-function responseConfirmUserFailed(result){
+function responseFailed(result) {
     $("#requestOverlay").hide();
     showMessage(result.responseJSON.error);
 }
 
-function responseConfirmUser(result){
+function responseSuccess(result) {
     $("#requestOverlay").hide();
     registerResult = result;
-    if (result.failed){
+    if (result.failed) {
         showMessage(result.errorMessage);
     } else {
-        showMessage("Пользователь подтвержден. Вы можете выполнить вход.")
+        showMessage("На почтовый адрес пользователя выслано письмо с дальнейшими инструкциями.")
     }
 }
 
-$( function() {
-    $( "#dialog" ).dialog({
+$(function () {
+    $("#dialog").dialog({
         modal: true,
         autoOpen: false,
         width: "550px",
         buttons: {
-            Ok: function() {
-                $( this ).dialog( "close" );
-                if (!registerResult.failed){
+            Ok: function () {
+                $(this).dialog("close");
+                if (!registerResult.failed) {
                     // успешно
                     window.location.replace("login");
                 }
             }
         }
     });
-} );
+});
 

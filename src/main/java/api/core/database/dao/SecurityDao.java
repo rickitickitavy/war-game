@@ -30,7 +30,7 @@ public interface SecurityDao {
    * @param user
    * @return
    */
-  Result<UserAccountOperationRequest> saveRestoreUserAccountAccessPhase1(User user);
+  Result<UserAccountOperationRequest> saveRestoreUserAccountAccess(User user);
 
   /**
    * Удалить запись о регистрации пользователя
@@ -61,6 +61,13 @@ public interface SecurityDao {
   Result<UserAccountOperationRequest> findLiveRegisterUserRequestByConfirmCode(String confirmCode);
 
   /**
+   * Найти не просроченный запрос на восстановление доступа к учетной записи по коду подтверждения
+   * @param confirmCode
+   * @return
+   */
+  Result<UserAccountOperationRequest> findLiveRestoreUserAccountRequestByConfirmCode(String confirmCode);
+
+  /**
    * Найти пользователя по почте
    *
    * @param eMail
@@ -88,4 +95,13 @@ public interface SecurityDao {
    * @return
    */
   Result<User> saveUser(User user);
+
+  /**
+   * Сохраняет в БД пользователя
+   * @param confirmCode
+   * @param userName
+   * @param password
+   * @return
+   */
+  Result<User> setNewPasswordForUserName(String userName, String password, String confirmCode);
 }

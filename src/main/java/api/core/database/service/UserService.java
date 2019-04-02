@@ -35,12 +35,22 @@ public interface UserService {
   Result<User> confirmRegisterUser(String confirmCode);
 
   /**
-   * Восстановления доступа к учетной записи. Первая фаза.
+   * Восстановления доступа к учетной записи. Запрос на смену пароля.
    *
    * @param userName
    * @param eMail
    * @return
    */
-  Result<UserAccountOperationRequest> restoreAccountAccessPhase1(String userName, String eMail);
+  Result<UserAccountOperationRequest> restoreAccountAccess(String userName, String eMail);
+
+  /**
+   * Восстановления доступа к учетной записи. Запрос смены пароля.
+   *
+   * @param confirmCode - код, полученный из метода @link[restoreAccountAccess]
+   * @param password
+   * @param retypePassword
+   * @return
+   */
+  Result<User> restoreAccountAccessSetNewPassword(String confirmCode, String password, String retypePassword);
 
 }

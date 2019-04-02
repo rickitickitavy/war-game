@@ -1,7 +1,7 @@
 
 var registerResult;
 
-function showMessage(message, callback){
+function showMessage(message){
     window.document.getElementById("message").innerHTML = message;
     $( "#dialog" ).dialog( "open" );
 }

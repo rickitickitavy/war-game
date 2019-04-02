@@ -24,7 +24,7 @@ core.security.register.timeout: 2
 
 
 spring.mail.host: smtp.yandex.ru
-spring.mail.port: 465
+spring.mail.port: 587
 spring.mail.from.server: yandex.ru
 spring.mail.username: war-game.biz.test
 spring.mail.password: war-game.biz.test1
@@ -39,5 +39,5 @@ spring.mail.properties.mail.smtp.writetimeout: 15000
 
 core.security.register.letterTemplateName: registerLetter.html
 core.security.register.letter.subject: Регистрация на WAR-GAME.BIZ TEST
-core.security.restoreUserAccount.letterTemplateName: restoreAccountPhase1Letter.html
+core.security.restoreUserAccount.letterTemplateName: restoreAccountLetter.html
 core.security.restoreUserAccount.letter.subject: Восстановление доступа на сайте WAR-GAME.BIZ

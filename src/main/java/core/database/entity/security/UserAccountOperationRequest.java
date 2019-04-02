@@ -115,6 +115,6 @@ public class UserAccountOperationRequest extends BaseNamedEntity {
 
 
   public enum AccountOperation{
-    REGISTER, RESTORES_ACCESS_PHASE1, RESTORES_ACCESS_PHASE2;
+    REGISTER, RESTORES_ACCOUNT_ACCESS;
   }
 }

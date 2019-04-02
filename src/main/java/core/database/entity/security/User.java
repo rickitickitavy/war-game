@@ -101,6 +101,16 @@ public class User extends BaseNamedEntity {
     this.passwordBlake2 = passwordBlake2;
     return this;
   }
+
+  /**
+   * Установить пароль не захешенный.
+   * @param passwordBlake2
+   * @return
+   */
+  public User setPassword(String passwordBlake2) {
+    this.passwordBlake2 = SecurityUtils.blake2(passwordBlake2);
+    return this;
+  }
   //----------------------------------------------------------
 
   /**

@@ -178,7 +178,7 @@ public class RegisterUserTest extends AbstractMapTest {
     doLogout();
 
     // запрос на восстановление доступа с незаполненными полями
-    restResult = registerUserRestController.restoreAccountAccessPhase1("", "");
+    restResult = registerUserRestController.restoreAccountAccess("", "");
     rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
     Assert.isTrue(rr != null, "Ответ на запрос восстановления доступа к учетной записис (фаза 1) с пустыми полями не объект" );
     Assert.isTrue(rr.isFailed(), "восстановления доступа к учетной записис (фаза 1) с пустыми полями не вернуло ошибки");
@@ -186,7 +186,7 @@ public class RegisterUserTest extends AbstractMapTest {
             , "Неверный тип ошибки при отказе восстановления доступа к учетной записи (фаза 1) с пустыми полями");
 
     // запрос на восстановление доступа с несуществующим пользователем
-    restResult = registerUserRestController.restoreAccountAccessPhase1(USER_NAME_1 + "12", "");
+    restResult = registerUserRestController.restoreAccountAccess(USER_NAME_1 + "12", "");
     rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
     Assert.isTrue(rr != null, "Ответ на запрос восстановления доступа к учетной записис (фаза 1) с несуществующим пользователем не объект" );
     Assert.isTrue(rr.isFailed(), "восстановления доступа к учетной записис (фаза 1) с несуществующим пользователем не вернуло ошибки");
@@ -194,7 +194,7 @@ public class RegisterUserTest extends AbstractMapTest {
             , "Неверный тип ошибки при отказе восстановления доступа к учетной записи (фаза 1) с несуществующим пользователем");
 
     // запрос на восстановление доступа с несуществующей почтой
-    restResult = registerUserRestController.restoreAccountAccessPhase1("", USER_EMAIL_2 + "12");
+    restResult = registerUserRestController.restoreAccountAccess("", USER_EMAIL_2 + "12");
     rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
     Assert.isTrue(rr != null, "Ответ на запрос восстановления доступа к учетной записис (фаза 1) с несуществующей почтой не объект" );
     Assert.isTrue(rr.isFailed(), "восстановления доступа к учетной записис (фаза 1) с несуществующей почтой не вернуло ошибки");
@@ -202,10 +202,88 @@ public class RegisterUserTest extends AbstractMapTest {
             , "Неверный тип ошибки при отказе восстановления доступа к учетной записи (фаза 1) с несуществующей почтой");
 
     // запрос на восстановление доступа правильным именем
-    restResult = registerUserRestController.restoreAccountAccessPhase1(USER_NAME_1, "");
+    restResult = registerUserRestController.restoreAccountAccess(USER_NAME_1, "");
     rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
-    Assert.isTrue(rr != null, "Ответ на запрос восстановления доступа к учетной записис (фаза 1) не объект" );
+    Assert.isTrue(rr != null, "Ответ на запрос восстановления доступа к учетной записиси по логину (фаза 1) не объект" );
     Assert.isTrue(!rr.isFailed(), rr.getErrorMessage());
+
+    // запрос на восстановление доступа c правильной почтой
+    restResult = registerUserRestController.restoreAccountAccess("", USER_EMAIL_2);
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    Assert.isTrue(rr != null, "Ответ на запрос восстановления доступа к учетной записиси по почте (фаза 1) не объект" );
+    Assert.isTrue(!rr.isFailed(), rr.getErrorMessage());
+    String confirmCode = rr.getResult();
+
+    // запрос на смену пароля с неверным кодом
+    restResult = registerUserRestController.confirmRestoreAccountAccess(confirmCode + "1", USER_BAD_PASSWORD_1, USER_BAD_PASSWORD_1);
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    Assert.isTrue(rr != null, "Ответ на запрос смены пароля с неверным кодом не объект" );
+    Assert.isTrue(rr.isFailed(), "запрос смены пароля с неверным кодом не вернул ошибки");
+    Assert.isTrue(rr.getErrorCode().equals(GameErrors.USER_CONFIRM_CODE_IS_OUTDATED.getError("").getCode())
+            , "Неверный тип ошибки при отказе запроса смены пароля с неверным кодом ");
+
+    // запрос на смену пароля с пустыми паролями
+    restResult = registerUserRestController.confirmRestoreAccountAccess(confirmCode, "", "");
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    Assert.isTrue(rr != null, "Ответ на запрос смены пароля с пустыми паролями не объект" );
+    Assert.isTrue(rr.isFailed(), "запрос смены пароля с пустыми паролями не вернул ошибки");
+    Assert.isTrue(rr.getErrorCode().equals(GameErrors.USER_PASSWORDS_NOT_EQUALS.getError("").getCode())
+            , "Неверный тип ошибки при отказе запроса смены пароля с пустыми паролями ");
+
+    // запрос на смену пароля с не совпадающими паролями
+    restResult = registerUserRestController.confirmRestoreAccountAccess(confirmCode, "", USER_BAD_PASSWORD_1);
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    Assert.isTrue(rr != null, "Ответ на запрос смены пароля с не совпадающими паролями не объект" );
+    Assert.isTrue(rr.isFailed(), "запрос смены пароля с не совпадающими паролями не вернул ошибки");
+    Assert.isTrue(rr.getErrorCode().equals(GameErrors.USER_PASSWORDS_NOT_EQUALS.getError("").getCode())
+            , "Неверный тип ошибки при отказе запроса смены пароля с не совпадающими паролями");
+
+    // запрос на смену пароля с не совпадающими паролями
+    restResult = registerUserRestController.confirmRestoreAccountAccess(confirmCode, USER_BAD_PASSWORD_1 + "1", USER_BAD_PASSWORD_1);
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    Assert.isTrue(rr != null, "Ответ на запрос смены пароля с не совпадающими паролями не объект" );
+    Assert.isTrue(rr.isFailed(), "запрос смены пароля с не совпадающими паролями не вернул ошибки");
+    Assert.isTrue(rr.getErrorCode().equals(GameErrors.USER_PASSWORDS_NOT_EQUALS.getError("").getCode())
+            , "Неверный тип ошибки при отказе запроса смены пароля с не совпадающими паролями");
+
+    // запрос на смену пароля с не совпадающими паролями
+    restResult = registerUserRestController.confirmRestoreAccountAccess(confirmCode, USER_BAD_PASSWORD_1, "");
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    Assert.isTrue(rr != null, "Ответ на запрос смены пароля с не совпадающими паролями не объект" );
+    Assert.isTrue(rr.isFailed(), "запрос смены пароля с не совпадающими паролями не вернул ошибки");
+    Assert.isTrue(rr.getErrorCode().equals(GameErrors.USER_PASSWORDS_NOT_EQUALS.getError("").getCode())
+            , "Неверный тип ошибки при отказе запроса смены пароля с не совпадающими паролями");
+
+    // запрос на смену пароля с правильно заполненными данными
+    restResult = registerUserRestController.confirmRestoreAccountAccess(confirmCode, USER_BAD_PASSWORD_1, USER_BAD_PASSWORD_1);
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    Assert.isTrue(rr != null, "Ответ на запрос смену пароля с правильно заполненными данными не объект" );
+    Assert.isTrue(!rr.isFailed(), rr.getErrorMessage());
+
+    // попытка авторизоваться со старым паролем. Провал
+    try {
+      SecurityContextHolder.getContext().setAuthentication(
+              authenticationProvider.authenticate(
+                      new UsernamePasswordAuthenticationToken(
+                              USER_NAME_1
+                              , USER_PASSWORD_1
+                              , null)));
+      Assert.isTrue(false, "Авторизация со старым паролем прошла");
+    } catch (Throwable th) {
+    }
+
+    // попытка авторизоваться с новым паролем. Удача
+    try {
+      SecurityContextHolder.getContext().setAuthentication(
+              authenticationProvider.authenticate(
+                      new UsernamePasswordAuthenticationToken(
+                              USER_NAME_1
+                              , USER_BAD_PASSWORD_1
+                              , null)));
+    } catch (Throwable th) {
+      Assert.isTrue(false, "Авторизация с новым паролем НЕ прошла");
+    }
+
 
     return this;
   }

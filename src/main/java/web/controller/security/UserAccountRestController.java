@@ -22,6 +22,7 @@ public class UserAccountRestController {
   public static final String REGISTER_USER_METHOD = "registerUser";
   public static final String CONFIRM_REGISTER_USER_METHOD = "confirmUser";
   public static final String RESTORE_ACCOUNT_ACCESS_METHOD = "restoreAccountAccess";
+  public static final String CONFIRM_RESTORE_ACCOUNT_ACCESS_METHOD = "confirmRestoreAccountAccess";
 
   @Autowired
   UserService userService;
@@ -64,18 +65,42 @@ public class UserAccountRestController {
 
   /**
    * Восстановления доступа к учетной записи. Первая фаза. Заполнены пользователь или почта
+   *
    * @param userName
    * @param eMail
    * @return
    */
   @RequestMapping(method = POST, path = {"/" + RESTORE_ACCOUNT_ACCESS_METHOD}, produces = "application/json; charset=utf-8")
   @ResponseBody
-  public String restoreAccountAccessPhase1(
+  public String restoreAccountAccess(
           @RequestParam(value = "userName", required = false) String userName
           , @RequestParam(value = "eMail", required = false) String eMail) {
-    Result<UserAccountOperationRequest> confirmResult = userService.restoreAccountAccessPhase1(userName, eMail);
+    Result<UserAccountOperationRequest> confirmResult = userService.restoreAccountAccess(userName, eMail);
     return confirmResult.isFail()
             ? ResultResponse.failedAsJson(RESTORE_ACCOUNT_ACCESS_METHOD, confirmResult.getError())
-            : ResultResponse.succeedAsJson(RESTORE_ACCOUNT_ACCESS_METHOD, confirmResult.getResult().getName());
+            : ResultResponse.succeedAsJson(RESTORE_ACCOUNT_ACCESS_METHOD, confirmResult.getResult().getConfirmCode());
+  }
+  //==================================================================================================
+
+  /**
+   * Восстановления доступа к учетной записи. Первая фаза. Заполнены пользователь или почта
+   *
+   * @param confirmCode
+   * @param password
+   * @param retypePassword
+   * @return
+   */
+  @RequestMapping(method = POST, path = {"/" + CONFIRM_RESTORE_ACCOUNT_ACCESS_METHOD}, produces = "application/json; charset=utf-8")
+  @ResponseBody
+  public String confirmRestoreAccountAccess(
+          @RequestParam(value = "confirmCode") String confirmCode
+          , @RequestParam(value = "password", required = false) String password
+          , @RequestParam(value = "retypePassword", required = false) String retypePassword) {
+    Result<User> confirmResult = userService.restoreAccountAccessSetNewPassword(confirmCode
+            , password
+            , retypePassword);
+    return confirmResult.isFail()
+            ? ResultResponse.failedAsJson(CONFIRM_RESTORE_ACCOUNT_ACCESS_METHOD, confirmResult.getError())
+            : ResultResponse.succeedAsJson(CONFIRM_RESTORE_ACCOUNT_ACCESS_METHOD, confirmResult.getResult().getName());
   }
 }

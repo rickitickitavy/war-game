@@ -51,6 +51,12 @@ public class UserServiceImpl implements UserService {
   @Value("${core.security.restoreUserAccount.letterSubject:Восстановление доступа на сайте WAR-GAME.BIZ}")
   String restoreUserAccountSubject;
 
+  @Value("${core.security.accountPasswordChanged.letterTemplateName:passwordChangedLetter.html}")
+  String accountPasswordChangedTemplateName;
+
+  @Value("${core.security.accountPasswordChanged.letterSubject:Восстановление доступа на сайте WAR-GAME.BIZ. Пароль сменен}")
+  String accountPasswordChangedSubject;
+
   @Override
   public Result<User> loadByName(String userName) {
     return securityDao.loadByName(userName);
@@ -130,7 +136,7 @@ public class UserServiceImpl implements UserService {
   //========================================================================================
 
   @Override
-  public Result<UserAccountOperationRequest> restoreAccountAccessPhase1(String userName, String eMail) {
+  public Result<UserAccountOperationRequest> restoreAccountAccess(String userName, String eMail) {
     // или логин или почта должны быть заполнены
     return (StringUtils.isEmpty(userName) && StringUtils.isEmpty(eMail)
             ? fail(GameErrors.USER_RESTORE_ACCOUNT_FIELDS_ARE_EMPTY.getError())
@@ -148,7 +154,7 @@ public class UserServiceImpl implements UserService {
                     : success( foundUser)
             )
             // сохраним запись
-            .map(foundUser -> securityDao.saveRestoreUserAccountAccessPhase1((User)foundUser))
+            .map(foundUser -> securityDao.saveRestoreUserAccountAccess((User)foundUser))
             // отправим на почту письмо
             .map(request -> {
               Map<String, String> params = new HashMap<>(1);
@@ -161,6 +167,39 @@ public class UserServiceImpl implements UserService {
                       .map(s -> success(request));
             });
 
+  }
+  //========================================================================================
+
+  @Override
+  public Result<User> restoreAccountAccessSetNewPassword(String confirmCode, String password, String retypePassword) {
+    // проверка паролей
+    return (StringUtils.isEmpty(password)
+            || StringUtils.isEmpty(retypePassword)
+            || !retypePassword.equals(password)
+
+            ? fail(GameErrors.USER_PASSWORDS_NOT_EQUALS.getError())
+            : success(true))
+            .map(o ->
+                    //найдем запрос на смену пароля
+                    securityDao.findLiveRestoreUserAccountRequestByConfirmCode(confirmCode)
+            )
+            // провеим, что запись найдена
+            .map(foundRequest -> foundRequest == null
+                    ? fail(GameErrors.USER_CONFIRM_CODE_IS_OUTDATED.getError())
+                    : success( foundRequest)
+            )
+            // сменим парроль
+            .map(foundRequest -> securityDao.setNewPasswordForUserName(((UserAccountOperationRequest)foundRequest).getName(), password, confirmCode))
+            // отправим на почту письмо
+            .map(user -> {
+              Map<String, String> params = new HashMap<>(1);
+              params.put("userName", (((User)user).getName()));
+              return mailService.sendTemplateMail(((User)user).geteMail()
+                      , accountPasswordChangedSubject
+                      , accountPasswordChangedTemplateName
+                      , params)
+                      .map(s -> success(((User)user)));
+            });
   }
   //========================================================================================
 

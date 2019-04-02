@@ -16,7 +16,7 @@ import org.springframework.stereotype.Component;
 import java.util.Date;
 
 import static core.database.entity.security.UserAccountOperationRequest.AccountOperation.REGISTER;
-import static core.database.entity.security.UserAccountOperationRequest.AccountOperation.RESTORES_ACCESS_PHASE1;
+import static core.database.entity.security.UserAccountOperationRequest.AccountOperation.RESTORES_ACCOUNT_ACCESS;
 import static core.system.ResultImpl.fail;
 import static core.system.ResultImpl.success;
 
@@ -33,7 +33,8 @@ public class SecurityDaoImpl extends AbstractDao implements SecurityDao {
   private static final String FIND_REGISTER_USER_REQUEST_BY_NAME_QUERY = "from UserAccountOperationRequest where name = :userName and created > :created and accountOperation=:accountOperation";
   private static final String FIND_REGISTER_USER_REQUEST_BY_CONFIRM_CODE_QUERY = "from UserAccountOperationRequest where confirmCode = :confirmCode and created > :created and accountOperation=:accountOperation";
 
-  private static final String CLEAR_RESTORE_USER_ACCOUNT_REUEST_RECORD_QUERY = "delete from UserAccountOperationRequest where name=:userName";
+  private static final String CLEAR_RESTORE_USER_ACCOUNT_REQUEST_RECORD_BY_CODE_QUERY = "delete from UserAccountOperationRequest where confirmCode=:confirmCode";
+  private static final String CLEAR_RESTORE_USER_ACCOUNT_REQUEST_RECORD_QUERY = "delete from UserAccountOperationRequest where name=:userName";
 
   private static final String FIND_ROLE_BY_NAME_QUERY = "from Role where name = :roleName";
 
@@ -71,11 +72,11 @@ public class SecurityDaoImpl extends AbstractDao implements SecurityDao {
   //========================================================================================
 
   @Override
-  public Result<UserAccountOperationRequest> saveRestoreUserAccountAccessPhase1(User user) {
+  public Result<UserAccountOperationRequest> saveRestoreUserAccountAccess(User user) {
     return success(true)
             .mapSafe(o -> {
               // Удалим, возможно существующую, старую запись на восстановление доступа
-              getSession().createQuery(CLEAR_RESTORE_USER_ACCOUNT_REUEST_RECORD_QUERY)
+              getSession().createQuery(CLEAR_RESTORE_USER_ACCOUNT_REQUEST_RECORD_QUERY)
                       .setParameter("userName", user.getName())
                       .executeUpdate();
 
@@ -85,10 +86,34 @@ public class SecurityDaoImpl extends AbstractDao implements SecurityDao {
                       , user.geteMail()
                       , SecurityUtils.blake2Free(256, user.getName() + "##" + user.getPasswordBlake2()
                       + "##" + user.getName() + "##" + new Date())
-                      , RESTORES_ACCESS_PHASE1);
+                      , RESTORES_ACCOUNT_ACCESS);
               getSession().save(request);
               return success(request);
             });
+  }
+  //========================================================================================
+
+  @Override
+  public Result<User> setNewPasswordForUserName(String userName, String password, String confirmCode) {
+    return success(true)
+            .mapSafe(o ->
+                    // Удалим существующую запись запроса на восстановление доступа. ВСЕ для этого пользователя.
+                    getSession().createQuery(CLEAR_RESTORE_USER_ACCOUNT_REQUEST_RECORD_BY_CODE_QUERY)
+                            .setParameter("confirmCode", confirmCode)
+                            .executeUpdate() == 0
+                            // а ни одной записи не удалили. Значит каким-то образом нет запроса. Проверка дублирует
+                            // ту, что в севисе
+                            ? fail(GameErrors.USER_CONFIRM_CODE_IS_OUTDATED.getError())
+                            : success(true)
+                            // найдем пользователя
+                            .map(o1 -> loadByName(userName))
+                            .map(user -> {
+                              ((User) user).setPassword(password);
+                              getSession().saveOrUpdate((User) user);
+                              return success((User) user);
+                            })
+            );
+
   }
   //========================================================================================
 
@@ -133,18 +158,29 @@ public class SecurityDaoImpl extends AbstractDao implements SecurityDao {
   }
   //========================================================================================
 
-  @Override
-  public Result<UserAccountOperationRequest> findLiveRegisterUserRequestByConfirmCode(String confirmCode) {
+  private Result<UserAccountOperationRequest> innerFindLiveRequestByConfirmCode(String confirmCode, UserAccountOperationRequest.AccountOperation accountOperation) {
     return success(true)
             .mapSafe(o -> {
               UserAccountOperationRequest registerUserRequest = (UserAccountOperationRequest) getSession()
                       .createQuery(FIND_REGISTER_USER_REQUEST_BY_CONFIRM_CODE_QUERY)
                       .setParameter("confirmCode", confirmCode)
-                      .setParameter("accountOperation", REGISTER)
+                      .setParameter("accountOperation", accountOperation)
                       .setParameter("created", new Date(new Date().getTime() - REGISTER_USER_REQUEST_TIMEOUT * 1000))
                       .uniqueResult();
               return success(registerUserRequest);
             });
+  }
+  //========================================================================================
+
+  @Override
+  public Result<UserAccountOperationRequest> findLiveRegisterUserRequestByConfirmCode(String confirmCode) {
+    return innerFindLiveRequestByConfirmCode(confirmCode, REGISTER);
+  }
+  //========================================================================================
+
+  @Override
+  public Result<UserAccountOperationRequest> findLiveRestoreUserAccountRequestByConfirmCode(String confirmCode) {
+    return innerFindLiveRequestByConfirmCode(confirmCode, RESTORES_ACCOUNT_ACCESS);
   }
   //========================================================================================
 

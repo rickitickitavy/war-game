@@ -89,9 +89,20 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
    * @param model
    * @return
    */
-  @RequestMapping(value = {"/restorePassword"}, method = RequestMethod.GET)
+  @RequestMapping(value = {"/restoreUserAccess"}, method = RequestMethod.GET)
   public String processRestorePasswordForm(Map<String, Object> model) {
-    return "security/restorePassword";
+    return "security/restoreUserAccess";
+  }
+
+  /**
+   * Восстановление пароля
+   *
+   * @param model
+   * @return
+   */
+  @RequestMapping(value = {"/confirmRestoreAccountAccess"}, method = RequestMethod.GET)
+  public String confirmRestoreAccountAccess(Map<String, Object> model) {
+    return "security/confirmRestoreAccountAccess";
   }
 
 

@@ -1,12 +1,20 @@
 
 var registerResult;
 
+function createOverlay(){
+    $('body').append('<div id="requestOverlay" class="overlay"></div>');
+    $("#requestOverlay").hide();
+}
+
 function showMessage(message, callback){
     window.document.getElementById("message").innerHTML = message;
     $( "#dialog" ).dialog( "open" );
 }
 
 function doRegister() {
+
+    $("#requestOverlay").show();
+
     var params = "username=" + window.document.getElementById("username").value
         +"&password=" + window.document.getElementById("password").value
         +"&retryPassword=" + window.document.getElementById("retryPassword").value
@@ -23,10 +31,12 @@ function doRegister() {
 }
 
 function responseRegisterUserFailed(result){
+    $("#requestOverlay").hide();
     showMessage(result.responseJSON.error);
 }
 
 function responseRegisterUser(result){
+    $("#requestOverlay").hide();
     registerResult = result;
     if (result.failed){
         showMessage(result.errorMessage);
@@ -34,6 +44,7 @@ function responseRegisterUser(result){
         showMessage("Регистрация пользователя выполнена. На Вашу почту выслано письмо со ссылкой для подтверждения учетной записи.")
     }
 }
+
 
 $( function() {
     $( "#dialog" ).dialog({

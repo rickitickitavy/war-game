@@ -12,7 +12,7 @@
     <script src="js/jquery-ui.js"></script>
     <script src="js/registerUser.js"></script>
 </head>
-<body>
+<body onload="createOverlay()">
 
 <div id="dialog" title="Регистрация пользователя">
     <p id="message">.</p>

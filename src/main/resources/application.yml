@@ -5,7 +5,7 @@ core.database.password:
 core.database.hibernate.dialect: org.hibernate.dialect.HSQLDialect
 core.database.hibernate.ddl-auto: update
 
-server.httpsredirect.port: 443
+#server.httpsredirect.port: 443
 server.httpPort: 8080
 server.port: 8443
 server.ssl.key-store: war-game.biz.p12
@@ -38,4 +38,8 @@ spring.mail.properties.mail.smtp.timeout: 15000
 spring.mail.properties.mail.smtp.writetimeout: 15000
 
 core.security.register.letterTemplateName: registerLetter.html
-core.security.register.letter.subject: Регистрация на WAR-GAME.BIZ
+core.security.register.letter.subject: Регистрация на сайте WAR-GAME.BIZ
+core.security.restoreUserAccount.letterTemplateName: restoreAccountLetter.html
+core.security.restoreUserAccount.letter.subject: Восстановление доступа на сайте WAR-GAME.BIZ
+core.security.accountPasswordChanged.letterTemplateName: passwordChangedLetter.html
+core.security.accountPasswordChanged.letter.subject: Восстановление доступа на сайте WAR-GAME.BIZ. Пароль сменен

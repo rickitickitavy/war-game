@@ -2,7 +2,7 @@ buildscript {
     ext {
         springBootVersionPlugin = '2.1.3.RELEASE'
     }
-        repositories {
+    repositories {
         maven { url "http://repo.spring.io/libs-snapshot" }
         mavenCentral()
         maven {
@@ -60,6 +60,7 @@ configurations {
 configurations {
     provided
 }
+
 
 dependencies {
     compile(group: 'org.springframework', name: 'spring-context', version: project.ext.springVersion) {
@@ -146,12 +147,12 @@ tasks.withType(JavaCompile) {
 }
 
 
-def clearTestDatabase(){
+def clearTestDatabase() {
     println("--------------------------------------")
     File file = new File("testDatabase")
-    if (file.exists()){
+    if (file.exists()) {
         println("Cleaning test database")
-        for (File subFile : file.listFiles()){
+        for (File subFile : file.listFiles()) {
             println("Deleting  " + subFile.absolutePath)
             subFile.delete()
         }
@@ -162,13 +163,13 @@ def clearTestDatabase(){
     println(file.absolutePath)
 }
 
-clean{
+clean {
     doFirst {
         clearTestDatabase()
     }
 }
 
-test{
+test {
     doFirst {
         clearTestDatabase()
     }

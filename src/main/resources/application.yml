@@ -25,7 +25,7 @@ core.security.register.timeout: 600
 
 spring.mail.host: smtp.yandex.ru
 spring.mail.port: 587
-spring.mail.from.server: yandex.ru
+spring.mail.from.server: war-game.biz.test@yandex.ru
 spring.mail.username: war-game.biz.test
 spring.mail.password: war-game.biz.test1
 spring.mail.jndi-name: mailer
@@ -43,3 +43,8 @@ core.security.restoreUserAccount.letterTemplateName: restoreAccountLetter.html
 core.security.restoreUserAccount.letter.subject: Восстановление доступа на сайте WAR-GAME.BIZ
 core.security.accountPasswordChanged.letterTemplateName: passwordChangedLetter.html
 core.security.accountPasswordChanged.letter.subject: Восстановление доступа на сайте WAR-GAME.BIZ. Пароль сменен
+
+core.security.captcha.length: 8
+core.security.captcha.height: 50
+core.security.captcha.width: 180
+core.security.captcha.fontSize: 25

@@ -41,3 +41,8 @@ core.security.register.letterTemplateName: registerLetter.html
 core.security.register.letter.subject: Регистрация на WAR-GAME.BIZ TEST
 core.security.restoreUserAccount.letterTemplateName: restoreAccountLetter.html
 core.security.restoreUserAccount.letter.subject: Восстановление доступа на сайте WAR-GAME.BIZ
+
+core.security.captcha.length: 8
+core.security.captcha.height: 50
+core.security.captcha.width: 150
+core.security.captcha.fontSize: 25

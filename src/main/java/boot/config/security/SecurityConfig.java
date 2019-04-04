@@ -50,6 +50,13 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
     return new CustomAuthenticationProvider();
   }
 
+
+//  @Bean
+//  @Scope(value = ConfigurableBeanFactory.SCOPE_SINGLETON)
+//  public DefaultManageableImageCaptchaService getDefaultManageableImageCaptchaService(){
+//    return new DefaultManageableImageCaptchaService();
+//  }
+//
   /**
    * Авторизация
    *

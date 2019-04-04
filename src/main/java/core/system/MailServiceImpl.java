@@ -49,7 +49,8 @@ public class MailServiceImpl implements MailService {
       helper.setTo(recipient);
       helper.setText(body, true);
       helper.setSubject(subject);
-      helper.setFrom(mailUserName + "@" + mailServerFrom);
+      helper.setFrom(mailServerFrom);
+//      helper.setFrom(mailUserName + "@" + mailServerFrom);
 //      ClassPathResource file = new ClassPathResource("cat.jpg");
 //      helper.addInline("id101", file);
       mailSender.send(message);

@@ -18,7 +18,8 @@ function doRegister() {
     var params = "username=" + window.document.getElementById("username").value
         +"&password=" + window.document.getElementById("password").value
         +"&retryPassword=" + window.document.getElementById("retryPassword").value
-        +"&e-mail=" + window.document.getElementById("e-mail").value;
+        +"&e-mail=" + window.document.getElementById("e-mail").value
+        +"&captcha=" + window.document.getElementById("captcha").value;
 
     $.ajax({
         type: "POST",

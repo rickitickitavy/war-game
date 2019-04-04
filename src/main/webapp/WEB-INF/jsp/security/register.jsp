@@ -61,6 +61,15 @@
                                autofocus="true"/>
                     </td>
                 </tr>
+                <tr>
+                    <td class="loginFormFieldTitle">
+                        <img src="security/captcha"/>
+                    </td>
+                    <td>
+                        <input id="captcha" name="captcha" type="text" class="form-control" placeholder="captcha"
+                               autofocus="true"/>
+                    </td>
+                </tr>
                 <tr class="loginFormFieldButtonContainer">
                     <td colspan="2">
                         <button class="button registerButton" onclick="doRegister();" style="margin-left: 190px" type="button">Регистрация</button>

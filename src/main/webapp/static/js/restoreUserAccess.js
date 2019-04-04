@@ -13,7 +13,9 @@ function createOverlay() {
 function doRequestRestore() {
     $("#requestOverlay").show();
     var params = "userName=" + window.document.getElementById("username").value
-        + "&eMail=" + window.document.getElementById("e-mail").value;
+        + "&eMail=" + window.document.getElementById("e-mail").value
+        + "&captcha=" + window.document.getElementById("captcha").value;
+
     $.ajax({
         type: "POST",
         url: "security/restoreAccountAccess",

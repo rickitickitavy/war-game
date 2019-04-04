@@ -7,9 +7,12 @@ import boot.config.security.SecurityConfig;
 import com.google.gson.GsonBuilder;
 import config.TestContextConfiguration;
 import core.database.entity.security.UserAccountOperationRequest;
+import core.security.CaptchaService;
+import core.security.CaptchaStorageSingleton;
 import core.system.error.GameErrors;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.security.authentication.AuthenticationProvider;
@@ -23,6 +26,11 @@ import org.springframework.test.context.support.AnnotationConfigContextLoader;
 import org.springframework.util.Assert;
 import web.controller.base.ResultResponse;
 import web.controller.security.UserAccountRestController;
+
+import javax.servlet.http.HttpSession;
+import java.util.UUID;
+
+import static org.mockito.Mockito.when;
 
 /**
  * Проверка регистрации пользователей
@@ -56,6 +64,14 @@ public class RegisterUserTest extends AbstractMapTest {
   @Autowired
   UserAccountRestController registerUserRestController;
 
+  @Autowired
+  CaptchaStorageSingleton captchaStorageSingleton;
+
+  @Autowired
+  CaptchaService captchaService;
+
+  HttpSession session;
+
 
   private void doLogout() {
     SecurityContextHolder.clearContext();
@@ -64,16 +80,39 @@ public class RegisterUserTest extends AbstractMapTest {
 
   public RegisterUserTest innerDoMapTest() {
 
-    // Регистрируем с пустым именем пользователя. Ошибка
-    String restResult = registerUserRestController.registerUser(USER_BAD_NAME_1, USER_PASSWORD_1, USER_PASSWORD_1, USER_EMAIL_1);
+
+    // Регистрируем с отсутствующей для сессии капчей. Ошибка
+    String restResult = registerUserRestController.registerUser(USER_BAD_NAME_1, USER_PASSWORD_1, USER_PASSWORD_1, USER_EMAIL_1, "0", session);
     ResultResponse rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    Assert.isTrue(rr != null, "Ответ на запрос регистрации с отсутствующей для сессии капчей не объект" );
+    Assert.isTrue(rr.isFailed(), "Пользователь c отсутствующей для сессии капчей создался");
+    Assert.isTrue(rr.getErrorCode().equals(GameErrors.USER_BAD_CAPTCHA.getError().getCode())
+            , "Неверная ошибка для создания пользователь c отсутствующей для сессии капчей.");
+
+
+    byte captchaImg[] = captchaService.getImage(session);
+    Assert.isTrue(captchaImg.length > 100, "Неверное изображение капчи");
+
+    String captcha = captchaStorageSingleton.findCaptcha(session.getId());
+
+    // Регистрируем кривой капчей. Ошибка
+    restResult = registerUserRestController.registerUser(USER_BAD_NAME_1, USER_PASSWORD_1, USER_PASSWORD_1, USER_EMAIL_1, captcha + "0", session);
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    Assert.isTrue(rr != null, "Ответ на запрос регистрации с кривой капчей не объект" );
+    Assert.isTrue(rr.isFailed(), "Пользователь c кривой капчей создался");
+    Assert.isTrue(rr.getErrorCode().equals(GameErrors.USER_CAPTCHA_NOT_EQUIVALENT.getError().getCode())
+            , "Неверная ошибка для создания пользователь кривой капчей.");
+
+    // Регистрируем с пустым именем пользователя. Ошибка
+    restResult = registerUserRestController.registerUser(USER_BAD_NAME_1, USER_PASSWORD_1, USER_PASSWORD_1, USER_EMAIL_1, captcha, session);
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
     Assert.isTrue(rr != null, "Ответ на запрос регистрации с пустым пользователем не объект" );
     Assert.isTrue(rr.isFailed(), "Пользователь с пустым именем создался");
     Assert.isTrue(rr.getErrorCode().equals(GameErrors.USER_NAME_IS_EMPTY.getError().getCode())
             , "Неверная ошибка для создания пользователь с пустым именем.");
 
     // Регистрируем с разными паролями, один из которых пустой. Ошибка
-    restResult = registerUserRestController.registerUser(USER_NAME_1, USER_PASSWORD_1, USER_BAD_PASSWORD_1, USER_EMAIL_1);
+    restResult = registerUserRestController.registerUser(USER_NAME_1, USER_PASSWORD_1, USER_BAD_PASSWORD_1, USER_EMAIL_1, captcha, session);
     rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
     Assert.isTrue(rr != null, "Ответ на запрос регистрации с кривыми паролями не объект" );
     Assert.isTrue(rr.isFailed(), "Пользователь с кривыми паролями создался");
@@ -81,7 +120,7 @@ public class RegisterUserTest extends AbstractMapTest {
             , "Неверная ошибка для создания пользователь с кривыми паролями");
 
     // Регистрируем с разными паролями. Ошибка
-    restResult = registerUserRestController.registerUser(USER_NAME_1, USER_PASSWORD_1, "", USER_EMAIL_1);
+    restResult = registerUserRestController.registerUser(USER_NAME_1, USER_PASSWORD_1, "", USER_EMAIL_1, captcha, session);
     rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
     Assert.isTrue(rr != null, "Ответ на запрос регистрации с кривыми паролями не объект" );
     Assert.isTrue(rr.isFailed(), "Пользователь с кривыми паролями создался");
@@ -89,7 +128,7 @@ public class RegisterUserTest extends AbstractMapTest {
             , "Неверная ошибка для создания пользователь с кривыми паролями");
 
     // Регистрируем с пустым eMail. Ошибка
-    restResult = registerUserRestController.registerUser(USER_NAME_1, USER_PASSWORD_1, USER_PASSWORD_1, USER_BAD_EMAIL_1);
+    restResult = registerUserRestController.registerUser(USER_NAME_1, USER_PASSWORD_1, USER_PASSWORD_1, USER_BAD_EMAIL_1, captcha, session);
     rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
     Assert.isTrue(rr != null, "Ответ на запрос регистрации с кривым eMail не объект" );
     Assert.isTrue(rr.isFailed(), "Пользователь с кривым eMail создался");
@@ -97,14 +136,14 @@ public class RegisterUserTest extends AbstractMapTest {
             , "Неверная ошибка для создания пользователь с кривым eMail");
 
     // Регистрируем правильно. Успех
-    restResult = registerUserRestController.registerUser(USER_NAME_1, USER_PASSWORD_1, USER_PASSWORD_1, USER_EMAIL_1);
+    restResult = registerUserRestController.registerUser(USER_NAME_1, USER_PASSWORD_1, USER_PASSWORD_1, USER_EMAIL_1, captcha, session);
     rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
     Assert.isTrue(rr != null, "Ответ на запрос регистрации с правильными данными не объект" );
     Assert.isTrue(!rr.isFailed(), rr.getErrorMessage());
 
 
     // Регистрируем второго пользователя с повторным логином admin. ошибка
-    restResult = registerUserRestController.registerUser(USER_DUP_NAME_1, USER_PASSWORD_1, USER_PASSWORD_1, USER_EMAIL_1);
+    restResult = registerUserRestController.registerUser(USER_DUP_NAME_1, USER_PASSWORD_1, USER_PASSWORD_1, USER_EMAIL_1, captcha, session);
     rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
     Assert.isTrue(rr != null, "Ответ на запрос регистрации с существующим пользователем не объект" );
     Assert.isTrue(rr.isFailed(), "Пользователь с существующим пользователем создался");
@@ -112,7 +151,7 @@ public class RegisterUserTest extends AbstractMapTest {
             , "Неверный тип ошибки при отказе регистрации пользователя с существующим пользователем");
 
     // Регистрируем второго пользователя с повторным eMail-ом от admin. ошибка
-    restResult = registerUserRestController.registerUser(USER_NAME_2, USER_PASSWORD_1, USER_PASSWORD_1, USER_DUP_EMAIL_1);
+    restResult = registerUserRestController.registerUser(USER_NAME_2, USER_PASSWORD_1, USER_PASSWORD_1, USER_DUP_EMAIL_1, captcha, session);
     rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
     Assert.isTrue(rr != null, "Ответ на запрос регистрации с существующим eMail у пользователя admin не объект" );
     Assert.isTrue(rr.isFailed(), "Пользователь с существующим eMail у пользователя admin создался");
@@ -120,7 +159,7 @@ public class RegisterUserTest extends AbstractMapTest {
             , "Неверный тип ошибки при отказе регистрации пользователя с существующим eMail у пользователя admin");
 
     // Регистрируем третьего пользователя с повторным логином от первого зарегистрированного. ошибка
-    restResult = registerUserRestController.registerUser(USER_NAME_1, USER_PASSWORD_1, USER_PASSWORD_1, USER_EMAIL_2);
+    restResult = registerUserRestController.registerUser(USER_NAME_1, USER_PASSWORD_1, USER_PASSWORD_1, USER_EMAIL_2, captcha, session);
     rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
     Assert.isTrue(rr != null, "Ответ на запрос регистрации с существующим регистрантом не объект" );
     Assert.isTrue(rr.isFailed(), "Пользователь с существующим регистрантом создался");
@@ -128,7 +167,7 @@ public class RegisterUserTest extends AbstractMapTest {
             , "Неверный тип ошибки при отказе регистрации пользователя с существующим регистрантом");
 
     // Регистрируем пользователя с повторным eMail от первого зарегистрированного. ошибка
-    restResult = registerUserRestController.registerUser(USER_NAME_2, USER_PASSWORD_1, USER_PASSWORD_1, USER_EMAIL_1);
+    restResult = registerUserRestController.registerUser(USER_NAME_2, USER_PASSWORD_1, USER_PASSWORD_1, USER_EMAIL_1, captcha, session);
     rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
     Assert.isTrue(rr != null, "Ответ на запрос регистрации с eMail существующего регистранта не объект" );
     Assert.isTrue(rr.isFailed(), "Пользователь с eMail существующего регистранта создался");
@@ -143,7 +182,7 @@ public class RegisterUserTest extends AbstractMapTest {
     }
 
     // Регистрируем пользователя с повторным логином от первого зарегистрированного. Успех, так как запись устарела
-    restResult = registerUserRestController.registerUser(USER_NAME_1, USER_PASSWORD_1, USER_PASSWORD_1, USER_EMAIL_2);
+    restResult = registerUserRestController.registerUser(USER_NAME_1, USER_PASSWORD_1, USER_PASSWORD_1, USER_EMAIL_2, captcha, session);
     rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
     Assert.isTrue(rr != null, "Ответ на запрос регистрации с правильными данными не объект" );
     Assert.isTrue(!rr.isFailed(), rr.getErrorMessage());
@@ -177,8 +216,18 @@ public class RegisterUserTest extends AbstractMapTest {
 
     doLogout();
 
+    captcha = captchaStorageSingleton.createAndGet(session.getId());
+
+    // запрос на восстановление доступа с кривой капчей
+    restResult = registerUserRestController.restoreAccountAccess("", "", captcha + "2", session);
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    Assert.isTrue(rr != null, "Ответ на запрос восстановления доступа к учетной записис (фаза 1) с кривой капчей не объект" );
+    Assert.isTrue(rr.isFailed(), "восстановления доступа к учетной записис (фаза 1) с кривой капчей не вернуло ошибки");
+    Assert.isTrue(rr.getErrorCode().equals(GameErrors.USER_CAPTCHA_NOT_EQUIVALENT.getError("").getCode())
+            , "Неверный тип ошибки при отказе восстановления доступа к учетной записи (фаза 1) с кривой капчей");
+
     // запрос на восстановление доступа с незаполненными полями
-    restResult = registerUserRestController.restoreAccountAccess("", "");
+    restResult = registerUserRestController.restoreAccountAccess("", "", captcha, session);
     rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
     Assert.isTrue(rr != null, "Ответ на запрос восстановления доступа к учетной записис (фаза 1) с пустыми полями не объект" );
     Assert.isTrue(rr.isFailed(), "восстановления доступа к учетной записис (фаза 1) с пустыми полями не вернуло ошибки");
@@ -186,7 +235,7 @@ public class RegisterUserTest extends AbstractMapTest {
             , "Неверный тип ошибки при отказе восстановления доступа к учетной записи (фаза 1) с пустыми полями");
 
     // запрос на восстановление доступа с несуществующим пользователем
-    restResult = registerUserRestController.restoreAccountAccess(USER_NAME_1 + "12", "");
+    restResult = registerUserRestController.restoreAccountAccess(USER_NAME_1 + "12", "", captcha, session);
     rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
     Assert.isTrue(rr != null, "Ответ на запрос восстановления доступа к учетной записис (фаза 1) с несуществующим пользователем не объект" );
     Assert.isTrue(rr.isFailed(), "восстановления доступа к учетной записис (фаза 1) с несуществующим пользователем не вернуло ошибки");
@@ -194,7 +243,7 @@ public class RegisterUserTest extends AbstractMapTest {
             , "Неверный тип ошибки при отказе восстановления доступа к учетной записи (фаза 1) с несуществующим пользователем");
 
     // запрос на восстановление доступа с несуществующей почтой
-    restResult = registerUserRestController.restoreAccountAccess("", USER_EMAIL_2 + "12");
+    restResult = registerUserRestController.restoreAccountAccess("", USER_EMAIL_2 + "12", captcha, session);
     rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
     Assert.isTrue(rr != null, "Ответ на запрос восстановления доступа к учетной записис (фаза 1) с несуществующей почтой не объект" );
     Assert.isTrue(rr.isFailed(), "восстановления доступа к учетной записис (фаза 1) с несуществующей почтой не вернуло ошибки");
@@ -202,13 +251,13 @@ public class RegisterUserTest extends AbstractMapTest {
             , "Неверный тип ошибки при отказе восстановления доступа к учетной записи (фаза 1) с несуществующей почтой");
 
     // запрос на восстановление доступа правильным именем
-    restResult = registerUserRestController.restoreAccountAccess(USER_NAME_1, "");
+    restResult = registerUserRestController.restoreAccountAccess(USER_NAME_1, "", captcha, session);
     rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
     Assert.isTrue(rr != null, "Ответ на запрос восстановления доступа к учетной записиси по логину (фаза 1) не объект" );
     Assert.isTrue(!rr.isFailed(), rr.getErrorMessage());
 
     // запрос на восстановление доступа c правильной почтой
-    restResult = registerUserRestController.restoreAccountAccess("", USER_EMAIL_2);
+    restResult = registerUserRestController.restoreAccountAccess("", USER_EMAIL_2, captcha, session);
     rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
     Assert.isTrue(rr != null, "Ответ на запрос восстановления доступа к учетной записиси по почте (фаза 1) не объект" );
     Assert.isTrue(!rr.isFailed(), rr.getErrorMessage());
@@ -294,7 +343,8 @@ public class RegisterUserTest extends AbstractMapTest {
 
   @Test
   public void doTest() {
-
+    session = Mockito.mock(HttpSession.class);
+    when(session.getId()).thenReturn(UUID.randomUUID().toString());
     init()
             .innerDoMapTest();
   }

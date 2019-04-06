@@ -7,13 +7,13 @@
 .anyFormContainer {
     width: 560px;
     background-color: #f2f2af;
-    round-clip: 3px;
     position: absolute;
     left: 50%;
     top: 50%;
     margin-left: -280px;
     margin-top: -200px;
     padding: 10px;
+    round-clip: 3px;
     border-radius: 15px;
     box-shadow: 10px 10px 5px #b4b4b4;
 }

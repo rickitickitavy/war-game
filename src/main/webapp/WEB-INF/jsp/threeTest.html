@@ -1,0 +1,84 @@
+<html>
+<head>
+    <script src="webgl/three.js"></script>
+    <style>
+        body {
+            margin: 0;
+        }
+    </style>
+
+    <script id="fragShader" type="shader-code">
+        void main() {
+            gl_FragColor = vec4(1.0,0.2,1.0,1.0);
+        }
+
+    </script>
+    <script id="fragShader2" type="shader-code">
+        uniform vec2 resolution;
+        void main() {
+        	vec2 pos = gl_FragCoord.xy / resolution.xy;
+            gl_FragColor = vec4(1.0, pos.x, pos.y, 1.0);
+        }
+
+    </script>
+</head>
+<body>
+
+<script>
+    var scene;
+    var camera;
+    var renderer;
+    var materials = {};
+
+
+    function scene_setup() {
+        scene = new THREE.Scene();
+        camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        renderer = new THREE.WebGLRenderer();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.body.appendChild(renderer.domElement);
+    }
+    //-------------------------------------------------------------------------------
+
+    function createMeterials(){
+
+        materials.base1 = new THREE.ShaderMaterial({
+            fragmentShader:document.getElementById("fragShader").innerHTML
+        });
+
+        var uniforms = {};
+        uniforms.resolution = {
+            type:'v2',
+            value:new THREE.Vector2(window.innerWidth,window.innerHeight)
+        };
+        materials.base2 = new THREE.ShaderMaterial({
+            uniforms:uniforms,
+            fragmentShader:document.getElementById("fragShader2").innerHTML
+        });
+
+    }
+    //-------------------------------------------------------------------------------
+
+    function render() {
+        cube.rotation.y += 0.02;
+        cube.rotation.z += 0.01;
+        requestAnimationFrame(render);
+        renderer.render(scene, camera);
+    }
+    //-------------------------------------------------------------------------------
+    //-------------------------------------------------------------------------------
+
+    scene_setup();
+    createMeterials();
+
+
+    var cubeGeometry = new THREE.BoxGeometry(1, 1, 1);
+    var cube = new THREE.Mesh(cubeGeometry, materials.base2);
+
+    scene.add(cube);
+    cube.position.z = -2;// Сдвигаем куб назад, чтобы его было видно
+
+    render();
+</script>
+</body>
+</html>

@@ -55,7 +55,7 @@ var Army = class {
     }
 
     metadataLoadedCallback(){
-        alert("metadata loaded");
+        initArmyEngine();
     }
 
     /**

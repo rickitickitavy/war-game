@@ -29,13 +29,14 @@
     <script src="js/jquery-3.3.1.js"></script>
     <script src="js/gameMetadata.js"></script>
     <script src="js/gl-matrix.js"></script>
+    <script src="js/videoEngineUtils.js"></script>
     <script src="js/army.js"></script>
     <script src="js/armyVideoEngine.js"></script>
 </head>
 <body>
 
 <canvas id="glCanvas">
-
+  Не поддерживается в вашем браузере
 </canvas>
 
 <%--<div class="gameContainer">--%>

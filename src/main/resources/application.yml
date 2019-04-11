@@ -5,7 +5,7 @@ core.database.password:
 core.database.hibernate.dialect: org.hibernate.dialect.HSQLDialect
 core.database.hibernate.ddl-auto: update
 
-#server.httpsredirect.port: 443
+server.httpsredirect.port: 443
 server.httpPort: 8080
 server.port: 8443
 server.ssl.key-store: war-game.biz.p12
@@ -25,9 +25,9 @@ core.security.register.timeout: 600
 
 spring.mail.host: smtp.yandex.ru
 spring.mail.port: 587
-spring.mail.from.server: war-game.biz.test@yandex.ru
-spring.mail.username: war-game.biz.test
-spring.mail.password: war-game.biz.test1
+spring.mail.from.server: noreply@war-game.biz
+spring.mail.username: noreply@war-game.biz
+spring.mail.password: WARGAMEYjdsqGfhjkm2019
 spring.mail.jndi-name: mailer
 spring.mail.protocol: smtp
 spring.mail.properties.mail.smtp.starttls.enable: true
@@ -36,6 +36,13 @@ spring.mail.properties.mail.smtp.auth: true
 spring.mail.properties.mail.smtp.connectiontimeout: 15000
 spring.mail.properties.mail.smtp.timeout: 15000
 spring.mail.properties.mail.smtp.writetimeout: 15000
+
+spring.datasource.tomcat.initial-size: 30
+spring.datasource.tomcat.max-wait: 20000
+spring.datasource.tomcat.max-active: 400
+spring.datasource.tomcat.max-idle: 150
+spring.datasource.tomcat.min-idle: 30
+spring.datasource.tomcat.default-auto-commit: true
 
 core.security.register.letterTemplateName: registerLetter.html
 core.security.register.letter.subject: Регистрация на сайте WAR-GAME.BIZ

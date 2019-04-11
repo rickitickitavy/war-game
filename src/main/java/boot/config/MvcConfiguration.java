@@ -19,6 +19,7 @@ public class MvcConfiguration extends WebMvcConfigurerAdapter
   public void addResourceHandlers(final ResourceHandlerRegistry registry) {
     registry.addResourceHandler("/js/**").addResourceLocations("/static/js/");
     registry.addResourceHandler("/glsl/**").addResourceLocations("/static/glsl/");
+    registry.addResourceHandler("/img/**").addResourceLocations("/static/img/");
     registry.addResourceHandler("/css/**").addResourceLocations("/static/css/");
     registry.addResourceHandler("/webjars/bootstrap/3.3.7/css/**").addResourceLocations("/static/bootstrap-3.3.7-dist/css/");
     registry.addResourceHandler("/webjars/bootstrap/3.3.7/fonts/**").addResourceLocations("/static/bootstrap-3.3.7-dist/fonts/");
@@ -34,6 +35,5 @@ public class MvcConfiguration extends WebMvcConfigurerAdapter
     resolver.setViewClass(JstlView.class);
     registry.viewResolver(resolver);
   }
-
 
 }

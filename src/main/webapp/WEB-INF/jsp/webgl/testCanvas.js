@@ -1,55 +1,18 @@
-var vsSource;
-var fsSource;
-
 var programInfo;
 var shaderProgram;
 var buffers;
 var gl;
 
-var squareRotationZ = 0;
+var squareRotationX = 0;
 var squareRotationY = 0;
 var squareRotationZ = 0;
 
 var cubeTexture;
 
-var doneScriptsCount = 2;
-
-var then;
-
-function loadScript(url, callback) {
-    jQuery.ajax({
-        url: url,
-        dataType: 'script',
-        success: callback,
-        async: true
-    });
-}
-
-function vsSourceDone(script) {
-    vsSource = script;
-    initIfAllLoaded();
-}
-
-function fsSourceDone(script) {
-    fsSource = script;
-    initIfAllLoaded();
-}
-
-function initIfAllLoaded() {
-    if (--doneScriptsCount == 0) {
-        armyMain();
-    }
-}
-
-
-function loadGlSls() {
-    loadScript("webgl/glsl/vsSource.glsl", vsSourceDone);
-    loadScript("webgl/glsl/fsSource.glsl", fsSourceDone);
-}
-
+var camAngle = 75.0;
 
 function initArmyEngine() {
-    loadGlSls();
+    armyMain();
 }
 
 //======================================================================================
@@ -58,57 +21,10 @@ function initArmyEngine() {
 //======================================================================================
 
 
-function initShaderProgram(gl, vsSource, fsSource) {
-    const vertexShader = loadShader(gl, gl.VERTEX_SHADER, vsSource);
-    const fragmentShader = loadShader(gl, gl.FRAGMENT_SHADER, fsSource);
-
-    // Create the shader program
-
-    shaderProgram = gl.createProgram();
-    gl.attachShader(shaderProgram, vertexShader);
-    gl.attachShader(shaderProgram, fragmentShader);
-    gl.linkProgram(shaderProgram);
-
-    // If creating the shader program failed, alert
-
-    if (!gl.getProgramParameter(shaderProgram, gl.LINK_STATUS)) {
-        alert('Unable to initialize the shader program: ' + gl.getProgramInfoLog(shaderProgram));
-        return null;
-    }
-
-    return shaderProgram;
-}
-
-//======================================================================================
-
-//
-// creates a shader of the given type, uploads the source and
-// compiles it.
-//
-function loadShader(gl, type, source) {
-    const shader = gl.createShader(type);
-
-    // Send the source to the shader object
-    gl.shaderSource(shader, source);
-
-    // Compile the shader program
-    gl.compileShader(shader);
-
-    // See if it compiled successfully
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-        alert('An error occurred compiling the shaders: ' + gl.getShaderInfoLog(shader));
-        gl.deleteShader(shader);
-        return null;
-    }
-
-    return shader;
-}
-
-//======================================================================================
-
-function initTextures(){
+function initTextures() {
     cubeTexture = loadTexture(gl, "img/beer.jpg");
 }
+
 //======================================================================================
 
 function initBuffers(gl) {
@@ -116,40 +32,27 @@ function initBuffers(gl) {
     // Now create an array of positions for the cube.
     const positions = [
         // Front face
-        -1.0, -1.0,  1.0,
-        1.0, -1.0,  1.0,
-        1.0,  1.0,  1.0,
-        -1.0,  1.0,  1.0,
+        -1.0, -1.0, 1.0,
+        1.0, -1.0, 1.0,
+        1.0, 1.0, 1.0,
+        -1.0, 1.0, 1.0,
 
-        // Back face
-        -1.0, -1.0, -1.0,
-        -1.0,  1.0, -1.0,
-        1.0,  1.0, -1.0,
-        1.0, -1.0, -1.0,
+        -1.0, -1.0, 1.0,
+        1.0, -1.0, 1.0,
+        0.0, 0.0, -2.0,
 
-        // Top face
-        -1.0,  1.0, -1.0,
-        -1.0,  1.0,  1.0,
-        1.0,  1.0,  1.0,
-        1.0,  1.0, -1.0,
+        1.0, 1.0, 1.0,
+        -1.0, 1.0, 1.0,
+        0.0, 0.0, -2.0,
 
-        // Bottom face
-        -1.0, -1.0, -1.0,
-        1.0, -1.0, -1.0,
-        1.0, -1.0,  1.0,
-        -1.0, -1.0,  1.0,
+        -1.0, -1.0, 1.0,
+        -1.0, 1.0, 1.0,
+        0.0, 0.0, -2.0,
 
-        // Right face
-        1.0, -1.0, -1.0,
-        1.0,  1.0, -1.0,
-        1.0,  1.0,  1.0,
-        1.0, -1.0,  1.0,
+        1.0, -1.0, 1.0,
+        1.0, 1.0, 1.0,
+        0.0, 0.0, -2.0,
 
-        // Left face
-        -1.0, -1.0, -1.0,
-        -1.0, -1.0,  1.0,
-        -1.0,  1.0,  1.0,
-        -1.0,  1.0, -1.0,
     ];
 
     // Create a buffer for the square's positions.
@@ -168,12 +71,9 @@ function initBuffers(gl) {
 
 
     const indices = [
-        0,  1,  2,      0,  2,  3,    // front
-        4,  5,  6,      4,  6,  7,    // back
-        8,  9,  10,     8,  10, 11,   // top
-        12, 13, 14,     12, 14, 15,   // bottom
-        16, 17, 18,     16, 18, 19,   // right
-        20, 21, 22,     20, 22, 23,   // left
+        0, 1, 2,   0, 2, 3,    // front
+        4, 5, 6,   7, 8, 9,
+        10, 11, 12,   13, 14, 15,
     ];
 
     const indexBuffer = gl.createBuffer();
@@ -186,35 +86,26 @@ function initBuffers(gl) {
 
     const textureCoordinates = [
         // Front
-        0.0,  1.0,
-        1.0,  1.0,
-        1.0,  0.0,
-        0.0,  0.0,
-        // Back
-        0.0,  0.0,
-        1.0,  0.0,
-        1.0,  1.0,
-        0.0,  1.0,
-        // Top
-        0.0,  0.0,
-        1.0,  0.0,
-        1.0,  1.0,
-        0.0,  1.0,
-        // Bottom
-        0.0,  0.0,
-        1.0,  0.0,
-        1.0,  1.0,
-        0.0,  1.0,
-        // Right
-        0.0,  0.0,
-        1.0,  0.0,
-        1.0,  1.0,
-        0.0,  1.0,
-        // Left
-        0.0,  0.0,
-        1.0,  0.0,
-        1.0,  1.0,
-        0.0,  1.0,
+        0.0, 1.0,
+        1.0, 1.0,
+        1.0, 0.0,
+        0.0, 0.0,
+
+        0.0, 0.0,
+        0.5, 0.5,
+        1.0, 0.0,
+
+        0.0, 0.0,
+        0.5, 0.5,
+        1.0, 0.0,
+
+        0.0, 0.0,
+        0.5, 0.5,
+        1.0, 0.0,
+
+        0.0, 0.0,
+        0.5, 0.5,
+        1.0, 0.0,
     ];
 
     const textureCoordBuffer = gl.createBuffer();
@@ -225,11 +116,44 @@ function initBuffers(gl) {
         gl.STATIC_DRAW);
 
 
+    const vertexNormals = [
+        // Front
+        0.0, 0.0, 1.0,
+        0.0, 0.0, 1.0,
+        0.0, 0.0, 1.0,
+        0.0, 0.0, 1.0,
+
+        -0.8, 0.0, -0.5,
+        -0.8, 0.0, -0.5,
+        -0.8, 0.0, -0.5,
+
+        0.83, 0.0, -0.5,
+        0.83, 0.0, -0.5,
+        0.83, 0.0, -0.5,
+
+        0.0, 0.0, -0.2,
+        0.0, 0.0, -0.2,
+        0.0, 0.0, -0.9,
+
+        0.0, 0.0, -0.2,
+        0.0, 0.0, -0.2,
+        0.0, 0.0, -0.9,
+
+    ];
+
+    const normalBuffer = gl.createBuffer();
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, normalBuffer);
+
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vertexNormals),
+        gl.STATIC_DRAW);
+
 
     return {
         position: positionBuffer,
         indices: indexBuffer,
         textureCoord: textureCoordBuffer,
+        normal: normalBuffer,
     };
 
 }
@@ -253,7 +177,7 @@ function drawScene(gl, programInfo, buffers) {
     // and we only want to see objects between 0.1 units
     // and 100 units away from the camera.
 
-    const fieldOfView = 75 * Math.PI / 180;   // in radians
+    const fieldOfView = camAngle * Math.PI / 180;   // in radians
     const aspect = gl.canvas.clientWidth / gl.canvas.clientHeight;
     const zNear = 0.1;
     const zFar = 100.0;
@@ -281,6 +205,7 @@ function drawScene(gl, programInfo, buffers) {
     mat4.rotate(modelViewMatrix,  // destination matrix
         modelViewMatrix,  // matrix to rotate
         squareRotationZ,   // amount to rotate in radians
+        // -3.1415925 / 4,
         [0, 0, 1]);       // axis to rotate around
 
     mat4.rotate(modelViewMatrix,  // destination matrix
@@ -290,8 +215,12 @@ function drawScene(gl, programInfo, buffers) {
 
     mat4.rotate(modelViewMatrix,  // destination matrix
         modelViewMatrix,  // matrix to rotate
-        squareRotationZ,   // amount to rotate in radians
+        squareRotationX,   // amount to rotate in radians
         [1, 0, 0]);       // axis to rotate around
+
+    const normalMatrix = mat4.create();
+    mat4.invert(normalMatrix, modelViewMatrix);
+    mat4.transpose(normalMatrix, normalMatrix);
 
     {
         const num = 2; // every coordinate composed of 2 values
@@ -328,6 +257,24 @@ function drawScene(gl, programInfo, buffers) {
 
     }
 
+    {
+        const numComponents = 3;
+        const type = gl.FLOAT;
+        const normalize = false;
+        const stride = 0;
+        const offset = 0;
+        gl.bindBuffer(gl.ARRAY_BUFFER, buffers.normal);
+        gl.vertexAttribPointer(
+            programInfo.attribLocations.vertexNormal,
+            numComponents,
+            type,
+            normalize,
+            stride,
+            offset);
+        gl.enableVertexAttribArray(
+            programInfo.attribLocations.vertexNormal);
+    }
+
     // Tell WebGL which indices to use to index the vertices
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buffers.indices);
 
@@ -340,10 +287,28 @@ function drawScene(gl, programInfo, buffers) {
         programInfo.uniformLocations.projectionMatrix,
         false,
         projectionMatrix);
+
     gl.uniformMatrix4fv(
         programInfo.uniformLocations.modelViewMatrix,
         false,
         modelViewMatrix);
+
+    gl.uniformMatrix4fv(
+        programInfo.uniformLocations.normalMatrix,
+        false,
+        normalMatrix);
+
+    var objShift = [0.4, 0.0, 0.0, 0.0];
+
+    gl.uniform4fv(
+        programInfo.uniformLocations.shiftVec,
+        objShift);
+
+    var lightDirectionalVector = [-1.0, 1.0, 1.0, 0.0];
+
+    gl.uniform4fv(
+        programInfo.uniformLocations.uLightDirectionalVector,
+        lightDirectionalVector);
 
     // Tell WebGL we want to affect texture unit 0
     gl.activeTexture(gl.TEXTURE0);
@@ -353,29 +318,16 @@ function drawScene(gl, programInfo, buffers) {
     gl.uniform1i(programInfo.uniformLocations.uSampler, 0);
 
     {
-        const vertexCount = 36;
+        const vertexCount = 12;
         const type = gl.UNSIGNED_SHORT;
         const offset = 0;
         gl.drawElements(gl.TRIANGLES, vertexCount, type, offset);
-    }}
+    }
+}
 
 //======================================================================================
 function render(now) {
-    now *= 0.001;  // convert to seconds
-
-    if (then == null) {
-        then = now;
-    }
-
-    const deltaTime = now - then;
-    then = now;
-
-    squareRotationZ += deltaTime;
-    squareRotationY += deltaTime * 0.711;
-    squareRotationZ += deltaTime * 0.379;
-
     drawScene(gl, programInfo, buffers);
-
     requestAnimationFrame(render);
 }
 
@@ -385,6 +337,9 @@ function armyMain() {
     const canvas = document.querySelector("#glCanvas");
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
+    document.body.onmousedown = mouseDown;
+    document.body.onmousemove = mouseMove;
+    window.onscroll = mouseResize;
     // Initialize the GL context
     gl = canvas.getContext("webgl");
 
@@ -399,17 +354,24 @@ function armyMain() {
     // Clear the color buffer with specified clear color
     gl.clear(gl.COLOR_BUFFER_BIT);
 
-    shaderProgram = initShaderProgram(gl, vsSource, fsSource);
+    loadShaders(gl, "webgl/glsl/vsSource.glsl", "webgl/glsl/fsSource.glsl", finishInitMain);
+}
+
+function finishInitMain(shaderProgram) {
 
     programInfo = {
         program: shaderProgram,
         attribLocations: {
             vertexPosition: gl.getAttribLocation(shaderProgram, 'aVertexPosition'),
             textureCoord: gl.getAttribLocation(shaderProgram, 'aTextureCoord'),
+            vertexNormal: gl.getAttribLocation(shaderProgram, 'aVertexNormal'),
         },
         uniformLocations: {
             projectionMatrix: gl.getUniformLocation(shaderProgram, 'uProjectionMatrix'),
+            normalMatrix: gl.getUniformLocation(shaderProgram, 'uNormalMatrix'),
             modelViewMatrix: gl.getUniformLocation(shaderProgram, 'uModelViewMatrix'),
+            shiftVec: gl.getUniformLocation(shaderProgram, 'uShiftVec'),
+            uLightDirectionalVector: gl.getUniformLocation(shaderProgram, 'uLightDirectionalVector'),
             uSampler: gl.getUniformLocation(shaderProgram, 'uSampler')
         },
     };
@@ -419,7 +381,38 @@ function armyMain() {
     initTextures();
 
     requestAnimationFrame(render);
-
 }
 
+var downX;
+var downY;
+var downZ;
+var squareRotationYres;
+var squareRotationXres;
+var squareRotationZres;
 
+function mouseDown(event) {
+    if (event.buttons & 1 != 0) {
+        squareRotationYres = squareRotationY;
+        squareRotationXres = squareRotationX;
+        squareRotationZres = squareRotationZ;
+        downX = event.x;
+        downY = event.y;
+        downZ = event.z;
+    }
+}
+
+function mouseMove(event) {
+    if (event.buttons & 1 != 0) {
+        squareRotationY = squareRotationYres - (downX - event.x) * 3.1415926 / 180.0;
+        if (event.ctrlKey){
+            squareRotationZ = squareRotationZres + (downY - event.y) * 3.1415926 / 180.0;
+        } else {
+            squareRotationX = squareRotationXres - (downY - event.y) * 3.1415926 / 180.0;
+        }
+    }
+}
+
+function mouseResize(event) {
+    if (event != null);
+    return true ;
+}

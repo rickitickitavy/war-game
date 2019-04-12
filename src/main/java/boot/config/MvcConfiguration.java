@@ -18,7 +18,7 @@ public class MvcConfiguration extends WebMvcConfigurerAdapter
   @Override
   public void addResourceHandlers(final ResourceHandlerRegistry registry) {
     registry.addResourceHandler("/js/**").addResourceLocations("/static/js/");
-    registry.addResourceHandler("/glsl/**").addResourceLocations("/static/glsl/");
+    registry.addResourceHandler("/models/**").addResourceLocations("/static/models/");
     registry.addResourceHandler("/img/**").addResourceLocations("/static/img/");
     registry.addResourceHandler("/css/**").addResourceLocations("/static/css/");
     registry.addResourceHandler("/webjars/bootstrap/3.3.7/css/**").addResourceLocations("/static/bootstrap-3.3.7-dist/css/");

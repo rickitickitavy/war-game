@@ -4,12 +4,22 @@ var scene = {
     gl: null,
 
     lightVector: {
-        x : 0,
-        y : 0,
-        z : 0,
+        x : 0.0,
+        y : 2.0,
+        z : 5.0,
     },
-    lightColor: [],
-    ambientColor: [],
+
+    lightColor: {
+        r: 1.0,
+        g: 1.0,
+        b: 1.0,
+    },
+
+    ambientColor: {
+        r: 0.1,
+        g: 0.1,
+        b: 0.1,
+    },
 
     camAngle: 75,
     camPosition: [],
@@ -153,7 +163,7 @@ function initShaderProgram(gl, vsSource, fsSource) {
     // If creating the shader program failed, alert
 
     if (!gl.getProgramParameter(shaderProgram, gl.LINK_STATUS)) {
-        alert('Ошибка инициализации программы шейдоров: ' + gl.getProgramInfoLog(shaderProgram));
+        alert('Ошибка инициализации программы шейдеров: ' + gl.getProgramInfoLog(shaderProgram));
         return null;
     }
 
@@ -170,6 +180,8 @@ function initShaderProgram(gl, vsSource, fsSource) {
             modelViewMatrix: gl.getUniformLocation(shaderProgram, 'uModelViewMatrix'),
             shiftVec: gl.getUniformLocation(shaderProgram, 'uShiftVec'),
             uLightDirectionalVector: gl.getUniformLocation(shaderProgram, 'uLightDirectionalVector'),
+            uDirectionalLightColor: gl.getUniformLocation(shaderProgram, 'uDirectionalLightColor'),
+            uAmbientLight: gl.getUniformLocation(shaderProgram, 'uAmbientLight'),
             uTexture: gl.getUniformLocation(shaderProgram, 'uTexture')
         },
     };
@@ -254,7 +266,7 @@ function clearScene() {
 
 function addObjectToScene() {
     var object = {
-        vertexes: null,
+        vertexPositions: null,
         indices: null,
         vertexNormals: null,
         textureCoords: null,
@@ -279,8 +291,8 @@ function addObjectToScene() {
             z: 0.0,
         }, // сдвиг центра для вращения
 
-        setVertexes: function (newVertexes) {
-            this.vertexes = new Float32Array(newVertexes);
+        setVertexPositions: function (newVertexPositions) {
+            this.vertexPositions = new Float32Array(newVertexPositions);
             return this;
 
         },
@@ -399,7 +411,15 @@ function setViewObjectMatrices(object, projectionMatrix) {
 
     gl.uniform4fv(
         scene.programInfo.uniformLocations.uLightDirectionalVector,
-        [scene.lightVector.x, scene.lightVector.y, scene.lightVector.z, 0.0]);
+        [scene.lightVector.x, scene.lightVector.y, scene.lightVector.z, 1.0]);
+
+    gl.uniform4fv(
+        scene.programInfo.uniformLocations.uDirectionalLightColor,
+        [scene.lightColor.r, scene.lightColor.g, scene.lightColor.b, 1.0]);
+
+    gl.uniform4fv(
+        scene.programInfo.uniformLocations.uAmbientLight,
+        [scene.ambientColor.r, scene.ambientColor.g, scene.ambientColor.b, 0.0]);
 
 }
 
@@ -408,7 +428,7 @@ function setViewObjectMatrices(object, projectionMatrix) {
 function bindObjectBuffers(object){
 
     gl.bindBuffer(gl.ARRAY_BUFFER, scene.verticesBuffer);
-    gl.bufferData(gl.ARRAY_BUFFER, object.vertexes, gl.STATIC_DRAW);
+    gl.bufferData(gl.ARRAY_BUFFER, object.vertexPositions, gl.STATIC_DRAW);
 
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, scene.indicesBuffer);
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, object.indices, gl.STATIC_DRAW);
@@ -489,3 +509,53 @@ function render(now) {
 }
 
 //======================================================================================
+
+function findminMaxPairs(vertices, startIndex){
+    var minX = null;
+    var minY = null;
+    var minZ = null;
+
+    var maxX = null;
+    var maxY = null;
+    var maxZ = null;
+
+    var xPair = {
+        minVertex: null,
+        maxVertex: null,
+    }
+    var yPair = {
+        minVertex: null,
+        maxVertex: null,
+    }
+    var zPair = {
+        minVertex: null,
+        maxVertex: null,
+    }
+
+    const stopIndex = startIndex + 3;
+    for (index = startIndex; index < stopIndex; startIndex++){
+
+    }
+    // vertices[index]. < )
+    // })
+
+
+}
+
+function calcNormales(object){
+    vertices = [];
+
+    index = 0;
+    while (index < object.vertexPositions.length){
+        vertices.push({x: object.vertexPositions[index++]
+            , y: object.vertexPositions[index++]
+            , z: object.vertexPositions[index++]});
+    }
+
+    var minMaxPairs = [];
+    for (i = 0; i < object.indices.length / 3; i ++){
+
+    }
+}
+//======================================================================================
+

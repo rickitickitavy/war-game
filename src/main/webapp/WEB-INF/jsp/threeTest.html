@@ -30,12 +30,14 @@
     var renderer;
     var materials = {};
 
+    var loader;
 
     function scene_setup() {
         scene = new THREE.Scene();
         camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
         renderer = new THREE.WebGLRenderer();
         renderer.setSize(window.innerWidth, window.innerHeight);
+        loader = new THREE.ObjectLoader();
         document.body.appendChild(renderer.domElement);
     }
     //-------------------------------------------------------------------------------
@@ -70,7 +72,6 @@
 
     scene_setup();
     createMeterials();
-
 
     var cubeGeometry = new THREE.BoxGeometry(1, 1, 1);
     var cube = new THREE.Mesh(cubeGeometry, materials.base2);

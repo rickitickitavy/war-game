@@ -7,6 +7,9 @@ uniform mat4 uModelViewMatrix;
 uniform mat4 uProjectionMatrix;
 uniform vec4 uShiftVec;
 uniform vec4 uLightDirectionalVector;
+uniform vec4 uAmbientLight;
+uniform vec4 uDirectionalLightColor;
+
 
 varying highp vec2 vTextureCoord;
 varying highp vec3 vLighting;
@@ -18,9 +21,8 @@ void main(void) {
 
     // Apply lighting effect
 
-    highp vec3 ambientLight = vec3(0.2, 0.2, 0.2);
-    highp vec3 directionalLightColor = vec3(1, 1, 1);
-//    highp vec3 directionalVector = normalize(vec3(0.8, 0.5, 0.8));
+    highp vec3 ambientLight = vec3(uAmbientLight);
+    highp vec3 directionalLightColor = vec3(uDirectionalLightColor);
     highp vec3 directionalVector = normalize(vec3(uLightDirectionalVector));
 
     highp vec4 transformedNormal = uNormalMatrix * vec4(aVertexNormal, 1.0);

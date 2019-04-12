@@ -381,6 +381,20 @@ function finishInitMain(shaderProgram) {
     initTextures();
 
     requestAnimationFrame(render);
+
+    var data = newData().func(4);
+
+    if (data != null);
+}
+
+function newData(){
+    return {
+        someData: [1, 2, 3],
+        func: function(el1){
+            this.someData[1] = el1;
+            return this;
+        }
+    }
 }
 
 var downX;

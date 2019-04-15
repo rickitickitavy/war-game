@@ -39,7 +39,8 @@ public class TestVerwolfShaman extends AbstractWarriorBaseClass {
           .collect(
                   Collectors.toList()
           )
-          , Collections.EMPTY_LIST);
+          , Collections.EMPTY_LIST
+          , null);
 
   public TestVerwolfShaman() {
     super(classInfo.getName(), classInfo.getDescription());

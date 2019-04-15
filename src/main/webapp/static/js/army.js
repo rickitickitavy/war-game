@@ -59,7 +59,7 @@ var Army = class {
     }
 
     metadataLoadedCallback(){
-        this.dataLoaded();
+        this.dataLoaded(this.gameMetadata);
     }
 
     /**
@@ -91,5 +91,5 @@ var Army = class {
 var armyConfigurator;
 
 function main(){
-    armyConfigurator = new Army(initArmyVideoPlay);
+    armyConfigurator = new Army(initArmy3DGraphics);
 }

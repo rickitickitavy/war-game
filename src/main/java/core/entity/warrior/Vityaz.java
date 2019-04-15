@@ -27,7 +27,8 @@ public class Vityaz extends AbstractWarriorBaseClass {
           , "Воин со средней броней"
           , Vityaz.class
           , Collections.EMPTY_LIST
-          , Collections.EMPTY_LIST);
+          , Collections.EMPTY_LIST
+          , null);
 
   public Vityaz() {
     super(classInfo.getName(), classInfo.getDescription());

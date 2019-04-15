@@ -37,6 +37,7 @@
 
 <script src="webgl/three/WebGL.js"></script>
 <script src="webgl/three/stats.min.js"></script>
+<script src="webgl/three/OrbitControls.js"></script>
 
 <script>
 
@@ -54,6 +55,13 @@
 
     init();
     animate();
+
+    controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 1.0;
+    controls.enableZoom = true;
+
+
 
     function init() {
 

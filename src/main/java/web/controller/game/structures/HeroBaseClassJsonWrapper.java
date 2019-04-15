@@ -1,5 +1,6 @@
 package web.controller.game.structures;
 
+import api.entity.graphics.GraphicsInfo;
 import api.entity.warrior.WarriorBaseClassInfo;
 
 import java.util.List;
@@ -13,6 +14,7 @@ public class HeroBaseClassJsonWrapper {
   private String description;
   private List<AbilityJsonWrapper> abilities;
   private List<SpellJsonWrapper> spells;
+  private GraphicsInfo graphicsInfo;
 
   //===============================================================================
   //===============================================================================
@@ -77,12 +79,24 @@ public class HeroBaseClassJsonWrapper {
   }
   //===============================================================================
 
+  public GraphicsInfo getGraphicsInfo() {
+    return graphicsInfo;
+  }
+  //===============================================================================
+
+  public HeroBaseClassJsonWrapper setGraphicsInfo(GraphicsInfo graphicsInfo) {
+    this.graphicsInfo = graphicsInfo;
+    return this;
+  }
+  //===============================================================================
+
   public static HeroBaseClassJsonWrapper fromInfo(WarriorBaseClassInfo warriorBaseClass) {
     return new HeroBaseClassJsonWrapper()
             .setAbilities(AbilityJsonWrapper.listFromInfos(warriorBaseClass.getAbilitiesInfo()))
             .setSpells(SpellJsonWrapper.listFromInfos(warriorBaseClass.getSpellsInfo()))
             .setTitle(warriorBaseClass.getName())
-            .setDescription(warriorBaseClass.getDescription());
+            .setDescription(warriorBaseClass.getDescription())
+            .setGraphicsInfo(warriorBaseClass.getGraphicsInfo());
 
 
   }
@@ -94,4 +108,5 @@ public class HeroBaseClassJsonWrapper {
             .collect(Collectors.toList());
   }
   //===============================================================================
+
 }

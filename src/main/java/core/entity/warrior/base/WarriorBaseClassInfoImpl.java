@@ -1,6 +1,7 @@
 package core.entity.warrior.base;
 
 import api.entity.ability.AbilityInfo;
+import api.entity.graphics.GraphicsInfo;
 import api.entity.magic.SpellInfo;
 import api.entity.warrior.WarriorBaseClass;
 import api.entity.warrior.WarriorBaseClassInfo;
@@ -17,17 +18,20 @@ public class WarriorBaseClassInfoImpl implements WarriorBaseClassInfo {
   private final List<SpellInfo> spellInfos;
   private final List<AbilityInfo> abilityInfos;
   private final Class<? extends WarriorBaseClass> baseClass;
+  private final GraphicsInfo graphicsInfo;
 
   public WarriorBaseClassInfoImpl(String name
           , String description
           , Class<? extends WarriorBaseClass> baseClass
           , List<SpellInfo> spellInfos
-          , List<AbilityInfo> abilityInfos) {
+          , List<AbilityInfo> abilityInfos
+          , GraphicsInfo graphicsInfo) {
     this.name = name;
     this.description = description;
     this.baseClass = baseClass;
     this.spellInfos = Collections.unmodifiableList(spellInfos);
     this.abilityInfos = Collections.unmodifiableList(abilityInfos);
+    this.graphicsInfo = graphicsInfo;
   }
 
   @Override
@@ -53,5 +57,10 @@ public class WarriorBaseClassInfoImpl implements WarriorBaseClassInfo {
   @Override
   public Class<? extends WarriorBaseClass> getWarriorClass() {
     return baseClass;
+  }
+
+  @Override
+  public GraphicsInfo getGraphicsInfo() {
+    return graphicsInfo;
   }
 }

@@ -21,6 +21,7 @@
     <script src="js/three/MTLLoader.js"></script>
     <script src="js/three/OBJLoader.js"></script>
     <script src="js/three/OrbitControls.js"></script>
+    <script src="js/three/stats.min.js"></script>
     <script src="js/armyVideoEngine.js"></script>
     <script src="js/army.js"></script>
 </body>

@@ -27,7 +27,8 @@ public class TestViking extends AbstractWarriorBaseClass {
           , "Воин с легкой броней"
           , TestViking.class
           , Collections.EMPTY_LIST
-          , Collections.EMPTY_LIST);
+          , Collections.EMPTY_LIST
+          , null);
 
   public TestViking() {
     super(classInfo.getName(), classInfo.getDescription());

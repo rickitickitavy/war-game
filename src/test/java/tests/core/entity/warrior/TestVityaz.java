@@ -32,13 +32,14 @@ public class TestVityaz extends AbstractWarriorBaseClass {
           , "Воин со средней броней"
           , TestVityaz.class
           , Collections.EMPTY_LIST
-          , Collections.EMPTY_LIST);
+          , Collections.EMPTY_LIST
+          , null);
 
   @Autowired
   BeanFactory beanFactory;
 
   @PostConstruct
-  private void registerAbilities(){
+  private void registerAbilities() {
     Ability luck = beanFactory.getBean(AbilityLuckForRangedAttackForWarrior.class, this, 10, -1, -1);
     abilities.put(luck.getTitle(), luck);
   }

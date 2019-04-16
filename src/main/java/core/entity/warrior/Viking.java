@@ -27,7 +27,8 @@ public class Viking extends AbstractWarriorBaseClass {
           , "Воин с легкой броней"
           , Viking.class
           , Collections.EMPTY_LIST
-          , Collections.EMPTY_LIST);
+          , Collections.EMPTY_LIST
+          , null);
 
   public Viking() {
     super(classInfo.getName(), classInfo.getDescription());

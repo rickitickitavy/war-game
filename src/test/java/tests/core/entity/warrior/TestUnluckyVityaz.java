@@ -29,7 +29,8 @@ public class TestUnluckyVityaz extends AbstractWarriorBaseClass {
           , "Воин со средней броней"
           , TestUnluckyVityaz.class
           , Collections.EMPTY_LIST
-          , Collections.EMPTY_LIST);
+          , Collections.EMPTY_LIST
+          , null);
 
   @Autowired
   BeanFactory beanFactory;

@@ -27,7 +27,8 @@ public class TestArmoredSkeleton extends AbstractWarriorBaseClass {
           , "Воин-скелет с легкой броней"
           , TestArmoredSkeleton.class
           , Collections.EMPTY_LIST
-          , Collections.EMPTY_LIST);
+          , Collections.EMPTY_LIST
+          , null);
 
   public TestArmoredSkeleton() {
     super(classInfo.getName(), classInfo.getDescription());

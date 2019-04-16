@@ -159,6 +159,7 @@ var GameMetadata = class {
                 switch (response.doneMethod) {
                     case "getBaseWarriorClasses" : {
                         this.warriorsBaseClasses = JSON.parse(response.result);
+                        this.warriorsBaseClasses.findByName = this.findWarriorBaseClassByName.bind(this);
                         break;
                     }
                     case "getWeaponClasses" : {
@@ -186,6 +187,15 @@ var GameMetadata = class {
                 loadMethod();
             }
         }
+    }
+
+    findWarriorBaseClassByName(name){
+        for (var index = 0; index < this.warriorsBaseClasses.length; index++){
+            if (this.warriorsBaseClasses[index].title == name) {
+                return this.warriorsBaseClasses[index];
+            }
+        }
+        return null;
     }
 
 }

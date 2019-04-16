@@ -30,7 +30,8 @@ public class TestFullSkeleton extends AbstractWarriorBaseClass {
           , "Воин-скелет с легкой броней"
           , TestFullSkeleton.class
           , Collections.EMPTY_LIST
-          , Collections.EMPTY_LIST);
+          , Collections.EMPTY_LIST
+          , null);
 
   public TestFullSkeleton() {
     super(classInfo.getName(), classInfo.getDescription());

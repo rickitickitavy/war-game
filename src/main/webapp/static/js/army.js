@@ -2,6 +2,8 @@ var Army = class {
 
     static apiUrl = "game/api/";
 
+    dataLoaded = null;
+
     gameMetadata;
 
     /**
@@ -22,9 +24,11 @@ var Army = class {
      * Признак,что контекст технический
      * @param isTechical
      */
-    constructor() {
+    constructor(dataLoaded) {
         // объект загрузки метаданных игры
         this.gameMetadata = new GameMetadata(this.showError);
+
+        this.dataLoaded = dataLoaded;
 
         // контекст технический
         $.ajax({
@@ -55,7 +59,7 @@ var Army = class {
     }
 
     metadataLoadedCallback(){
-        alert("metadata loaded");
+        this.dataLoaded(this.gameMetadata);
     }
 
     /**
@@ -84,4 +88,8 @@ var Army = class {
 
 }
 
-armyConfigurator = new Army();
+var armyConfigurator;
+
+function main(){
+    armyConfigurator = new Army(initArmy3DGraphics);
+}

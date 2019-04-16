@@ -27,9 +27,10 @@ public class TestSkeleton extends AbstractWarriorBaseClass {
           , "Воин-скелет с легкой броней"
           , TestSkeleton.class
           , Collections.EMPTY_LIST
-          , Collections.EMPTY_LIST);
+          , Collections.EMPTY_LIST
+          , null);
 
-  public TestSkeleton() {
+  public TestSkeleton(){
     super(classInfo.getName(), classInfo.getDescription());
     setWarriorSBaseAttributes(new WarriorSBaseAttributesImpl(2000, 0, 1, 240, 2)
             .setMaxHealth(2000)

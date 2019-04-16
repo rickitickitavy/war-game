@@ -1,5 +1,0 @@
-
-function initArmyEngine() {
-    armyMain();
-}
-

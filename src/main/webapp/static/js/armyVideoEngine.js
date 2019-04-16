@@ -14,9 +14,9 @@ var postamentsInfo = {
     stepX: 2.25,             // шаг расстановки постаментов
     count: 6,                // кол-во постаментов
 
-    unselectedSpotAngle:    Math.PI / 12,  // угол раскрыва луча верхнего света для не выделенного постамента
+    unselectedSpotAngle: Math.PI / 12,  // угол раскрыва луча верхнего света для не выделенного постамента
     unselectedSpotIntensity: 1.0,          // яркость луча верхнего света для не выделенного постамента
-    hoveredSpotAngle:    Math.PI / 3,  // угол раскрыва луча верхнего света для постамента с наведенной мышью
+    hoveredSpotAngle: Math.PI / 3,  // угол раскрыва луча верхнего света для постамента с наведенной мышью
     hoveredSpotIntensity: 6.0,          // яркость луча верхнего света для для постамента с наведенной мышью
 
     postaments: [],           // постаменты со светом и, стоящими на них, воинами
@@ -51,11 +51,11 @@ function scene_setup() {
     window.addEventListener('resize', onWindowResize, false);
     document.addEventListener('mousemove', onDocumentMouseMove, false);
 
-    controls = new THREE.OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
-    controls.dampingFactor = 1.0;
-    controls.enableZoom = true;
-
+    // controls = new THREE.OrbitControls(camera, renderer.domElement);
+    // controls.enableDamping = true;
+    // controls.dampingFactor = 1.0;
+    // controls.enableZoom = true;
+    //
     stats = new Stats();
     container = document.createElement('div');
     document.body.appendChild(container);
@@ -63,14 +63,17 @@ function scene_setup() {
 
     rayCaster = new THREE.Raycaster();
 
-    var helper = new THREE.GridHelper( 50, 50 );
+    var helper = new THREE.GridHelper(50, 50);
     helper.position.y = 0;
     helper.material.opacity = 0.25;
     helper.material.transparent = true;
-    scene.add( helper );
+    scene.add(helper);
 
-    flowCamera = new THREE.FlowCamera(camera, new THREE.Vector3(0, 9.4, 14), new THREE.Vector3(0, 0, 0));
-
+    flowCamera = new THREE.FlowCamera(camera, new THREE.Vector3(0, 9.4, 14), new THREE.Vector3(0, 0, 0)
+        , {
+            topLeft: new THREE.Vector2(-7.5, -3.5),
+            bottomRight: new THREE.Vector2(7.5, 11.5)
+        });
 }
 
 //-------------------------------------------------------------------------------
@@ -254,9 +257,9 @@ function createPostaments() {
 
     var t = [1, 2, 3], data2;
 
-    if (data2 == null);
+    if (data2 == null) ;
 
-    if (t == null);
+    if (t == null) ;
 
     t = [4, 5];
 
@@ -266,13 +269,11 @@ function createPostaments() {
         color: 0x000000
     });
 
-    // postamentsInfo.postamentMaterial.antialias = true;
-
     object = new THREE.Mesh(new THREE.CylinderBufferGeometry(0.6, 0.8, 0.4, 40, 5), postamentsInfo.postamentMaterial);
     object.rotation.y = Math.PI / 1.8;
     object.castShadow = true;
     object.receiveShadow = true;
-    object.position.y = 2.5;
+    object.position.y = 0.2;
     object.position.z = -1;
 
     const basePointLight = new THREE.PointLight(0xffee88, 3, 2, 0.4);
@@ -288,11 +289,11 @@ function createPostaments() {
         scene.add(stone);
 
         var pLight = basePointLight.clone();
-        pLight.position.set(stone.position.x, 4, stone.position.z + 0.4);
+        pLight.position.set(stone.position.x, 1.5, stone.position.z + 0.4);
         scene.add(pLight);
 
         var spot = createBaseSpootLight();
-        spot.position.set(stone.position.x, 5, stone.position.z + 0.2);
+        spot.position.set(stone.position.x, 2.5, stone.position.z + 0.2);
         spot.target.position.set(stone.position.x, 0, stone.position.z);
         spot.target.updateMatrixWorld();
         scene.add(spot);
@@ -311,39 +312,6 @@ function createPostaments() {
     // scene.add(postamentsInfo.underspot1);
     postamentsInfo.underspot2 = createPostamentSpootLight(0xff00ff);
     // scene.add(postamentsInfo.underspot2);
-}
-
-//===================================================================================
-
-function _highLightPostament2(postamentNumber) {
-
-    postamentsInfo.underspot1.position.set(postamentsInfo.postaments[postamentNumber].stone.position.x - 1.5
-        , postamentsInfo.postaments[postamentNumber].stone.position.y
-        , postamentsInfo.postaments[postamentNumber].stone.position.z + 1.5);
-
-    postamentsInfo.underspot1.target.position.set(postamentsInfo.postaments[postamentNumber].stone.position.x
-        , postamentsInfo.postaments[postamentNumber].stone.position.y + 1
-        , postamentsInfo.postaments[postamentNumber].stone.position.z);
-
-    postamentsInfo.underspot1.updateMatrixWorld();
-    postamentsInfo.underspot1.target.updateMatrixWorld();
-
-    // var lightHelper = new THREE.SpotLightHelper( postamentsInfo.underspot1 );
-    // scene.add( lightHelper );
-
-    postamentsInfo.underspot2.position.set(postamentsInfo.postaments[postamentNumber].stone.position.x + 1.5
-        , postamentsInfo.postaments[postamentNumber].stone.position.y
-        , postamentsInfo.postaments[postamentNumber].stone.position.z + 1.5);
-
-    postamentsInfo.underspot2.target.position.set(postamentsInfo.postaments[postamentNumber].stone.position.x
-        , postamentsInfo.postaments[postamentNumber].stone.position.y + 1
-        , postamentsInfo.postaments[postamentNumber].stone.position.z);
-
-    postamentsInfo.underspot2.updateMatrixWorld();
-    postamentsInfo.underspot2.target.updateMatrixWorld();
-
-    // lightHelper = new THREE.SpotLightHelper( postaments.underspot2 );
-    // scene.add( lightHelper );
 }
 
 //===================================================================================
@@ -372,7 +340,8 @@ function onDocumentMouseMove(event) {
 function detectSelections() {
     rayCaster.setFromCamera(mouse, camera);
     if (flowCamera.oldMousePosition.x != mouse.x
-    || flowCamera.oldMousePosition.y != mouse.y) {
+        || flowCamera.oldMousePosition.y != mouse.y
+        || flowCamera.isMoving) {
 
 
         var newHoveredPostamentIndex = -1;
@@ -400,6 +369,7 @@ function detectSelections() {
         }
     }
 }
+
 //===================================================================================
 
 /**
@@ -411,7 +381,7 @@ function detectSelections() {
 function _highLightPostament(postamentIndex, hovered) {
     const postament = postamentsInfo.postaments[postamentIndex];
 
-    if (hovered){
+    if (hovered) {
         postament.topLight.intensity = postamentsInfo.hoveredSpotIntensity;
         postament.topLight.angle = postamentsInfo.hoveredSpotAngle;
     } else {
@@ -419,6 +389,7 @@ function _highLightPostament(postamentIndex, hovered) {
         postament.topLight.angle = postamentsInfo.unselectedSpotAngle;
     }
 }
+
 //===================================================================================
 //===================================================================================
 //===================================================================================

@@ -1,85 +1,168 @@
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
-    <script src="webgl/three.js"></script>
+    <title>three.js webgl - interactive cubes</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
     <style>
         body {
-            margin: 0;
+            font-family: Monospace;
+            background-color: #f0f0f0;
+            margin: 0px;
+            overflow: hidden;
         }
     </style>
-
-    <script id="fragShader" type="shader-code">
-        void main() {
-            gl_FragColor = vec4(1.0,0.2,1.0,1.0);
-        }
-
-    </script>
-    <script id="fragShader2" type="shader-code">
-        uniform vec2 resolution;
-        void main() {
-        	vec2 pos = gl_FragCoord.xy / resolution.xy;
-            gl_FragColor = vec4(1.0, pos.x, pos.y, 1.0);
-        }
-
-    </script>
 </head>
 <body>
 
+<script src="webgl/three/three.js"></script>
+
+<script src="webgl/three/stats.min.js"></script>
+
 <script>
-    var scene;
-    var camera;
-    var renderer;
-    var materials = {};
 
-    var loader;
+    var container, stats;
+    var camera, scene, raycaster, renderer;
 
-    function scene_setup() {
+    var mouse = new THREE.Vector2(), INTERSECTED;
+    var radius = 100, theta = 0;
+
+    init();
+    animate();
+
+    function init() {
+
+        container = document.createElement( 'div' );
+        document.body.appendChild( container );
+
+        var info = document.createElement( 'div' );
+        info.style.position = 'absolute';
+        info.style.top = '10px';
+        info.style.width = '100%';
+        info.style.textAlign = 'center';
+        info.innerHTML = '<a href="http://threejs.org" target="_blank" rel="noopener">three.js</a> webgl - interactive cubes';
+        container.appendChild( info );
+
+        camera = new THREE.PerspectiveCamera( 70, window.innerWidth / window.innerHeight, 1, 10000 );
+
         scene = new THREE.Scene();
-        camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        scene.background = new THREE.Color( 0xf0f0f0 );
+
+        var light = new THREE.DirectionalLight( 0xffffff, 1 );
+        light.position.set( 1, 1, 1 ).normalize();
+        scene.add( light );
+
+        var geometry = new THREE.BoxBufferGeometry( 20, 20, 20 );
+
+        for ( var i = 0; i < 2000; i ++ ) {
+
+            var object = new THREE.Mesh( geometry, new THREE.MeshLambertMaterial( { color: Math.random() * 0xffffff } ) );
+
+            object.position.x = Math.random() * 800 - 400;
+            object.position.y = Math.random() * 800 - 400;
+            object.position.z = Math.random() * 800 - 400;
+
+            object.rotation.x = Math.random() * 2 * Math.PI;
+            object.rotation.y = Math.random() * 2 * Math.PI;
+            object.rotation.z = Math.random() * 2 * Math.PI;
+
+            object.scale.x = Math.random() + 0.5;
+            object.scale.y = Math.random() + 0.5;
+            object.scale.z = Math.random() + 0.5;
+
+            scene.add( object );
+
+        }
+
+        raycaster = new THREE.Raycaster();
+
         renderer = new THREE.WebGLRenderer();
-        renderer.setSize(window.innerWidth, window.innerHeight);
-        loader = new THREE.ObjectLoader();
-        document.body.appendChild(renderer.domElement);
-    }
-    //-------------------------------------------------------------------------------
+        renderer.setPixelRatio( window.devicePixelRatio );
+        renderer.setSize( window.innerWidth, window.innerHeight );
+        container.appendChild( renderer.domElement );
 
-    function createMeterials(){
+        stats = new Stats();
+        container.appendChild( stats.dom );
 
-        materials.base1 = new THREE.ShaderMaterial({
-            fragmentShader:document.getElementById("fragShader").innerHTML
-        });
+        document.addEventListener( 'mousemove', onDocumentMouseMove, false );
 
-        var uniforms = {};
-        uniforms.resolution = {
-            type:'v2',
-            value:new THREE.Vector2(window.innerWidth,window.innerHeight)
-        };
-        materials.base2 = new THREE.ShaderMaterial({
-            uniforms:uniforms,
-            fragmentShader:document.getElementById("fragShader2").innerHTML
-        });
+        //
+
+        window.addEventListener( 'resize', onWindowResize, false );
 
     }
-    //-------------------------------------------------------------------------------
+
+    function onWindowResize() {
+
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+
+        renderer.setSize( window.innerWidth, window.innerHeight );
+
+    }
+
+    function onDocumentMouseMove( event ) {
+
+        event.preventDefault();
+
+        mouse.x = ( event.clientX / window.innerWidth ) * 2 - 1;
+        mouse.y = - ( event.clientY / window.innerHeight ) * 2 + 1;
+
+    }
+
+    //
+
+    function animate() {
+
+        requestAnimationFrame( animate );
+
+        render();
+        stats.update();
+
+    }
 
     function render() {
-        cube.rotation.y += 0.02;
-        cube.rotation.z += 0.01;
-        requestAnimationFrame(render);
-        renderer.render(scene, camera);
+
+        theta += 0.1;
+
+        camera.position.x = radius * Math.sin( THREE.Math.degToRad( theta ) );
+        camera.position.y = radius * Math.sin( THREE.Math.degToRad( theta ) );
+        camera.position.z = radius * Math.cos( THREE.Math.degToRad( theta ) );
+        camera.lookAt( scene.position );
+
+        camera.updateMatrixWorld();
+
+        // find intersections
+
+        raycaster.setFromCamera( mouse, camera );
+
+        var intersects = raycaster.intersectObjects( scene.children );
+
+        if ( intersects.length > 0 ) {
+
+            if ( INTERSECTED != intersects[ 0 ].object ) {
+
+                if ( INTERSECTED ) INTERSECTED.material.emissive.setHex( INTERSECTED.currentHex );
+
+                INTERSECTED = intersects[ 0 ].object;
+                INTERSECTED.currentHex = INTERSECTED.material.emissive.getHex();
+                INTERSECTED.material.emissive.setHex( 0xff0000 );
+
+            }
+
+        } else {
+
+            if ( INTERSECTED ) INTERSECTED.material.emissive.setHex( INTERSECTED.currentHex );
+
+            INTERSECTED = null;
+
+        }
+
+        renderer.render( scene, camera );
+
     }
-    //-------------------------------------------------------------------------------
-    //-------------------------------------------------------------------------------
 
-    scene_setup();
-    createMeterials();
-
-    var cubeGeometry = new THREE.BoxGeometry(1, 1, 1);
-    var cube = new THREE.Mesh(cubeGeometry, materials.base2);
-
-    scene.add(cube);
-    cube.position.z = -2;// Сдвигаем куб назад, чтобы его было видно
-
-    render();
 </script>
+
 </body>
 </html>

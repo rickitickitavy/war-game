@@ -4,7 +4,7 @@ var renderer;
 var controls;
 var globalGameMetadata;
 
-var postaments = {
+var postamentsInfo = {
     startX: -6,
     stepX: 2.25,
     count: 6,
@@ -75,7 +75,7 @@ function setLight() {
 
     // scene.add(leftLight);
 
-    var ambient = new THREE.AmbientLight(0xffffff, 0.4);
+    var ambient = new THREE.AmbientLight(0xffffff, 0.6);
     scene.add(ambient);
 }
 
@@ -195,7 +195,7 @@ function loadPostamentsTexture() {
     new THREE.ImageLoader()
         .load("textures/Rough-Wooden-Plank-Texture.jpg", image => {
             var texture = new THREE.CanvasTexture(image);
-            postaments.postamentMaterial = new THREE.MeshPhongMaterial({map: texture});
+            postamentsInfo.postamentMaterial = new THREE.MeshPhongMaterial({map: texture});
             preloadDownCounter--;
             checkIfAllPreloadsDone();
         })
@@ -229,9 +229,9 @@ function runArmyEditor() {
 
 function createPostaments() {
 
-    // postaments.postamentMaterial = new THREE.MeshPhongMaterial({color: 0x00ff00});
-    // postaments.postamentMaterial.receiveShadow = true;
-    // postaments.postamentMaterial.metalness = 0.1;
+    // postamentsInfo.postamentMaterial = new THREE.MeshPhongMaterial({color: 0x00ff00});
+    // postamentsInfo.postamentMaterial.receiveShadow = true;
+    // postamentsInfo.postamentMaterial.metalness = 0.1;
 
     bulbMat = new THREE.MeshStandardMaterial({
         emissive: 0xffffee,
@@ -239,9 +239,9 @@ function createPostaments() {
         color: 0x000000
     });
 
-    // postaments.postamentMaterial.antialias = true;
+    // postamentsInfo.postamentMaterial.antialias = true;
 
-    object = new THREE.Mesh(new THREE.CylinderBufferGeometry(0.6, 0.8, 0.4, 40, 5), postaments.postamentMaterial);
+    object = new THREE.Mesh(new THREE.CylinderBufferGeometry(0.6, 0.8, 0.4, 40, 5), postamentsInfo.postamentMaterial);
     object.castShadow = true;
     object.receiveShadow = true;
     object.position.y = 2.5;
@@ -254,57 +254,64 @@ function createPostaments() {
     // basePointLight.add( new THREE.Mesh( bulbGeometry, bulbMat ) );
 
 
-    for (i = 0; i < postaments.count; i++) {
-        var postament = object.clone();
-        postaments.postaments.push(postament);
-        postament.position.x = postaments.startX + postaments.stepX * i;
-        scene.add(postament);
+    for (i = 0; i < postamentsInfo.count; i++) {
+        var stone = object.clone();
+        stone.position.x = postamentsInfo.startX + postamentsInfo.stepX * i;
+        scene.add(stone);
 
         var pLight = basePointLight.clone();
-        pLight.position.set(postament.position.x, 4, postament.position.z + 0.4);
+        pLight.position.set(stone.position.x, 4, stone.position.z + 0.4);
         scene.add(pLight);
 
         var spot = createBaseSpootLight();
-        spot.position.set(postament.position.x, 5, postament.position.z + 0.2);
-        spot.target.position.set(postament.position.x, 0, postament.position.z);
+        spot.position.set(stone.position.x, 5, stone.position.z + 0.2);
+        spot.target.position.set(stone.position.x, 0, stone.position.z);
         spot.target.updateMatrixWorld();
         scene.add(spot);
+
+        postamentsInfo.postaments.push({
+            stone: stone,
+            topLight: spot,
+            frontLight: pLight,
+        });
+
+
     }
 
-    postaments.underspot1 = createPostamentSpootLight();
-    // scene.add(postaments.underspot1);
-    postaments.underspot2 = createPostamentSpootLight(0xff00ff);
-    // scene.add(postaments.underspot2);
+    postamentsInfo.underspot1 = createPostamentSpootLight();
+    // scene.add(postamentsInfo.underspot1);
+    postamentsInfo.underspot2 = createPostamentSpootLight(0xff00ff);
+    // scene.add(postamentsInfo.underspot2);
 }
 
 //===================================================================================
 
 function highLightPostament(postamentNumber) {
 
-    postaments.underspot1.position.set(postaments.postaments[postamentNumber].position.x - 1.5
-        , postaments.postaments[postamentNumber].position.y
-        , postaments.postaments[postamentNumber].position.z + 1.5);
+    postamentsInfo.underspot1.position.set(postamentsInfo.postaments[postamentNumber].stone.position.x - 1.5
+        , postamentsInfo.postaments[postamentNumber].stone.position.y
+        , postamentsInfo.postaments[postamentNumber].stone.position.z + 1.5);
 
-    postaments.underspot1.target.position.set(postaments.postaments[postamentNumber].position.x
-        , postaments.postaments[postamentNumber].position.y + 1
-        , postaments.postaments[postamentNumber].position.z);
+    postamentsInfo.underspot1.target.position.set(postamentsInfo.postaments[postamentNumber].stone.position.x
+        , postamentsInfo.postaments[postamentNumber].stone.position.y + 1
+        , postamentsInfo.postaments[postamentNumber].stone.position.z);
 
-    postaments.underspot1.updateMatrixWorld();
-    postaments.underspot1.target.updateMatrixWorld();
+    postamentsInfo.underspot1.updateMatrixWorld();
+    postamentsInfo.underspot1.target.updateMatrixWorld();
 
-    // var lightHelper = new THREE.SpotLightHelper( postaments.underspot1 );
+    // var lightHelper = new THREE.SpotLightHelper( postamentsInfo.underspot1 );
     // scene.add( lightHelper );
 
-    postaments.underspot2.position.set(postaments.postaments[postamentNumber].position.x + 1.5
-        , postaments.postaments[postamentNumber].position.y
-        , postaments.postaments[postamentNumber].position.z + 1.5);
+    postamentsInfo.underspot2.position.set(postamentsInfo.postaments[postamentNumber].stone.position.x + 1.5
+        , postamentsInfo.postaments[postamentNumber].stone.position.y
+        , postamentsInfo.postaments[postamentNumber].stone.position.z + 1.5);
 
-    postaments.underspot2.target.position.set(postaments.postaments[postamentNumber].position.x
-        , postaments.postaments[postamentNumber].position.y + 1
-        , postaments.postaments[postamentNumber].position.z);
+    postamentsInfo.underspot2.target.position.set(postamentsInfo.postaments[postamentNumber].stone.position.x
+        , postamentsInfo.postaments[postamentNumber].stone.position.y + 1
+        , postamentsInfo.postaments[postamentNumber].stone.position.z);
 
-    postaments.underspot2.updateMatrixWorld();
-    postaments.underspot2.target.updateMatrixWorld();
+    postamentsInfo.underspot2.updateMatrixWorld();
+    postamentsInfo.underspot2.target.updateMatrixWorld();
 
     // lightHelper = new THREE.SpotLightHelper( postaments.underspot2 );
     // scene.add( lightHelper );
@@ -326,9 +333,9 @@ function doSomeThing() {
 
     scene.add(object);
     object.position.z = 0;
-    object.position.y = postaments.postaments[0].position.y + 0.80;
-    object.position.z = postaments.postaments[0].position.z;
-    object.position.x = postaments.startX;
+    object.position.y = postamentsInfo.postaments[0].stone.position.y + 0.80;
+    object.position.z = postamentsInfo.postaments[0].stone.position.z;
+    object.position.x = postamentsInfo.startX;
 
     object.scale.x = 0.9;
     object.scale.y = 0.9;

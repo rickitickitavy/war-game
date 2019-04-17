@@ -5,6 +5,8 @@ THREE.FlowCamera = function (camera, position, target, sceneSize) {
 
     this.isMoving = false;
 
+    this.enabled = true;
+
     this.delta = new THREE.Vector3(position.x - target.x
         , position.y - target.y
         , position.z - target.z);
@@ -29,6 +31,8 @@ THREE.FlowCamera = function (camera, position, target, sceneSize) {
     //координаты мыши при предыдущем расчете
     this.oldMousePosition = new THREE.Vector2();
 
+    this.mousePosition = new THREE.Vector2(0, 0);
+
     // Ускорение (коэффициент для SMA)
     this.speedAcceleration = 10.0;
 
@@ -38,10 +42,21 @@ THREE.FlowCamera = function (camera, position, target, sceneSize) {
     //минимальная скорость передвижения
     this.minMoveSpeed = 0.001;
 
+    this.flowCameraMouseMove = function(event){
+        event.preventDefault();
+        this.mousePosition.x = ( event.clientX / window.innerWidth ) * 2 - 1;
+        this.mousePosition.y = -( event.clientY / window.innerHeight ) * 2 + 1;
+
+    }
+
     camera.position.x = position.x;
     camera.position.y = position.y;
     camera.position.z = position.z;
     camera.lookAt(target.x, target.y, target.z);
+
+    document.addEventListener('mousemove', this.flowCameraMouseMove.bind(this), false);
+    document.addEventListener('touchmove', this.flowCameraMouseMove.bind(this), false);
+
 };
 
 THREE.FlowCamera.prototype = {
@@ -72,7 +87,7 @@ THREE.FlowCamera.prototype = {
      * обработка позиции камеры
      * @param mousePosition
      */
-    updateCamera: function (mousePosition) {
+    updateCamera: function () {
 
         if (this.lastTime === 0) {
             this.lastTime = new Date().getMilliseconds();
@@ -80,17 +95,17 @@ THREE.FlowCamera.prototype = {
         }
 
         // тут расчет новых координат
-        if (mousePosition.x !== this.oldMousePosition.x
-            || mousePosition.y !== this.oldMousePosition.y) {
+        if (this.mousePosition.x !== this.oldMousePosition.x
+            || this.mousePosition.y !== this.oldMousePosition.y) {
 
-            this.destenation.x = (this.sceneSize.bottomRight.x - this.sceneSize.topLeft.x) * (mousePosition.x + 1.0) / 2.0
+            this.destenation.x = (this.sceneSize.bottomRight.x - this.sceneSize.topLeft.x) * (this.mousePosition.x + 1.0) / 2.0
                 + this.sceneSize.topLeft.x;
 
-            this.destenation.z = (this.sceneSize.bottomRight.y - this.sceneSize.topLeft.y) * (1.0 - mousePosition.y) / 2.0
+            this.destenation.z = (this.sceneSize.bottomRight.y - this.sceneSize.topLeft.y) * (1.0 - this.mousePosition.y) / 2.0
                 + this.sceneSize.topLeft.y;
 
-            this.oldMousePosition.x = mousePosition.x;
-            this.oldMousePosition.y = mousePosition.y;
+            this.oldMousePosition.x = this.mousePosition.x;
+            this.oldMousePosition.y = this.mousePosition.y;
         }
 
         var operDate = new Date();
@@ -99,7 +114,7 @@ THREE.FlowCamera.prototype = {
         var deltaX = this.destenation.x - this.camera.position.x + this.delta.x;
         var deltaZ = this.destenation.z - this.camera.position.z + this.delta.z;
 
-        if (Math.abs(deltaX) > 0.0001 || Math.abs(deltaZ) > 0.0001) {
+        if ((Math.abs(deltaX) > 0.0001 || Math.abs(deltaZ) > 0.0001) && this.enabled) {
             // надо двигать
             var movementX = this._calcSpeed(this.camera.position.x - this.delta.x
                 , this.destenation.x

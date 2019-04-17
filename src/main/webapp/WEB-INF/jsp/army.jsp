@@ -17,6 +17,14 @@
 <body onload="main();">
     <script src="js/jquery-3.3.1.js"></script>
     <script src="js/three/three.js"></script>
+
+    <script src="js/three/shaders/SSAOShader.js"></script>
+    <script src="js/three/postprocessing/EffectComposer.js"></script>
+    <script src="js/three/postprocessing/ShaderPass.js"></script>
+    <script src="js/three/postprocessing/SSAOPass.js"></script>
+    <script src="js/three/shaders/CopyShader.js"></script>
+    <script src="js/three/SimplexNoise.js"></script>
+
     <script src="js/gameMetadata.js"></script>
     <script src="js/three/MTLLoader.js"></script>
     <script src="js/three/OBJLoader.js"></script>

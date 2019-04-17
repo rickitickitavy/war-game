@@ -4,10 +4,15 @@ var renderer;
 var controls;
 var globalGameMetadata;
 
-var mouse = new THREE.Vector2();
+var oldMousePosition = new THREE.Vector2();
+
 var rayCaster;
 
 var flowCamera;
+var ssaoPass;
+var effectComposer;
+
+var useSSAO = false;
 
 var postamentsInfo = {
     startX: -6,              // начальная позиция для левого постамента
@@ -49,7 +54,6 @@ function scene_setup() {
     document.body.appendChild(renderer.domElement);
 
     window.addEventListener('resize', onWindowResize, false);
-    document.addEventListener('mousemove', onDocumentMouseMove, false);
 
     // controls = new THREE.OrbitControls(camera, renderer.domElement);
     // controls.enableDamping = true;
@@ -63,17 +67,28 @@ function scene_setup() {
 
     rayCaster = new THREE.Raycaster();
 
+    if (useSSAO) {
+        var width = window.innerWidth;
+        var height = window.innerHeight;
+        ssaoPass = new THREE.SSAOPass(scene, camera, width, height);
+        ssaoPass.kernelRadius = 16;
+        ssaoPass.output = THREE.SSAOPass.OUTPUT.Default;
+        effectComposer = new THREE.EffectComposer(renderer);
+        effectComposer.addPass(ssaoPass);
+    }
+
     var helper = new THREE.GridHelper(50, 50);
     helper.position.y = 0;
     helper.material.opacity = 0.25;
     helper.material.transparent = true;
     scene.add(helper);
 
-    flowCamera = new THREE.FlowCamera(camera, new THREE.Vector3(0, 9.4, 14), new THREE.Vector3(0, 0, 0)
+    flowCamera = new THREE.FlowCamera(camera, new THREE.Vector3(0, 5.4, 14), new THREE.Vector3(0, 0, 0)
         , {
             topLeft: new THREE.Vector2(-7.5, -3.5),
-            bottomRight: new THREE.Vector2(7.5, 11.5)
+            bottomRight: new THREE.Vector2(7.5, 17.5)
         });
+    // flowCamera.enabled = false;
 }
 
 //-------------------------------------------------------------------------------
@@ -81,9 +96,13 @@ function scene_setup() {
 function render() {
     requestAnimationFrame(render);
     detectSelections();
-    flowCamera.updateCamera(mouse);
+    flowCamera.updateCamera();
     stats.begin();
-    renderer.render(scene, camera);
+    if (useSSAO){
+        effectComposer.render();
+    } else {
+        renderer.render(scene, camera);
+    }
     stats.end();
 }
 
@@ -92,8 +111,8 @@ function render() {
 function setLight() {
     leftLight = new THREE.DirectionalLight(new THREE.Color('hsl(30, 100%, 75%)'), 1.0);
     leftLight.position.set(40, 30, 0);
-    leftLight.shadow.mapSize.width = 2048;
-    leftLight.shadow.mapSize.height = 2048;
+    leftLight.shadow.mapSize.width = 1024;
+    leftLight.shadow.mapSize.height = 1024;
     leftLight.shadow.camera.near = 1;
     leftLight.shadow.camera.far = 300;
     leftLight.castShadow = true;
@@ -114,8 +133,8 @@ function createBaseSpootLight() {
     spotLight.decay = 1.0;
     spotLight.distance = 10;
     spotLight.castShadow = true;
-    spotLight.shadow.mapSize.width = 2048;
-    spotLight.shadow.mapSize.height = 2048;
+    spotLight.shadow.mapSize.width = 1024;
+    spotLight.shadow.mapSize.height = 1024;
     spotLight.shadow.camera.near = 1;
     spotLight.shadow.camera.far = 200;
     return spotLight;
@@ -322,6 +341,9 @@ function onWindowResize() {
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
     renderer.setSize(width, height);
+    if (useSSAO) {
+        ssaoPass.setSize(width, height);
+    }
 }
 
 //===================================================================================
@@ -338,11 +360,11 @@ function onDocumentMouseMove(event) {
  * Определяет и, если надо меняет подстветку, постамена на который наведена или с которого ушла мышь
  */
 function detectSelections() {
-    rayCaster.setFromCamera(mouse, camera);
-    if (flowCamera.oldMousePosition.x != mouse.x
-        || flowCamera.oldMousePosition.y != mouse.y
+    if (oldMousePosition.x != flowCamera.mousePosition.x
+        || oldMousePosition.y != flowCamera.mousePosition.y
         || flowCamera.isMoving) {
 
+        rayCaster.setFromCamera(flowCamera.mousePosition, camera);
 
         var newHoveredPostamentIndex = -1;
         for (var index = 0; index < postamentsInfo.postaments.length; index++) {
@@ -367,6 +389,8 @@ function detectSelections() {
             }
             postamentsInfo.priorHoveredPostamentIndex = newHoveredPostamentIndex;
         }
+        oldMousePosition.x = flowCamera.mousePosition.x;
+        oldMousePosition.y = flowCamera.mousePosition.y;
     }
 }
 

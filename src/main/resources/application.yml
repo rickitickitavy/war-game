@@ -55,3 +55,5 @@ core.security.captcha.length: 8
 core.security.captcha.height: 50
 core.security.captcha.width: 180
 core.security.captcha.fontSize: 25
+
+#iptables -t nat -A PREROUTING -p tcp --dport 80 -j REDIRECT --to-ports 8080

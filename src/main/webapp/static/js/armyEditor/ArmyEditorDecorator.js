@@ -63,11 +63,12 @@ GAME.ArmyEditorDecorator.prototype = {
 
     __setSky__: function () {
 
-        var skyGeo = new THREE.SphereBufferGeometry(900, 72, 36, 5 * Math.PI / 4, Math.PI / 2, 0, Math.PI / 3);
+        var skyGeo = new THREE.SphereBufferGeometry(999, 72, 36, 5 * Math.PI / 4, Math.PI / 2, 0, Math.PI / 3);
 
         var sky = new THREE.Mesh(skyGeo, this.armyModelsLibrary.materials.skyMaterial);
         // sky.position.set(0, 3, 0.5);
-        sky.position.set(0, -550, 0.5);
+        sky.position.set(0, -570, 0.5);
+        // sky.rotation.x = - Math.PI / 30;
         scene.add(sky);
 
     }

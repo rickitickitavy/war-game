@@ -108,7 +108,7 @@ function render() {
 //-------------------------------------------------------------------------------
 
 function setLight() {
-    leftLight = new THREE.DirectionalLight(0x2244ff, 0.3);
+    leftLight = new THREE.DirectionalLight(0x7777ff, 0.7);
     leftLight.position.set(40, 30, 0);
     leftLight.shadow.mapSize.width = 1024;
     leftLight.shadow.mapSize.height = 1024;

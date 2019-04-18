@@ -41,6 +41,7 @@ GAME.ArmyEditorDecorator.prototype = {
         well.scale.set(0.02, 0.02, 0.02);
         well.position.set(10, 0, 0);
         well.rotation.x = -Math.PI / 2;
+        well.rotation.z = Math.PI / 3;
         this.scene.add(well);
     },
 
@@ -62,15 +63,12 @@ GAME.ArmyEditorDecorator.prototype = {
     },
 
     __setSky__: function () {
-
         var skyGeo = new THREE.SphereBufferGeometry(999, 72, 36, 5 * Math.PI / 4, Math.PI / 2, 0, Math.PI / 3);
-
         var sky = new THREE.Mesh(skyGeo, this.armyModelsLibrary.materials.skyMaterial);
         // sky.position.set(0, 3, 0.5);
         sky.position.set(0, -570, 0.5);
         // sky.rotation.x = - Math.PI / 30;
         scene.add(sky);
-
     }
 
 };

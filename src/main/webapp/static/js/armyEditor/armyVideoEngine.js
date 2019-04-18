@@ -53,8 +53,8 @@ function scene_setup() {
 
     renderer = new THREE.WebGLRenderer({
         antialias: true,
-        precision: "highp",
-        logarithmicDepthBuffer: true,
+        // precision: "highp",
+        // logarithmicDepthBuffer: true,
     });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.shadowMap.enabled = true;
@@ -83,7 +83,7 @@ function scene_setup() {
 
     flowCamera = new THREE.FlowCamera(camera, new THREE.Vector3(0, 5.4, 14), new THREE.Vector3(0, 3, 0)
         , {
-            topLeft: new THREE.Vector2(-15.5, -3.5),
+            topLeft: new THREE.Vector2(-15.5, -4.5),
             bottomRight: new THREE.Vector2(9.5, 17.5)
         });
     flowCamera.heightRestrictions.top = 200;
@@ -140,26 +140,11 @@ function createBaseSpootLight() {
 //-------------------------------------------------------------------------------
 
 function createLandscape(){
-    var path = "models/textures/armyCube/dark-s_";
-    var format = '.jpg';
-    var urls = [
-        path + 'px' + format, path + 'nx' + format,
-        path + 'py' + format, path + 'ny' + format,
-        path + 'pz' + format, path + 'nz' + format
-    ];
-    var reflectionCube = new THREE.CubeTextureLoader().load( urls );
-    reflectionCube.format = THREE.RGBFormat;
-    scene.background = reflectionCube;
-
-    // var skyMat = new THREE.MeshLambertMaterial( { color: 0xffffff, envMap: reflectionCube, side: THREE.BackSide, emissive: 0xffffff} );
-    // var skyGeo = new THREE.SphereBufferGeometry( 150, 256, 128 );
-    // sky = new THREE.Mesh( skyGeo, skyMat);
-    // scene.add( sky );
-
     groundMaterial = new THREE.MeshPhongMaterial({color: 0xffffff});
     var groundGeo = new THREE.PlaneBufferGeometry(150, 50, 6, 6);
     // var groundGeo = new THREE.BoxBufferGeometry(250, 1, 50, 12, 12, 12);
     ground = new THREE.Mesh(groundGeo, groundMaterial);
+    ground.receiveShadow = true;
     ground.position.y = 0;
     ground.rotation.x = -Math.PI / 2;
     scene.add(ground);

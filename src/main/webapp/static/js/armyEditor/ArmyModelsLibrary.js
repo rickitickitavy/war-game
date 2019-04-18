@@ -2,8 +2,9 @@ GAME.ArmyModelsLibrary = function (loadProgressCallback) {
     this.loadProgressCallback = loadProgressCallback;
     this.loadMethodsList = [];
 
+    this.loadMethodsList.push(this.__loadSkyMaterial__);
+
     this.loadMethodsList.push(this.__loadWallMountedTorch__);
-    this.loadMethodsList.push(this.__loadWallLamp__);
     this.loadMethodsList.push(this.__loadArbor__);
     this.loadMethodsList.push(this.__loadLargeArbor__);
     this.loadMethodsList.push(this.__loadWell_1__);
@@ -19,6 +20,17 @@ GAME.ArmyModelsLibrary = function (loadProgressCallback) {
 
     this.buildingsModelFilesPath = "models/buildings/";
     this.interriorModelFilesPath = "models/interior/";
+
+    this.materials = {
+        skyMaterial: new THREE.MeshBasicMaterial({
+            color: 0x888888,
+            emissive: 0xffffff,
+            emissiveIntensity: 1,
+            // refle
+            side: THREE.BackSide,
+        })
+    };
+
 };
 
 GAME.ArmyModelsLibrary.prototype = {
@@ -60,7 +72,7 @@ GAME.ArmyModelsLibrary.prototype = {
 
             var torch = this.wallMountedTorch.clone();
             torch.position.set(-1.7, 0.2, 3.1);
-            torch.rotation.y = - Math.PI / 2;
+            torch.rotation.y = -Math.PI / 2;
             finalObject.add(torch);
 
             var torch = this.wallMountedTorch.clone();
@@ -75,7 +87,7 @@ GAME.ArmyModelsLibrary.prototype = {
 
             var torch = this.wallMountedTorch.clone();
             torch.position.set(-1.7, 0.4, -4);
-            torch.rotation.y = - Math.PI / 2;
+            torch.rotation.y = -Math.PI / 2;
             finalObject.add(torch);
 
             this.largeArbor = finalObject;
@@ -103,43 +115,30 @@ GAME.ArmyModelsLibrary.prototype = {
 
             var bulbMat = new THREE.MeshStandardMaterial({
                 emissive: 0xffaa66,
-                emissiveIntensity: 1,
+                emissiveIntensity: 4,
                 color: 0x000000
             });
             var bulbGeometry = new THREE.SphereBufferGeometry(0.03, 16, 8);
-            basePointLight.add( new THREE.Mesh( bulbGeometry, bulbMat ) );
+            basePointLight.add(new THREE.Mesh(bulbGeometry, bulbMat));
             // finalObject.add(basePointLight);
 
             this.wallMountedTorch = finalObject;
         }.bind(this));
     },
 
-    __loadWallLamp__: function () {
-        this.__loadObjectFBX__(this.interriorModelFilesPath + "streetLamp/", this.interriorModelFilesPath + "streetLamp/Low Poly Lamp.fbx", function (object) {
-            var lamp = new THREE.Group();
-
-            // object.rotation.z = -Math.PI / 2;
-            lamp.add(object);
-
-            const basePointLight = new THREE.PointLight(0xffee88, 3, 6, 0.4);
-            basePointLight.castShadow = true;
-            basePointLight.position.set(-0, 0, -1.2);
-            // basePointLight.rotation.x = Math.PI;
-
-            var bulbMat = new THREE.MeshStandardMaterial({
-                emissive: 0xffffee,
-                emissiveIntensity: 1,
-                color: 0x000000
-            });
-
-            var bulbGeometry = new THREE.SphereBufferGeometry(0.02, 16, 8);
-            basePointLight.add( new THREE.Mesh( bulbGeometry, bulbMat ) );
-
-
-            lamp.add(basePointLight);
-            this.wallLamp = lamp;
+    __loadSkyMaterial__: function () {
+        this.__LoadTexture__("models/textures/sky/sky4096.jpg", function (texture) {
+            // this.materials.skyMaterial.envMap = texture;
+            // this.materials.skyMaterial.envMap.center.set(0.5, 0.5);
+            this.materials.skyMaterial.map = texture;
+            // this.materials.skyMaterial.map.center.set(0.5, 0.5);
         }.bind(this));
+
     },
+
+//================================================
+//================================================
+//================================================
 
     __loadObjectOBJ__: function (texturesPAth, materialFile, ObjectFile) {
 
@@ -148,7 +147,7 @@ GAME.ArmyModelsLibrary.prototype = {
     __loadObjectFBX__: function (texturesPAth, modelFile, assignModelCallback) {
         var loader = new THREE.FBXLoader();
         loader.setResourcePath(texturesPAth)
-        loader.load( modelFile, function ( object ){
+        loader.load(modelFile, function (object) {
             this.__prepareAndPassLoadedOject__(object, assignModelCallback);
         }.bind(this));
     },
@@ -162,7 +161,17 @@ GAME.ArmyModelsLibrary.prototype = {
 
     },
 
-    __prepareAndPassLoadedOject__: function(object, assignModelCallback){
+    __LoadTexture__: function (textureFileName, assignTextureCallback) {
+        new THREE.ImageLoader()
+            .load(textureFileName, function (image) {
+                var texture = new THREE.CanvasTexture(image);
+                assignTextureCallback(texture);
+                this.loadProgressCallback(texture);
+                this.__nextLoad__();
+            }.bind(this));
+    },
+
+    __prepareAndPassLoadedOject__: function (object, assignModelCallback) {
         object.traverse(function (child) {
             child.receiveShadow = true;
             child.castShadow = true;

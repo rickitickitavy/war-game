@@ -2,11 +2,12 @@ GAME.ArmyModelsLibrary = function (loadProgressCallback) {
     this.loadProgressCallback = loadProgressCallback;
     this.loadMethodsList = [];
 
+    this.loadMethodsList.push(this.__loadWallMountedTorch__);
+    this.loadMethodsList.push(this.__loadWallLamp__);
     this.loadMethodsList.push(this.__loadArbor__);
     this.loadMethodsList.push(this.__loadLargeArbor__);
     this.loadMethodsList.push(this.__loadWell_1__);
     this.loadMethodsList.push(this.__loadChair__);
-    this.loadMethodsList.push(this.__loadWallLamp__);
 
 
     this.arbor = undefined;
@@ -14,6 +15,7 @@ GAME.ArmyModelsLibrary = function (loadProgressCallback) {
     this.well_1 = undefined;
     this.trees = [];
     this.wallLamp = undefined;
+    this.wallMountedTorch = undefined;
 
     this.buildingsModelFilesPath = "models/buildings/";
     this.interriorModelFilesPath = "models/interior/";
@@ -44,43 +46,71 @@ GAME.ArmyModelsLibrary.prototype = {
 
     __loadLargeArbor__: function () {
         this.__loadObject3DS__(this.buildingsModelFilesPath, this.buildingsModelFilesPath + "largeArbor.3ds", function (object) {
-            var arbor = new THREE.Group();
+            var finalObject = new THREE.Group();
 
             object.scale.set(0.02, 0.02, 0.008);
             object.rotation.x = -Math.PI / 2;
-            arbor.add(object);
+            finalObject.add(object);
 
-            var basePointLight = new THREE.PointLight(0xffaa66, 2, 6, 1.0);
+            var basePointLight = new THREE.PointLight(0xffaa66, 0.8, 6, 1.0);
             basePointLight.castShadow = true;
-            basePointLight.position.set(0, 0.8, -2.6);
-            arbor.add(basePointLight);
+            basePointLight.position.set(0, 0.8, -0);
+            finalObject.add(basePointLight);
 
-            basePointLight = new THREE.PointLight(0xffaa66, 2, 6, 1.0);
-            basePointLight.castShadow = true;
-            basePointLight.position.set(0, 0.8, 1.6);
-            arbor.add(basePointLight);
 
-            // basePointLight = new THREE.PointLight(0xffaa66, 2, 6, 1.0);
-            // basePointLight.castShadow = true;
-            // basePointLight.position.set(0, 0.8, 1.6);
-            // var bulbMat = new THREE.MeshStandardMaterial({
-            //     emissive: 0xffffee,
-            //     emissiveIntensity: 1,
-            //     color: 0x000000
-            // });
-            //
-            // var bulbGeometry = new THREE.SphereBufferGeometry(0.02, 16, 8);
-            // basePointLight.add( new THREE.Mesh( bulbGeometry, bulbMat ) );
-            //
+            var torch = this.wallMountedTorch.clone();
+            torch.position.set(-1.7, 0.2, 3.1);
+            torch.rotation.y = - Math.PI / 2;
+            finalObject.add(torch);
 
-            arbor.add(basePointLight);
-            this.largeArbor = arbor;
+            var torch = this.wallMountedTorch.clone();
+            torch.position.set(1.7, 0.4, 3.1);
+            torch.rotation.y = Math.PI / 2;
+            finalObject.add(torch);
+
+            var torch = this.wallMountedTorch.clone();
+            torch.position.set(1.7, 0.4, -4);
+            torch.rotation.y = Math.PI / 2;
+            finalObject.add(torch);
+
+            var torch = this.wallMountedTorch.clone();
+            torch.position.set(-1.7, 0.4, -4);
+            torch.rotation.y = - Math.PI / 2;
+            finalObject.add(torch);
+
+            this.largeArbor = finalObject;
         }.bind(this));
     },
 
     __loadChair__: function () {
         this.__loadObject3DS__(this.buildingsModelFilesPath, this.buildingsModelFilesPath + "barstool Venus.3DS", function (object) {
             this.chair = object;
+        }.bind(this));
+    },
+
+    __loadWallMountedTorch__: function () {
+        this.__loadObject3DS__(this.interriorModelFilesPath + "wallMountedTorch/", this.interriorModelFilesPath + "wallMountedTorch/Wall mounted torch.3ds", function (object) {
+            var finalObject = new THREE.Group();
+
+            object.scale.set(0.03, 0.03, 0.03);
+            // object.rotation.z = -Math.PI / 2;
+            finalObject.add(object);
+
+            basePointLight = new THREE.PointLight(0xffaa66, 2, 5, 0.4);
+            basePointLight.castShadow = true;
+            basePointLight.position.set(0.0, 0.15, -0.07);
+            finalObject.add(basePointLight);
+
+            var bulbMat = new THREE.MeshStandardMaterial({
+                emissive: 0xffaa66,
+                emissiveIntensity: 1,
+                color: 0x000000
+            });
+            var bulbGeometry = new THREE.SphereBufferGeometry(0.03, 16, 8);
+            basePointLight.add( new THREE.Mesh( bulbGeometry, bulbMat ) );
+            // finalObject.add(basePointLight);
+
+            this.wallMountedTorch = finalObject;
         }.bind(this));
     },
 

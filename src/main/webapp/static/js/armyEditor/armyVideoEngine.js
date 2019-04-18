@@ -83,7 +83,7 @@ function scene_setup() {
 
     flowCamera = new THREE.FlowCamera(camera, new THREE.Vector3(0, 5.4, 14), new THREE.Vector3(0, 3, 0)
         , {
-            topLeft: new THREE.Vector2(-9.5, -3.5),
+            topLeft: new THREE.Vector2(-15.5, -3.5),
             bottomRight: new THREE.Vector2(9.5, 17.5)
         });
     flowCamera.heightRestrictions.top = 200;
@@ -108,7 +108,7 @@ function render() {
 //-------------------------------------------------------------------------------
 
 function setLight() {
-    leftLight = new THREE.DirectionalLight(new THREE.Color('hsl(30, 100%, 75%)'), 0.5);
+    leftLight = new THREE.DirectionalLight(0x2244ff, 0.3);
     leftLight.position.set(40, 30, 0);
     leftLight.shadow.mapSize.width = 1024;
     leftLight.shadow.mapSize.height = 1024;

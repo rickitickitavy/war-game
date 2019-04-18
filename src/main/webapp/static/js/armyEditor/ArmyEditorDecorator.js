@@ -31,7 +31,8 @@ GAME.ArmyEditorDecorator.prototype = {
 
     __setMercenaryLargeArbor__: function(){
         var arbor = this.armyModelsLibrary.largeArbor.clone();
-        arbor.position.set(-12, 2.4, 2.5);
+        arbor.position.set(-12, 1.7, 2.5);
+        arbor.rotation.y = Math.PI / 8;
         this.scene.add(arbor);
     },
 
@@ -44,11 +45,11 @@ GAME.ArmyEditorDecorator.prototype = {
     },
 
     __setLamp__: function(){
-        var object = this.armyModelsLibrary.wallLamp.clone();
+        var object = this.armyModelsLibrary.wallMountedTorch.clone();
         // object.scale.set(2, 2, 2);
-        object.position.set(0, 3, 7);
-        object.rotation.x = -Math.PI / 2;
-        // object.rotation.z = Math.PI / 2;
+        object.position.set(0, 5, 9);
+        // object.rotation.x = -Math.PI / 2;
+        object.rotation.y = - Math.PI / 2;
         this.scene.add(object);
     },
 

@@ -13,9 +13,16 @@ var ssaoPass;
 var effectComposer;
 
 var useSSAO = false;
+var anisotropy = 4;
+
+var ground;
+var groundMaterial;
+
+var armyModelsLibrary;
+var armyEditorDecorator;
 
 var postamentsInfo = {
-    startX: -6,              // начальная позиция для левого постамента
+    startX: -4,              // начальная позиция для левого постамента
     stepX: 2.25,             // шаг расстановки постаментов
     count: 6,                // кол-во постаментов
 
@@ -39,6 +46,8 @@ var preloadDownCounter = 1;
 function scene_setup() {
     scene = new THREE.Scene();
 
+    createLandscape();
+
     camera = new THREE.PerspectiveCamera(30, window.innerWidth / window.innerHeight, 0.1, 1000);
     // camera = new THREE.OrthographicCamera(20, -20, 10, -10, 0.1, 1000);
 
@@ -55,11 +64,6 @@ function scene_setup() {
 
     window.addEventListener('resize', onWindowResize, false);
 
-    // controls = new THREE.OrbitControls(camera, renderer.domElement);
-    // controls.enableDamping = true;
-    // controls.dampingFactor = 1.0;
-    // controls.enableZoom = true;
-    //
     stats = new Stats();
     container = document.createElement('div');
     document.body.appendChild(container);
@@ -77,17 +81,12 @@ function scene_setup() {
         effectComposer.addPass(ssaoPass);
     }
 
-    var helper = new THREE.GridHelper(50, 50);
-    helper.position.y = 0;
-    helper.material.opacity = 0.25;
-    helper.material.transparent = true;
-    scene.add(helper);
-
-    flowCamera = new THREE.FlowCamera(camera, new THREE.Vector3(0, 5.4, 14), new THREE.Vector3(0, 0, 0)
+    flowCamera = new THREE.FlowCamera(camera, new THREE.Vector3(0, 5.4, 14), new THREE.Vector3(0, 3, 0)
         , {
-            topLeft: new THREE.Vector2(-7.5, -3.5),
-            bottomRight: new THREE.Vector2(7.5, 17.5)
+            topLeft: new THREE.Vector2(-9.5, -3.5),
+            bottomRight: new THREE.Vector2(9.5, 17.5)
         });
+    flowCamera.heightRestrictions.top = 200;
     // flowCamera.enabled = false;
 }
 
@@ -109,7 +108,7 @@ function render() {
 //-------------------------------------------------------------------------------
 
 function setLight() {
-    leftLight = new THREE.DirectionalLight(new THREE.Color('hsl(30, 100%, 75%)'), 1.0);
+    leftLight = new THREE.DirectionalLight(new THREE.Color('hsl(30, 100%, 75%)'), 0.5);
     leftLight.position.set(40, 30, 0);
     leftLight.shadow.mapSize.width = 1024;
     leftLight.shadow.mapSize.height = 1024;
@@ -123,7 +122,6 @@ function setLight() {
     var ambient = new THREE.AmbientLight(0xffffff, 0.35);
     scene.add(ambient);
 }
-
 //-------------------------------------------------------------------------------
 
 function createBaseSpootLight() {
@@ -139,24 +137,60 @@ function createBaseSpootLight() {
     spotLight.shadow.camera.far = 200;
     return spotLight;
 }
-
 //-------------------------------------------------------------------------------
 
-function createPostamentSpootLight(color) {
-    var spotLight = new THREE.SpotLight(color, postamentsInfo.unselectedSpotIntensity);
-    spotLight.angle = postamentsInfo.unselectedSpotAngle;
-    spotLight.penumbra = 0.05;
-    spotLight.decay = 1.0;
-    spotLight.distance = 10;
-    spotLight.castShadow = true;
-    spotLight.shadow.mapSize.width = 512;
-    spotLight.shadow.mapSize.height = 512;
-    spotLight.shadow.camera.near = 1;
-    spotLight.shadow.camera.far = 10;
-    return spotLight;
+function createLandscape(){
+    var path = "models/textures/armyCube/dark-s_";
+    var format = '.jpg';
+    var urls = [
+        path + 'px' + format, path + 'nx' + format,
+        path + 'py' + format, path + 'ny' + format,
+        path + 'pz' + format, path + 'nz' + format
+    ];
+    var reflectionCube = new THREE.CubeTextureLoader().load( urls );
+    reflectionCube.format = THREE.RGBFormat;
+    scene.background = reflectionCube;
+
+    // var skyMat = new THREE.MeshLambertMaterial( { color: 0xffffff, envMap: reflectionCube, side: THREE.BackSide, emissive: 0xffffff} );
+    // var skyGeo = new THREE.SphereBufferGeometry( 150, 256, 128 );
+    // sky = new THREE.Mesh( skyGeo, skyMat);
+    // scene.add( sky );
+
+    groundMaterial = new THREE.MeshPhongMaterial({color: 0xffffff});
+    var groundGeo = new THREE.PlaneBufferGeometry(150, 50, 6, 6);
+    // var groundGeo = new THREE.BoxBufferGeometry(250, 1, 50, 12, 12, 12);
+    ground = new THREE.Mesh(groundGeo, groundMaterial);
+    ground.position.y = 0;
+    ground.rotation.x = -Math.PI / 2;
+    scene.add(ground);
+    loadGroundTextures();
 }
+//======================================================================================
 
-//-------------------------------------------------------------------------------
+function loadGroundTextures() {
+    new THREE.ImageLoader()
+        .load("models/textures/grass/grasslight-big.jpg", image => {
+            var texture = new THREE.CanvasTexture(image);
+            texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+            groundMaterial.map = new THREE.CanvasTexture(image);
+            groundMaterial.map.anisotropy = anisotropy;
+            // groundMaterial.map.repeat.set( 6, 2);
+            groundMaterial.map.center.set(0.5, 0.5);
+        });
+
+    new THREE.ImageLoader()
+        .load("models/textures/grass/grasslight-big-nm.jpg", image => {
+            var texture = new THREE.CanvasTexture(image);
+            groundMaterial.bumpMap = new THREE.CanvasTexture(image);
+            groundMaterial.bumpMap.anisotropy = anisotropy;
+            groundMaterial.bumpScale = 36;
+            // groundMaterial.bumpMap.repeat.set(6, 2);
+            groundMaterial.bumpMap.center.set(0.5, 0.5);
+        });
+
+}
+//===================================================================================
+
 
 function initArmy3DGraphics(gameMetadata) {
 
@@ -167,6 +201,14 @@ function initArmy3DGraphics(gameMetadata) {
 
     // количество загружаемых объектов увеличим на количество базовых классов
     preloadDownCounter += gameMetadata.warriorsBaseClasses.length;
+
+    // загрузчик объектов сцены
+    armyModelsLibrary = new GAME.ArmyModelsLibrary(function(object){
+        preloadDownCounter--;
+        _checkIfAllPreloadsDone();
+    });
+    preloadDownCounter += armyModelsLibrary.getObjectsCount();
+    armyModelsLibrary.loadLibrary();
 
     globalGameMetadata = gameMetadata;
 
@@ -235,6 +277,7 @@ function loadPostamentsTexture() {
     new THREE.ImageLoader()
         .load("textures/Rough-Wooden-Plank-Texture.jpg", image => {
             var texture = new THREE.CanvasTexture(image);
+            texture.anisotropy = anisotropy;
             postamentsInfo.postamentMaterial = new THREE.MeshPhongMaterial({map: texture});
             preloadDownCounter--;
             _checkIfAllPreloadsDone();
@@ -259,6 +302,9 @@ function _checkIfAllPreloadsDone() {
  * запуск интерфейса набора героев в армию
  */
 function runArmyEditor() {
+
+    armyEditorDecorator = new GAME.ArmyEditorDecorator(scene, render, armyModelsLibrary);
+    armyEditorDecorator.decorate();
 
     createPostaments();
     // highLightPostament(0);
@@ -327,10 +373,6 @@ function createPostaments() {
 
     }
 
-    postamentsInfo.underspot1 = createPostamentSpootLight();
-    // scene.add(postamentsInfo.underspot1);
-    postamentsInfo.underspot2 = createPostamentSpootLight(0xff00ff);
-    // scene.add(postamentsInfo.underspot2);
 }
 
 //===================================================================================
@@ -344,14 +386,6 @@ function onWindowResize() {
     if (useSSAO) {
         ssaoPass.setSize(width, height);
     }
-}
-
-//===================================================================================
-
-function onDocumentMouseMove(event) {
-    event.preventDefault();
-    mouse.x = ( event.clientX / window.innerWidth ) * 2 - 1;
-    mouse.y = -( event.clientY / window.innerHeight ) * 2 + 1;
 }
 
 //===================================================================================

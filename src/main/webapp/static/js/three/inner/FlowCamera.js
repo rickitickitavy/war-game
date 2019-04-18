@@ -7,6 +7,8 @@ THREE.FlowCamera = function (camera, position, target, sceneSize) {
 
     this.enabled = true;
 
+    this.target = target;
+
     this.delta = new THREE.Vector3(position.x - target.x
         , position.y - target.y
         , position.z - target.z);
@@ -37,16 +39,33 @@ THREE.FlowCamera = function (camera, position, target, sceneSize) {
     this.speedAcceleration = 10.0;
 
     // куда камера стремится
-    this.destenation = new THREE.Vector3(0, 0, 0);
+    this.destenation = new THREE.Vector3(target.x, position.y, target.z);
 
     //минимальная скорость передвижения
     this.minMoveSpeed = 0.001;
 
-    this.flowCameraMouseMove = function(event){
+    this.heightRestrictions = {
+        top: 20,
+        bottom: 1
+    }
+
+    this.flowCameraMouseMove = function (event) {
         event.preventDefault();
         this.mousePosition.x = ( event.clientX / window.innerWidth ) * 2 - 1;
         this.mousePosition.y = -( event.clientY / window.innerHeight ) * 2 + 1;
+    }
 
+    this.flowCameraWheel = function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (this.enabled) {
+            this.destenation.y += event.deltaY * 0.01;
+            if (this.destenation.y < this.heightRestrictions.bottom) {
+                this.destenation.y = this.heightRestrictions.bottom;
+            } else if (this.destenation.y > this.heightRestrictions.top) {
+                this.destenation.y = this.heightRestrictions.top;
+            }
+        }
     }
 
     camera.position.x = position.x;
@@ -56,6 +75,8 @@ THREE.FlowCamera = function (camera, position, target, sceneSize) {
 
     document.addEventListener('mousemove', this.flowCameraMouseMove.bind(this), false);
     document.addEventListener('touchmove', this.flowCameraMouseMove.bind(this), false);
+    document.getElementsByTagName("canvas").item(0).addEventListener('wheel', this.flowCameraWheel.bind(this), true);
+    // document.body.onwheel = this.flowCameraWheel.bind(this);
 
 };
 
@@ -74,7 +95,7 @@ THREE.FlowCamera.prototype = {
         }
 
         // Контроль на не пролететь точку назначения
-        if (Math.abs(destCoord - sourceCoord) < Math.abs(delta)){
+        if (Math.abs(destCoord - sourceCoord) < Math.abs(delta)) {
             // перелет. подправим, чтобы попасть точно
             delta = destCoord - sourceCoord;
         }
@@ -95,8 +116,8 @@ THREE.FlowCamera.prototype = {
         }
 
         // тут расчет новых координат
-        if (this.mousePosition.x !== this.oldMousePosition.x
-            || this.mousePosition.y !== this.oldMousePosition.y) {
+        if ((this.mousePosition.x !== this.oldMousePosition.x
+            || this.mousePosition.y !== this.oldMousePosition.y) && this.enabled) {
 
             this.destenation.x = (this.sceneSize.bottomRight.x - this.sceneSize.topLeft.x) * (this.mousePosition.x + 1.0) / 2.0
                 + this.sceneSize.topLeft.x;
@@ -113,8 +134,9 @@ THREE.FlowCamera.prototype = {
         // перемещение камеры, если надо перемещать
         var deltaX = this.destenation.x - this.camera.position.x + this.delta.x;
         var deltaZ = this.destenation.z - this.camera.position.z + this.delta.z;
+        var deltaY = this.destenation.y - this.camera.position.y;
 
-        if ((Math.abs(deltaX) > 0.0001 || Math.abs(deltaZ) > 0.0001) && this.enabled) {
+        if ((Math.abs(deltaX) > 0.0001 || Math.abs(deltaZ) > 0.0001 || Math.abs(deltaY) > 0.0001)) {
             // надо двигать
             var movementX = this._calcSpeed(this.camera.position.x - this.delta.x
                 , this.destenation.x
@@ -124,13 +146,19 @@ THREE.FlowCamera.prototype = {
                 , this.destenation.z
                 , operDate - this.lastTime);
 
+            var movementY = this._calcSpeed(this.camera.position.y
+                , this.destenation.y
+                , operDate - this.lastTime);
+
             var newX = this.camera.position.x - this.delta.x + movementX;
             var newZ = this.camera.position.z - this.delta.z + movementZ;
+            var newY = this.camera.position.y + movementY;
 
-            this.camera.lookAt(newX, this.destenation.y, newZ);
+            this.camera.lookAt(newX, this.target.y, newZ);
 
             this.camera.position.x = newX + this.delta.x;
             this.camera.position.z = newZ + this.delta.z;
+            this.camera.position.y = newY;
             this.isMoving = true;
         } else {
             this.isMoving = false;

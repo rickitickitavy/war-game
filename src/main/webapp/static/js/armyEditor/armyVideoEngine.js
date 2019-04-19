@@ -69,6 +69,7 @@ function render() {
     requestAnimationFrame(render);
     mercenaries.detectSelections();
     flowCamera.updateCamera();
+    armyEditorDecorator.lightBugsHolder.moveLightBugsCycle();
     stats.begin();
     if (useSSAO){
         effectComposer.render();
@@ -132,10 +133,6 @@ function initArmy3DGraphics(gameMetadata) {
 
                     object.castShadow = true;
                     object.receiveShadow = true;
-                    // object.children.forEach(child => {
-                    //     child.castShadow = true;
-                    //     child.receiveShadow = true;
-                    // });
                     object.traverse(function (child) {
                         if (child.isMesh) {
                             child.castShadow = true;
@@ -175,7 +172,7 @@ function _checkIfAllPreloadsDone() {
  */
 function runArmyEditor() {
 
-    armyEditorDecorator = new GAME.ArmyEditorDecorator(scene, render, armyModelsLibrary);
+    armyEditorDecorator = new GAME.ArmyEditorDecorator(scene, render, armyModelsLibrary, flowCamera);
     armyEditorDecorator.decorate();
     mercenaries = new GAME.ArmyHeroPlaces(scene, flowCamera, armyModelsLibrary, globalGameMetadata, armyEditorDecorator.mercenaryArbor);
 

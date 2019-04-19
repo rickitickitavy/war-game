@@ -40,6 +40,7 @@
     <script src="js/armyEditor/armyVideoEngine.js"></script>
     <script src="js/armyEditor/ArmyEditorHeroStone.js"></script>
     <script src="js/armyEditor/ArmyEditorHerosPlaces.js"></script>
+    <script src="js/armyEditor/LightsBugHolder.js"></script>
     <script src="js/armyEditor/army.js"></script>
 </body>
 

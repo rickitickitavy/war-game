@@ -1,7 +1,8 @@
-GAME.ArmyEditorDecorator = function (scene, render, armyModelsLibrary) {
+GAME.ArmyEditorDecorator = function (scene, render, armyModelsLibrary, flowCamera) {
     this.scene = scene;
     this.render = render;
     this.armyModelsLibrary = armyModelsLibrary;
+    this.flowCamera = flowCamera;
 
     this.mercenaries = []; // наемники у беседки. Базовые классы
 
@@ -9,6 +10,7 @@ GAME.ArmyEditorDecorator = function (scene, render, armyModelsLibrary) {
 
     this.moonLight = undefined;
     this.ambientLight = undefined;
+    this.lightBugsHolder = undefined;
 };
 
 GAME.ArmyEditorDecorator.prototype = {
@@ -25,6 +27,7 @@ GAME.ArmyEditorDecorator.prototype = {
         this.__setMercenaryArbor__();
         this.__setMercenaryLargeArbor__();
         this.__setWell_1__();
+        this.__createLightBugHolder__();
     },
 
     __setMercenaryArbor__: function () {
@@ -157,8 +160,12 @@ GAME.ArmyEditorDecorator.prototype = {
         this.ambientLight = new THREE.AmbientLight(0xffffff, 0.35);
         scene.add(this.ambientLight);
 
-    }
+    },
 //======================================================================================
 
+    __createLightBugHolder__: function(){
+        this.lightBugsHolder = new GAME.LightBugsHolder(this.scene, new THREE.Vector2(-28, -20), new THREE.Vector2(22, 20), 8);
+    }
+//======================================================================================
 
 };

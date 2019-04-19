@@ -163,7 +163,7 @@ GAME.ArmyModelsLibrary.prototype = {
             var basePointLight = new THREE.PointLight(0xffaa66, 0.8, 6, 1.0);
             basePointLight.castShadow = true;
             basePointLight.position.set(0, 0.8, -0);
-            finalObject.add(basePointLight);
+            // finalObject.add(basePointLight);
 
 
             var torch = this.wallMountedTorch.clone();

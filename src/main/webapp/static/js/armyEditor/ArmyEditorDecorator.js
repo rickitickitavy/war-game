@@ -25,7 +25,6 @@ GAME.ArmyEditorDecorator.prototype = {
         this.__setMercenaryArbor__();
         this.__setMercenaryLargeArbor__();
         this.__setWell_1__();
-        this.__setChair__();
     },
 
     __setMercenaryArbor__: function () {
@@ -46,26 +45,9 @@ GAME.ArmyEditorDecorator.prototype = {
     __setWell_1__: function () {
         var well = this.armyModelsLibrary.well_1.clone();
         well.scale.set(0.02, 0.02, 0.02);
-        well.position.set(10, 0, 0);
+        well.position.set(-2, 0, 1);
         well.rotation.x = -Math.PI / 2;
         well.rotation.z = Math.PI / 3;
-        this.scene.add(well);
-    },
-
-    __setLamp__: function () {
-        var object = this.armyModelsLibrary.wallMountedTorch.clone();
-        // object.scale.set(2, 2, 2);
-        object.position.set(0, 5, 9);
-        // object.rotation.x = -Math.PI / 2;
-        object.rotation.y = -Math.PI / 2;
-        this.scene.add(object);
-    },
-
-    __setChair__: function () {
-        var well = this.armyModelsLibrary.chair.clone();
-        well.scale.set(0.02, 0.02, 0.02);
-        well.position.set(5, 1, -1);
-        well.rotation.x = -Math.PI / 2;
         this.scene.add(well);
     },
 
@@ -92,6 +74,8 @@ GAME.ArmyEditorDecorator.prototype = {
         object.position.set(-18.5, 0, 5);
         scene.add(object);
 
+
+
         object = armyModelsLibrary.trees[2].clone();
         object.position.set(-17, 0, 8);
         scene.add(object);
@@ -104,6 +88,20 @@ GAME.ArmyEditorDecorator.prototype = {
         object.position.set(-7, 0, 6.5);
         scene.add(object);
 
+        object = armyModelsLibrary.trees[2].clone();
+        object.position.set(-7, 0, -9);
+        scene.add(object);
+
+        object = armyModelsLibrary.trees[2].clone();
+        object.position.set(18.5, 0, -18.5);
+        scene.add(object);
+
+        object = armyModelsLibrary.trees[2].clone();
+        object.position.set(17, 0, -19);
+        scene.add(object);
+
+
+
         object = armyModelsLibrary.trees[1].clone();
         object.position.set(-23, 0, -10);
         scene.add(object);
@@ -113,12 +111,14 @@ GAME.ArmyEditorDecorator.prototype = {
         object.rotation.y = 2 * Math.PI / 3;
         scene.add(object);
 
-        object = armyModelsLibrary.trees[2].clone();
-        object.position.set(-7, 0, -9);
+        object = armyModelsLibrary.trees[1].clone();
+        object.position.set(18, 0, -20);
         scene.add(object);
 
+
+
         object = armyModelsLibrary.trees[3].clone();
-        object.position.set(9, 0, -2);
+        object.position.set(0, 0, -2);
         scene.add(object);
 
         object = armyModelsLibrary.trees[3].clone();

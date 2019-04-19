@@ -9,12 +9,11 @@ var ssaoPass;
 var effectComposer;
 
 var useSSAO = false;
-var anisotropy = 0;
+var anisotropy = 4;
 
 var armyModelsLibrary;
 var armyEditorDecorator;
 
-var ttt;
 var mercenaries;
 
 var preloadDownCounter = 0;
@@ -68,7 +67,7 @@ function scene_setup() {
 
 function render() {
     requestAnimationFrame(render);
-    ttt.detectSelections();
+    mercenaries.detectSelections();
     flowCamera.updateCamera();
     stats.begin();
     if (useSSAO){
@@ -207,8 +206,8 @@ function onWindowResize() {
 function doSomeThing() {
     var object = globalGameMetadata.warriorsBaseClasses.findByName("Скелет").models.baseView.clone();
 
-    ttt.stones[3].heroObject = object;
-    ttt.stones[3].object3D.add(object);
+    mercenaries.stones[3].heroObject = object;
+    mercenaries.stones[3].object3D.add(object);
 
     object.position.y = 0.65;
 

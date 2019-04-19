@@ -4,10 +4,10 @@ GAME.ArmyModelsLibrary = function (anisotropy, loadProgressCallback) {
     this.loadMethodsList = [];
 
     // текстуры
-    this.loadMethodsList.push(this.__loadSkyMaterial__);
-    this.loadMethodsList.push(this.__loadGroundMaterial__);
-    this.loadMethodsList.push(this.__loadGroundNormalMaterial__);
-    this.loadMethodsList.push(this.__loadHeroStoneMaterial__);
+    this.loadMethodsList.push(this.__loadSkyTexture__);
+    this.loadMethodsList.push(this.__loadGroundTexture__);
+    this.loadMethodsList.push(this.__loadGroundNormalTexture__);
+    this.loadMethodsList.push(this.__loadHeroStoneTexture__);
 
     // светильники
     this.loadMethodsList.push(this.__loadWallMountedTorch__);
@@ -230,31 +230,35 @@ GAME.ArmyModelsLibrary.prototype = {
         }.bind(this));
     },
 
-    __loadSkyMaterial__: function () {
+    __loadSkyTexture__: function () {
         this.__LoadTexture__("models/textures/sky/sky4096.jpg", function (texture) {
             this.materials.skyMaterial.map = texture;
         }.bind(this));
 
     },
 
-    __loadGroundMaterial__: function () {
+    __loadGroundTexture__: function () {
         this.__LoadTexture__("models/textures/grass/grasslight-big.jpg", function (texture) {
+            texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+            texture.repeat.set( 25, 25 );
             texture.center.set(0.5, 0.5);
             this.materials.groundMaterial.map = texture;
         }.bind(this));
 
     },
 
-    __loadGroundNormalMaterial__: function () {
+    __loadGroundNormalTexture__: function () {
         this.__LoadTexture__("models/textures/grass/grasslight-big-nm.jpg", function (texture) {
+            texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+            texture.repeat.set( 25, 25 );
             texture.center.set(0.5, 0.5);
             this.materials.groundMaterial.bumpMap = texture;
-            this.materials.groundMaterial.bumpScale = 36;
+            this.materials.groundMaterial.bumpScale = 12;
         }.bind(this));
 
     },
 
-    __loadHeroStoneMaterial__: function () {
+    __loadHeroStoneTexture__: function () {
         this.__LoadTexture__("textures/Rough-Wooden-Plank-Texture.jpg", function (texture) {
             texture.center.set(0.5, 0.5);
             this.materials.stoneMaterial.map = texture;

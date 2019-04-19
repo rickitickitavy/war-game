@@ -4,10 +4,6 @@ var renderer;
 var controls;
 var globalGameMetadata;
 
-var oldMousePosition = new THREE.Vector2();
-
-var rayCaster;
-
 var flowCamera;
 var ssaoPass;
 var effectComposer;
@@ -15,35 +11,13 @@ var effectComposer;
 var useSSAO = false;
 var anisotropy = 0;
 
-var ground;
-var groundMaterial;
-
 var armyModelsLibrary;
 var armyEditorDecorator;
 
 var ttt;
+var mercenaries;
 
-var postamentsInfo = {
-    startX: -4,              // начальная позиция для левого постамента
-    stepX: 2.25,             // шаг расстановки постаментов
-    count: 6,                // кол-во постаментов
-
-    unselectedSpotAngle: Math.PI / 12,  // угол раскрыва луча верхнего света для не выделенного постамента
-    unselectedSpotIntensity: 1.0,          // яркость луча верхнего света для не выделенного постамента
-    hoveredSpotAngle: Math.PI / 3,  // угол раскрыва луча верхнего света для постамента с наведенной мышью
-    hoveredSpotIntensity: 6.0,          // яркость луча верхнего света для для постамента с наведенной мышью
-
-    postaments: [],           // постаменты со светом и, стоящими на них, воинами
-    postamentMaterial: null,  // материал для постамента
-
-    underspot1: null,    // прожектор 1
-    underspot2: null,    // прожектор 2
-
-    priorHoveredPostamentIndex: -1, // постамент, на который был наведен указатель мыши ранее
-
-};
-
-var preloadDownCounter = 1;
+var preloadDownCounter = 0;
 
 function scene_setup() {
     scene = new THREE.Scene();
@@ -69,7 +43,7 @@ function scene_setup() {
     document.body.appendChild(container);
     container.appendChild(stats.dom);
 
-    rayCaster = new THREE.Raycaster();
+    // rayCaster = new THREE.Raycaster();
 
     if (useSSAO) {
         var width = window.innerWidth;
@@ -94,7 +68,6 @@ function scene_setup() {
 
 function render() {
     requestAnimationFrame(render);
-    // detectSelections();
     ttt.detectSelections();
     flowCamera.updateCamera();
     stats.begin();
@@ -106,21 +79,6 @@ function render() {
     stats.end();
 }
 
-//-------------------------------------------------------------------------------
-
-function createBaseSpootLight() {
-    var spotLight = new THREE.SpotLight(0xffffff, 2);
-    spotLight.angle = Math.PI / 12;
-    spotLight.penumbra = 0.65;
-    spotLight.decay = 1.0;
-    spotLight.distance = 5;
-    spotLight.castShadow = true;
-    spotLight.shadow.mapSize.width = 512;
-    spotLight.shadow.mapSize.height = 512;
-    spotLight.shadow.camera.near = 1;
-    spotLight.shadow.camera.far = 5;
-    return spotLight;
-}
 //-------------------------------------------------------------------------------
 
 function initArmy3DGraphics(gameMetadata) {
@@ -198,21 +156,7 @@ function initArmy3DGraphics(gameMetadata) {
 
     });
 
-    loadPostamentsTexture();
 }
-
-//===================================================================================
-function loadPostamentsTexture() {
-    new THREE.ImageLoader()
-        .load("textures/Rough-Wooden-Plank-Texture.jpg", image => {
-            var texture = new THREE.CanvasTexture(image);
-            texture.anisotropy = anisotropy;
-            postamentsInfo.postamentMaterial = new THREE.MeshPhongMaterial({map: texture});
-            preloadDownCounter--;
-            _checkIfAllPreloadsDone();
-        })
-}
-
 //===================================================================================
 
 /**
@@ -234,74 +178,11 @@ function runArmyEditor() {
 
     armyEditorDecorator = new GAME.ArmyEditorDecorator(scene, render, armyModelsLibrary);
     armyEditorDecorator.decorate();
-
-    createPostaments();
-    // highLightPostament(0);
+    mercenaries = new GAME.ArmyHeroPlaces(scene, flowCamera, armyModelsLibrary, globalGameMetadata, armyEditorDecorator.mercenaryArbor);
 
     doSomeThing();
 
     render();
-}
-
-//===================================================================================
-
-function createPostaments() {
-
-    var data2 = 9;
-
-    var t = [1, 2, 3], data2;
-
-    if (data2 == null) ;
-
-    if (t == null) ;
-
-    t = [4, 5];
-
-    bulbMat = new THREE.MeshStandardMaterial({
-        emissive: 0xffffee,
-        emissiveIntensity: 1,
-        color: 0x000000
-    });
-
-    object = new THREE.Mesh(new THREE.CylinderBufferGeometry(0.6, 0.8, 0.4, 40, 5), postamentsInfo.postamentMaterial);
-    object.rotation.y = Math.PI / 1.8;
-    object.castShadow = true;
-    object.receiveShadow = true;
-    object.position.y = 0.2;
-    object.position.z = -1;
-
-    const basePointLight = new THREE.PointLight(0xffee88, 3, 2, 0.4);
-    basePointLight.castShadow = false;
-    var bulbGeometry = new THREE.SphereBufferGeometry(0.02, 16, 8);
-
-    // basePointLight.add( new THREE.Mesh( bulbGeometry, bulbMat ) );
-
-
-    for (i = 0; i < postamentsInfo.count; i++) {
-        var stone = object.clone();
-        stone.position.x = postamentsInfo.startX + postamentsInfo.stepX * i;
-        scene.add(stone);
-
-        var pLight = basePointLight.clone();
-        pLight.position.set(stone.position.x, 1.5, stone.position.z + 0.4);
-        scene.add(pLight);
-
-        var spot = createBaseSpootLight();
-        spot.position.set(stone.position.x, 2.5, stone.position.z + 0.2);
-        spot.target.position.set(stone.position.x, 0, stone.position.z);
-        spot.target.updateMatrixWorld();
-        scene.add(spot);
-
-        postamentsInfo.postaments.push({
-            stone: stone,
-            topLight: spot,
-            frontLight: pLight,
-            warrior: null,
-        });
-
-
-    }
-
 }
 
 //===================================================================================
@@ -319,64 +200,6 @@ function onWindowResize() {
 
 //===================================================================================
 
-/**
- * Определяет и, если надо меняет подстветку, постамена на который наведена или с которого ушла мышь
- */
-function detectSelections() {
-    if (oldMousePosition.x != flowCamera.mousePosition.x
-        || oldMousePosition.y != flowCamera.mousePosition.y
-        || flowCamera.isMoving) {
-
-        rayCaster.setFromCamera(flowCamera.mousePosition, camera);
-
-        var newHoveredPostamentIndex = -1;
-        for (var index = 0; index < postamentsInfo.postaments.length; index++) {
-            var objects = [postamentsInfo.postaments[index].stone];
-            if (postamentsInfo.postaments[index].warrior != null) {
-                objects.push(postamentsInfo.postaments[index].warrior);
-            }
-            var intersects = rayCaster.intersectObjects(objects, true);
-            if (intersects.length > 0) {
-                newHoveredPostamentIndex = index;
-                break;
-            }
-        }
-
-        // если новый результат не равен предыдущему, то надо менять подсветку
-        if (newHoveredPostamentIndex != postamentsInfo.priorHoveredPostamentIndex) {
-            if (postamentsInfo.priorHoveredPostamentIndex != -1) {
-                _highLightPostament(postamentsInfo.priorHoveredPostamentIndex, false);
-            }
-            if (newHoveredPostamentIndex != -1) {
-                _highLightPostament(newHoveredPostamentIndex, true);
-            }
-            postamentsInfo.priorHoveredPostamentIndex = newHoveredPostamentIndex;
-        }
-        oldMousePosition.x = flowCamera.mousePosition.x;
-        oldMousePosition.y = flowCamera.mousePosition.y;
-    }
-}
-
-//===================================================================================
-
-/**
- * Выполняет подсветку для переданного режима посветки
- * @param postamentIndex
- * @param hovered
- * @private
- */
-function _highLightPostament(postamentIndex, hovered) {
-    const postament = postamentsInfo.postaments[postamentIndex];
-
-    if (hovered) {
-        postament.topLight.intensity = postamentsInfo.hoveredSpotIntensity;
-        postament.topLight.angle = postamentsInfo.hoveredSpotAngle;
-    } else {
-        postament.topLight.intensity = postamentsInfo.unselectedSpotIntensity;
-        postament.topLight.angle = postamentsInfo.unselectedSpotAngle;
-    }
-}
-
 //===================================================================================
 //===================================================================================
 //===================================================================================
@@ -384,18 +207,14 @@ function _highLightPostament(postamentIndex, hovered) {
 function doSomeThing() {
     var object = globalGameMetadata.warriorsBaseClasses.findByName("Скелет").models.baseView.clone();
 
-    scene.add(object);
-    object.position.z = 0;
-    object.position.y = postamentsInfo.postaments[0].stone.position.y + 0.80;
-    object.position.z = postamentsInfo.postaments[0].stone.position.z;
-    object.position.x = postamentsInfo.startX;
+    ttt.stones[3].heroObject = object;
+    ttt.stones[3].object3D.add(object);
+
+    object.position.y = 0.65;
 
     object.scale.x = 0.9;
     object.scale.y = 0.9;
     object.scale.z = 0.9;
 
-    postamentsInfo.postaments[0].warrior = object;
-
-    ttt = new GAME.ArmyHeroPlaces(scene, flowCamera, armyModelsLibrary, globalGameMetadata, armyEditorDecorator.mercenaryArbor);
 
 }

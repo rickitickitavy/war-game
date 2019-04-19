@@ -9,6 +9,8 @@ GAME.ArmyHeroPlaces = function (scene, flowCamera, armyModelsLibrary, gameMetada
     this.rayCaster = new THREE.Raycaster();
     this.priorHoveredStoneIndex = -1;
 
+    this.highLightSpotIntencity = 4;
+
 
     // места расположения героев для найма
     this.stones = [];
@@ -29,7 +31,7 @@ GAME.ArmyHeroPlaces = function (scene, flowCamera, armyModelsLibrary, gameMetada
     this.highLightSpot.position.set(this.stones[0].object3D.position.x, 1.35, this.stones[0].object3D.position.z + 0.3);
     this.highLightSpot.target = this.stones[0].object3D;
     this.highLightSpot.target.updateMatrixWorld();
-    this.highLightSpot.visible = false;
+    this.highLightSpot.intensity = 0.001;
     this.mercenaryArbor.add(this.highLightSpot);
 
 };
@@ -70,9 +72,9 @@ GAME.ArmyHeroPlaces.prototype = {
                 , stone.object3D.position.y + 1.35
                 , stone.object3D.position.z);
             this.highLightSpot.target = stone.object3D;
-            this.highLightSpot.visible = true;
+            this.highLightSpot.intensity = this.highLightSpotIntencity;
         } else {
-            this.highLightSpot.visible = true;
+            this.highLightSpot.intensity = 0.0001;
         }
     },
 //===================================================================================
@@ -90,11 +92,11 @@ GAME.ArmyHeroPlaces.prototype = {
 
             var newHoveredPostamentIndex = -1;
             for (var index = 0; index < this.stones.length; index++) {
-                var objects = [this.stones[index].object3D];
+                var objects = [this.stones[index].stone];
                 if (this.stones[index].heroObject != undefined) {
                     objects.push(this.stones[index].heroObject);
                 }
-                var intersects = rayCaster.intersectObjects(objects, true);
+                var intersects = this.rayCaster.intersectObjects(objects, true);
                 if (intersects.length > 0) {
                     newHoveredPostamentIndex = index;
                     break;

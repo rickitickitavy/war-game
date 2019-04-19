@@ -1,95 +1,93 @@
-var Army = class {
+GAME.Army = function(dataLoadedCallback) {
 
-    static apiUrl = "game/api/";
+    this.dataLoadedCallback = dataLoadedCallback;
 
-    dataLoaded = null;
+    this.apiUrl = "game/api/";
 
-    gameMetadata;
+    this.gameMetadata;
 
     /**
      * UUID контекста
      * @type {String}
      */
-    gameContextUUID = undefined;
+    this.gameContextUUID = undefined;
+
+    // объект загрузки метаданных игры
+    this.gameMetadata = new GameMetadata(this.showError, this.apiUrl);
+
+    // Признак,что контекст технический
+    $.ajax({
+        url: this.apiUrl + "createTechnicalContext",
+        data: "",
+        success: this.__receiveCreateContextResult__.bind(this),
+        dataType: "json"
+    });
+
+}
+
+GAME.Army.prototype = {
+    constructor: GAME.Army,
 
     /**
      * Показать сообщение об ошибке
      * @param errorMessage
      */
-    showError(errorMessage){
+    showError: function(errorMessage){
         allert(errorMessage);
-    }
+    },
 
-    /**
-     * Признак,что контекст технический
-     * @param isTechical
-     */
-    constructor(dataLoaded) {
-        // объект загрузки метаданных игры
-        this.gameMetadata = new GameMetadata(this.showError);
-
-        this.dataLoaded = dataLoaded;
-
-        // контекст технический
-        $.ajax({
-            url: Army.apiUrl + "createTechnicalContext",
-            data: "",
-            success: this.receiveCreateContextResult.bind(this),
-            dataType: "json"
-        });
-    }
 
     /**
      * реакция на получение ответа на запрос создания контекста
      * @param response
      */
-    receiveCreateContextResult(response) {
+    __receiveCreateContextResult__: function(response) {
         if (response.failed) {
             alert(response.errorMessage);
         } else {
             this.gameContextUUID = response.result;
 
             // и загрузим список героев игрока
-            this.loadHeroes();
+            this.__loadHeroes__();
 
-            // изагрузим метеданные
+            // и загрузим метеданные
             this.gameMetadata.setGameContextId(this.gameContextUUID);
-            this.gameMetadata.loadAll(this.metadataLoadedCallback.bind(this));
+            this.gameMetadata.loadAll(this.__metadataLoadedCallback__.bind(this));
         }
-    }
+    },
 
-    metadataLoadedCallback(){
-        this.dataLoaded(this.gameMetadata);
-    }
+    __metadataLoadedCallback__: function(){
+        this.dataLoadedCallback(this.gameMetadata);
+    },
 
     /**
      * Загрузка списка героев игрока
      */
-    loadHeroes(){
+    __loadHeroes__(){
         $.ajax({
-            url: Army.apiUrl + "getPlayerHeroes",
+            url: this.apiUrl + "getPlayerHeroes",
             data: "contextId=" + this.gameContextUUID,
-            success: this.receiveHeroesListResult.bind(this),
+            success: this.__receiveHeroesListResult__.bind(this),
             dataType: "json"
         });
-    }
+    },
 
     /**
      * Ответна запроссписка героев
      * @param result
      */
-    receiveHeroesListResult(response){
+    __receiveHeroesListResult__(response){
         if (response.failed) {
-            alert(response.errorMessage);
+            this.showError(response.errorMessage);
         } else {
 
         }
     }
 
-}
+};
 
 var armyConfigurator;
 
 function main(){
-    armyConfigurator = new Army(initArmy3DGraphics);
+    armyConfigurator = new GAME.Army(initArmy3DGraphics);
 }

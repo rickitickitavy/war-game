@@ -13,7 +13,7 @@ var ssaoPass;
 var effectComposer;
 
 var useSSAO = false;
-var anisotropy = 4;
+var anisotropy = 0;
 
 var ground;
 var groundMaterial;
@@ -45,8 +45,6 @@ var preloadDownCounter = 1;
 
 function scene_setup() {
     scene = new THREE.Scene();
-
-    createLandscape();
 
     camera = new THREE.PerspectiveCamera(30, window.innerWidth / window.innerHeight, 0.1, 1000);
     // camera = new THREE.OrthographicCamera(20, -20, 10, -10, 0.1, 1000);
@@ -107,23 +105,6 @@ function render() {
 
 //-------------------------------------------------------------------------------
 
-function setLight() {
-    leftLight = new THREE.DirectionalLight(0x7777ff, 0.7);
-    leftLight.position.set(40, 30, 0);
-    leftLight.shadow.mapSize.width = 1024;
-    leftLight.shadow.mapSize.height = 1024;
-    leftLight.shadow.camera.near = 1;
-    leftLight.shadow.camera.far = 300;
-    leftLight.castShadow = true;
-    leftLight.angle = Math.PI / 2;
-
-    scene.add(leftLight);
-
-    var ambient = new THREE.AmbientLight(0xffffff, 0.35);
-    scene.add(ambient);
-}
-//-------------------------------------------------------------------------------
-
 function createBaseSpootLight() {
     var spotLight = new THREE.SpotLight(0xffffff, 2);
     spotLight.angle = Math.PI / 12;
@@ -139,56 +120,16 @@ function createBaseSpootLight() {
 }
 //-------------------------------------------------------------------------------
 
-function createLandscape(){
-    groundMaterial = new THREE.MeshPhongMaterial({color: 0xffffff});
-    var groundGeo = new THREE.PlaneBufferGeometry(150, 50, 6, 6);
-    // var groundGeo = new THREE.BoxBufferGeometry(250, 1, 50, 12, 12, 12);
-    ground = new THREE.Mesh(groundGeo, groundMaterial);
-    ground.receiveShadow = true;
-    ground.position.y = 0;
-    ground.rotation.x = -Math.PI / 2;
-    scene.add(ground);
-    loadGroundTextures();
-}
-//======================================================================================
-
-function loadGroundTextures() {
-    new THREE.ImageLoader()
-        .load("models/textures/grass/grasslight-big.jpg", image => {
-            var texture = new THREE.CanvasTexture(image);
-            texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-            groundMaterial.map = new THREE.CanvasTexture(image);
-            groundMaterial.map.anisotropy = anisotropy;
-            // groundMaterial.map.repeat.set( 6, 2);
-            groundMaterial.map.center.set(0.5, 0.5);
-        });
-
-    new THREE.ImageLoader()
-        .load("models/textures/grass/grasslight-big-nm.jpg", image => {
-            var texture = new THREE.CanvasTexture(image);
-            groundMaterial.bumpMap = new THREE.CanvasTexture(image);
-            groundMaterial.bumpMap.anisotropy = anisotropy;
-            groundMaterial.bumpScale = 36;
-            // groundMaterial.bumpMap.repeat.set(6, 2);
-            groundMaterial.bumpMap.center.set(0.5, 0.5);
-        });
-
-}
-//===================================================================================
-
-
 function initArmy3DGraphics(gameMetadata) {
 
     scene_setup();
-    setLight();
-
     window.onresize = onWindowResize;
 
     // количество загружаемых объектов увеличим на количество базовых классов
     preloadDownCounter += gameMetadata.warriorsBaseClasses.length;
 
     // загрузчик объектов сцены
-    armyModelsLibrary = new GAME.ArmyModelsLibrary(function(object){
+    armyModelsLibrary = new GAME.ArmyModelsLibrary(anisotropy, function(object){
         preloadDownCounter--;
         _checkIfAllPreloadsDone();
     });

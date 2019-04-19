@@ -44,10 +44,13 @@ var GameMetadata = class {
      */
     showErrorMethod;
 
-    constructor(externalShowErrorMethod){
+    gameApiUrl;
+
+    constructor(externalShowErrorMethod, gameApiUrl){
         this.loadMethodsList = [];
         this.self = this;
         this.showErrorMethod = externalShowErrorMethod.bind(this);
+        this.gameApiUrl = gameApiUrl;
     }
 
     /**
@@ -79,7 +82,7 @@ var GameMetadata = class {
             this.loadMethodsList.push(callback);
         }
         $.ajax({
-            url: Army.apiUrl + "getBaseWarriorClasses",
+            url: this.gameApiUrl + "getBaseWarriorClasses",
             data: "contextId=" + this.gameContextUUID,
             success: this.resultReceived.bind(this),
             dataType: "json"
@@ -94,7 +97,7 @@ var GameMetadata = class {
             this.loadMethodsList.push(callback);
         }
         $.ajax({
-            url: Army.apiUrl + "getWeaponClasses",
+            url: this.gameApiUrl + "getWeaponClasses",
             data: "contextId=" + this.gameContextUUID,
             success: this.resultReceived.bind(this),
             dataType: "json"
@@ -109,7 +112,7 @@ var GameMetadata = class {
             this.loadMethodsList.push(callback);
         }
         $.ajax({
-            url: Army.apiUrl + "getPlayerSpells",
+            url: this.gameApiUrl + "getPlayerSpells",
             data: "contextId=" + this.gameContextUUID,
             success: this.resultReceived.bind(this),
             dataType: "json"
@@ -124,7 +127,7 @@ var GameMetadata = class {
             this.loadMethodsList.push(callback);
         }
         $.ajax({
-            url: Army.apiUrl + "getWarriorArtifacts",
+            url: this.gameApiUrl + "getWarriorArtifacts",
             data: "contextId=" + this.gameContextUUID,
             success: this.resultReceived.bind(this),
             dataType: "json"
@@ -139,7 +142,7 @@ var GameMetadata = class {
             this.loadMethodsList.push(callback);
         }
         $.ajax({
-            url: Army.apiUrl + "getPlayerArtifacts",
+            url: this.gameApiUrl + "getPlayerArtifacts",
             data: "contextId=" + this.gameContextUUID,
             success: this.resultReceived.bind(this),
             dataType: "json"

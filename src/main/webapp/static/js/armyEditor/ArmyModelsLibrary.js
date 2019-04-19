@@ -1,8 +1,11 @@
-GAME.ArmyModelsLibrary = function (loadProgressCallback) {
+GAME.ArmyModelsLibrary = function (anisotropy, loadProgressCallback) {
+    this.anisotropy = anisotropy;
     this.loadProgressCallback = loadProgressCallback;
     this.loadMethodsList = [];
 
     this.loadMethodsList.push(this.__loadSkyMaterial__);
+    this.loadMethodsList.push(this.__loadGroundMaterial__);
+    this.loadMethodsList.push(this.__loadGroundNormalMaterial__);
 
     this.loadMethodsList.push(this.__loadWallMountedTorch__);
     this.loadMethodsList.push(this.__loadArbor__);
@@ -22,13 +25,8 @@ GAME.ArmyModelsLibrary = function (loadProgressCallback) {
     this.interriorModelFilesPath = "models/interior/";
 
     this.materials = {
-        skyMaterial: new THREE.MeshBasicMaterial({
-            color: 0x888888,
-            emissive: 0xffffff,
-            emissiveIntensity: 1,
-            // refle
-            side: THREE.BackSide,
-        })
+        skyMaterial: new THREE.MeshBasicMaterial({ color: 0x666666, emissive: 0x888888, emissiveIntensity: 1, side: THREE.BackSide, }),
+        groundMaterial: new THREE.MeshPhongMaterial({ color: 0xffffff }),
     };
 
 };
@@ -128,10 +126,24 @@ GAME.ArmyModelsLibrary.prototype = {
 
     __loadSkyMaterial__: function () {
         this.__LoadTexture__("models/textures/sky/sky4096.jpg", function (texture) {
-            // this.materials.skyMaterial.envMap = texture;
-            // this.materials.skyMaterial.envMap.center.set(0.5, 0.5);
             this.materials.skyMaterial.map = texture;
-            // this.materials.skyMaterial.map.center.set(0.5, 0.5);
+        }.bind(this));
+
+    },
+
+    __loadGroundMaterial__: function () {
+        this.__LoadTexture__("models/textures/grass/grasslight-big.jpg", function (texture) {
+            texture.center.set(0.5, 0.5);
+            this.materials.groundMaterial.map = texture;
+        }.bind(this));
+
+    },
+
+    __loadGroundNormalMaterial__: function () {
+        this.__LoadTexture__("models/textures/grass/grasslight-big-nm.jpg", function (texture) {
+            texture.center.set(0.5, 0.5);
+            this.materials.groundMaterial.bumpMap = texture;
+            this.materials.groundMaterial.bumpScale = 36;
         }.bind(this));
 
     },
@@ -165,6 +177,7 @@ GAME.ArmyModelsLibrary.prototype = {
         new THREE.ImageLoader()
             .load(textureFileName, function (image) {
                 var texture = new THREE.CanvasTexture(image);
+                texture.anisotropy = this.anisotropy;
                 assignTextureCallback(texture);
                 this.loadProgressCallback(texture);
                 this.__nextLoad__();
@@ -192,3 +205,4 @@ GAME.ArmyModelsLibrary.prototype = {
     },
 
 }
+

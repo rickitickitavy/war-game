@@ -6,6 +6,9 @@ GAME.ArmyEditorDecorator = function (scene, render, armyModelsLibrary) {
     this.mercenaries = []; // наемники у беседки. Базовые классы
 
     this.mercenaryArbor = undefined;
+
+    this.moonLight = undefined;
+    this.ambientLight = undefined;
 };
 
 GAME.ArmyEditorDecorator.prototype = {
@@ -15,11 +18,13 @@ GAME.ArmyEditorDecorator.prototype = {
      * наполнить мир редактора объектами
      */
     decorate: function () {
+        this.__setSky__();
+        this.__setGround__();
+        this.__setLight__();
         this.__setMercenaryArbor__();
         this.__setMercenaryLargeArbor__();
         this.__setWell_1__();
         this.__setChair__();
-        this.__setSky__();
     },
 
     __setMercenaryArbor__: function () {
@@ -34,6 +39,7 @@ GAME.ArmyEditorDecorator.prototype = {
         arbor.position.set(-12, 1.7, 2.5);
         arbor.rotation.y = Math.PI / 8;
         this.scene.add(arbor);
+        this.mercenaryArbor = arbor;
     },
 
     __setWell_1__: function () {
@@ -63,12 +69,40 @@ GAME.ArmyEditorDecorator.prototype = {
     },
 
     __setSky__: function () {
-        var skyGeo = new THREE.SphereBufferGeometry(999, 72, 36, 5 * Math.PI / 4, Math.PI / 2, 0, Math.PI / 3);
+        var skyGeo = new THREE.SphereBufferGeometry(900, 72, 36, 5 * Math.PI / 4, Math.PI / 2, 0, Math.PI / 3);
         var sky = new THREE.Mesh(skyGeo, this.armyModelsLibrary.materials.skyMaterial);
         // sky.position.set(0, 3, 0.5);
-        sky.position.set(0, -570, 0.5);
+        sky.position.set(0, -500, 0.5);
         // sky.rotation.x = - Math.PI / 30;
         scene.add(sky);
+    },
+
+    __setGround__: function () {
+        var groundGeo = new THREE.CircleBufferGeometry(80, 120);// PlaneBufferGeometry(150, 50, 6, 6);
+        ground = new THREE.Mesh(groundGeo, this.armyModelsLibrary.materials.groundMaterial);
+        ground.receiveShadow = true;
+        ground.position.y = 0;
+        ground.rotation.x = -Math.PI / 2;
+        scene.add(ground);
+    },
+
+    __setLight__: function setLight() {
+        this.moonLight = new THREE.DirectionalLight(0x7777ff, 0.4);
+        this.moonLight.position.set(40, 30, 0);
+        this.moonLight.shadow.mapSize.width = 1024;
+        this.moonLight.shadow.mapSize.height = 1024;
+        this.moonLight.shadow.camera.near = 1;
+        this.moonLight.shadow.camera.far = 300;
+        this.moonLight.castShadow = true;
+        this.moonLight.angle = Math.PI / 2;
+
+        scene.add(this.moonLight);
+
+        this.ambientLight = new THREE.AmbientLight(0xffffff, 0.25);
+        scene.add(this.ambientLight);
+
     }
+//======================================================================================
+
 
 };

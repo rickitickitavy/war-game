@@ -3,11 +3,22 @@ GAME.ArmyModelsLibrary = function (anisotropy, loadProgressCallback) {
     this.loadProgressCallback = loadProgressCallback;
     this.loadMethodsList = [];
 
+    // текстуры
     this.loadMethodsList.push(this.__loadSkyMaterial__);
     this.loadMethodsList.push(this.__loadGroundMaterial__);
     this.loadMethodsList.push(this.__loadGroundNormalMaterial__);
+    this.loadMethodsList.push(this.__loadHeroStoneMaterial__);
 
+    // светильники
     this.loadMethodsList.push(this.__loadWallMountedTorch__);
+
+    // растения
+    this.loadMethodsList.push(this.__loadTree_0__);
+    this.loadMethodsList.push(this.__loadTree_1__);
+    this.loadMethodsList.push(this.__loadTree_2__);
+    this.loadMethodsList.push(this.__loadTree_3__);
+    this.loadMethodsList.push(this.__loadTree_4__);
+
     this.loadMethodsList.push(this.__loadArbor__);
     this.loadMethodsList.push(this.__loadLargeArbor__);
     this.loadMethodsList.push(this.__loadWell_1__);
@@ -23,11 +34,14 @@ GAME.ArmyModelsLibrary = function (anisotropy, loadProgressCallback) {
 
     this.buildingsModelFilesPath = "models/buildings/";
     this.interriorModelFilesPath = "models/interior/";
+    this.treesModelFilesPath = "models/trees/";
 
     this.materials = {
-        skyMaterial: new THREE.MeshBasicMaterial({ color: 0x666666, emissive: 0x888888, emissiveIntensity: 1, side: THREE.BackSide, }),
+        skyMaterial: new THREE.MeshBasicMaterial({ color: 0x888888, emissive: 0x888888, emissiveIntensity: 1, side: THREE.BackSide, }),
         groundMaterial: new THREE.MeshPhongMaterial({ color: 0xffffff }),
-    };
+        stoneMaterial: new THREE.MeshPhongMaterial({color: 0xffffff}),
+
+};
 
 };
 
@@ -43,19 +57,103 @@ GAME.ArmyModelsLibrary.prototype = {
     },
 
     __loadWell_1__: function () {
-        this.__loadObject3DS__(this.buildingsModelFilesPath + "well_1/", this.buildingsModelFilesPath + "well_1/Well N070710.3DS", function (object) {
+        this.__loadObject3DS__(this.buildingsModelFilesPath + "well_1/"
+            , this.buildingsModelFilesPath + "well_1/Well N070710.3DS"
+            , true
+            , true
+            , function (object) {
             this.well_1 = object;
         }.bind(this));
     },
 
+    __loadTree_0__: function(){
+        this.__loadObject3DS__(this.treesModelFilesPath
+            , this.treesModelFilesPath + "oak.3ds"
+            , true
+            , false
+            , function (object) {
+            object.rotation.x = - Math.PI / 2;
+            object.scale.set(1.5, 1.5, 1.5);
+            this.trees.push(object);
+        }.bind(this));
+    },
+
+    __loadTree_1__: function(){
+        this.__loadObject3DS__(this.treesModelFilesPath
+            , this.treesModelFilesPath + "willow.3ds"
+            , true
+            , false
+            , function (object) {
+            var finalObject = new THREE.Group();
+            object.scale.set(0.04, 0.04, 0.04);
+            object.rotation.x = -Math.PI / 2;
+            object.position.y = 6.7;
+            finalObject.add(object);
+            this.trees.push(finalObject);
+        }.bind(this));
+    },
+
+    __loadTree_2__: function(){
+        this.__loadObject3DS__(this.treesModelFilesPath
+            , this.treesModelFilesPath + "tree1.3ds"
+            , true
+            , false
+            , function (object) {
+            var finalObject = new THREE.Group();
+            object.scale.set(0.01, 0.01, 0.01);
+            object.rotation.x = -Math.PI / 2;
+            object.position.y = 0.8;
+            finalObject.add(object);
+            this.trees.push(finalObject);
+        }.bind(this));
+    },
+
+    __loadTree_3__: function(){
+        this.__loadObject3DS__(this.treesModelFilesPath
+            , this.treesModelFilesPath + "tree4.3ds"
+            , true
+            , false
+            , function (object) {
+            var finalObject = new THREE.Group();
+            object.scale.set(0.2, 0.2, 0.2);
+            object.rotation.x = -Math.PI / 2;
+            // object.position.y = 0.8;
+            finalObject.add(object);
+            this.trees.push(finalObject);
+        }.bind(this));
+    },
+
+    __loadTree_4__: function(){
+        this.__loadObject3DS__(this.treesModelFilesPath
+            , this.treesModelFilesPath + "tree5.3ds"
+            , true
+            , false
+            , function (object) {
+            var finalObject = new THREE.Group();
+            object.scale.set(0.01, 0.01, 0.01);
+            object.rotation.x = -Math.PI / 2;
+            // object.position.y = 0.8;
+            finalObject.add(object);
+            this.trees.push(finalObject);
+        }.bind(this));
+    },
+
     __loadArbor__: function () {
-        this.__loadObject3DS__(this.buildingsModelFilesPath, this.buildingsModelFilesPath + "arbor.3ds", function (object) {
+        this.__loadObject3DS__(this.buildingsModelFilesPath
+            , this.buildingsModelFilesPath + "arbor.3ds"
+            , true
+            , true
+            , function (object) {
             this.arbor = object;
         }.bind(this));
     },
 
     __loadLargeArbor__: function () {
-        this.__loadObject3DS__(this.buildingsModelFilesPath, this.buildingsModelFilesPath + "largeArbor.3ds", function (object) {
+        this.__loadObject3DS__(this.buildingsModelFilesPath
+            , this.buildingsModelFilesPath + "largeArbor.3ds"
+            , true
+            , true
+            , function (object) {
             var finalObject = new THREE.Group();
 
             object.scale.set(0.02, 0.02, 0.008);
@@ -93,13 +191,21 @@ GAME.ArmyModelsLibrary.prototype = {
     },
 
     __loadChair__: function () {
-        this.__loadObject3DS__(this.buildingsModelFilesPath, this.buildingsModelFilesPath + "barstool Venus.3DS", function (object) {
+        this.__loadObject3DS__(this.buildingsModelFilesPath
+            , this.buildingsModelFilesPath + "barstool Venus.3DS"
+            , true
+            , false
+            , function (object) {
             this.chair = object;
         }.bind(this));
     },
 
     __loadWallMountedTorch__: function () {
-        this.__loadObject3DS__(this.interriorModelFilesPath + "wallMountedTorch/", this.interriorModelFilesPath + "wallMountedTorch/Wall mounted torch.3ds", function (object) {
+        this.__loadObject3DS__(this.interriorModelFilesPath + "wallMountedTorch/"
+            , this.interriorModelFilesPath + "wallMountedTorch/Wall mounted torch.3ds"
+            , true
+            , false
+            , function (object) {
             var finalObject = new THREE.Group();
 
             object.scale.set(0.03, 0.03, 0.03);
@@ -148,6 +254,14 @@ GAME.ArmyModelsLibrary.prototype = {
 
     },
 
+    __loadHeroStoneMaterial__: function () {
+        this.__LoadTexture__("textures/Rough-Wooden-Plank-Texture.jpg", function (texture) {
+            texture.center.set(0.5, 0.5);
+            this.materials.stoneMaterial.map = texture;
+        }.bind(this));
+
+    },
+
 //================================================
 //================================================
 //================================================
@@ -156,19 +270,19 @@ GAME.ArmyModelsLibrary.prototype = {
 
     },
 
-    __loadObjectFBX__: function (texturesPAth, modelFile, assignModelCallback) {
+    __loadObjectFBX__: function (texturesPAth, modelFile, castShadow, receiveShadow, assignModelCallback) {
         var loader = new THREE.FBXLoader();
         loader.setResourcePath(texturesPAth)
         loader.load(modelFile, function (object) {
-            this.__prepareAndPassLoadedOject__(object, assignModelCallback);
+            this.__prepareAndPassLoadedOject__(object, castShadow, receiveShadow, assignModelCallback);
         }.bind(this));
     },
 
-    __loadObject3DS__: function (resPath, modelFile, assignModelCallback) {
+    __loadObject3DS__: function (resPath, modelFile, castShadow, receiveShadow, assignModelCallback) {
         var loader = new THREE.TDSLoader();
         loader.setResourcePath(resPath);
-        loader.load(modelFile, function (object, materials) {
-            this.__prepareAndPassLoadedOject__(object, assignModelCallback);
+        loader.load(modelFile, function (object) {
+            this.__prepareAndPassLoadedOject__(object, castShadow, receiveShadow, assignModelCallback);
         }.bind(this));
 
     },
@@ -184,13 +298,13 @@ GAME.ArmyModelsLibrary.prototype = {
             }.bind(this));
     },
 
-    __prepareAndPassLoadedOject__: function (object, assignModelCallback) {
+    __prepareAndPassLoadedOject__: function (object, castShadow, receiveShadow, assignModelCallback) {
         object.traverse(function (child) {
-            child.receiveShadow = true;
-            child.castShadow = true;
+            child.receiveShadow = receiveShadow;
+            child.castShadow = castShadow;
         });
-        object.receiveShadow = true;
-        object.castShadow = true;
+        object.receiveShadow = receiveShadow;
+        object.castShadow = castShadow;
         assignModelCallback(object);
         this.loadProgressCallback(object);
         this.__nextLoad__();

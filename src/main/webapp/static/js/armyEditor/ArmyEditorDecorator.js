@@ -20,6 +20,7 @@ GAME.ArmyEditorDecorator.prototype = {
     decorate: function () {
         this.__setSky__();
         this.__setGround__();
+        this.__setTrees__();
         this.__setLight__();
         this.__setMercenaryArbor__();
         this.__setMercenaryLargeArbor__();
@@ -86,8 +87,52 @@ GAME.ArmyEditorDecorator.prototype = {
         scene.add(ground);
     },
 
+    __setTrees__: function () {
+        var object = armyModelsLibrary.trees[0].clone();
+        object.position.set(-18.5, 0, 5);
+        scene.add(object);
+
+        object = armyModelsLibrary.trees[2].clone();
+        object.position.set(-17, 0, 8);
+        scene.add(object);
+
+        object = armyModelsLibrary.trees[2].clone();
+        object.position.set(-15, 0, 9);
+        scene.add(object);
+
+        object = armyModelsLibrary.trees[2].clone();
+        object.position.set(-7, 0, 6.5);
+        scene.add(object);
+
+        object = armyModelsLibrary.trees[1].clone();
+        object.position.set(-23, 0, -10);
+        scene.add(object);
+
+        object = armyModelsLibrary.trees[1].clone();
+        object.position.set(-7, 0, -3);
+        object.rotation.y = 2 * Math.PI / 3;
+        scene.add(object);
+
+        object = armyModelsLibrary.trees[2].clone();
+        object.position.set(-7, 0, -9);
+        scene.add(object);
+
+        object = armyModelsLibrary.trees[3].clone();
+        object.position.set(9, 0, -2);
+        scene.add(object);
+
+        object = armyModelsLibrary.trees[3].clone();
+        object.position.set(2, 0, -13);
+        scene.add(object);
+
+        object = armyModelsLibrary.trees[3].clone();
+        object.position.set(-13, 0, -13);
+        scene.add(object);
+
+    },
+
     __setLight__: function setLight() {
-        this.moonLight = new THREE.DirectionalLight(0x7777ff, 0.4);
+        this.moonLight = new THREE.DirectionalLight(0x7777ff, 0.9);
         this.moonLight.position.set(40, 30, 0);
         this.moonLight.shadow.mapSize.width = 1024;
         this.moonLight.shadow.mapSize.height = 1024;
@@ -98,7 +143,18 @@ GAME.ArmyEditorDecorator.prototype = {
 
         scene.add(this.moonLight);
 
-        this.ambientLight = new THREE.AmbientLight(0xffffff, 0.25);
+        this.sunLight = new THREE.DirectionalLight(0xffffcc, 5);
+        this.sunLight.position.set(40, 30, 0);
+        this.sunLight.shadow.mapSize.width = 1024;
+        this.sunLight.shadow.mapSize.height = 1024;
+        this.sunLight.shadow.camera.near = 1;
+        this.sunLight.shadow.camera.far = 300;
+        this.sunLight.castShadow = true;
+        this.sunLight.angle = Math.PI / 2;
+
+        // scene.add(this.sunLight);
+
+        this.ambientLight = new THREE.AmbientLight(0xffffff, 0.35);
         scene.add(this.ambientLight);
 
     }

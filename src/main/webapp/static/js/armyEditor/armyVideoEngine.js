@@ -21,6 +21,8 @@ var groundMaterial;
 var armyModelsLibrary;
 var armyEditorDecorator;
 
+var ttt;
+
 var postamentsInfo = {
     startX: -4,              // начальная позиция для левого постамента
     stepX: 2.25,             // шаг расстановки постаментов
@@ -92,7 +94,8 @@ function scene_setup() {
 
 function render() {
     requestAnimationFrame(render);
-    detectSelections();
+    // detectSelections();
+    ttt.detectSelections();
     flowCamera.updateCamera();
     stats.begin();
     if (useSSAO){
@@ -110,12 +113,12 @@ function createBaseSpootLight() {
     spotLight.angle = Math.PI / 12;
     spotLight.penumbra = 0.65;
     spotLight.decay = 1.0;
-    spotLight.distance = 10;
+    spotLight.distance = 5;
     spotLight.castShadow = true;
-    spotLight.shadow.mapSize.width = 1024;
-    spotLight.shadow.mapSize.height = 1024;
+    spotLight.shadow.mapSize.width = 512;
+    spotLight.shadow.mapSize.height = 512;
     spotLight.shadow.camera.near = 1;
-    spotLight.shadow.camera.far = 200;
+    spotLight.shadow.camera.far = 5;
     return spotLight;
 }
 //-------------------------------------------------------------------------------
@@ -268,7 +271,7 @@ function createPostaments() {
     object.position.z = -1;
 
     const basePointLight = new THREE.PointLight(0xffee88, 3, 2, 0.4);
-    basePointLight.castShadow = true;
+    basePointLight.castShadow = false;
     var bulbGeometry = new THREE.SphereBufferGeometry(0.02, 16, 8);
 
     // basePointLight.add( new THREE.Mesh( bulbGeometry, bulbMat ) );
@@ -393,7 +396,6 @@ function doSomeThing() {
 
     postamentsInfo.postaments[0].warrior = object;
 
-
-    // highLightPostament(0);
+    ttt = new GAME.ArmyHeroPlaces(scene, flowCamera, armyModelsLibrary, globalGameMetadata, armyEditorDecorator.mercenaryArbor);
 
 }

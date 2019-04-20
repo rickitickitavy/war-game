@@ -4,14 +4,16 @@ GAME.MercenaryArbor = function (scene, flowCamera, guiFormManager, armyModelsLib
     this.armyModelsLibrary = armyModelsLibrary;
     this.gameMetadata = gameMetadata;
     this.mercenaryArbor = mercenaryArbor;
+
     this.guiFormManager = guiFormManager;
 
-    this.rayCaster = new THREE.Raycaster();
+    this.rayCaster = flowCamera.rayCaster;
     this.priorHoveredStoneIndex = -1;
 
     this.highLightSpotIntencity = 9;
 
-    this.recruitWarriorForm = this.guiFormManager.createForm(new THREE.Vector2(0.27, 0), new THREE.Vector2(1.6, 2, 0));
+    this.recruitWarriorForm = this.__createRecruitForm__();
+    this.testForm = this.__createTestForm__();
 
     this.recruitingMode = false;
 
@@ -84,6 +86,20 @@ GAME.MercenaryArbor.prototype = {
             }.bind(this));
         }
 
+    },
+    //===================================================================================
+
+    __createRecruitForm__: function(){
+        var form = this.guiFormManager.createForm(0.27, 0, 1.6, 2, false, false);
+        var button = form.createButton(-0.08, -0.16, 0.2, 0.15, this.armyModelsLibrary.materials.guiOkButtonMaterial, function(){this.testForm.show()}.bind(this));
+        return form;
+    },
+    //===================================================================================
+
+    __createTestForm__: function(){
+        var form = this.guiFormManager.createForm(0, 0, 3, 2, true, true);
+        var button = form.createButton(0.18, -0.15, 0.2, 0.15, this.armyModelsLibrary.materials.guiOkButtonMaterial, function(){form.hide()}.bind(this));
+        return form;
     },
     //===================================================================================
 

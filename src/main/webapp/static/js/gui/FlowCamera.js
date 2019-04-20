@@ -11,6 +11,8 @@ THREE.FlowCamera = function (camera, position, target, sceneSize) {
 
     this.target = target;
 
+    this.rayCaster = new THREE.Raycaster();
+
     /**
      * слушатели нажатия кнопки мыши
      * @type {Array}

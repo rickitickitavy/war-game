@@ -16,7 +16,7 @@ var armyEditorDecorator;
 
 var mercenaryArbor;
 
-var preloadDownCounter = 1;
+var preloadDownCounter = 3;
 
 var form;
 var guiFormManager;
@@ -133,6 +133,7 @@ function onWindowResize() {
     var width = window.innerWidth;
     var height = window.innerHeight;
     camera.aspect = width / height;
+    camera.fov = 1900 / window.innerWidth * 30
     camera.updateProjectionMatrix();
     renderer.setSize(width, height);
     if (useSSAO) {

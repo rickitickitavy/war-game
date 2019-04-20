@@ -1,21 +1,30 @@
-GAME.GuiForm = function(position, size, modelsLibrary, guiFormManager, landscape){
-    this.position = position;
-    this.size = size;
+GAME.GuiForm = function(x, y, width, height, modelsLibrary, guiFormManager, modal, landscape){
     this.modelsLibrary = modelsLibrary;
     this.guiFormManager = guiFormManager;
     this.landscape = landscape == undefined ? false : landscape;
+    this.controls = [];
+
+    this.x = x;
+    this.y = y;
+
+    this.isModal = modal;
 
     this.object3D = new THREE.Group();
 
-    var geo = new THREE.PlaneBufferGeometry((this.landscape ? size.y : size.x) / 4, (this.landscape ?  size.x : size.y) / 4, 2, 2);
-    this.paper = new THREE.Mesh(geo, modelsLibrary.materials.guiFormMaterial);
-    this.paper.position.z = -1;
-    this.paper.position.x = position.x;
-    this.paper.position.y = position.y;
+    this.scroll = new THREE.Group();
+
+    var geo = new THREE.PlaneBufferGeometry((this.landscape ? height : width) / 4, (this.landscape ?  width : height) / 4, 2, 2);
+    var paper = new THREE.Mesh(geo, modelsLibrary.materials.guiFormMaterial);
+    paper.position.z = 0;
+    paper.position.x = x;
+    paper.position.y = y;
     if (this.landscape){
-        this.paper.rotation.z = Math.PI /2;
+        paper.rotation.z = Math.PI /2;
     }
-    this.object3D.add(this.paper);
+    this.scroll.add(paper);
+    this.scroll.position.z = -1;
+
+    this.object3D.add(this.scroll);
 };
 
 GAME.GuiForm.prototype = {
@@ -28,4 +37,12 @@ GAME.GuiForm.prototype = {
     hide: function () {
         this.guiFormManager.hideForm(this);
     },
+
+    createButton: function (x, y, width, height, material, clickEvent) {
+        var button = new GAME.GuiButton(x + this.x, y + this.y, width, height, material, clickEvent);
+        this.scroll.add(button.scroll);
+        this.controls.push(button);
+        return button;
+    },
+
 };

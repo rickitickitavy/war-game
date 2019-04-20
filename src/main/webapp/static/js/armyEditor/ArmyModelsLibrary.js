@@ -10,6 +10,8 @@ GAME.ArmyModelsLibrary = function (gameMetadata, anisotropy, loadProgressCallbac
     this.loadMethodsList.push(this.__loadGroundNormalTexture__);
     this.loadMethodsList.push(this.__loadHeroStoneTexture__);
     this.loadMethodsList.push(this.__loadGuiFormTexture__);
+    this.loadMethodsList.push(this.__loadGuiOkButtonTexture__);
+    this.loadMethodsList.push(this.__loadGuiCancelButtonTexture__);
 
     // светильники
     this.loadMethodsList.push(this.__loadWallMountedTorch__);
@@ -51,6 +53,8 @@ GAME.ArmyModelsLibrary = function (gameMetadata, anisotropy, loadProgressCallbac
         groundMaterial: new THREE.MeshPhongMaterial({color: 0xffffff}),
         stoneMaterial: new THREE.MeshPhongMaterial({color: 0xffffff}),
         guiFormMaterial: new THREE.MeshPhongMaterial({color: 0xffffff, emissiveIntensity: 1, emissive:0x2a180a, transparent: true,}),
+        guiOkButtonMaterial: new THREE.MeshPhongMaterial({color: 0xffffff, transparent: true,}),
+        guiCancelButtonMaterial: new THREE.MeshPhongMaterial({color: 0xffffff, transparent: true,}),
 
     };
 
@@ -242,7 +246,7 @@ GAME.ArmyModelsLibrary.prototype = {
     __loadGroundTexture__: function () {
         this.__LoadTexture__("models/textures/grass/grasslight-big.jpg", function (texture) {
             texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-            texture.repeat.set(25, 25);
+            texture.repeat.set(10, 10);
             texture.center.set(0.5, 0.5);
             this.materials.groundMaterial.map = texture;
         }.bind(this));
@@ -252,10 +256,10 @@ GAME.ArmyModelsLibrary.prototype = {
     __loadGroundNormalTexture__: function () {
         this.__LoadTexture__("models/textures/grass/grasslight-big-nm.jpg", function (texture) {
             texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-            texture.repeat.set(25, 25);
+            texture.repeat.set(10, 10);
             texture.center.set(0.5, 0.5);
-            this.materials.groundMaterial.bumpMap = texture;
-            this.materials.groundMaterial.bumpScale = 12;
+            // this.materials.groundMaterial.bumpMap = texture;
+            // this.materials.groundMaterial.bumpScale = 12;
         }.bind(this));
 
     },
@@ -270,8 +274,25 @@ GAME.ArmyModelsLibrary.prototype = {
 
     __loadGuiFormTexture__: function () {
         this.__LoadTexture__("models/textures/gui/scroll1024_2048.png", function (texture) {
+        // this.__LoadTexture__("models/textures/gui/scroll1024_2048.png", function (texture) {
             texture.center.set(0.5, 0.5);
             this.materials.guiFormMaterial.map = texture;
+        }.bind(this));
+
+    },
+
+    __loadGuiOkButtonTexture__: function () {
+        this.__LoadTexture__("models/textures/gui/buttons/ok.png", function (texture) {
+            texture.center.set(0.5, 0.5);
+            this.materials.guiOkButtonMaterial.map = texture;
+        }.bind(this));
+
+    },
+
+    __loadGuiCancelButtonTexture__: function () {
+        this.__LoadTexture__("models/textures/gui/buttons/cancel.png", function (texture) {
+            texture.center.set(0.5, 0.5);
+            this.materials.guiCancelButtonMaterial.map = texture;
         }.bind(this));
 
     },

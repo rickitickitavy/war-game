@@ -5,6 +5,7 @@ GAME.GuiFormManager = function (scene, flowCamera, modelsLibrary) {
     this.light = this.__createLight__();
     this.formZShift = 0.01;
 
+    this.flowCamera.mouseDownEventListeners.push(this.__mouseDownListener__.bind(this));
     /**
      * Стек активных форм
      * @type {Array}
@@ -15,8 +16,8 @@ GAME.GuiFormManager = function (scene, flowCamera, modelsLibrary) {
 GAME.GuiFormManager.prototype = {
     constructor: GAME.GuiFormManager,
 
-    createForm: function (position, size, landscape) {
-        var form = new GAME.GuiForm(position, size, this.modelsLibrary, this, landscape);
+    createForm: function (x, y, width, height, modal, landscape) {
+        var form = new GAME.GuiForm(x, y, width, height, this.modelsLibrary, this, modal, landscape);
         return form;
     },
     //============================================================================
@@ -28,7 +29,7 @@ GAME.GuiFormManager.prototype = {
             this.forms.pop();
             this.scene.remove(form.object3D);
             this.forms.forEach(function(otherForm){
-                otherForm.object3D.position.z += this.formZShift;
+                otherForm.scroll.position.z += this.formZShift;
             }.bind(this));
         }
     },
@@ -40,11 +41,10 @@ GAME.GuiFormManager.prototype = {
 
         // отодвинем предыдущие формы вниз.
         this.forms.forEach(function (form) {
-            form.paper.position.z -= this.formZShift;
+            form.scroll.position.z -= this.formZShift;
         }.bind(this));
 
         this.forms.push(form);
-        form.paper.position.z = -1;
     },
     //============================================================================
 
@@ -66,6 +66,28 @@ GAME.GuiFormManager.prototype = {
         this.scene.add(light);
         light.castShadow = false;
         return light;
+    },
+    //============================================================================
+
+    __mouseDownListener__: function (mouseEvent) {
+        if (this.forms.length > 0){
+            this.flowCamera.rayCaster.setFromCamera(this.flowCamera.mousePosition, this.flowCamera.camera);
+            // есть активные формы. ПОищем пересечения с контролами
+            var form = this.forms.slice(-1).pop();
+            for (var controlIndex = 0; controlIndex < form.controls.length; controlIndex++){
+                var intersects = this.flowCamera.rayCaster.intersectObjects([form.controls[controlIndex].scroll], true);
+                if (intersects.length > 0) {
+                    if (form.controls[controlIndex].clickEvent){
+                        form.controls[controlIndex].clickEvent();
+                    }
+                    return true;
+                }
+            }
+
+            return form.isModal;
+        } else {
+            return false;
+        }
     },
     //============================================================================
 

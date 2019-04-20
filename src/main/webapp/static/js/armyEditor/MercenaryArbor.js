@@ -52,15 +52,32 @@ GAME.MercenaryArbor.prototype = {
     highLightStone: function (stoneIndex, highlighted) {
         const stone = this.stones[stoneIndex];
 
+        var emissiveIntensity = 1;
+        var emissive = 0;
+
         if (highlighted) {
+            emissive = 0x03;
+            emissiveIntensity = 0.1;
             this.highLightSpot.position.set(stone.object3D.position.x
                 , stone.object3D.position.y + 1.35
                 , stone.object3D.position.z);
-            this.highLightSpot.target = stone.object3D;
+            this.highLightSpot.target = stone.heroObject == undefined ? stone.object3D : stone.heroObject;
             this.highLightSpot.intensity = this.highLightSpotIntencity;
         } else {
             this.highLightSpot.intensity = 0.0001;
         }
+
+        if (stone.heroObject) {
+            stone.heroObject.traverse(function (child) {
+                if (child.material) {
+                    child.material.emissive.b = emissive;
+                    child.material.emissive.g = emissive;
+                    child.material.emissive.r = emissive;
+                    child.material.emissiveIntensity = emissiveIntensity;
+                }
+            }.bind(this));
+        }
+
     },
     //===================================================================================
 
@@ -116,7 +133,7 @@ GAME.MercenaryArbor.prototype = {
 
 
     __createSpotLight__: function () {
-        var spotLight = new THREE.SpotLight(0xffaa44, 4, 50, Math.PI / 4, 0.65, 1.0);
+        var spotLight = new THREE.SpotLight(0xffaa44, 4, 3, Math.PI / 4, 0.65, 0.4);
         spotLight.castShadow = true;
         spotLight.shadow.mapSize.width = 512;
         spotLight.shadow.mapSize.height = 512;
@@ -136,6 +153,11 @@ GAME.MercenaryArbor.prototype = {
             if (warriorBaseClass.models.baseView != undefined){
                 // Есть загруженная модель воина
                 var object = warriorBaseClass.models.baseView.clone();
+                object.traverse(function (child) {
+                    if (child.material) {
+                        child.material = child.material.clone();
+                    }
+                }.bind(this));
 
                 this.stones[stoneIndex].heroObject = object;
                 this.stones[stoneIndex].object3D.add(object);

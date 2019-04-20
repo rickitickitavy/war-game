@@ -175,7 +175,7 @@ GAME.ArmyEditorDecorator.prototype = {
 //======================================================================================
 
     __createLightBugHolder__: function(){
-        this.lightBugsHolder = new GAME.LightBugsHolder(this.scene, new THREE.Vector2(-28, -20), new THREE.Vector2(22, 20), 8);
+        this.lightBugsHolder = new GAME.LightBugsHolder(this.scene, new THREE.Vector2(-28, -20), new THREE.Vector2(22, 20), 6);
     }
 //======================================================================================
 

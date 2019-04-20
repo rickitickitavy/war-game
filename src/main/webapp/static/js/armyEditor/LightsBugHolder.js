@@ -4,11 +4,15 @@ GAME.LightBugsHolder = function (scene, sceneTopLeft, sceneBottomRight, amount) 
     this.sceneTopLeft = sceneTopLeft;
     this.sceneBottomRight = sceneBottomRight;
 
-    this.bugSpeed = 0.003;
+    this.bugSpeed = 0.02;
 
     this.lightBugs = [];
 
-    this.changeDestenationProbability = 0.0005;
+    this.changeDestenationProbability = 0.02
+
+    this.lastFlyTime = undefined;
+    this.avgSMAFlyInterval = 0;
+    this.SMAForFlyInterval = 0.02;
 
     this.__createBugs__(amount);
 
@@ -18,6 +22,15 @@ GAME.LightBugsHolder.prototype = {
     constructor: GAME.LightBugsHolder,
 
     moveLightBugsCycle: function(){
+        if (this.lastFlyTime === undefined){
+            this.lastFlyTime = Date.now();
+            return;
+        }
+
+        var now = Date.now();
+        this.avgSMAFlyInterval += (now - this.lastFlyTime - this.avgSMAFlyInterval) * this.SMAForFlyInterval;
+        this.lastFlyTime = now;
+
         this.lightBugs.forEach(function(lightBug){
            this.__moveLightBug__(lightBug);
         }.bind(this));
@@ -84,7 +97,7 @@ GAME.LightBugsHolder.prototype = {
         var deltaY = lightBug.destination.y - lightBug.light.position.y;
         var deltaZ = lightBug.destination.z - lightBug.light.position.z;
 
-        var steps = Math.max(deltaX, deltaY, deltaZ) / this.bugSpeed;
+        var steps = Math.max(Math.abs(deltaX), Math.abs(deltaY), Math.abs(deltaZ)) / this.bugSpeed * (0.6 + Math.random() * 0.8);
 
         lightBug.speed.x = deltaX / steps;
         lightBug.speed.y = deltaY / steps;
@@ -100,9 +113,9 @@ GAME.LightBugsHolder.prototype = {
             || Math.random() < this.changeDestenationProbability){
             this.__generateNewDestination__(lightBug);
         }
-        lightBug.light.position.x += lightBug.speed.x;
-        lightBug.light.position.y += lightBug.speed.y;
-        lightBug.light.position.z += lightBug.speed.z;
+        lightBug.light.position.x += lightBug.speed.x * this.avgSMAFlyInterval / 17.0;
+        lightBug.light.position.y += lightBug.speed.y * this.avgSMAFlyInterval / 17.0;
+        lightBug.light.position.z += lightBug.speed.z * this.avgSMAFlyInterval / 17.0;
         lightBug.stepCount--;
 
     },

@@ -31,7 +31,7 @@ GAME.HeroStone = function(x, y, z){
     this.pointLight = new THREE.PointLight(0xffee88, 3, 1, 0.4);
     this.pointLight.castShadow = false;
     this.pointLight.position.set(0, 1.5, 0.4);
-    this.object3D.add(this.pointLight);
+    // this.object3D.add(this.pointLight);
 
 
     this.object3D.position.set(x, y, z);

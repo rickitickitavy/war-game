@@ -24,4 +24,8 @@ GAME.GuiForm.prototype = {
     show: function () {
         this.guiFormManager.showForm(this);
     },
+
+    hide: function () {
+        this.guiFormManager.hideForm(this);
+    },
 };

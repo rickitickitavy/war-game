@@ -6,12 +6,14 @@ GAME.MercenaryArbor = function (scene, flowCamera, guiFormManager, armyModelsLib
     this.mercenaryArbor = mercenaryArbor;
     this.guiFormManager = guiFormManager;
 
-    this.oldMouseCoords = new THREE.Vector2(0, 0);
     this.rayCaster = new THREE.Raycaster();
     this.priorHoveredStoneIndex = -1;
 
     this.highLightSpotIntencity = 9;
 
+    this.recruitWarriorForm = this.guiFormManager.createForm(new THREE.Vector2(0.27, 0), new THREE.Vector2(1.6, 2, 0));
+
+    this.recruitingMode = false;
 
     // места расположения героев для найма
     this.stones = [];
@@ -86,12 +88,30 @@ GAME.MercenaryArbor.prototype = {
     //===================================================================================
 
     __mouseDownHandler__: function (mouseEvent) {
-        this.__detectSelections__();
-        if (this.priorHoveredStoneIndex != -1) {
+        // режим найма героя не активен
+        this.__detectSelections__(this.flowCamera.mousePosition);
+        if (this.priorHoveredStoneIndex != -1
+            && this.stones[this.priorHoveredStoneIndex].warriorsBaseClass) {
             // есть подсвеченный воин
-            return true;
+            if (!this.recruitingMode) {
+                this.flowCamera.enabled = false;
+                this.recruitWarriorForm.show();
+                this.recruitingMode = true;
+                return true;
+            }
+            this.recruitingMode = true;
         } else {
-            return false;
+            // если активен режим наема, то скрыть форму и отпустить камеру
+            if (this.recruitingMode) {
+                this.recruitingMode = false;
+                this.recruitWarriorForm.hide();
+                this.flowCamera.enabled = true;
+                return true;
+            } else {
+                return false;
+            }
+        }
+        if (!this.recruitingMode) {
         }
     },
     //===================================================================================
@@ -130,6 +150,10 @@ GAME.MercenaryArbor.prototype = {
     //===================================================================================
     //===================================================================================
 
+    /**
+     * расставляет все постаменты
+     * @private
+     */
     __setStones__: function () {
         this.stoneCoordinates.forEach(function (position) {
             var stone = new GAME.HeroStone(position.x, position.y, position.z);
@@ -167,6 +191,7 @@ GAME.MercenaryArbor.prototype = {
                     }
                 }.bind(this));
 
+                this.stones[stoneIndex].warriorsBaseClass = warriorBaseClass;
                 this.stones[stoneIndex].heroObject = object;
                 this.stones[stoneIndex].object3D.add(object);
                 object.position.y = 0.65 + warriorBaseClass.graphicsInfo.baseViewModel.floorLevel;

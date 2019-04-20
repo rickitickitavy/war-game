@@ -35,7 +35,7 @@
     <script src="js/three/loaders/TDSLoader.js"></script>
     <%--<script src="js/three/OrbitControls.js"></script>--%>
     <script src="js/three/stats.min.js"></script>
-    <script src="js/three/inner/FlowCamera.js"></script>
+    <script src="js/gui/FlowCamera.js"></script>
     <script src="js/armyEditor/ArmyModelsLibrary.js"></script>
     <script src="js/armyEditor/ArmyEditorDecorator.js"></script>
     <script src="js/armyEditor/armyVideoEngine.js"></script>

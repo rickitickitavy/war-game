@@ -61,7 +61,7 @@ GAME.MercenaryArbor.prototype = {
             this.highLightSpot.position.set(stone.object3D.position.x
                 , stone.object3D.position.y + 1.35
                 , stone.object3D.position.z);
-            this.highLightSpot.target = stone.heroObject == undefined ? stone.object3D : stone.heroObject;
+            this.highLightSpot.target = stone.object3D;
             this.highLightSpot.intensity = this.highLightSpotIntencity;
         } else {
             this.highLightSpot.intensity = 0.0001;

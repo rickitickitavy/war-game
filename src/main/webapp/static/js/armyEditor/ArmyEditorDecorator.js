@@ -136,28 +136,39 @@ GAME.ArmyEditorDecorator.prototype = {
 
     __setLight__: function setLight() {
         this.moonLight = new THREE.DirectionalLight(0x7777ff, 0.9);
-        this.moonLight.position.set(40, 30, 0);
+        this.moonLight.position.set(40, 30, -10);
         this.moonLight.shadow.mapSize.width = 1024;
         this.moonLight.shadow.mapSize.height = 1024;
+        this.moonLight.shadow.camera.left = -30;
+        this.moonLight.shadow.camera.right = 30;
+        this.moonLight.shadow.camera.top = -30;
+        this.moonLight.shadow.camera.bottom = 30;
+        this.moonLight.shadow.bias = -0.005;
         this.moonLight.shadow.camera.near = 1;
-        this.moonLight.shadow.camera.far = 300;
+        this.moonLight.shadow.camera.far = 200;
         this.moonLight.castShadow = true;
         this.moonLight.angle = Math.PI / 2;
 
         scene.add(this.moonLight);
 
-        this.sunLight = new THREE.DirectionalLight(0xffffcc, 5);
-        this.sunLight.position.set(40, 30, 0);
-        this.sunLight.shadow.mapSize.width = 1024;
-        this.sunLight.shadow.mapSize.height = 1024;
+        this.sunLight = new THREE.DirectionalLight(0xffffcc, 2);
+        this.sunLight.position.set(40, 30, -10);
+        this.sunLight.shadow.mapSize.width = 2048;
+        this.sunLight.shadow.mapSize.height = 2048;
         this.sunLight.shadow.camera.near = 1;
-        this.sunLight.shadow.camera.far = 300;
+        this.sunLight.shadow.camera.far = 200;
+        this.sunLight.shadow.camera.left = -30;
+        this.sunLight.shadow.camera.right = 30;
+        this.sunLight.shadow.camera.top = -30;
+        this.sunLight.shadow.camera.bottom = 30;
         this.sunLight.castShadow = true;
+        this.sunLight.shadow.bias = -0.005;
         this.sunLight.angle = Math.PI / 2;
 
         // scene.add(this.sunLight);
 
         this.ambientLight = new THREE.AmbientLight(0xffffff, 0.35);
+        // this.ambientLight = new THREE.AmbientLight(0xffffff, 1.1);
         scene.add(this.ambientLight);
 
     },

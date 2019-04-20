@@ -7,6 +7,8 @@ public class ModelInfo {
   private String materialsFile;
   private String modelFile;
   private ModelType modelType;
+  private float scale;
+  private float floorLevel;
 
   /**
    * файл материалов модели
@@ -44,6 +46,32 @@ public class ModelInfo {
 
   public ModelInfo setModelType(ModelType modelType) {
     this.modelType = modelType;
+    return this;
+  }
+
+  /**
+   * масштабирование модели
+   * @return
+   */
+  public float getScale() {
+    return scale;
+  }
+
+  public ModelInfo setScale(float scale) {
+    this.scale = scale;
+    return this;
+  }
+
+  /**
+   * нулевое значение для Y координаты.
+   * @return
+   */
+  public float getFloorLevel() {
+    return floorLevel;
+  }
+
+  public ModelInfo setFloorLevel(float floorLevel) {
+    this.floorLevel = floorLevel;
     return this;
   }
 }

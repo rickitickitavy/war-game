@@ -14,9 +14,9 @@ var anisotropy = 4;
 var armyModelsLibrary;
 var armyEditorDecorator;
 
-var mercenaries;
+var mercenaryArbor;
 
-var preloadDownCounter = 0;
+var preloadDownCounter = 1;
 
 function scene_setup() {
     scene = new THREE.Scene();
@@ -67,7 +67,7 @@ function scene_setup() {
 
 function render() {
     requestAnimationFrame(render);
-    mercenaries.detectSelections();
+    mercenaryArbor.detectSelections();
     flowCamera.updateCamera();
     armyEditorDecorator.lightBugsHolder.moveLightBugsCycle();
     stats.begin();
@@ -85,72 +85,15 @@ function initArmy3DGraphics(gameMetadata) {
 
     scene_setup();
     window.onresize = onWindowResize;
-
-    // количество загружаемых объектов увеличим на количество базовых классов
-    preloadDownCounter += gameMetadata.warriorsBaseClasses.length;
+    globalGameMetadata = gameMetadata;
 
     // загрузчик объектов сцены
-    armyModelsLibrary = new GAME.ArmyModelsLibrary(anisotropy, function(object){
+    armyModelsLibrary = new GAME.ArmyModelsLibrary(gameMetadata, anisotropy, function(object){
         preloadDownCounter--;
         _checkIfAllPreloadsDone();
     });
     preloadDownCounter += armyModelsLibrary.getObjectsCount();
     armyModelsLibrary.loadLibrary();
-
-    globalGameMetadata = gameMetadata;
-
-    // Начнем грузить модели для базовых классов
-    gameMetadata.warriorsBaseClasses.forEach(warriorBaseClass => {
-        if (warriorBaseClass.graphicsInfo != undefined
-            && warriorBaseClass.graphicsInfo.baseViewModel != undefined) {
-            // загрузка тексуры
-            var mtlLoader = new THREE.MTLLoader();
-            mtlLoader.setTexturePath('/models/textures/');
-            mtlLoader.setPath('/models/mtl/');
-
-            // выбор загрузчика в соответствие с типом модели
-            var modelLoader;
-            switch (warriorBaseClass.graphicsInfo.baseViewModel.modelType) {
-                case "OBJ":
-                    modelLoader = new THREE.OBJLoader();
-
-                    break;
-                default:
-                    modelLoader = null;
-            }
-
-            // грузим материал
-            mtlLoader.load(warriorBaseClass.graphicsInfo.baseViewModel.materialsFile, function (materials) {
-                // загружен материал
-                materials.preload();
-                modelLoader.setPath('/models/obj/');
-                modelLoader.setMaterials(materials);
-
-                // грузим саму модель
-                modelLoader.load(warriorBaseClass.graphicsInfo.baseViewModel.modelFile, function (object) {
-                    // объект загружен
-                    warriorBaseClass.models = {baseView: object};
-
-                    object.castShadow = true;
-                    object.receiveShadow = true;
-                    object.traverse(function (child) {
-                        if (child.isMesh) {
-                            child.castShadow = true;
-                            child.receiveShadow = true;
-                        }
-                    });
-                    preloadDownCounter--;
-
-                    // вызовем метод, который продолжит загрузку интерфейса, если все данные загружены
-                    _checkIfAllPreloadsDone();
-                });
-            });
-        } else {
-            // модеи для загрузки нету. Просто уменьшим счетчик загрузок
-            preloadDownCounter--;
-        }
-
-    });
 
 }
 //===================================================================================
@@ -174,7 +117,7 @@ function runArmyEditor() {
 
     armyEditorDecorator = new GAME.ArmyEditorDecorator(scene, render, armyModelsLibrary, flowCamera);
     armyEditorDecorator.decorate();
-    mercenaries = new GAME.ArmyHeroPlaces(scene, flowCamera, armyModelsLibrary, globalGameMetadata, armyEditorDecorator.mercenaryArbor);
+    mercenaryArbor = new GAME.MercenaryArbor(scene, flowCamera, armyModelsLibrary, globalGameMetadata, armyEditorDecorator.mercenaryArbor);
 
     doSomeThing();
 
@@ -201,16 +144,6 @@ function onWindowResize() {
 //===================================================================================
 
 function doSomeThing() {
-    var object = globalGameMetadata.warriorsBaseClasses.findByName("Скелет").models.baseView.clone();
-
-    mercenaries.stones[3].heroObject = object;
-    mercenaries.stones[3].object3D.add(object);
-
-    object.position.y = 0.65;
-
-    object.scale.x = 0.9;
-    object.scale.y = 0.9;
-    object.scale.z = 0.9;
 
 
 }

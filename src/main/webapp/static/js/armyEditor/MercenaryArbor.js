@@ -1,4 +1,4 @@
-GAME.ArmyHeroPlaces = function (scene, flowCamera, armyModelsLibrary, gameMetadata, mercenaryArbor) {
+GAME.MercenaryArbor = function (scene, flowCamera, armyModelsLibrary, gameMetadata, mercenaryArbor) {
     this.scene = scene;
     this.flowCamera = flowCamera;
     this.armyModelsLibrary = armyModelsLibrary;
@@ -9,20 +9,20 @@ GAME.ArmyHeroPlaces = function (scene, flowCamera, armyModelsLibrary, gameMetada
     this.rayCaster = new THREE.Raycaster();
     this.priorHoveredStoneIndex = -1;
 
-    this.highLightSpotIntencity = 4;
+    this.highLightSpotIntencity = 9;
 
 
     // места расположения героев для найма
     this.stones = [];
 
     this.stoneCoordinates = [
-        new THREE.Vector3(-3, -1.16, 2),
-        new THREE.Vector3(-2.8, -1.16, -1),
-        new THREE.Vector3(-3, -1.16, -4),
         new THREE.Vector3(-0.7, -1.16, 2.8),
         new THREE.Vector3(0.7, -1.16, 3.1),
+        new THREE.Vector3(-3, -1.16, 2),
         new THREE.Vector3(3, -1.16, 2),
+        new THREE.Vector3(-2.8, -1.16, -1),
         new THREE.Vector3(3, -1.16, -1),
+        new THREE.Vector3(-3, -1.16, -4),
     ];
 
     this.__setStones__();
@@ -34,29 +34,14 @@ GAME.ArmyHeroPlaces = function (scene, flowCamera, armyModelsLibrary, gameMetada
     this.highLightSpot.intensity = 0.001;
     this.mercenaryArbor.add(this.highLightSpot);
 
+    this.__SetWarriorBaseClassesToStones__();
+
 };
 
-GAME.ArmyHeroPlaces.prototype = {
-    constructor: GAME.ArmyHeroPlaces,
+GAME.MercenaryArbor.prototype = {
+    constructor: GAME.MercenaryArbor,
 
-    __setStones__: function () {
-        this.stoneCoordinates.forEach(function (position) {
-            var stone = new GAME.HeroStone(position.x, position.y, position.z);
-            this.stones.push(stone);
-            this.mercenaryArbor.add(stone.object3D);
-        }.bind(this))
-    },
-
-
-    __createSpotLight__: function () {
-        var spotLight = new THREE.SpotLight(0xffffff, 4, 50, Math.PI / 6, 0.65, 1.0);
-        spotLight.castShadow = true;
-        spotLight.shadow.mapSize.width = 512;
-        spotLight.shadow.mapSize.height = 512;
-        spotLight.shadow.camera.near = 1;
-        spotLight.shadow.camera.far = 5;
-        return spotLight;
-    },
+    //===================================================================================
 
     /**
      * Выполняет подсветку для переданного режима посветки
@@ -77,7 +62,7 @@ GAME.ArmyHeroPlaces.prototype = {
             this.highLightSpot.intensity = 0.0001;
         }
     },
-//===================================================================================
+    //===================================================================================
 
     /**
      * метод должен вызываться из рендера. Подсвечивает активные объекты на сцене
@@ -116,8 +101,53 @@ GAME.ArmyHeroPlaces.prototype = {
             this.oldMouseCoords.x = this.flowCamera.mousePosition.x;
             this.oldMouseCoords.y = this.flowCamera.mousePosition.y;
         }
+    },
+    //===================================================================================
+    //===================================================================================
+
+    __setStones__: function () {
+        this.stoneCoordinates.forEach(function (position) {
+            var stone = new GAME.HeroStone(position.x, position.y, position.z);
+            this.stones.push(stone);
+            this.mercenaryArbor.add(stone.object3D);
+        }.bind(this))
+    },
+    //===================================================================================
+
+
+    __createSpotLight__: function () {
+        var spotLight = new THREE.SpotLight(0xffaa44, 4, 50, Math.PI / 4, 0.65, 1.0);
+        spotLight.castShadow = true;
+        spotLight.shadow.mapSize.width = 512;
+        spotLight.shadow.mapSize.height = 512;
+        spotLight.shadow.camera.near = 1;
+        spotLight.shadow.camera.far = 5;
+        return spotLight;
+    },
+    //===================================================================================
+
+    /**
+     * расставляет базовые классы воинов на постаменты в палатке наемников
+     * @private
+     */
+    __SetWarriorBaseClassesToStones__: function(){
+        var stoneIndex = 0;
+        this.gameMetadata.warriorsBaseClasses.forEach(function(warriorBaseClass){
+            if (warriorBaseClass.models.baseView != undefined){
+                // Есть загруженная модель воина
+                var object = warriorBaseClass.models.baseView.clone();
+
+                this.stones[stoneIndex].heroObject = object;
+                this.stones[stoneIndex].object3D.add(object);
+                object.position.y = 0.65 + warriorBaseClass.graphicsInfo.baseViewModel.floorLevel;
+                object.scale.x = warriorBaseClass.graphicsInfo.baseViewModel.scale;
+                object.scale.y = warriorBaseClass.graphicsInfo.baseViewModel.scale;
+                object.scale.z = warriorBaseClass.graphicsInfo.baseViewModel.scale;
+                stoneIndex++;
+            }
+        }.bind(this))
     }
-//===================================================================================
+    //===================================================================================
 
 
 };

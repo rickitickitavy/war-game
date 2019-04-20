@@ -36,6 +36,8 @@ GAME.HeroStone = function(x, y, z){
 
     this.object3D.position.set(x, y, z);
 
+    // ссылка на метаданные класса воина, стоящего на постаменте
+    this.warriorsBaseClass = undefined;
 };
 
 GAME.HeroStone.prototype = {

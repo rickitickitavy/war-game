@@ -58,7 +58,7 @@ GAME.LightBugsHolder.prototype = {
 
     __createBugs__: function (amount) {
         for (var index = 0; index < amount; index++) {
-            var lightBug = this.__createLightBug__(0xffbb99);
+            var lightBug = this.__createLightBug__(0xff8833);
             this.lightBugs.push(lightBug);
             this.scene.add(lightBug.light);
         }

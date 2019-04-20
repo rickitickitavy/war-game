@@ -1,9 +1,10 @@
-GAME.MercenaryArbor = function (scene, flowCamera, armyModelsLibrary, gameMetadata, mercenaryArbor) {
+GAME.MercenaryArbor = function (scene, flowCamera, guiFormManager, armyModelsLibrary, gameMetadata, mercenaryArbor) {
     this.scene = scene;
     this.flowCamera = flowCamera;
     this.armyModelsLibrary = armyModelsLibrary;
     this.gameMetadata = gameMetadata;
     this.mercenaryArbor = mercenaryArbor;
+    this.guiFormManager = guiFormManager;
 
     this.oldMouseCoords = new THREE.Vector2(0, 0);
     this.rayCaster = new THREE.Raycaster();
@@ -35,6 +36,9 @@ GAME.MercenaryArbor = function (scene, flowCamera, armyModelsLibrary, gameMetada
     this.mercenaryArbor.add(this.highLightSpot);
 
     this.__SetWarriorBaseClassesToStones__();
+
+    this.flowCamera.mouseMoveEventListeners.push(this.__detectSelections__.bind(this));
+    this.flowCamera.mouseDownEventListeners.push(this.__mouseDownHandler__.bind(this));
 
 };
 
@@ -81,42 +85,46 @@ GAME.MercenaryArbor.prototype = {
     },
     //===================================================================================
 
+    __mouseDownHandler__: function (mouseEvent) {
+        this.__detectSelections__();
+        if (this.priorHoveredStoneIndex != -1) {
+            // есть подсвеченный воин
+            return true;
+        } else {
+            return false;
+        }
+    },
+    //===================================================================================
+
     /**
      * метод должен вызываться из рендера. Подсвечивает активные объекты на сцене
      * @param mouseCoords
      */
-    detectSelections: function () {
-        if (this.oldMouseCoords.x != this.flowCamera.mousePosition.x
-            || this.oldMouseCoords.y != this.flowCamera.mousePosition.y
-            || this.flowCamera.isMoving) {
+    __detectSelections__: function (mousePosition) {
+        this.rayCaster.setFromCamera(mousePosition, this.flowCamera.camera);
 
-            this.rayCaster.setFromCamera(this.flowCamera.mousePosition, this.flowCamera.camera);
-
-            var newHoveredPostamentIndex = -1;
-            for (var index = 0; index < this.stones.length; index++) {
-                var objects = [this.stones[index].stone];
-                if (this.stones[index].heroObject != undefined) {
-                    objects.push(this.stones[index].heroObject);
-                }
-                var intersects = this.rayCaster.intersectObjects(objects, true);
-                if (intersects.length > 0) {
-                    newHoveredPostamentIndex = index;
-                    break;
-                }
+        var newHoveredPostamentIndex = -1;
+        for (var index = 0; index < this.stones.length; index++) {
+            var objects = [this.stones[index].stone];
+            if (this.stones[index].heroObject != undefined) {
+                objects.push(this.stones[index].heroObject);
             }
-
-            // если новый результат не равен предыдущему, то надо менять подсветку
-            if (newHoveredPostamentIndex != this.priorHoveredStoneIndex) {
-                if (this.priorHoveredStoneIndex != -1) {
-                    this.highLightStone(this.priorHoveredStoneIndex, false);
-                }
-                if (newHoveredPostamentIndex != -1) {
-                    this.highLightStone(newHoveredPostamentIndex, true);
-                }
-                this.priorHoveredStoneIndex = newHoveredPostamentIndex;
+            var intersects = this.rayCaster.intersectObjects(objects, true);
+            if (intersects.length > 0) {
+                newHoveredPostamentIndex = index;
+                break;
             }
-            this.oldMouseCoords.x = this.flowCamera.mousePosition.x;
-            this.oldMouseCoords.y = this.flowCamera.mousePosition.y;
+        }
+
+        // если новый результат не равен предыдущему, то надо менять подсветку
+        if (newHoveredPostamentIndex != this.priorHoveredStoneIndex) {
+            if (this.priorHoveredStoneIndex != -1) {
+                this.highLightStone(this.priorHoveredStoneIndex, false);
+            }
+            if (newHoveredPostamentIndex != -1) {
+                this.highLightStone(newHoveredPostamentIndex, true);
+            }
+            this.priorHoveredStoneIndex = newHoveredPostamentIndex;
         }
     },
     //===================================================================================
@@ -147,10 +155,10 @@ GAME.MercenaryArbor.prototype = {
      * расставляет базовые классы воинов на постаменты в палатке наемников
      * @private
      */
-    __SetWarriorBaseClassesToStones__: function(){
+    __SetWarriorBaseClassesToStones__: function () {
         var stoneIndex = 0;
-        this.gameMetadata.warriorsBaseClasses.forEach(function(warriorBaseClass){
-            if (warriorBaseClass.models.baseView != undefined){
+        this.gameMetadata.warriorsBaseClasses.forEach(function (warriorBaseClass) {
+            if (warriorBaseClass.models.baseView != undefined) {
                 // Есть загруженная модель воина
                 var object = warriorBaseClass.models.baseView.clone();
                 object.traverse(function (child) {

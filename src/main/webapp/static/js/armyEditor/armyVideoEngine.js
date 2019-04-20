@@ -18,6 +18,9 @@ var mercenaryArbor;
 
 var preloadDownCounter = 1;
 
+var form;
+var guiFormManager;
+
 function scene_setup() {
     scene = new THREE.Scene();
 
@@ -67,9 +70,9 @@ function scene_setup() {
 
 function render() {
     requestAnimationFrame(render);
-    mercenaryArbor.detectSelections();
     flowCamera.updateCamera();
     armyEditorDecorator.lightBugsHolder.moveLightBugsCycle();
+    guiFormManager.render();
     stats.begin();
     if (useSSAO){
         effectComposer.render();
@@ -115,10 +118,10 @@ function _checkIfAllPreloadsDone() {
  */
 function runArmyEditor() {
 
+    guiFormManager = new GAME.GuiFormManager(scene, flowCamera, armyModelsLibrary);
     armyEditorDecorator = new GAME.ArmyEditorDecorator(scene, render, armyModelsLibrary, flowCamera);
     armyEditorDecorator.decorate();
-    mercenaryArbor = new GAME.MercenaryArbor(scene, flowCamera, armyModelsLibrary, globalGameMetadata, armyEditorDecorator.mercenaryArbor);
-
+    mercenaryArbor = new GAME.MercenaryArbor(scene, flowCamera, guiFormManager, armyModelsLibrary, globalGameMetadata, armyEditorDecorator.mercenaryArbor);
     doSomeThing();
 
     render();
@@ -144,6 +147,12 @@ function onWindowResize() {
 //===================================================================================
 
 function doSomeThing() {
+    form = guiFormManager.createForm(new THREE.Vector2(0.3, 0), new THREE.Vector2(1, 2, 0) );
 
+    form.show();
 
+    var form2 = guiFormManager.createForm(new THREE.Vector2(0.2, 0), new THREE.Vector2(2, 1, 0), true );
+
+    form2.show();
 }
+

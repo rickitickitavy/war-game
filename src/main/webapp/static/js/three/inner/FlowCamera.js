@@ -11,6 +11,18 @@ THREE.FlowCamera = function (camera, position, target, sceneSize) {
 
     this.target = target;
 
+    /**
+     * слушатели нажатия кнопки мыши
+     * @type {Array}
+     */
+    this.mouseDownEventListeners = [];
+
+    /**
+     * слушатели движения мыши
+     * @type {Array}
+     */
+    this.mouseMoveEventListeners = [];
+
     this.delta = new THREE.Vector3(position.x - target.x
         , position.y - target.y
         , position.z - target.z);
@@ -49,26 +61,7 @@ THREE.FlowCamera = function (camera, position, target, sceneSize) {
     this.heightRestrictions = {
         top: 20,
         bottom: 1
-    }
-
-    this.flowCameraMouseMove = function (event) {
-        event.preventDefault();
-        this.mousePosition.x = ( event.clientX / window.innerWidth ) * 2 - 1;
-        this.mousePosition.y = -( event.clientY / window.innerHeight ) * 2 + 1;
-    }
-
-    this.flowCameraWheel = function (event) {
-        event.preventDefault();
-        event.stopPropagation();
-        if (this.enabled) {
-            this.destenation.y += event.deltaY * 0.01;
-            if (this.destenation.y < this.heightRestrictions.bottom) {
-                this.destenation.y = this.heightRestrictions.bottom;
-            } else if (this.destenation.y > this.heightRestrictions.top) {
-                this.destenation.y = this.heightRestrictions.top;
-            }
-        }
-    }
+    };
 
     camera.position.x = position.x;
     camera.position.y = position.y;
@@ -77,20 +70,32 @@ THREE.FlowCamera = function (camera, position, target, sceneSize) {
 
     this.cameraPosition = new THREE.Vector3(camera.position.x, camera.position.y, camera.position.z);
 
-    document.addEventListener('mousemove', this.flowCameraMouseMove.bind(this), false);
-    document.addEventListener('touchmove', this.flowCameraMouseMove.bind(this), false);
-    document.getElementsByTagName("canvas").item(0).addEventListener('wheel', this.flowCameraWheel.bind(this), true);
-    // document.body.onwheel = this.flowCameraWheel.bind(this);
+    document.addEventListener('mousemove', this.__flowCameraMouseMove__.bind(this), false);
+    document.addEventListener('mousedown', this.__flowCameraMouseDown__.bind(this), false);
+    document.addEventListener('touchmove', this.__flowCameraMouseMove__.bind(this), false);
+    document.getElementsByTagName("canvas").item(0).addEventListener('wheel', this.__flowCameraWheel__.bind(this), true);
 
 };
+//============================================================================
 
 THREE.FlowCamera.prototype = {
 
     constructor: THREE.FlowCamera,
 
+    __flowCameraMouseDown__: function (event) {
+        for (var listenerEventIndex = 0; listenerEventIndex < this.mouseDownEventListeners.length; listenerEventIndex++) {
+            var stopChain = this.mouseDownEventListeners[listenerEventIndex](event);
+            if (stopChain) {
+                break;
+            }
+
+        }
+    },
+    //============================================================================
+
     _calcSpeed: function (sourceCoord, destCoord, timeMs) {
         // Чтобы не было рывков при слабых видюхах. сглаженное время между обсчетами смещения карты
-        this.avgIntervalMs =  timeMs - (timeMs - this.avgIntervalMs) * (1 - this.avgIntervalMsSMA);
+        this.avgIntervalMs = timeMs - (timeMs - this.avgIntervalMs) * (1 - this.avgIntervalMsSMA);
         timeMs = this.avgIntervalMs;
 
         var delta = (destCoord - sourceCoord) * timeMs * this.speedAcceleration / 1000.0;
@@ -110,7 +115,7 @@ THREE.FlowCamera.prototype = {
 
         return delta;
     },
-
+    //============================================================================
 
     /**
      * обработка позиции камеры
@@ -125,21 +130,32 @@ THREE.FlowCamera.prototype = {
 
         // тут расчет новых координат
         if ((this.mousePosition.x !== this.oldMousePosition.x
-            || this.mousePosition.y !== this.oldMousePosition.y) && this.enabled) {
-
+                || this.mousePosition.y !== this.oldMousePosition.y) && this.enabled) {
             this.destenation.x = (this.sceneSize.bottomRight.x - this.sceneSize.topLeft.x) * (this.mousePosition.x + 1.0) / 2.0
                 + this.sceneSize.topLeft.x;
 
             this.destenation.z = (this.sceneSize.bottomRight.y - this.sceneSize.topLeft.y) * (1.0 - this.mousePosition.y) / 2.0
                 + this.sceneSize.topLeft.y;
-
-            this.oldMousePosition.x = this.mousePosition.x;
-            this.oldMousePosition.y = this.mousePosition.y;
         }
+
+        if (this.mousePosition.x !== this.oldMousePosition.x
+                || this.mousePosition.y !== this.oldMousePosition.y || this.isMoving) {
+            // обработаем слушателей движения мыши
+            for (var listenerEventIndex = 0; listenerEventIndex < this.mouseMoveEventListeners.length; listenerEventIndex++) {
+                var stopChain = this.mouseMoveEventListeners[listenerEventIndex](this.mousePosition);
+                if (stopChain) {
+                    break;
+                }
+            }
+
+        }
+
+        this.oldMousePosition.x = this.mousePosition.x;
+        this.oldMousePosition.y = this.mousePosition.y;
 
         var operDate = new Date();
 
-        // перемещение камеры, если надо перемещать
+// перемещение камеры, если надо перемещать
         var deltaX = this.destenation.x - this.cameraPosition.x + this.delta.x;
         var deltaZ = this.destenation.z - this.cameraPosition.z + this.delta.z;
         var deltaY = this.destenation.y - this.cameraPosition.y;
@@ -169,7 +185,6 @@ THREE.FlowCamera.prototype = {
             }
 
 
-
             this.camera.position.x = this.cameraPosition.x;
             this.camera.position.z = this.cameraPosition.z
             this.camera.position.y = this.cameraPosition.y;
@@ -181,5 +196,34 @@ THREE.FlowCamera.prototype = {
         }
 
         this.lastTime = operDate;
+    },
+//============================================================================
+
+    __flowCameraMouseMove__: function (event) {
+        event.preventDefault();
+        this.mousePosition.x = ( event.clientX / window.innerWidth ) * 2 - 1;
+        this.mousePosition.y = -( event.clientY / window.innerHeight ) * 2 + 1;
     }
+    ,
+//============================================================================
+
+    __flowCameraWheel__: function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (this.enabled) {
+            this.destenation.y += event.deltaY * 0.01;
+            if (this.destenation.y < this.heightRestrictions.bottom) {
+                this.destenation.y = this.heightRestrictions.bottom;
+            } else if (this.destenation.y > this.heightRestrictions.top) {
+                this.destenation.y = this.heightRestrictions.top;
+            }
+        }
+    }
+    ,
+//============================================================================
+//============================================================================
+//============================================================================
+
+
 }
+;

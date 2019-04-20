@@ -42,6 +42,8 @@
     <script src="js/armyEditor/ArmyEditorHeroStone.js"></script>
     <script src="js/armyEditor/MercenaryArbor.js"></script>
     <script src="js/armyEditor/LightsBugHolder.js"></script>
+    <script src="js/gui/GuiForm.js"></script>
+    <script src="js/gui/GuiFormManager.js"></script>
     <script src="js/armyEditor/army.js"></script>
 </body>
 

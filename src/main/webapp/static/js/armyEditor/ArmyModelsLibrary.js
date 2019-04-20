@@ -9,6 +9,7 @@ GAME.ArmyModelsLibrary = function (gameMetadata, anisotropy, loadProgressCallbac
     this.loadMethodsList.push(this.__loadGroundTexture__);
     this.loadMethodsList.push(this.__loadGroundNormalTexture__);
     this.loadMethodsList.push(this.__loadHeroStoneTexture__);
+    this.loadMethodsList.push(this.__loadGuiFormTexture__);
 
     // светильники
     this.loadMethodsList.push(this.__loadWallMountedTorch__);
@@ -23,7 +24,6 @@ GAME.ArmyModelsLibrary = function (gameMetadata, anisotropy, loadProgressCallbac
     this.loadMethodsList.push(this.__loadArbor__);
     this.loadMethodsList.push(this.__loadLargeArbor__);
     this.loadMethodsList.push(this.__loadWell_1__);
-    this.loadMethodsList.push(this.__loadChair__);
 
     this.gameMetadata.warriorsBaseClasses.forEach(function(warriorsBaseClass){
         this.loadMethodsList.push(this.__loadWarriorsBaseClassModel__.bind(this, warriorsBaseClass));
@@ -50,6 +50,7 @@ GAME.ArmyModelsLibrary = function (gameMetadata, anisotropy, loadProgressCallbac
         }),
         groundMaterial: new THREE.MeshPhongMaterial({color: 0xffffff}),
         stoneMaterial: new THREE.MeshPhongMaterial({color: 0xffffff}),
+        guiFormMaterial: new THREE.MeshPhongMaterial({color: 0xffffff, emissiveIntensity: 1, emissive:0x2a180a, transparent: true,}),
 
     };
 
@@ -200,15 +201,6 @@ GAME.ArmyModelsLibrary.prototype = {
             }.bind(this));
     },
 
-    __loadChair__: function () {
-        this.__loadObject3DS__(this.buildingsModelFilesPath
-            , this.buildingsModelFilesPath + "barstool Venus.3DS"
-            , true
-            , false
-            , function (object) {
-                this.chair = object;
-            }.bind(this));
-    },
 
     __loadWallMountedTorch__: function () {
         this.__loadObject3DS__(this.interriorModelFilesPath + "wallMountedTorch/"
@@ -269,9 +261,17 @@ GAME.ArmyModelsLibrary.prototype = {
     },
 
     __loadHeroStoneTexture__: function () {
-        this.__LoadTexture__("textures/Rough-Wooden-Plank-Texture.jpg", function (texture) {
+        this.__LoadTexture__("models/textures/Rough-Wooden-Plank-Texture.jpg", function (texture) {
             texture.center.set(0.5, 0.5);
             this.materials.stoneMaterial.map = texture;
+        }.bind(this));
+
+    },
+
+    __loadGuiFormTexture__: function () {
+        this.__LoadTexture__("models/textures/gui/scroll1024_2048.png", function (texture) {
+            texture.center.set(0.5, 0.5);
+            this.materials.guiFormMaterial.map = texture;
         }.bind(this));
 
     },

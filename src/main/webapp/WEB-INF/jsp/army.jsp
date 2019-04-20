@@ -16,15 +16,33 @@
 </head>
 <body onload="main();">
     <script src="js/jquery-3.3.1.js"></script>
+    <script src="js/three/inflate.min.js"></script>
     <script src="js/three/three.js"></script>
+    <script src="js/defineGameGlobal.js"></script>
+    <script src="js/utils.js"></script>
+
+    <script src="js/three/shaders/SSAOShader.js"></script>
+    <script src="js/three/postprocessing/EffectComposer.js"></script>
+    <script src="js/three/postprocessing/ShaderPass.js"></script>
+    <script src="js/three/postprocessing/SSAOPass.js"></script>
+    <script src="js/three/shaders/CopyShader.js"></script>
+    <script src="js/three/SimplexNoise.js"></script>
+
     <script src="js/gameMetadata.js"></script>
-    <script src="js/three/MTLLoader.js"></script>
-    <script src="js/three/OBJLoader.js"></script>
-    <script src="js/three/OrbitControls.js"></script>
+    <script src="js/three/loaders/FBXLoader.js"></script>
+    <script src="js/three/loaders/MTLLoader.js"></script>
+    <script src="js/three/loaders/OBJLoader.js"></script>
+    <script src="js/three/loaders/TDSLoader.js"></script>
+    <%--<script src="js/three/OrbitControls.js"></script>--%>
     <script src="js/three/stats.min.js"></script>
     <script src="js/three/inner/FlowCamera.js"></script>
-    <script src="js/armyVideoEngine.js"></script>
-    <script src="js/army.js"></script>
+    <script src="js/armyEditor/ArmyModelsLibrary.js"></script>
+    <script src="js/armyEditor/ArmyEditorDecorator.js"></script>
+    <script src="js/armyEditor/armyVideoEngine.js"></script>
+    <script src="js/armyEditor/ArmyEditorHeroStone.js"></script>
+    <script src="js/armyEditor/MercenaryArbor.js"></script>
+    <script src="js/armyEditor/LightsBugHolder.js"></script>
+    <script src="js/armyEditor/army.js"></script>
 </body>
 
 </html>

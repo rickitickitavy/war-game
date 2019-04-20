@@ -1,0 +1,175 @@
+GAME.MercenaryArbor = function (scene, flowCamera, armyModelsLibrary, gameMetadata, mercenaryArbor) {
+    this.scene = scene;
+    this.flowCamera = flowCamera;
+    this.armyModelsLibrary = armyModelsLibrary;
+    this.gameMetadata = gameMetadata;
+    this.mercenaryArbor = mercenaryArbor;
+
+    this.oldMouseCoords = new THREE.Vector2(0, 0);
+    this.rayCaster = new THREE.Raycaster();
+    this.priorHoveredStoneIndex = -1;
+
+    this.highLightSpotIntencity = 9;
+
+
+    // места расположения героев для найма
+    this.stones = [];
+
+    this.stoneCoordinates = [
+        new THREE.Vector3(-0.7, -1.16, 2.8),
+        new THREE.Vector3(0.7, -1.16, 3.1),
+        new THREE.Vector3(-3, -1.16, 2),
+        new THREE.Vector3(3, -1.16, 2),
+        new THREE.Vector3(-2.8, -1.16, -1),
+        new THREE.Vector3(3, -1.16, -1),
+        new THREE.Vector3(-3, -1.16, -4),
+    ];
+
+    this.__setStones__();
+
+    this.highLightSpot = this.__createSpotLight__();
+    this.highLightSpot.position.set(this.stones[0].object3D.position.x, 1.35, this.stones[0].object3D.position.z + 0.3);
+    this.highLightSpot.target = this.stones[0].object3D;
+    this.highLightSpot.target.updateMatrixWorld();
+    this.highLightSpot.intensity = 0.001;
+    this.mercenaryArbor.add(this.highLightSpot);
+
+    this.__SetWarriorBaseClassesToStones__();
+
+};
+
+GAME.MercenaryArbor.prototype = {
+    constructor: GAME.MercenaryArbor,
+
+    //===================================================================================
+
+    /**
+     * Выполняет подсветку для переданного режима посветки
+     * @param postamentIndex
+     * @param hovered
+     * @private
+     */
+    highLightStone: function (stoneIndex, highlighted) {
+        const stone = this.stones[stoneIndex];
+
+        var emissiveIntensity = 1;
+        var emissive = 0;
+
+        if (highlighted) {
+            emissive = 0x03;
+            emissiveIntensity = 0.1;
+            this.highLightSpot.position.set(stone.object3D.position.x
+                , stone.object3D.position.y + 1.35
+                , stone.object3D.position.z);
+            this.highLightSpot.target = stone.object3D;
+            this.highLightSpot.intensity = this.highLightSpotIntencity;
+        } else {
+            this.highLightSpot.intensity = 0.0001;
+        }
+
+        if (stone.heroObject) {
+            stone.heroObject.traverse(function (child) {
+                if (child.material) {
+                    child.material.emissive.b = emissive;
+                    child.material.emissive.g = emissive;
+                    child.material.emissive.r = emissive;
+                    child.material.emissiveIntensity = emissiveIntensity;
+                }
+            }.bind(this));
+        }
+
+    },
+    //===================================================================================
+
+    /**
+     * метод должен вызываться из рендера. Подсвечивает активные объекты на сцене
+     * @param mouseCoords
+     */
+    detectSelections: function () {
+        if (this.oldMouseCoords.x != this.flowCamera.mousePosition.x
+            || this.oldMouseCoords.y != this.flowCamera.mousePosition.y
+            || this.flowCamera.isMoving) {
+
+            this.rayCaster.setFromCamera(this.flowCamera.mousePosition, this.flowCamera.camera);
+
+            var newHoveredPostamentIndex = -1;
+            for (var index = 0; index < this.stones.length; index++) {
+                var objects = [this.stones[index].stone];
+                if (this.stones[index].heroObject != undefined) {
+                    objects.push(this.stones[index].heroObject);
+                }
+                var intersects = this.rayCaster.intersectObjects(objects, true);
+                if (intersects.length > 0) {
+                    newHoveredPostamentIndex = index;
+                    break;
+                }
+            }
+
+            // если новый результат не равен предыдущему, то надо менять подсветку
+            if (newHoveredPostamentIndex != this.priorHoveredStoneIndex) {
+                if (this.priorHoveredStoneIndex != -1) {
+                    this.highLightStone(this.priorHoveredStoneIndex, false);
+                }
+                if (newHoveredPostamentIndex != -1) {
+                    this.highLightStone(newHoveredPostamentIndex, true);
+                }
+                this.priorHoveredStoneIndex = newHoveredPostamentIndex;
+            }
+            this.oldMouseCoords.x = this.flowCamera.mousePosition.x;
+            this.oldMouseCoords.y = this.flowCamera.mousePosition.y;
+        }
+    },
+    //===================================================================================
+    //===================================================================================
+
+    __setStones__: function () {
+        this.stoneCoordinates.forEach(function (position) {
+            var stone = new GAME.HeroStone(position.x, position.y, position.z);
+            this.stones.push(stone);
+            this.mercenaryArbor.add(stone.object3D);
+        }.bind(this))
+    },
+    //===================================================================================
+
+
+    __createSpotLight__: function () {
+        var spotLight = new THREE.SpotLight(0xffaa44, 4, 3, Math.PI / 4, 0.65, 0.4);
+        spotLight.castShadow = true;
+        spotLight.shadow.mapSize.width = 512;
+        spotLight.shadow.mapSize.height = 512;
+        spotLight.shadow.camera.near = 1;
+        spotLight.shadow.camera.far = 5;
+        return spotLight;
+    },
+    //===================================================================================
+
+    /**
+     * расставляет базовые классы воинов на постаменты в палатке наемников
+     * @private
+     */
+    __SetWarriorBaseClassesToStones__: function(){
+        var stoneIndex = 0;
+        this.gameMetadata.warriorsBaseClasses.forEach(function(warriorBaseClass){
+            if (warriorBaseClass.models.baseView != undefined){
+                // Есть загруженная модель воина
+                var object = warriorBaseClass.models.baseView.clone();
+                object.traverse(function (child) {
+                    if (child.material) {
+                        child.material = child.material.clone();
+                    }
+                }.bind(this));
+
+                this.stones[stoneIndex].heroObject = object;
+                this.stones[stoneIndex].object3D.add(object);
+                object.position.y = 0.65 + warriorBaseClass.graphicsInfo.baseViewModel.floorLevel;
+                object.scale.x = warriorBaseClass.graphicsInfo.baseViewModel.scale;
+                object.scale.y = warriorBaseClass.graphicsInfo.baseViewModel.scale;
+                object.scale.z = warriorBaseClass.graphicsInfo.baseViewModel.scale;
+                stoneIndex++;
+            }
+        }.bind(this))
+    }
+    //===================================================================================
+
+
+};

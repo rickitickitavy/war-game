@@ -1,0 +1,388 @@
+GAME.ArmyModelsLibrary = function (gameMetadata, anisotropy, loadProgressCallback) {
+    this.gameMetadata = gameMetadata;
+    this.anisotropy = anisotropy;
+    this.loadProgressCallback = loadProgressCallback;
+    this.loadMethodsList = [];
+
+    // текстуры
+    this.loadMethodsList.push(this.__loadSkyTexture__);
+    this.loadMethodsList.push(this.__loadGroundTexture__);
+    this.loadMethodsList.push(this.__loadGroundNormalTexture__);
+    this.loadMethodsList.push(this.__loadHeroStoneTexture__);
+
+    // светильники
+    this.loadMethodsList.push(this.__loadWallMountedTorch__);
+
+    // растения
+    this.loadMethodsList.push(this.__loadTree_0__);
+    this.loadMethodsList.push(this.__loadTree_1__);
+    this.loadMethodsList.push(this.__loadTree_2__);
+    this.loadMethodsList.push(this.__loadTree_3__);
+    this.loadMethodsList.push(this.__loadTree_4__);
+
+    this.loadMethodsList.push(this.__loadArbor__);
+    this.loadMethodsList.push(this.__loadLargeArbor__);
+    this.loadMethodsList.push(this.__loadWell_1__);
+    this.loadMethodsList.push(this.__loadChair__);
+
+    this.gameMetadata.warriorsBaseClasses.forEach(function(warriorsBaseClass){
+        this.loadMethodsList.push(this.__loadWarriorsBaseClassModel__.bind(this, warriorsBaseClass));
+    }.bind(this));
+
+
+    this.arbor = undefined;
+    this.largeArbor = undefined;
+    this.well_1 = undefined;
+    this.trees = [];
+    this.wallLamp = undefined;
+    this.wallMountedTorch = undefined;
+
+    this.buildingsModelFilesPath = "models/buildings/";
+    this.interriorModelFilesPath = "models/interior/";
+    this.treesModelFilesPath = "models/trees/";
+
+    this.materials = {
+        skyMaterial: new THREE.MeshBasicMaterial({
+            color: 0x888888,
+            emissive: 0x888888,
+            emissiveIntensity: 1,
+            side: THREE.BackSide,
+        }),
+        groundMaterial: new THREE.MeshPhongMaterial({color: 0xffffff}),
+        stoneMaterial: new THREE.MeshPhongMaterial({color: 0xffffff}),
+
+    };
+
+};
+
+GAME.ArmyModelsLibrary.prototype = {
+    constructor: GAME.ArmyModelsLibrary,
+
+    getObjectsCount: function () {
+        return this.loadMethodsList.length;
+    },
+
+    loadLibrary: function () {
+        this.__nextLoad__();
+    },
+
+    __loadWell_1__: function () {
+        this.__loadObject3DS__(this.buildingsModelFilesPath + "well_1/"
+            , this.buildingsModelFilesPath + "well_1/Well N070710.3DS"
+            , true
+            , true
+            , function (object) {
+                this.well_1 = object;
+            }.bind(this));
+    },
+
+    __loadTree_0__: function () {
+        this.__loadObject3DS__(this.treesModelFilesPath
+            , this.treesModelFilesPath + "oak.3ds"
+            , true
+            , false
+            , function (object) {
+                object.rotation.x = -Math.PI / 2;
+                object.scale.set(1.5, 1.5, 1.5);
+                this.trees.push(object);
+            }.bind(this));
+    },
+
+    __loadTree_1__: function () {
+        this.__loadObject3DS__(this.treesModelFilesPath
+            , this.treesModelFilesPath + "willow.3ds"
+            , true
+            , false
+            , function (object) {
+                var finalObject = new THREE.Group();
+                object.scale.set(0.04, 0.04, 0.04);
+                object.rotation.x = -Math.PI / 2;
+                object.position.y = 6.7;
+                finalObject.add(object);
+                this.trees.push(finalObject);
+            }.bind(this));
+    },
+
+    __loadTree_2__: function () {
+        this.__loadObject3DS__(this.treesModelFilesPath
+            , this.treesModelFilesPath + "tree1.3ds"
+            , true
+            , false
+            , function (object) {
+                var finalObject = new THREE.Group();
+                object.scale.set(0.01, 0.01, 0.01);
+                object.rotation.x = -Math.PI / 2;
+                object.position.y = 0.8;
+                finalObject.add(object);
+                this.trees.push(finalObject);
+            }.bind(this));
+    },
+
+    __loadTree_3__: function () {
+        this.__loadObject3DS__(this.treesModelFilesPath
+            , this.treesModelFilesPath + "tree4.3ds"
+            , true
+            , false
+            , function (object) {
+                var finalObject = new THREE.Group();
+                object.scale.set(0.2, 0.2, 0.2);
+                object.rotation.x = -Math.PI / 2;
+                // object.position.y = 0.8;
+                finalObject.add(object);
+                this.trees.push(finalObject);
+            }.bind(this));
+    },
+
+    __loadTree_4__: function () {
+        this.__loadObject3DS__(this.treesModelFilesPath
+            , this.treesModelFilesPath + "tree5.3ds"
+            , true
+            , false
+            , function (object) {
+                var finalObject = new THREE.Group();
+                object.scale.set(0.01, 0.01, 0.01);
+                object.rotation.x = -Math.PI / 2;
+                // object.position.y = 0.8;
+                finalObject.add(object);
+                this.trees.push(finalObject);
+            }.bind(this));
+    },
+
+    __loadArbor__: function () {
+        this.__loadObject3DS__(this.buildingsModelFilesPath
+            , this.buildingsModelFilesPath + "arbor.3ds"
+            , true
+            , true
+            , function (object) {
+                this.arbor = object;
+            }.bind(this));
+    },
+
+    __loadLargeArbor__: function () {
+        this.__loadObject3DS__(this.buildingsModelFilesPath
+            , this.buildingsModelFilesPath + "largeArbor.3ds"
+            , true
+            , true
+            , function (object) {
+                var finalObject = new THREE.Group();
+
+                object.scale.set(0.02, 0.02, 0.008);
+                object.rotation.x = -Math.PI / 2;
+                finalObject.add(object);
+
+                var basePointLight = new THREE.PointLight(0xffaa66, 0.8, 6, 1.0);
+                basePointLight.castShadow = true;
+                basePointLight.position.set(0, 0.8, -0);
+                // finalObject.add(basePointLight);
+
+
+                var torch = this.wallMountedTorch.clone();
+                torch.position.set(-1.7, 0.2, 3.1);
+                torch.rotation.y = -Math.PI / 2;
+                finalObject.add(torch);
+
+                var torch = this.wallMountedTorch.clone();
+                torch.position.set(1.7, 0.4, 3.1);
+                torch.rotation.y = Math.PI / 2;
+                finalObject.add(torch);
+
+                var torch = this.wallMountedTorch.clone();
+                torch.position.set(1.7, 0.4, -4);
+                torch.rotation.y = Math.PI / 2;
+                finalObject.add(torch);
+
+                var torch = this.wallMountedTorch.clone();
+                torch.position.set(-1.7, 0.4, -4);
+                torch.rotation.y = -Math.PI / 2;
+                finalObject.add(torch);
+
+                this.largeArbor = finalObject;
+            }.bind(this));
+    },
+
+    __loadChair__: function () {
+        this.__loadObject3DS__(this.buildingsModelFilesPath
+            , this.buildingsModelFilesPath + "barstool Venus.3DS"
+            , true
+            , false
+            , function (object) {
+                this.chair = object;
+            }.bind(this));
+    },
+
+    __loadWallMountedTorch__: function () {
+        this.__loadObject3DS__(this.interriorModelFilesPath + "wallMountedTorch/"
+            , this.interriorModelFilesPath + "wallMountedTorch/Wall mounted torch.3ds"
+            , true
+            , false
+            , function (object) {
+                var finalObject = new THREE.Group();
+
+                object.scale.set(0.03, 0.03, 0.03);
+                // object.rotation.z = -Math.PI / 2;
+                finalObject.add(object);
+
+                basePointLight = new THREE.PointLight(0xffaa66, 2, 5, 0.4);
+                basePointLight.castShadow = true;
+                basePointLight.position.set(0.0, 0.15, -0.07);
+                finalObject.add(basePointLight);
+
+                var bulbMat = new THREE.MeshStandardMaterial({
+                    emissive: 0xffaa66,
+                    emissiveIntensity: 4,
+                    color: 0x000000
+                });
+                var bulbGeometry = new THREE.SphereBufferGeometry(0.03, 16, 8);
+                basePointLight.add(new THREE.Mesh(bulbGeometry, bulbMat));
+                // finalObject.add(basePointLight);
+
+                this.wallMountedTorch = finalObject;
+            }.bind(this));
+    },
+
+    __loadSkyTexture__: function () {
+        this.__LoadTexture__("models/textures/sky/sky4096.jpg", function (texture) {
+            this.materials.skyMaterial.map = texture;
+        }.bind(this));
+
+    },
+
+    __loadGroundTexture__: function () {
+        this.__LoadTexture__("models/textures/grass/grasslight-big.jpg", function (texture) {
+            texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+            texture.repeat.set(25, 25);
+            texture.center.set(0.5, 0.5);
+            this.materials.groundMaterial.map = texture;
+        }.bind(this));
+
+    },
+
+    __loadGroundNormalTexture__: function () {
+        this.__LoadTexture__("models/textures/grass/grasslight-big-nm.jpg", function (texture) {
+            texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+            texture.repeat.set(25, 25);
+            texture.center.set(0.5, 0.5);
+            this.materials.groundMaterial.bumpMap = texture;
+            this.materials.groundMaterial.bumpScale = 12;
+        }.bind(this));
+
+    },
+
+    __loadHeroStoneTexture__: function () {
+        this.__LoadTexture__("textures/Rough-Wooden-Plank-Texture.jpg", function (texture) {
+            texture.center.set(0.5, 0.5);
+            this.materials.stoneMaterial.map = texture;
+        }.bind(this));
+
+    },
+    //================================================================================================
+
+    /**
+     * Загрузка моделей базовых классов воинов
+     * @param warriorsBaseClass
+     * @private
+     */
+    __loadWarriorsBaseClassModel__: function(warriorsBaseClass){
+        if (warriorsBaseClass.graphicsInfo != undefined
+            && warriorsBaseClass.graphicsInfo.baseViewModel != undefined) {
+
+            var assignObj = function(object){
+                warriorsBaseClass.models = {baseView: object};
+                this.loadProgressCallback(object);
+                this.__nextLoad__();
+            }.bind(this);
+
+            switch (warriorsBaseClass.graphicsInfo.baseViewModel.modelType){
+                case "OBJ":
+                    this.__loadObjectOBJ__(warriorsBaseClass.graphicsInfo.baseViewModel.materialsFile
+                        , warriorsBaseClass.graphicsInfo.baseViewModel.modelFile, true, true, assignObj);
+                    break;
+                case "3DS":
+                    this.__loadObject3DS__(warriorsBaseClass.graphicsInfo.baseViewModel.materialsFile
+                        , warriorsBaseClass.graphicsInfo.baseViewModel.modelFile, true, true, assignObj);
+                    break;
+                default:
+
+            };
+
+        } else {
+            warriorsBaseClass.models = {baseView: undefined};
+            this.loadProgressCallback();
+            this.__nextLoad__();
+        }
+    },
+    //================================================================================================
+    //================================================================================================
+    //================================================================================================
+
+    __loadObjectOBJ__: function (materialFile, modelFile, castShadow, receiveShadow, assignModelCallback) {
+        var mtlLoader = new THREE.MTLLoader();
+        mtlLoader.setTexturePath(GAME.Utils.extractFilePath(materialFile) + "/");
+        mtlLoader.setPath(GAME.Utils.extractFilePath(materialFile) + "/");
+
+        mtlLoader.load(GAME.Utils.extractFileName(materialFile), function (materials) {
+            // загружен материал
+            materials.preload();
+
+            var modelLoader = new THREE.OBJLoader();
+            modelLoader.setPath(GAME.Utils.extractFilePath(modelFile) + "/");
+            modelLoader.setMaterials(materials);
+
+            // грузим саму модель
+            modelLoader.load(GAME.Utils.extractFileName(modelFile), function (object) {
+                // объект загружен
+                this.__prepareAndPassLoadedOject__(object, castShadow, receiveShadow, assignModelCallback);
+            }.bind(this));
+        }.bind(this));
+    },
+
+    __loadObjectFBX__: function (texturesPAth, modelFile, castShadow, receiveShadow, assignModelCallback) {
+        var loader = new THREE.FBXLoader();
+        loader.setResourcePath(texturesPAth)
+        loader.load(modelFile, function (object) {
+            this.__prepareAndPassLoadedOject__(object, castShadow, receiveShadow, assignModelCallback);
+        }.bind(this));
+    },
+
+    __loadObject3DS__: function (resPath, modelFile, castShadow, receiveShadow, assignModelCallback) {
+        var loader = new THREE.TDSLoader();
+        loader.setResourcePath(resPath);
+        loader.load(modelFile, function (object) {
+            this.__prepareAndPassLoadedOject__(object, castShadow, receiveShadow, assignModelCallback);
+        }.bind(this));
+
+    },
+
+    __LoadTexture__: function (textureFileName, assignTextureCallback) {
+        new THREE.ImageLoader()
+            .load(textureFileName, function (image) {
+                var texture = new THREE.CanvasTexture(image);
+                texture.anisotropy = this.anisotropy;
+                assignTextureCallback(texture);
+                this.loadProgressCallback(texture);
+                this.__nextLoad__();
+            }.bind(this));
+    },
+
+    __prepareAndPassLoadedOject__: function (object, castShadow, receiveShadow, assignModelCallback) {
+        object.traverse(function (child) {
+            child.receiveShadow = receiveShadow;
+            child.castShadow = castShadow;
+        });
+        object.receiveShadow = receiveShadow;
+        object.castShadow = castShadow;
+        assignModelCallback(object);
+        this.loadProgressCallback(object);
+        this.__nextLoad__();
+    },
+
+    //вызовем следующий метод загрузки, если таковой есть
+    __nextLoad__: function () {
+        if (this.loadMethodsList.length > 0) {
+            var loadMethod = this.loadMethodsList.shift().bind(this);
+            loadMethod();
+        }
+    },
+
+}
+

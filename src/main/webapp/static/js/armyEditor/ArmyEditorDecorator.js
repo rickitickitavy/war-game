@@ -1,0 +1,182 @@
+GAME.ArmyEditorDecorator = function (scene, render, armyModelsLibrary, flowCamera) {
+    this.scene = scene;
+    this.render = render;
+    this.armyModelsLibrary = armyModelsLibrary;
+    this.flowCamera = flowCamera;
+
+    this.mercenaries = []; // наемники у беседки. Базовые классы
+
+    this.mercenaryArbor = undefined;
+
+    this.moonLight = undefined;
+    this.ambientLight = undefined;
+    this.lightBugsHolder = undefined;
+};
+
+GAME.ArmyEditorDecorator.prototype = {
+    constructor: GAME.ArmyEditorDecorator,
+
+    /**
+     * наполнить мир редактора объектами
+     */
+    decorate: function () {
+        this.__setSky__();
+        this.__setGround__();
+        this.__setTrees__();
+        this.__setLight__();
+        this.__setMercenaryArbor__();
+        this.__setMercenaryLargeArbor__();
+        this.__setWell_1__();
+        this.__createLightBugHolder__();
+    },
+
+    __setMercenaryArbor__: function () {
+        var arbor = this.armyModelsLibrary.arbor.clone();
+        arbor.scale.set(2.0, 1.6, 2.0);
+        arbor.position.set(18, 0.1, 0);
+        this.scene.add(arbor);
+    },
+
+    __setMercenaryLargeArbor__: function () {
+        var arbor = this.armyModelsLibrary.largeArbor.clone();
+        arbor.position.set(-12, 1.7, 2.5);
+        arbor.rotation.y = Math.PI / 8;
+        this.scene.add(arbor);
+        this.mercenaryArbor = arbor;
+    },
+
+    __setWell_1__: function () {
+        var well = this.armyModelsLibrary.well_1.clone();
+        well.scale.set(0.02, 0.02, 0.02);
+        well.position.set(-2, 0, 1);
+        well.rotation.x = -Math.PI / 2;
+        well.rotation.z = Math.PI / 3;
+        this.scene.add(well);
+    },
+
+    __setSky__: function () {
+        var skyGeo = new THREE.SphereBufferGeometry(900, 72, 36, 5 * Math.PI / 4, Math.PI / 2, 0, Math.PI / 3);
+        var sky = new THREE.Mesh(skyGeo, this.armyModelsLibrary.materials.skyMaterial);
+        // sky.position.set(0, 3, 0.5);
+        sky.position.set(0, -500, 0.5);
+        // sky.rotation.x = - Math.PI / 30;
+        scene.add(sky);
+    },
+
+    __setGround__: function () {
+        var groundGeo = new THREE.CircleBufferGeometry(80, 120);// PlaneBufferGeometry(150, 50, 6, 6);
+        ground = new THREE.Mesh(groundGeo, this.armyModelsLibrary.materials.groundMaterial);
+        ground.receiveShadow = true;
+        ground.position.y = 0;
+        ground.rotation.x = -Math.PI / 2;
+        scene.add(ground);
+    },
+
+    __setTrees__: function () {
+        var object = armyModelsLibrary.trees[0].clone();
+        object.position.set(-18.5, 0, 5);
+        scene.add(object);
+
+
+
+        object = armyModelsLibrary.trees[2].clone();
+        object.position.set(-17, 0, 8);
+        scene.add(object);
+
+        object = armyModelsLibrary.trees[2].clone();
+        object.position.set(-15, 0, 9);
+        scene.add(object);
+
+        object = armyModelsLibrary.trees[2].clone();
+        object.position.set(-7, 0, 6.5);
+        scene.add(object);
+
+        object = armyModelsLibrary.trees[2].clone();
+        object.position.set(-7, 0, -9);
+        scene.add(object);
+
+        object = armyModelsLibrary.trees[2].clone();
+        object.position.set(18.5, 0, -18.5);
+        scene.add(object);
+
+        object = armyModelsLibrary.trees[2].clone();
+        object.position.set(17, 0, -19);
+        scene.add(object);
+
+
+
+        object = armyModelsLibrary.trees[1].clone();
+        object.position.set(-23, 0, -10);
+        scene.add(object);
+
+        object = armyModelsLibrary.trees[1].clone();
+        object.position.set(-7, 0, -3);
+        object.rotation.y = 2 * Math.PI / 3;
+        scene.add(object);
+
+        object = armyModelsLibrary.trees[1].clone();
+        object.position.set(18, 0, -20);
+        scene.add(object);
+
+
+
+        object = armyModelsLibrary.trees[3].clone();
+        object.position.set(0, 0, -2);
+        scene.add(object);
+
+        object = armyModelsLibrary.trees[3].clone();
+        object.position.set(2, 0, -13);
+        scene.add(object);
+
+        object = armyModelsLibrary.trees[3].clone();
+        object.position.set(-13, 0, -13);
+        scene.add(object);
+
+    },
+
+    __setLight__: function setLight() {
+        this.moonLight = new THREE.DirectionalLight(0x7777ff, 0.9);
+        this.moonLight.position.set(40, 30, -10);
+        this.moonLight.shadow.mapSize.width = 1024;
+        this.moonLight.shadow.mapSize.height = 1024;
+        this.moonLight.shadow.camera.left = -30;
+        this.moonLight.shadow.camera.right = 30;
+        this.moonLight.shadow.camera.top = -30;
+        this.moonLight.shadow.camera.bottom = 30;
+        this.moonLight.shadow.bias = -0.005;
+        this.moonLight.shadow.camera.near = 1;
+        this.moonLight.shadow.camera.far = 200;
+        this.moonLight.castShadow = true;
+        this.moonLight.angle = Math.PI / 2;
+
+        scene.add(this.moonLight);
+
+        this.sunLight = new THREE.DirectionalLight(0xffffcc, 2);
+        this.sunLight.position.set(40, 30, -10);
+        this.sunLight.shadow.mapSize.width = 2048;
+        this.sunLight.shadow.mapSize.height = 2048;
+        this.sunLight.shadow.camera.near = 1;
+        this.sunLight.shadow.camera.far = 200;
+        this.sunLight.shadow.camera.left = -30;
+        this.sunLight.shadow.camera.right = 30;
+        this.sunLight.shadow.camera.top = -30;
+        this.sunLight.shadow.camera.bottom = 30;
+        this.sunLight.castShadow = true;
+        this.sunLight.shadow.bias = -0.005;
+        this.sunLight.angle = Math.PI / 2;
+
+        // scene.add(this.sunLight);
+
+        this.ambientLight = new THREE.AmbientLight(0xffffff, 0.35);
+        // this.ambientLight = new THREE.AmbientLight(0xffffff, 1.1);
+        scene.add(this.ambientLight);
+
+    },
+//======================================================================================
+
+    __createLightBugHolder__: function(){
+        this.lightBugsHolder = new GAME.LightBugsHolder(this.scene, new THREE.Vector2(-28, -20), new THREE.Vector2(22, 20), 6);
+    }
+//======================================================================================
+
+};

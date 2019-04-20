@@ -1,9 +1,33 @@
-THREE.FlowCamera = function (camera, position, target) {
+THREE.FlowCamera = function (camera, position, target, sceneSize) {
+
+    this.avgIntervalMs = 0;
+    this.avgIntervalMsSMA = 0.01;
+
     this.camera = camera;
+
+    this.isMoving = false;
+
+    this.enabled = true;
+
+    this.target = target;
 
     this.delta = new THREE.Vector3(position.x - target.x
         , position.y - target.y
         , position.z - target.z);
+
+    if (sceneSize != undefined && sceneSize != null) {
+        // Размер карты
+        this.sceneSize = {
+            topLeft: new THREE.Vector2(sceneSize.topLeft.x, sceneSize.topLeft.y),
+            bottomRight: new THREE.Vector2(sceneSize.bottomRight.x, sceneSize.bottomRight.y)
+        }
+    } else {
+        // Размер карты
+        this.sceneSize = {
+            topLeft: new THREE.Vector2(-7.5, -7.5),
+            bottomRight: new THREE.Vector2(7.5, 7.5)
+        }
+    }
 
     //дата последнего перемещения
     this.lastTime = 0;
@@ -11,53 +35,151 @@ THREE.FlowCamera = function (camera, position, target) {
     //координаты мыши при предыдущем расчете
     this.oldMousePosition = new THREE.Vector2();
 
+    this.mousePosition = new THREE.Vector2(0, 0);
+
+    // Ускорение (коэффициент для SMA)
+    this.speedAcceleration = 10.0;
 
     // куда камера стремится
-    this.destenation = new THREE.Vector3(0, 0, 0);
-
-    // максимальная скорость передвижения
-    this.maxMoveSpeed = 2.0;
+    this.destenation = new THREE.Vector3(target.x, position.y, target.z);
 
     //минимальная скорость передвижения
-    this.minMoveSpeed = 0.1;
+    this.minMoveSpeed = 0.001;
 
-    // Размер карты
-    this.sceneSize = {
-        topLeft: new THREE.Vector2(-7.5, -7.5),
-        bottomRight: new THREE.Vector2(7.5, 7.5)
+    this.heightRestrictions = {
+        top: 20,
+        bottom: 1
+    }
+
+    this.flowCameraMouseMove = function (event) {
+        event.preventDefault();
+        this.mousePosition.x = ( event.clientX / window.innerWidth ) * 2 - 1;
+        this.mousePosition.y = -( event.clientY / window.innerHeight ) * 2 + 1;
+    }
+
+    this.flowCameraWheel = function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (this.enabled) {
+            this.destenation.y += event.deltaY * 0.01;
+            if (this.destenation.y < this.heightRestrictions.bottom) {
+                this.destenation.y = this.heightRestrictions.bottom;
+            } else if (this.destenation.y > this.heightRestrictions.top) {
+                this.destenation.y = this.heightRestrictions.top;
+            }
+        }
     }
 
     camera.position.x = position.x;
     camera.position.y = position.y;
     camera.position.z = position.z;
     camera.lookAt(target.x, target.y, target.z);
+
+    this.cameraPosition = new THREE.Vector3(camera.position.x, camera.position.y, camera.position.z);
+
+    document.addEventListener('mousemove', this.flowCameraMouseMove.bind(this), false);
+    document.addEventListener('touchmove', this.flowCameraMouseMove.bind(this), false);
+    document.getElementsByTagName("canvas").item(0).addEventListener('wheel', this.flowCameraWheel.bind(this), true);
+    // document.body.onwheel = this.flowCameraWheel.bind(this);
+
 };
 
 THREE.FlowCamera.prototype = {
 
     constructor: THREE.FlowCamera,
 
+    _calcSpeed: function (sourceCoord, destCoord, timeMs) {
+        // Чтобы не было рывков при слабых видюхах. сглаженное время между обсчетами смещения карты
+        this.avgIntervalMs =  timeMs - (timeMs - this.avgIntervalMs) * (1 - this.avgIntervalMsSMA);
+        timeMs = this.avgIntervalMs;
+
+        var delta = (destCoord - sourceCoord) * timeMs * this.speedAcceleration / 1000.0;
+
+        // Контроль на минимальную скорость
+        if (Math.abs(delta) < this.minMoveSpeed * timeMs) {
+            delta = delta > 0
+                ? this.minMoveSpeed * timeMs
+                : -this.minMoveSpeed * timeMs;
+        }
+
+        // Контроль на не пролететь точку назначения
+        if (Math.abs(destCoord - sourceCoord) < Math.abs(delta)) {
+            // перелет. подправим, чтобы попасть точно
+            delta = destCoord - sourceCoord;
+        }
+
+        return delta;
+    },
+
+
     /**
      * обработка позиции камеры
      * @param mousePosition
      */
-    updateCamera: function (mousePosition) {
-        if (Math.abs(mousePosition.x - this.oldMousePosition.x) > 0.009
-            || Math.abs(mousePosition.y - this.oldMousePosition.y) > 0.009){
+    updateCamera: function () {
 
-            var newX = (this.sceneSize.bottomRight.x - this.sceneSize.topLeft.x) * (mousePosition.x + 1.0) / 2.0
+        if (this.lastTime === 0) {
+            this.lastTime = new Date();
+            return;
+        }
+
+        // тут расчет новых координат
+        if ((this.mousePosition.x !== this.oldMousePosition.x
+            || this.mousePosition.y !== this.oldMousePosition.y) && this.enabled) {
+
+            this.destenation.x = (this.sceneSize.bottomRight.x - this.sceneSize.topLeft.x) * (this.mousePosition.x + 1.0) / 2.0
                 + this.sceneSize.topLeft.x;
 
-            var newZ = (this.sceneSize.bottomRight.y - this.sceneSize.topLeft.y) * (1.0 - mousePosition.y) / 2.0
+            this.destenation.z = (this.sceneSize.bottomRight.y - this.sceneSize.topLeft.y) * (1.0 - this.mousePosition.y) / 2.0
                 + this.sceneSize.topLeft.y;
 
-            this.camera.lookAt(newX, this.destenation.y, newZ);
-
-            this.camera.position.x = newX + this.delta.x;
-            this.camera.position.z = newZ + this.delta.z;
-
-            this.oldMousePosition.x = mousePosition.x;
-            this.oldMousePosition.y = mousePosition.y;
+            this.oldMousePosition.x = this.mousePosition.x;
+            this.oldMousePosition.y = this.mousePosition.y;
         }
+
+        var operDate = new Date();
+
+        // перемещение камеры, если надо перемещать
+        var deltaX = this.destenation.x - this.cameraPosition.x + this.delta.x;
+        var deltaZ = this.destenation.z - this.cameraPosition.z + this.delta.z;
+        var deltaY = this.destenation.y - this.cameraPosition.y;
+
+        if ((Math.abs(deltaX) > 0.0001 || Math.abs(deltaZ) > 0.0001 || Math.abs(deltaY) > 0.0001)) {
+            // надо двигать
+            var movementX = this._calcSpeed(this.cameraPosition.x - this.delta.x
+                , this.destenation.x
+                , operDate - this.lastTime);
+
+            var movementZ = this._calcSpeed(this.cameraPosition.z - this.delta.z
+                , this.destenation.z
+                , operDate - this.lastTime);
+
+            var movementY = this._calcSpeed(this.cameraPosition.y
+                , this.destenation.y
+                , operDate - this.lastTime);
+
+            var newX = this.cameraPosition.x - this.delta.x + movementX;
+            var newZ = this.cameraPosition.z - this.delta.z + movementZ;
+            var newY = this.cameraPosition.y + movementY;
+
+            this.cameraPosition.set(newX + this.delta.x, newY, newZ + this.delta.z);
+            if (Math.abs(deltaY) > 0.0001) {
+                this.camera.lookAt(newX, this.target.y, newZ);
+                this.camera.updateProjectionMatrix();
+            }
+
+
+
+            this.camera.position.x = this.cameraPosition.x;
+            this.camera.position.z = this.cameraPosition.z
+            this.camera.position.y = this.cameraPosition.y;
+
+
+            this.isMoving = true;
+        } else {
+            this.isMoving = false;
+        }
+
+        this.lastTime = operDate;
     }
 }

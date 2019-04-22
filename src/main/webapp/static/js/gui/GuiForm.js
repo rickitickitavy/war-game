@@ -45,4 +45,12 @@ GAME.GuiForm.prototype = {
         return button;
     },
 
+    createText: function(x, y, width, height, text, fontSize, fontColor){
+        var text = new GAME.GuiText(x, y, width, height, text, fontSize, fontColor, this.modelsLibrary, this.guiFormManager);
+        // this.scroll.add(text.paper);
+        this.guiFormManager.scene.add(text.paper);
+        text.paper.position.y = 2;
+        return text;
+    }
+
 };

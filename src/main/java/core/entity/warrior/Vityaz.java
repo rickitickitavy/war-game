@@ -39,7 +39,7 @@ public class Vityaz extends AbstractWarriorBaseClass {
                           .setModelFile("models/mercenaries/skeleton2/baseview/skeleton2.obj")
                           .setModelType(OBJ)
                           .setScale(4F)
-                          .setFloorLevel(-0.68F)));
+                          .setFloorLevel(0.F)));
 
   public Vityaz() {
     super(classInfo.getName(), classInfo.getDescription());

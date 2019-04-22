@@ -45,8 +45,6 @@ function scene_setup() {
     document.body.appendChild(container);
     container.appendChild(stats.dom);
 
-    // rayCaster = new THREE.Raycaster();
-
     if (useSSAO) {
         var width = window.innerWidth;
         var height = window.innerHeight;
@@ -118,7 +116,7 @@ function _checkIfAllPreloadsDone() {
  */
 function runArmyEditor() {
 
-    guiFormManager = new GAME.GuiFormManager(scene, flowCamera, armyModelsLibrary);
+    guiFormManager = new GAME.GuiFormManager(scene, flowCamera, armyModelsLibrary, renderer);
     armyEditorDecorator = new GAME.ArmyEditorDecorator(scene, render, armyModelsLibrary, flowCamera);
     armyEditorDecorator.decorate();
     mercenaryArbor = new GAME.MercenaryArbor(scene, flowCamera, guiFormManager, armyModelsLibrary, globalGameMetadata, armyEditorDecorator.mercenaryArbor);

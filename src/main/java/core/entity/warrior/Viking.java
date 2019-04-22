@@ -35,11 +35,11 @@ public class Viking extends AbstractWarriorBaseClass {
           , new GraphicsInfo()
           .setBaseViewModel(
                   new ModelInfo()
-                          .setMaterialsFile("models/mercenaries/skeleton2/baseview/skeleton2.mtl")
-                          .setModelFile("models/mercenaries/skeleton2/baseview/skeleton2.obj")
+                          .setMaterialsFile("models/mercenaries/don-flip/baseview/don-flip.mtl")
+                          .setModelFile("models/mercenaries/don-flip/baseview/don-flip.obj")
                           .setModelType(OBJ)
-                          .setScale(4.9F)
-                          .setFloorLevel(-0.68F)));
+                          .setScale(0.27F)
+                          .setFloorLevel(0F)));
 
   public Viking() {
     super(classInfo.getName(), classInfo.getDescription());

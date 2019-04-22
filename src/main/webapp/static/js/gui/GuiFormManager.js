@@ -1,11 +1,25 @@
-GAME.GuiFormManager = function (scene, flowCamera, modelsLibrary) {
+GAME.GuiFormManager = function (scene, flowCamera, modelsLibrary, renderer) {
     this.flowCamera = flowCamera;
     this.scene = scene;
     this.modelsLibrary = modelsLibrary;
     this.light = this.__createLight__();
     this.formZShift = 0.01;
+    this.renderer = renderer;
 
     this.flowCamera.mouseDownEventListeners.push(this.__mouseDownListener__.bind(this));
+
+    /**
+     * канва для вывода текста
+     */
+    this.canvasDom = this.__createCanvas2D_DOM();
+    this.canvas2D = this.__create2DCanvas__();
+    this.paperMaterial = new THREE.CanvasTexture(this.canvas2D);
+
+    /**
+     * Объект бумаги, визуализирующей то, что написано на канвасе 2D
+     */
+    this.paper = this.__createPaper__();
+
     /**
      * Стек активных форм
      * @type {Array}
@@ -53,6 +67,30 @@ GAME.GuiFormManager.prototype = {
         this.light.position.set(camera.position.x, camera.position.y, camera.position.z);
     },
     //============================================================================
+    //============================================================================
+    //============================================================================
+
+    __createCanvas2D_DOM: function(){
+        var canvasDom = document.createElement("canvas");
+        canvasDom.setAttribute("width", "512");
+        canvasDom.setAttribute("height", "512");
+        return canvasDom;
+    },
+
+    //============================================================================
+
+    __create2DCanvas__: function(){
+        var canvas = this.canvasDom.getContext("2d");
+        canvas.fillStyle = 0x44aaff88; //new THREE.Color(0x44, 0xaa, 0xff, 0x88);
+        canvas.fillRect( 0, 0, 1024, 1024 );
+        return canvas;
+    },
+    //============================================================================
+
+    __createPaper__: function () {
+
+    },
+    //============================================================================
 
     __rearrangeForm__: function (form) {
         var camera = this.flowCamera.camera;
@@ -62,7 +100,7 @@ GAME.GuiFormManager.prototype = {
     //============================================================================
 
     __createLight__: function () {
-        var light = new THREE.PointLight(0xffaa88, 2.9, 3, 1.0);
+        var light = new THREE.PointLight(0xffff88, 2, 3, 1.0);
         this.scene.add(light);
         light.castShadow = false;
         return light;

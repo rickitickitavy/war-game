@@ -10,6 +10,7 @@ GAME.ArmyModelsLibrary = function (gameMetadata, anisotropy, loadProgressCallbac
     this.loadMethodsList.push(this.__loadGroundNormalTexture__);
     this.loadMethodsList.push(this.__loadHeroStoneTexture__);
     this.loadMethodsList.push(this.__loadGuiFormTexture__);
+    this.loadMethodsList.push(this.__loadGuiAlphaTexture__);
     this.loadMethodsList.push(this.__loadGuiOkButtonTexture__);
     this.loadMethodsList.push(this.__loadGuiCancelButtonTexture__);
 
@@ -42,6 +43,12 @@ GAME.ArmyModelsLibrary = function (gameMetadata, anisotropy, loadProgressCallbac
     this.buildingsModelFilesPath = "models/buildings/";
     this.interriorModelFilesPath = "models/interior/";
     this.treesModelFilesPath = "models/trees/";
+
+    this.textures = {
+        alpha_2048_1024 : undefined,
+        guiFormTexture: undefined,
+        grass: undefined,
+    };
 
     this.materials = {
         skyMaterial: new THREE.MeshBasicMaterial({
@@ -248,6 +255,7 @@ GAME.ArmyModelsLibrary.prototype = {
             texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
             texture.repeat.set(10, 10);
             texture.center.set(0.5, 0.5);
+            this.textures.grass = texture;
             this.materials.groundMaterial.map = texture;
         }.bind(this));
 
@@ -274,9 +282,17 @@ GAME.ArmyModelsLibrary.prototype = {
 
     __loadGuiFormTexture__: function () {
         this.__LoadTexture__("models/textures/gui/scroll1024_2048.png", function (texture) {
-        // this.__LoadTexture__("models/textures/gui/scroll1024_2048.png", function (texture) {
             texture.center.set(0.5, 0.5);
+            this.textures.guiFormTexture = texture;
             this.materials.guiFormMaterial.map = texture;
+        }.bind(this));
+
+    },
+
+    __loadGuiAlphaTexture__: function () {
+        this.__LoadTexture__("models/textures/gui/alpha2048_1024.png", function (texture) {
+            texture.center.set(0.5, 0.5);
+            this.textures.alpha_2048_1024 = texture;
         }.bind(this));
 
     },
@@ -375,7 +391,7 @@ GAME.ArmyModelsLibrary.prototype = {
     },
 
     __LoadTexture__: function (textureFileName, assignTextureCallback) {
-        new THREE.ImageLoader()
+        var tex = new THREE.ImageLoader()
             .load(textureFileName, function (image) {
                 var texture = new THREE.CanvasTexture(image);
                 texture.anisotropy = this.anisotropy;
@@ -383,6 +399,7 @@ GAME.ArmyModelsLibrary.prototype = {
                 this.loadProgressCallback(texture);
                 this.__nextLoad__();
             }.bind(this));
+        tex.generateMipmaps = false;
     },
 
     __prepareAndPassLoadedOject__: function (object, castShadow, receiveShadow, assignModelCallback) {

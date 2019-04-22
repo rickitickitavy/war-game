@@ -98,7 +98,9 @@ GAME.MercenaryArbor.prototype = {
 
     __createTestForm__: function(){
         var form = this.guiFormManager.createForm(0, 0, 3, 2, true, true);
-        var button = form.createButton(0.18, -0.15, 0.2, 0.15, this.armyModelsLibrary.materials.guiOkButtonMaterial, function(){form.hide()}.bind(this));
+        var button = form.createButton(-0.08, -0.18, 0.2, 0.15, this.armyModelsLibrary.materials.guiOkButtonMaterial, function(){form.hide()}.bind(this));
+        // var text = form.createText(0.05, 0.15, 3, 2, "проверка теста", 35);
+        new GAME.TestBall(scene);
         return form;
     },
     //===================================================================================
@@ -210,7 +212,7 @@ GAME.MercenaryArbor.prototype = {
                 this.stones[stoneIndex].warriorsBaseClass = warriorBaseClass;
                 this.stones[stoneIndex].heroObject = object;
                 this.stones[stoneIndex].object3D.add(object);
-                object.position.y = 0.65 + warriorBaseClass.graphicsInfo.baseViewModel.floorLevel;
+                object.position.y = warriorBaseClass.graphicsInfo.baseViewModel.floorLevel;
                 object.scale.x = warriorBaseClass.graphicsInfo.baseViewModel.scale;
                 object.scale.y = warriorBaseClass.graphicsInfo.baseViewModel.scale;
                 object.scale.z = warriorBaseClass.graphicsInfo.baseViewModel.scale;

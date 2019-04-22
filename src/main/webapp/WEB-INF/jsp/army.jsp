@@ -6,11 +6,13 @@
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+    <link href="https://fonts.googleapis.com/css?family=Caveat|Marck+Script" rel="stylesheet">
     <style>
         html, body {
             height: 100%;
             margin: 0;
             padding: 0;
+            overflow: hidden;
         }
     </style>
 </head>
@@ -44,7 +46,11 @@
     <script src="js/gui/FlowCamera.js"></script>
     <script src="js/gui/GuiButton.js"></script>
     <script src="js/gui/GuiForm.js"></script>
+    <script src="js/gui/GuiText.js"></script>
     <script src="js/gui/GuiFormManager.js"></script>
+
+    <script src="js/armyEditor/testBall.js"></script>
+
     <script src="js/armyEditor/army.js"></script>
 </body>
 

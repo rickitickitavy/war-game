@@ -2,6 +2,8 @@ GAME.GuiButton = function(x, y, width, height, material, clickEvent){
     this.clickEvent = clickEvent;
 
     this.scroll = this.__createScroll__(x, y, width, height, material);
+
+    this.isButton = true;
 };
 
 GAME.GuiButton.prototype = {

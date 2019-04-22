@@ -46,10 +46,10 @@
     <script src="js/gui/FlowCamera.js"></script>
     <script src="js/gui/GuiButton.js"></script>
     <script src="js/gui/GuiForm.js"></script>
+    <script src="js/gui/GuiTextTextureMaker.js"></script>
     <script src="js/gui/GuiText.js"></script>
     <script src="js/gui/GuiFormManager.js"></script>
 
-    <script src="js/armyEditor/testBall.js"></script>
 
     <script src="js/armyEditor/army.js"></script>
 </body>

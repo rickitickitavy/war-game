@@ -5,6 +5,7 @@ GAME.GuiFormManager = function (scene, flowCamera, modelsLibrary, renderer) {
     this.light = this.__createLight__();
     this.formZShift = 0.01;
     this.renderer = renderer;
+    this.textTextureMaker = new GAME.GuiTextTextureMaker();
 
     this.flowCamera.mouseDownEventListeners.push(this.__mouseDownListener__.bind(this));
 

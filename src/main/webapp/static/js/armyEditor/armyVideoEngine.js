@@ -146,12 +146,11 @@ function onWindowResize() {
 //===================================================================================
 
 function doSomeThing() {
-    // form = guiFormManager.createForm(new THREE.Vector2(0.3, 0), new THREE.Vector2(1, 2, 0) );
-    //
-    // form.show();
-    //
-    // var form2 = guiFormManager.createForm(new THREE.Vector2(0.2, 0), new THREE.Vector2(2, 1, 0), true );
-    //
-    // form2.show();
+    var geo = new THREE.SphereBufferGeometry(2, 64, 64);
+    var mesh = new THREE.Mesh(geo, guiFormManager.textTextureMaker.createTextMaterial(512, 512, "Проба 3", "#000000", 70));
+
+    scene.add(mesh);
+
+    mesh.position.set(0, 0, 6);
 }
 

@@ -1,6 +1,7 @@
 GAME.GuiForm = function(x, y, width, height, modelsLibrary, guiFormManager, modal, landscape){
     this.modelsLibrary = modelsLibrary;
     this.guiFormManager = guiFormManager;
+    this.isForm = true;
     this.landscape = landscape == undefined ? false : landscape;
     this.controls = [];
 
@@ -46,10 +47,8 @@ GAME.GuiForm.prototype = {
     },
 
     createText: function(x, y, width, height, text, fontSize, fontColor){
-        var text = new GAME.GuiText(x, y, width, height, text, fontSize, fontColor, this.modelsLibrary, this.guiFormManager);
-        // this.scroll.add(text.paper);
-        this.guiFormManager.scene.add(text.paper);
-        text.paper.position.y = 2;
+        var text = new GAME.GuiText(x, y, width, height, text, fontSize, fontColor);
+        this.controls.push(text);
         return text;
     }
 

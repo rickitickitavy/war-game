@@ -28,8 +28,8 @@ GAME.GuiTextTextureMaker.prototype = {
 
         this.canvas2D.globalAlpha = 1;
         this.canvas2D.font = " " + fontSize + "px Caveat";
-        this.canvas2D.strokeStyle = fontColor;
-        this.canvas2D.fillText(text, 0, 100);
+        this.canvas2D.fillStyle = fontColor;
+        this.canvas2D.fillText(text, 0, 50);
 
         return  new THREE.CanvasTexture(this.domCanvas);
     },
@@ -37,3 +37,5 @@ GAME.GuiTextTextureMaker.prototype = {
 
 
 };
+
+GAME.TextMaterialMaker = new GAME.GuiTextTextureMaker();

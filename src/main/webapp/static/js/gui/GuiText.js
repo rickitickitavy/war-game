@@ -1,4 +1,4 @@
-GAME.GuiText = function(x, y, width, height, text, fontSize, color, form){
+GAME.GuiText = function (x, y, width, height, text, fontSize, color) {
     this.x = x;
     this.y = y;
     this.width = width;
@@ -7,7 +7,6 @@ GAME.GuiText = function(x, y, width, height, text, fontSize, color, form){
     this.fontSize = fontSize;
     this.color = color;
     this.material = undefined;
-    this.form = form;
 
     this.isText = true;
 };
@@ -15,16 +14,22 @@ GAME.GuiText = function(x, y, width, height, text, fontSize, color, form){
 GAME.GuiText.prototype = {
     constructor: GAME.GuiText,
 
-    dispose: function(){
-        if (this.material){
+    dispose: function () {
+        if (this.material) {
             this.material.map.dispose();
             this.material.dispose();
             this.material = undefined;
         }
     },
 
-    draw: function (){
-        this.form.guiFormManager.text;
+    draw: function () {
+        this.material = GAME.TextMaterialMaker.createTextMaterial(
+            this.width
+            , this.height
+            , this.text
+            , this.color
+            , this.fontSize);
+        return this.material;
     }
 
 };

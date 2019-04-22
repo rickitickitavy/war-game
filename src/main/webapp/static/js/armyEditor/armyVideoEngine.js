@@ -147,10 +147,19 @@ function onWindowResize() {
 
 function doSomeThing() {
     var geo = new THREE.SphereBufferGeometry(2, 64, 64);
-    var mesh = new THREE.Mesh(geo, guiFormManager.textTextureMaker.createTextMaterial(512, 512, "Проба 3", "#000000", 70));
-
+    var text = new GAME.GuiText(0, 0, 512, 512, "Проба текста", 55, "#ffffff");
+    text.draw();
+    var mesh = new THREE.Mesh(geo, text.material);
     scene.add(mesh);
-
     mesh.position.set(0, 0, 6);
+
+    geo = new THREE.SphereBufferGeometry(2, 64, 64);
+    text = new GAME.GuiText(0, 0, 512, 512, "Проба ", 55, "#0000ff");
+    text.draw();
+    mesh = new THREE.Mesh(geo, new THREE.MeshPhongMaterial({color: 0xff8822}));
+    scene.add(mesh);
+    mesh.position.set(3, 0, 4);
+
+
 }
 

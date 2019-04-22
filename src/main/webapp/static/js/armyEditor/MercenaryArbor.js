@@ -92,6 +92,7 @@ GAME.MercenaryArbor.prototype = {
     __createRecruitForm__: function(){
         var form = this.guiFormManager.createForm(0.27, 0, 1.6, 2, false, false);
         var button = form.createButton(-0.08, -0.16, 0.2, 0.15, this.armyModelsLibrary.materials.guiOkButtonMaterial, function(){this.testForm.show()}.bind(this));
+        var text = form.createText(0.05, 0.15, 512, 512, "проверка теста", 35, "#ffffff");
         return form;
     },
     //===================================================================================
@@ -99,7 +100,6 @@ GAME.MercenaryArbor.prototype = {
     __createTestForm__: function(){
         var form = this.guiFormManager.createForm(0, 0, 3, 2, true, true);
         var button = form.createButton(-0.08, -0.18, 0.2, 0.15, this.armyModelsLibrary.materials.guiOkButtonMaterial, function(){form.hide()}.bind(this));
-        // var text = form.createText(0.05, 0.15, 3, 2, "проверка теста", 35);
         return form;
     },
     //===================================================================================

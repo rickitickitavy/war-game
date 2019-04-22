@@ -32,10 +32,17 @@ GAME.GuiForm.prototype = {
     constructor: GAME.GuiForm,
 
     show: function () {
+        this.controls.forEach(function(control){
+            if (control.isText){
+                // control.draw();
+                // control.
+            }
+        }.bind(this));
         this.guiFormManager.showForm(this);
     },
 
     hide: function () {
+        // this.controls.
         this.guiFormManager.hideForm(this);
     },
 

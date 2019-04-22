@@ -282,7 +282,7 @@ GAME.ArmyModelsLibrary.prototype = {
 
     __loadGuiFormTexture__: function () {
         this.__LoadTexture__("models/textures/gui/scroll1024_2048.png", function (texture) {
-            texture.center.set(0.5, 0.5);
+            // texture.center.set(0.5, 0.5);
             this.textures.guiFormTexture = texture;
             this.materials.guiFormMaterial.map = texture;
         }.bind(this));

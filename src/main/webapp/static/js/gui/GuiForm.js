@@ -2,7 +2,6 @@ GAME.GuiForm = function(x, y, width, height, modelsLibrary, guiFormManager, moda
     this.modelsLibrary = modelsLibrary;
     this.guiFormManager = guiFormManager;
     this.isForm = true;
-    this.landscape = landscape == undefined ? false : landscape;
     this.controls = [];
 
     this.x = x;
@@ -10,39 +9,44 @@ GAME.GuiForm = function(x, y, width, height, modelsLibrary, guiFormManager, moda
 
     this.isModal = modal;
 
+
+
     this.object3D = new THREE.Group();
 
     this.scroll = new THREE.Group();
+    this.textPageMaterial = new GAME.GuiTextPaper(2048, 1024);
+    this.textPageMaterial.init();
+    this.textPage = this.__createtextPage__();
 
-    var geo = new THREE.PlaneBufferGeometry((this.landscape ? height : width) / 4, (this.landscape ?  width : height) / 4, 2, 2);
-    var paper = new THREE.Mesh(geo, modelsLibrary.materials.guiFormMaterial);
-    paper.position.z = 0;
-    paper.position.x = x;
-    paper.position.y = y;
-    if (this.landscape){
-        paper.rotation.z = Math.PI /2;
-    }
-    this.scroll.add(paper);
+    this.papirus = this.__createPapirus__(x, y, width, height, modelsLibrary, landscape || false);
+    this.scroll.add(this.papirus);
+    this.scroll.add(this.textPage);
+    this.textPage.z = 0.001;
     this.scroll.position.z = -1;
 
     this.object3D.add(this.scroll);
+
+
+    // guiFormManager.scene.add(this.textPage);
+    // this.textPage.position.set(-10, 3, 10);
 };
 
 GAME.GuiForm.prototype = {
     constructor: GAME.GuiForm,
 
     show: function () {
+        this.textPageMaterial.clear();
+        this.textPage.position.x = this.x;
+        this.textPage.position.y = this.y;
         this.controls.forEach(function(control){
             if (control.isText){
-                // control.draw();
-                // control.
+                control.draw();
             }
         }.bind(this));
         this.guiFormManager.showForm(this);
     },
 
     hide: function () {
-        // this.controls.
         this.guiFormManager.hideForm(this);
     },
 
@@ -54,9 +58,28 @@ GAME.GuiForm.prototype = {
     },
 
     createText: function(x, y, width, height, text, fontSize, fontColor){
-        var text = new GAME.GuiText(x, y, width, height, text, fontSize, fontColor);
+        var text = new GAME.GuiText(x, y, width, height, text, fontSize, fontColor, this.textPageMaterial);
         this.controls.push(text);
         return text;
+    },
+
+    __createPapirus__: function (x, y, width, height, modelsLibrary, landscape) {
+        var geo = new THREE.PlaneBufferGeometry((landscape ? height : width) / 4, (landscape ?  width : height) / 4, 2, 2);
+        var papirus = new THREE.Mesh(geo, modelsLibrary.materials.guiFormMaterial);
+        papirus.position.z = 0;
+        papirus.position.x = x;
+        papirus.position.y = y;
+        if (landscape){
+            papirus.rotation.z = Math.PI /2;
+        }
+        return papirus;
+    },
+
+    __createtextPage__: function () {
+        var geo = new THREE.PlaneBufferGeometry(3/6, 3/6, 1, 1);
+        var textPage = new THREE.Mesh(geo, this.textPageMaterial.material);
+        textPage.position.set(0, 0, 0.001);
+        return textPage;
     }
 
 };

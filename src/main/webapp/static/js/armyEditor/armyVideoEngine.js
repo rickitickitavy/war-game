@@ -146,20 +146,20 @@ function onWindowResize() {
 //===================================================================================
 
 function doSomeThing() {
+    var paper = new GAME.GuiTextPaper(512, 512);
     var geo = new THREE.SphereBufferGeometry(2, 64, 64);
-    var text = new GAME.GuiText(0, 0, 512, 512, "Проба текста", 55, "#ffffff");
-    text.draw();
-    var mesh = new THREE.Mesh(geo, text.material);
+    var text1 = new GAME.GuiText(0, 200, 512, 50, "Проба текста", 55, "#ffffff", paper);
+    var mesh = new THREE.Mesh(geo, paper.init());
+    text1.draw();
     scene.add(mesh);
     mesh.position.set(0, 0, 6);
 
-    geo = new THREE.SphereBufferGeometry(2, 64, 64);
-    text = new GAME.GuiText(0, 0, 512, 512, "Проба ", 55, "#0000ff");
-    text.draw();
-    mesh = new THREE.Mesh(geo, new THREE.MeshPhongMaterial({color: 0xff8822}));
-    scene.add(mesh);
-    mesh.position.set(3, 0, 4);
+    fn = function(){
+        text1.text = Date.now() +"";
+        text1.draw();
+        window.setTimeout(fn.bind(this), 500);
+    }
 
-
+    window.setTimeout(fn.bind(this), 500);
 }
 

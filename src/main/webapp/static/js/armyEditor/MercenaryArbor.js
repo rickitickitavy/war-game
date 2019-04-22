@@ -92,7 +92,8 @@ GAME.MercenaryArbor.prototype = {
     __createRecruitForm__: function(){
         var form = this.guiFormManager.createForm(0.27, 0, 1.6, 2, false, false);
         var button = form.createButton(-0.08, -0.16, 0.2, 0.15, this.armyModelsLibrary.materials.guiOkButtonMaterial, function(){this.testForm.show()}.bind(this));
-        var text = form.createText(0.05, 0.15, 512, 512, "проверка теста", 35, "#ffffff");
+        var text = form.createText(1, 70, 512, 50, "проверка теста", 150, "#000000");
+        text.opacity = 0.5;
         return form;
     },
     //===================================================================================

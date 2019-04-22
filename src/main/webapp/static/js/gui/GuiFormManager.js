@@ -5,7 +5,6 @@ GAME.GuiFormManager = function (scene, flowCamera, modelsLibrary, renderer) {
     this.light = this.__createLight__();
     this.formZShift = 0.01;
     this.renderer = renderer;
-    this.textTextureMaker = new GAME.GuiTextTextureMaker();
 
     this.flowCamera.mouseDownEventListeners.push(this.__mouseDownListener__.bind(this));
 
@@ -38,12 +37,12 @@ GAME.GuiFormManager.prototype = {
     //============================================================================
 
     hideForm: function (form) {
-        if (this.forms[this.forms.length - 1] !== form){
+        if (this.forms[this.forms.length - 1] !== form) {
             console.error("closing not last opened form. rejected");
         } else {
             this.forms.pop();
             this.scene.remove(form.object3D);
-            this.forms.forEach(function(otherForm){
+            this.forms.forEach(function (otherForm) {
                 otherForm.scroll.position.z += this.formZShift;
             }.bind(this));
         }
@@ -71,7 +70,7 @@ GAME.GuiFormManager.prototype = {
     //============================================================================
     //============================================================================
 
-    __createCanvas2D_DOM: function(){
+    __createCanvas2D_DOM: function () {
         var canvasDom = document.createElement("canvas");
         canvasDom.setAttribute("width", "512");
         canvasDom.setAttribute("height", "512");
@@ -80,10 +79,10 @@ GAME.GuiFormManager.prototype = {
 
     //============================================================================
 
-    __create2DCanvas__: function(){
+    __create2DCanvas__: function () {
         var canvas = this.canvasDom.getContext("2d");
         canvas.fillStyle = 0x44aaff88; //new THREE.Color(0x44, 0xaa, 0xff, 0x88);
-        canvas.fillRect( 0, 0, 1024, 1024 );
+        canvas.fillRect(0, 0, 1024, 1024);
         return canvas;
     },
     //============================================================================
@@ -109,17 +108,19 @@ GAME.GuiFormManager.prototype = {
     //============================================================================
 
     __mouseDownListener__: function (mouseEvent) {
-        if (this.forms.length > 0){
+        if (this.forms.length > 0) {
             this.flowCamera.rayCaster.setFromCamera(this.flowCamera.mousePosition, this.flowCamera.camera);
             // есть активные формы. ПОищем пересечения с контролами
             var form = this.forms.slice(-1).pop();
-            for (var controlIndex = 0; controlIndex < form.controls.length; controlIndex++){
-                var intersects = this.flowCamera.rayCaster.intersectObjects([form.controls[controlIndex].scroll], true);
-                if (intersects.length > 0) {
-                    if (form.controls[controlIndex].clickEvent){
-                        form.controls[controlIndex].clickEvent();
+            for (var controlIndex = 0; controlIndex < form.controls.length; controlIndex++) {
+                if (form.controls[controlIndex].isButton) {
+                    var intersects = this.flowCamera.rayCaster.intersectObjects([form.controls[controlIndex].scroll], true);
+                    if (intersects.length > 0) {
+                        if (form.controls[controlIndex].clickEvent) {
+                            form.controls[controlIndex].clickEvent();
+                        }
+                        return true;
                     }
-                    return true;
                 }
             }
 
@@ -128,6 +129,7 @@ GAME.GuiFormManager.prototype = {
             return false;
         }
     },
-    //============================================================================
+//============================================================================
 
-};
+}
+;

@@ -28,18 +28,18 @@ public class Vityaz extends AbstractWarriorBaseClass {
 
   public static WarriorBaseClassInfo classInfo = new WarriorBaseClassInfoImpl(
           "Витязь"
-          , "Воин со средней броней"
+          , "Воин со средней броней. Доступно почти все оружие. Разносторонний средний наемник. Имеет дар \"боевой дух\", позволяющий увлекать за собой всех, окружающих бойцов."
           , Vityaz.class
           , Collections.EMPTY_LIST
           , Collections.EMPTY_LIST
           , new GraphicsInfo()
           .setBaseViewModel(
                   new ModelInfo()
-                          .setMaterialsFile("models/mercenaries/skeleton2/baseview/skeleton2.mtl")
-                          .setModelFile("models/mercenaries/skeleton2/baseview/skeleton2.obj")
+                          .setMaterialsFile("models/mercenaries/skeleton/baseview/skeleton.mtl")
+                          .setModelFile("models/mercenaries/skeleton/baseview/skeleton.obj")
                           .setModelType(OBJ)
-                          .setScale(4F)
-                          .setFloorLevel(-0.68F)));
+                          .setScale(0.9F)
+                          .setFloorLevel(0.65F)));
 
   public Vityaz() {
     super(classInfo.getName(), classInfo.getDescription());

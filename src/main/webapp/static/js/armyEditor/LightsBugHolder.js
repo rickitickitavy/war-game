@@ -38,7 +38,7 @@ GAME.LightBugsHolder.prototype = {
     //==========================================================================
 
     __createLightBug__: function (color) {
-        var light = new THREE.PointLight(color, 0.4, 3.5, 0.5);
+        var light = new THREE.PointLight(color, 0.6, 4.5, 0.5);
         light.castShadow = false;
 
         var bugGeo = new THREE.SphereBufferGeometry(0.01, 6, 6);

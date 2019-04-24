@@ -17,6 +17,7 @@ public class MvcConfiguration extends WebMvcConfigurerAdapter
 
   @Override
   public void addResourceHandlers(final ResourceHandlerRegistry registry) {
+    registry.addResourceHandler("/fonts/**").addResourceLocations("/static/fonts/");
     registry.addResourceHandler("/js/**").addResourceLocations("/static/js/");
     registry.addResourceHandler("/models/**").addResourceLocations("/static/models/");
     registry.addResourceHandler("/img/**").addResourceLocations("/static/img/");

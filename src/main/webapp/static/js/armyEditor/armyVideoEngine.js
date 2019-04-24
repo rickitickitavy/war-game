@@ -16,7 +16,10 @@ var armyEditorDecorator;
 
 var mercenaryArbor;
 
-var preloadDownCounter = 1;
+var preloadDownCounter = 3;
+
+var form;
+var guiFormManager;
 
 function scene_setup() {
     scene = new THREE.Scene();
@@ -42,8 +45,6 @@ function scene_setup() {
     document.body.appendChild(container);
     container.appendChild(stats.dom);
 
-    // rayCaster = new THREE.Raycaster();
-
     if (useSSAO) {
         var width = window.innerWidth;
         var height = window.innerHeight;
@@ -67,9 +68,9 @@ function scene_setup() {
 
 function render() {
     requestAnimationFrame(render);
-    mercenaryArbor.detectSelections();
     flowCamera.updateCamera();
     armyEditorDecorator.lightBugsHolder.moveLightBugsCycle();
+    guiFormManager.render();
     stats.begin();
     if (useSSAO){
         effectComposer.render();
@@ -115,10 +116,10 @@ function _checkIfAllPreloadsDone() {
  */
 function runArmyEditor() {
 
+    guiFormManager = new GAME.GuiFormManager(scene, flowCamera, armyModelsLibrary, renderer);
     armyEditorDecorator = new GAME.ArmyEditorDecorator(scene, render, armyModelsLibrary, flowCamera);
     armyEditorDecorator.decorate();
-    mercenaryArbor = new GAME.MercenaryArbor(scene, flowCamera, armyModelsLibrary, globalGameMetadata, armyEditorDecorator.mercenaryArbor);
-
+    mercenaryArbor = new GAME.MercenaryArbor(scene, flowCamera, guiFormManager, armyModelsLibrary, globalGameMetadata, armyEditorDecorator.mercenaryArbor);
     doSomeThing();
 
     render();
@@ -130,6 +131,7 @@ function onWindowResize() {
     var width = window.innerWidth;
     var height = window.innerHeight;
     camera.aspect = width / height;
+    camera.fov = 1900 / window.innerWidth * 30
     camera.updateProjectionMatrix();
     renderer.setSize(width, height);
     if (useSSAO) {
@@ -145,5 +147,23 @@ function onWindowResize() {
 
 function doSomeThing() {
 
+    // var paper = new GAME.GuiTextPaper(1024, 1024);
+    // var geo = new THREE.SphereBufferGeometry(2, 64, 64);
+    // var text1 = new GAME.GuiText(0, 400, 1024, 120, "Проба текста перенос слова должен быть где-то тут, но где именно не известно ", 110, "#ffffff", paper);
+    // text1.wrapText = true;
+    // var mesh = new THREE.Mesh(geo, paper.init());
+    //
+    //
+    // text1.draw();
+    // scene.add(mesh);
+    // mesh.position.set(0, 2, 6);
 
+    // fn = function(){
+    //     text1.text = Date.now() +"";
+    //     text1.draw();
+    //     window.setTimeout(fn.bind(this), 500);
+    // }
+    //
+    // window.setTimeout(fn.bind(this), 500);
 }
+

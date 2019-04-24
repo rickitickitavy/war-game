@@ -9,6 +9,9 @@ GAME.ArmyModelsLibrary = function (gameMetadata, anisotropy, loadProgressCallbac
     this.loadMethodsList.push(this.__loadGroundTexture__);
     this.loadMethodsList.push(this.__loadGroundNormalTexture__);
     this.loadMethodsList.push(this.__loadHeroStoneTexture__);
+    this.loadMethodsList.push(this.__loadGuiFormTexture__);
+    this.loadMethodsList.push(this.__loadGuiOkButtonTexture__);
+    this.loadMethodsList.push(this.__loadGuiCancelButtonTexture__);
 
     // светильники
     this.loadMethodsList.push(this.__loadWallMountedTorch__);
@@ -23,7 +26,6 @@ GAME.ArmyModelsLibrary = function (gameMetadata, anisotropy, loadProgressCallbac
     this.loadMethodsList.push(this.__loadArbor__);
     this.loadMethodsList.push(this.__loadLargeArbor__);
     this.loadMethodsList.push(this.__loadWell_1__);
-    this.loadMethodsList.push(this.__loadChair__);
 
     this.gameMetadata.warriorsBaseClasses.forEach(function(warriorsBaseClass){
         this.loadMethodsList.push(this.__loadWarriorsBaseClassModel__.bind(this, warriorsBaseClass));
@@ -41,6 +43,13 @@ GAME.ArmyModelsLibrary = function (gameMetadata, anisotropy, loadProgressCallbac
     this.interriorModelFilesPath = "models/interior/";
     this.treesModelFilesPath = "models/trees/";
 
+    this.textures = {
+        alpha_2048_1024 : undefined,
+        guiFormTexture: undefined,
+        grass: undefined,
+        guiFormTexture: undefined,
+    };
+
     this.materials = {
         skyMaterial: new THREE.MeshBasicMaterial({
             color: 0x888888,
@@ -50,6 +59,9 @@ GAME.ArmyModelsLibrary = function (gameMetadata, anisotropy, loadProgressCallbac
         }),
         groundMaterial: new THREE.MeshPhongMaterial({color: 0xffffff}),
         stoneMaterial: new THREE.MeshPhongMaterial({color: 0xffffff}),
+        // guiFormMaterial: new THREE.MeshPhongMaterial({color: 0xffffff, emissiveIntensity: 1, emissive:0x2a180a, transparent: true,}),
+        guiOkButtonMaterial: new THREE.MeshPhongMaterial({color: 0xffffff, transparent: true,}),
+        guiCancelButtonMaterial: new THREE.MeshPhongMaterial({color: 0xffffff, transparent: true,}),
 
     };
 
@@ -200,15 +212,6 @@ GAME.ArmyModelsLibrary.prototype = {
             }.bind(this));
     },
 
-    __loadChair__: function () {
-        this.__loadObject3DS__(this.buildingsModelFilesPath
-            , this.buildingsModelFilesPath + "barstool Venus.3DS"
-            , true
-            , false
-            , function (object) {
-                this.chair = object;
-            }.bind(this));
-    },
 
     __loadWallMountedTorch__: function () {
         this.__loadObject3DS__(this.interriorModelFilesPath + "wallMountedTorch/"
@@ -250,8 +253,9 @@ GAME.ArmyModelsLibrary.prototype = {
     __loadGroundTexture__: function () {
         this.__LoadTexture__("models/textures/grass/grasslight-big.jpg", function (texture) {
             texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-            texture.repeat.set(25, 25);
+            texture.repeat.set(10, 10);
             texture.center.set(0.5, 0.5);
+            this.textures.grass = texture;
             this.materials.groundMaterial.map = texture;
         }.bind(this));
 
@@ -260,18 +264,46 @@ GAME.ArmyModelsLibrary.prototype = {
     __loadGroundNormalTexture__: function () {
         this.__LoadTexture__("models/textures/grass/grasslight-big-nm.jpg", function (texture) {
             texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-            texture.repeat.set(25, 25);
+            texture.repeat.set(10, 10);
             texture.center.set(0.5, 0.5);
-            this.materials.groundMaterial.bumpMap = texture;
-            this.materials.groundMaterial.bumpScale = 12;
+            // this.materials.groundMaterial.bumpMap = texture;
+            // this.materials.groundMaterial.bumpScale = 12;
         }.bind(this));
 
     },
 
     __loadHeroStoneTexture__: function () {
-        this.__LoadTexture__("textures/Rough-Wooden-Plank-Texture.jpg", function (texture) {
+        this.__LoadTexture__("models/textures/Rough-Wooden-Plank-Texture.jpg", function (texture) {
             texture.center.set(0.5, 0.5);
             this.materials.stoneMaterial.map = texture;
+        }.bind(this));
+
+    },
+
+    __loadGuiFormTexture__: function () {
+        this.__LoadTexture__("models/textures/gui/form/pergament2-1024-2048.png", function (texture) {
+            // texture.center.set(0.5, 0.5);
+            this.textures.guiFormTexture = texture;
+            // this.materials.guiFormMaterial.map = texture;
+            // this.materials.guiFormMaterial.opacity = 0.15;
+            // this.materials.guiFormMaterial.color = 0x101010;
+            // this.materials.guiFormMaterial.reflectivity = 0;
+        }.bind(this));
+
+    },
+
+    __loadGuiOkButtonTexture__: function () {
+        this.__LoadTexture__("models/textures/gui/buttons/ok.png", function (texture) {
+            texture.center.set(0.5, 0.5);
+            this.materials.guiOkButtonMaterial.map = texture;
+        }.bind(this));
+
+    },
+
+    __loadGuiCancelButtonTexture__: function () {
+        this.__LoadTexture__("models/textures/gui/buttons/cancel.png", function (texture) {
+            texture.center.set(0.5, 0.5);
+            this.materials.guiCancelButtonMaterial.map = texture;
         }.bind(this));
 
     },
@@ -354,7 +386,7 @@ GAME.ArmyModelsLibrary.prototype = {
     },
 
     __LoadTexture__: function (textureFileName, assignTextureCallback) {
-        new THREE.ImageLoader()
+        var tex = new THREE.ImageLoader()
             .load(textureFileName, function (image) {
                 var texture = new THREE.CanvasTexture(image);
                 texture.anisotropy = this.anisotropy;
@@ -362,6 +394,7 @@ GAME.ArmyModelsLibrary.prototype = {
                 this.loadProgressCallback(texture);
                 this.__nextLoad__();
             }.bind(this));
+        // tex.generateMipmaps = false;
     },
 
     __prepareAndPassLoadedOject__: function (object, castShadow, receiveShadow, assignModelCallback) {

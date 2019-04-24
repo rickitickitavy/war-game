@@ -65,11 +65,12 @@ GAME.ArmyEditorDecorator.prototype = {
 
     __setGround__: function () {
         var groundGeo = new THREE.CircleBufferGeometry(80, 120);// PlaneBufferGeometry(150, 50, 6, 6);
-        ground = new THREE.Mesh(groundGeo, this.armyModelsLibrary.materials.groundMaterial);
+        var ground = new THREE.Mesh(groundGeo, this.armyModelsLibrary.materials.groundMaterial);
         ground.receiveShadow = true;
         ground.position.y = 0;
         ground.rotation.x = -Math.PI / 2;
         scene.add(ground);
+        this.ground = ground;
     },
 
     __setTrees__: function () {
@@ -135,7 +136,7 @@ GAME.ArmyEditorDecorator.prototype = {
     },
 
     __setLight__: function setLight() {
-        this.moonLight = new THREE.DirectionalLight(0x7777ff, 0.9);
+        this.moonLight = new THREE.DirectionalLight(0x7777ff, 0.7);
         this.moonLight.position.set(40, 30, -10);
         this.moonLight.shadow.mapSize.width = 1024;
         this.moonLight.shadow.mapSize.height = 1024;

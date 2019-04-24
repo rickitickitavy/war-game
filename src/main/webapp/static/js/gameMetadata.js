@@ -40,7 +40,7 @@ var GameMetadata = class {
     loadMethodsList;
 
     /**
-     * Методотображения ошибки
+     * Методо тображения ошибки
      */
     showErrorMethod;
 

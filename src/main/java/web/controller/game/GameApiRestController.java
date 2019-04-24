@@ -2,7 +2,9 @@ package web.controller.game;
 
 import api.core.Context;
 import api.core.Result;
+import api.game.map.metadata.GameRules;
 import api.game.wraper.GameWrapper;
+import core.entity.map.GameRulesImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -20,6 +22,8 @@ import static org.springframework.web.bind.annotation.RequestMethod.GET;
 @RequestMapping({"game/api"})
 public class GameApiRestController extends AbstractRestService {
   public static final String CREATE_TECHNICAL_CONTEXT_METHOD = "createTechnicalContext";
+  public static final String CREATE_CONTEXT_METHOD = "createGame" +
+          "";
   public static final String GET_PLAYER_HEROES_METHOD = "getPlayerHeroes";
   public static final String GET_BASE_WARRIOR_CLASSES_METHOD = "getBaseWarriorClasses";
   public static final String GET_WEAPON_CLASSES_METHOD = "getWeaponClasses";
@@ -27,8 +31,47 @@ public class GameApiRestController extends AbstractRestService {
   public static final String GET_PLAYER_ARTIFACTS_METHOD = "getPlayerArtifacts";
   public static final String GET_WARRIOR_ARTIFACTS_METHOD = "getWarriorArtifacts";
 
+  public static final String CREATE_HERO_METHOD = "createHero";
+
+
+
   @Autowired
   GameWrapper gameWrapper;
+
+  /**
+   * Создание контекста игры.
+   *
+   * @return
+   */
+  @RequestMapping(method = GET, path = {"/" + CREATE_CONTEXT_METHOD}, produces = "application/json; charset=utf-8")
+  @ResponseBody
+  public String createGame(
+          @RequestParam(value = "maxStartCreaturePerPlayer") int maxStartCreaturePerPlayer
+          ,@RequestParam(value = "mapName") String mapName
+          ,@RequestParam(value = "gameName") String gameName
+          ,@RequestParam(value = "gameName", required = false, defaultValue = "false") boolean hidden
+          ,@RequestParam(value = "maxSummonedCreaturePerPlayer", required = false, defaultValue = "2") int maxSummonedCreaturePerPlayer
+          ,@RequestParam(value = "movesCountPerTurnForEachPlayer", required = false, defaultValue = "3") int movesCountPerTurnForEachPlayer
+          ,@RequestParam(value = "startMannaPoints", required = false, defaultValue = "50") int startMannaPoints
+          ,@RequestParam(value = "maxMannaPoints", required = false, defaultValue = "70") int maxMannaPoints
+          ,@RequestParam(value = "restorationMannaPointsPerTotalRound", required = false, defaultValue = "1") int restorationMannaPointsPerTotalRound
+          ,@RequestParam(value = "maxPlayerRoundTime", required = false, defaultValue = "6000") int maxPlayerRoundTime
+          ,@RequestParam(value = "warriorSize", required = false, defaultValue = "30") int warriorSize
+  ) {
+    Result<Context> contextResult = getLoggedinUserName()
+            .map(userName -> {
+              GameRules gameRules = new GameRulesImpl(maxStartCreaturePerPlayer, maxSummonedCreaturePerPlayer
+                      , movesCountPerTurnForEachPlayer, startMannaPoints
+                      , maxMannaPoints, restorationMannaPointsPerTotalRound
+                      , maxPlayerRoundTime, warriorSize);
+              return gameWrapper.createGame(userName, gameRules, mapName, gameName, hidden);
+
+            });
+    return contextResult.isFail()
+            ? ResultResponse.failedAsJson(CREATE_CONTEXT_METHOD, contextResult.getError())
+            : ResultResponse.succeedAsJson(CREATE_CONTEXT_METHOD, contextResult.getResult().getContextId());
+  }
+  //===================================================================================
 
   /**
    * Создание технического контекста
@@ -121,7 +164,6 @@ public class GameApiRestController extends AbstractRestService {
             : ResultResponse.succeedAsJson(GET_WARRIOR_ARTIFACTS_METHOD, warriorArtifactsResult.getResult());
   }
   //===================================================================================
-
 
 
   //@RequestParam(value="name", required=false, defaultValue="World") String name

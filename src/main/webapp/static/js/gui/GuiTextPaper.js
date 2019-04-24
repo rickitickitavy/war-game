@@ -95,7 +95,7 @@ GAME.GuiTextPaper.prototype = {
         var line = "";
         var textWidth;
 
-        while (words.length > 0){
+        while (words.length > 0 && (y + lineHeight) <= height){
             textWidth = this.canvas2D.measureText(line + " " + words.slice(-1)).width;
             if (textWidth > width) {
                 // ширина строки + новое слово превысила допустимую ширину.
@@ -117,7 +117,7 @@ GAME.GuiTextPaper.prototype = {
             }
         }
         // и отрисока последней строки
-        if (line.length > 0){
+        if (line.length > 0 && (y + lineHeight) <= height){
             this.canvas2D.fillText(line, x, y);
         }
     },

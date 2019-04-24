@@ -18,7 +18,7 @@ GAME.GuiForm = function (x, y, width, height, modelsLibrary, guiFormManager, mod
     this.object3D = new THREE.Group();
 
     // фон формы
-    this.papirus = this.__createPapirus__(this.x, this.y, width, height, modelsLibrary);
+    this.papirus = this.__createPapirus__(this.x, this.y, width, height);
 
     // слой для отображения текста и рисования
     this.textPageMaterial = new GAME.GuiTextPaper(2048, 2048);
@@ -56,6 +56,13 @@ GAME.GuiForm.prototype = {
             }.bind(this));
         }
 
+    },
+
+    /**
+     * стирает изображение всех текстовых данных
+     */
+    clear: function(){
+        this.textPageMaterial.clear();
     },
 
     createButton: function (x, y, width, height, material, clickEvent) {
@@ -102,9 +109,15 @@ GAME.GuiForm.prototype = {
         this.textPage.position.z = -1 + this.elementsZShift;
     },
 
-    __createPapirus__: function (x, y, width, height, modelsLibrary) {
+    showMessage: function(title, text){
+        this.guiFormManager.showMessage(0, 0, title, text);
+    },
+
+    __createPapirus__: function (x, y, width, height) {
         var geo = new THREE.PlaneBufferGeometry(width / 4, height / 4, 1, 1);
-        var papirus = new THREE.Mesh(geo, modelsLibrary.materials.guiFormMaterial);
+        var texture = new THREE.MeshPhongMaterial({color: 0xffffff, transparent: true, map: this.modelsLibrary.textures.guiFormTexture})
+        // var texture = new THREE.MeshPhongMaterial({color: 0xffffff, emissiveIntensity: 1, emissive:0x2a180a, transparent: true,})
+        var papirus = new THREE.Mesh(geo, texture);
         papirus.castShadow = false;
         papirus.receiveShadow = false;
         this.object3D.add(papirus);
@@ -139,5 +152,17 @@ GAME.GuiForm.prototype = {
         this.papirus.position.z += delta;
         this.textPage.position.z += delta;
     },
+
+    /**
+     * Прозрачность фона формы
+     * @param val
+     */
+    set opacity(val){
+        this.papirus.material.opacity = val;
+    },
+
+    get opacity(){
+        return this.papirus.material.opacity;
+    }
 
 };

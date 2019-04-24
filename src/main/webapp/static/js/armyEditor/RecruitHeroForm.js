@@ -12,9 +12,14 @@ GAME.RecruitHeroForm = function(guiFormManager, armyModelsLibrary) {
 
     this.labelDescription = undefined;
     this.labelWarriorsBaseClass = undefined;
+    this.labelAbilities = undefined;
+    this.labelSpells = undefined;
+    this.labelRecruitCost = undefined;
+    this.labelFightCost = undefined;
 
 
     this.form = new GAME.GuiForm(0.1, 1, 1.9, 2, this.armyModelsLibrary, this.guiFormManager, false);
+    this.form.opacity = 0.15;
 
     this.__createLabels__();
 
@@ -91,13 +96,28 @@ GAME.RecruitHeroForm.prototype = {
      * @private
      */
     __createLabels__: function(){
-        this.form.createText(200, 120, 2048, 180, "Нанять в отряд бойца ?", 130, this.textColorRegular);
-        this.form.createText(100, 280, 2048, 110, "Класс: ", 90, this.textColorRegular);
-        this.labelWarriorsBaseClass = this.form.createText(420, 280, 2048, 110, "КЛАСС", 90, this.textColorinfo);
+        this.form.createText(500, 120, 2048, 180, "Нанять в отряд бойца ?", 130, this.textColorRegular);
 
-        this.form.createText(100, 420, 2048, 110, "Описание: ", 90, this.textColorRegular);
-        this.labelDescription = this.form.createText(420, 420, 1480, 500, "ОПИСАНИЕ", 90, this.textColorinfo);
+        this.form.createText(100, 280, 520, 110, "Класс: ", 90, this.textColorRegular);
+        this.labelWarriorsBaseClass = this.form.createText(620, 280, 1280, 110, "КЛАСС", 90, this.textColorinfo);
+
+        this.form.createText(100, 420, 520, 110, "Способности: ", 90, this.textColorRegular);
+        this.labelAbilities = this.form.createText(620, 420, 1280, 110, "СПОСОБНОСТИ", 90, this.textColorinfo);
+
+        this.form.createText(100, 560, 520, 110, "Заклинания: ", 90, this.textColorRegular);
+        this.labelSpells = this.form.createText(620, 560, 1280, 110, "ЗАКЛИНАНИЯ", 90, this.textColorinfo);
+
+        this.form.createText(100, 700, 520, 110, "Цена наема: ", 90, this.textColorRegular);
+        this.labelRecruitCost = this.form.createText(620, 700, 1280, 110, "0 золотых", 90, this.textColorinfo);
+
+        this.form.createText(100, 840, 520, 110, "Цена боя: ", 90, this.textColorRegular);
+        this.labelFightCost = this.form.createText(620, 840, 1280, 110, "0 золотых", 90, this.textColorinfo);
+
+        this.form.createText(100, 980, 520, 110, "Описание: ", 90, this.textColorRegular);
+        this.labelDescription = this.form.createText(620, 980, 1280, 800, "ОПИСАНИЕ", 90, this.textColorinfo);
         this.labelDescription.wrapText = true;
+
+
     },
     //=================================================================================================================
 
@@ -107,7 +127,10 @@ GAME.RecruitHeroForm.prototype = {
     //=================================================================================================================
 
     __doRecruitAction__: function(){
-
+        this.form.showMessage("проба заголовка", "текст сообщения, который должен переноситься много раза. МНОГО," +
+            " МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, " +
+            "МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, " +
+            "МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, ");
     },
     //=================================================================================================================
 

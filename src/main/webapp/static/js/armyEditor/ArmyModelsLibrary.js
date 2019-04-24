@@ -47,6 +47,7 @@ GAME.ArmyModelsLibrary = function (gameMetadata, anisotropy, loadProgressCallbac
         alpha_2048_1024 : undefined,
         guiFormTexture: undefined,
         grass: undefined,
+        guiFormTexture: undefined,
     };
 
     this.materials = {
@@ -58,7 +59,7 @@ GAME.ArmyModelsLibrary = function (gameMetadata, anisotropy, loadProgressCallbac
         }),
         groundMaterial: new THREE.MeshPhongMaterial({color: 0xffffff}),
         stoneMaterial: new THREE.MeshPhongMaterial({color: 0xffffff}),
-        guiFormMaterial: new THREE.MeshPhongMaterial({color: 0xffffff, emissiveIntensity: 1, emissive:0x2a180a, transparent: true,}),
+        // guiFormMaterial: new THREE.MeshPhongMaterial({color: 0xffffff, emissiveIntensity: 1, emissive:0x2a180a, transparent: true,}),
         guiOkButtonMaterial: new THREE.MeshPhongMaterial({color: 0xffffff, transparent: true,}),
         guiCancelButtonMaterial: new THREE.MeshPhongMaterial({color: 0xffffff, transparent: true,}),
 
@@ -283,8 +284,8 @@ GAME.ArmyModelsLibrary.prototype = {
         this.__LoadTexture__("models/textures/gui/form/pergament2-1024-2048.png", function (texture) {
             // texture.center.set(0.5, 0.5);
             this.textures.guiFormTexture = texture;
-            this.materials.guiFormMaterial.map = texture;
-            this.materials.guiFormMaterial.opacity = 0.2;
+            // this.materials.guiFormMaterial.map = texture;
+            // this.materials.guiFormMaterial.opacity = 0.15;
             // this.materials.guiFormMaterial.color = 0x101010;
             // this.materials.guiFormMaterial.reflectivity = 0;
         }.bind(this));

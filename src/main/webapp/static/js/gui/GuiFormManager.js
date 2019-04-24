@@ -5,6 +5,14 @@ GAME.GuiFormManager = function (scene, flowCamera, modelsLibrary, renderer) {
     this.light = this.__createLight__();
     this.renderer = renderer;
 
+    /**
+     * Форма для вывода сообщения
+     */
+    this.messageBoxForm = this.__createMessageBoxForm__();
+
+    /**
+     * регистрация слушателя нажатия кнопок на формах
+     */
     this.flowCamera.mouseDownEventListeners.push(this.__mouseDownListener__.bind(this));
 
     /**
@@ -48,6 +56,19 @@ GAME.GuiFormManager.prototype = {
         }.bind(this));
 
         this.forms.push(form);
+    },
+    //============================================================================
+
+    showMessage: function(width, height, title, text){
+        this.messageBoxForm.labelTitle.text = title;
+        this.messageBoxForm.labelMessage.text = text;
+        if (this.forms[this.forms.length - 1] !== this.messageBoxForm){
+            this.messageBoxForm.show();
+        } else {
+            this.messageBoxForm.clear();
+            this.messageBoxForm.update(false);
+        }
+
     },
     //============================================================================
 
@@ -100,7 +121,32 @@ GAME.GuiFormManager.prototype = {
             return false;
         }
     },
-//============================================================================
+    //============================================================================
+
+    /**
+     * Создает форму, использующуюся для отображения простого уведомления
+     * @returns {*}
+     * @private
+     */
+    __createMessageBoxForm__: function () {
+        var form = this.createForm(-0.75, 0.3, 1.5, 0.6, true);
+
+        form.labelTitle = form.createText(300, 110, 600, 140, "ЗАГОЛОВОК ОКНА", 90, "#ffffff" );
+
+        form.labelMessage = form.createText(100, 200, 1400, 530, "СООБЩЕНИЕ", 70, "#ffff00");
+        form.labelMessage.wrapText = true;
+
+        form.createButton(0.7, -0.43, 0.15, 0.15, this.modelsLibrary.materials.guiOkButtonMaterial,
+            function(){
+                this.messageBoxForm.hide();
+            }.bind(this));
+
+        form.opacity = 0.8;
+
+        return form;
+    }
+    //============================================================================
+    //============================================================================
 
 }
 ;

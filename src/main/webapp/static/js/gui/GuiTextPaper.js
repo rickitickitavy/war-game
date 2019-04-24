@@ -25,6 +25,7 @@ GAME.GuiTextPaper.prototype = {
         this.canvas2D = this.domCanvas.getContext("2d");
 
         this.texture = new THREE.CanvasTexture(this.domCanvas);
+        //this.texture.center.x = -1;
         this.material = new THREE.MeshPhongMaterial({color: 0xffffff, map: this.texture, transparent: true});
 
         return this.material;
@@ -58,7 +59,7 @@ GAME.GuiTextPaper.prototype = {
         this.canvas2D.fillStyle = this.color;
         this.canvas2D.fillText(text, x || 0, y || 50);
         this.material.needsUpdate = true;
-        this.material.map.needsUpdate = true;
+        this.texture.needsUpdate = true;
     },
     //=================================================================================================================
 

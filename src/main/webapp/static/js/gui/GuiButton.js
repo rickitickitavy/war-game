@@ -1,9 +1,10 @@
 GAME.GuiButton = function(x, y, width, height, material, clickEvent){
     this.clickEvent = clickEvent;
 
-    this.scroll = this.__createScroll__(x, y, width, height, material);
+    this.geometry = this.__createScroll__(x, y, width, height, material);
 
     this.isButton = true;
+    this.isGeometry = true;
 };
 
 GAME.GuiButton.prototype = {
@@ -11,7 +12,7 @@ GAME.GuiButton.prototype = {
 
     // создает плоскость с кнопкой
     __createScroll__: function(x, y, width, height, material){
-        var geo = new THREE.PlaneBufferGeometry(width / 4, height / 4, 1, 1);
+        var geo = new THREE.PlaneBufferGeometry(width, height, 1, 1);
         var scroll = new THREE.Mesh(geo, material);
         scroll.position.z = 0.001;
         scroll.position.x = x;

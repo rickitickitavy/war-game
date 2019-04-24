@@ -3,22 +3,9 @@ GAME.GuiFormManager = function (scene, flowCamera, modelsLibrary, renderer) {
     this.scene = scene;
     this.modelsLibrary = modelsLibrary;
     this.light = this.__createLight__();
-    this.formZShift = 0.01;
     this.renderer = renderer;
 
     this.flowCamera.mouseDownEventListeners.push(this.__mouseDownListener__.bind(this));
-
-    /**
-     * канва для вывода текста
-     */
-    this.canvasDom = this.__createCanvas2D_DOM();
-    this.canvas2D = this.__create2DCanvas__();
-    this.paperMaterial = new THREE.CanvasTexture(this.canvas2D);
-
-    /**
-     * Объект бумаги, визуализирующей то, что написано на канвасе 2D
-     */
-    this.paper = this.__createPaper__();
 
     /**
      * Стек активных форм
@@ -30,8 +17,8 @@ GAME.GuiFormManager = function (scene, flowCamera, modelsLibrary, renderer) {
 GAME.GuiFormManager.prototype = {
     constructor: GAME.GuiFormManager,
 
-    createForm: function (x, y, width, height, modal, landscape) {
-        var form = new GAME.GuiForm(x, y, width, height, this.modelsLibrary, this, modal, landscape);
+    createForm: function (x, y, width, height, modal) {
+        var form = new GAME.GuiForm(x, y, width, height, this.modelsLibrary, this, modal);
         return form;
     },
     //============================================================================
@@ -43,7 +30,7 @@ GAME.GuiFormManager.prototype = {
             this.forms.pop();
             this.scene.remove(form.object3D);
             this.forms.forEach(function (otherForm) {
-                otherForm.scroll.position.z += this.formZShift;
+                otherForm.moveToFront();
             }.bind(this));
         }
     },
@@ -53,43 +40,27 @@ GAME.GuiFormManager.prototype = {
         this.scene.add(form.object3D);
         form.object3D.position.set(0, 0, 0);
 
+        form.bringToFront();
+
         // отодвинем предыдущие формы вниз.
         this.forms.forEach(function (form) {
-            form.scroll.position.z -= this.formZShift;
+            form.moveToBack();
         }.bind(this));
 
         this.forms.push(form);
     },
     //============================================================================
 
+    /**
+     * Необходимо вызывать перед каждым рендерингом, если камера подвижна. Метод смещает объекты форм под камеру
+     * и меняет их поворот, чтобы они были всегда под камерой неподвижно
+     */
     render: function () {
         this.forms.forEach(this.__rearrangeForm__.bind(this));
         this.light.position.set(camera.position.x, camera.position.y, camera.position.z);
     },
     //============================================================================
     //============================================================================
-    //============================================================================
-
-    __createCanvas2D_DOM: function () {
-        var canvasDom = document.createElement("canvas");
-        canvasDom.setAttribute("width", "512");
-        canvasDom.setAttribute("height", "512");
-        return canvasDom;
-    },
-
-    //============================================================================
-
-    __create2DCanvas__: function () {
-        var canvas = this.canvasDom.getContext("2d");
-        canvas.fillStyle = 0x44aaff88; //new THREE.Color(0x44, 0xaa, 0xff, 0x88);
-        canvas.fillRect(0, 0, 1024, 1024);
-        return canvas;
-    },
-    //============================================================================
-
-    __createPaper__: function () {
-
-    },
     //============================================================================
 
     __rearrangeForm__: function (form) {
@@ -100,7 +71,7 @@ GAME.GuiFormManager.prototype = {
     //============================================================================
 
     __createLight__: function () {
-        var light = new THREE.PointLight(0xffff88, 2, 3, 1.0);
+        var light = new THREE.PointLight(0xffffff, 2, 4, 0.1);
         this.scene.add(light);
         light.castShadow = false;
         return light;
@@ -113,11 +84,11 @@ GAME.GuiFormManager.prototype = {
             // есть активные формы. ПОищем пересечения с контролами
             var form = this.forms.slice(-1).pop();
             for (var controlIndex = 0; controlIndex < form.controls.length; controlIndex++) {
-                if (form.controls[controlIndex].isButton) {
-                    var intersects = this.flowCamera.rayCaster.intersectObjects([form.controls[controlIndex].scroll], true);
+                if (form.controls[controlIndex].isGeometry) {
+                    var intersects = this.flowCamera.rayCaster.intersectObjects([form.controls[controlIndex].geometry], true);
                     if (intersects.length > 0) {
                         if (form.controls[controlIndex].clickEvent) {
-                            form.controls[controlIndex].clickEvent();
+                            form.controls[controlIndex].clickEvent(form.controls[controlIndex]);
                         }
                         return true;
                     }

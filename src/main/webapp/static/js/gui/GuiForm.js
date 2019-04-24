@@ -1,34 +1,31 @@
-GAME.GuiForm = function(x, y, width, height, modelsLibrary, guiFormManager, modal, landscape){
+GAME.GuiForm = function (x, y, width, height, modelsLibrary, guiFormManager, modal) {
+    this.isForm = true;
+
+    this.formZShift = 0.05;
+    this.elementsZShift = 0.001;
+
     this.modelsLibrary = modelsLibrary;
     this.guiFormManager = guiFormManager;
-    this.isForm = true;
-    this.controls = [];
-
-    this.x = x;
-    this.y = y;
-
+    this.x = x / 4;
+    this.y = y / 4;
     this.isModal = modal;
 
+    //элементы формы
+    this.controls = [];
 
-
+    // Объединяющий объект
     this.object3D = new THREE.Group();
 
-    this.scroll = new THREE.Group();
-    this.textPageMaterial = new GAME.GuiTextPaper(2048, 1024);
+    // фон формы
+    this.papirus = this.__createPapirus__(this.x, this.y, width, height, modelsLibrary);
+
+    // слой для отображения текста и рисования
+    this.textPageMaterial = new GAME.GuiTextPaper(2048, 2048);
     this.textPageMaterial.init();
-    this.textPage = this.__createtextPage__();
+    this.textPage = this.__createtextPage__(this.x, this.y);
 
-    this.papirus = this.__createPapirus__(x, y, width, height, modelsLibrary, landscape || false);
-    this.scroll.add(this.papirus);
-    this.scroll.add(this.textPage);
-    this.textPage.z = 0.001;
-    this.scroll.position.z = -1;
+    this.bringToFront();
 
-    this.object3D.add(this.scroll);
-
-
-    // guiFormManager.scene.add(this.textPage);
-    // this.textPage.position.set(-10, 3, 10);
 };
 
 GAME.GuiForm.prototype = {
@@ -36,10 +33,8 @@ GAME.GuiForm.prototype = {
 
     show: function () {
         this.textPageMaterial.clear();
-        this.textPage.position.x = this.x;
-        this.textPage.position.y = this.y;
-        this.controls.forEach(function(control){
-            if (control.isText){
+        this.controls.forEach(function (control) {
+            if (control.isText) {
                 control.draw();
             }
         }.bind(this));
@@ -51,35 +46,85 @@ GAME.GuiForm.prototype = {
     },
 
     createButton: function (x, y, width, height, material, clickEvent) {
-        var button = new GAME.GuiButton(x + this.x, y + this.y, width, height, material, clickEvent);
-        this.scroll.add(button.scroll);
+        var button = new GAME.GuiButton(x / 4 + this.x + width / 8, y / 4 + this.y - height / 8, width / 4, height / 4, material, clickEvent);
+        // button.geometry.geometry.translate(width / 8, y, 0);
+        this.object3D.add(button.geometry);
         this.controls.push(button);
         return button;
     },
 
-    createText: function(x, y, width, height, text, fontSize, fontColor){
+    createText: function (x, y, width, height, text, fontSize, fontColor) {
         var text = new GAME.GuiText(x, y, width, height, text, fontSize, fontColor, this.textPageMaterial);
         this.controls.push(text);
         return text;
     },
 
-    __createPapirus__: function (x, y, width, height, modelsLibrary, landscape) {
-        var geo = new THREE.PlaneBufferGeometry((landscape ? height : width) / 4, (landscape ?  width : height) / 4, 2, 2);
-        var papirus = new THREE.Mesh(geo, modelsLibrary.materials.guiFormMaterial);
-        papirus.position.z = 0;
-        papirus.position.x = x;
-        papirus.position.y = y;
-        if (landscape){
-            papirus.rotation.z = Math.PI /2;
-        }
-        return papirus;
+    /**
+     * Сдвинуть форму на шаг вниз.
+     * @private
+     */
+    moveToBack: function () {
+        this.__moveByDelta__(-this.formZShift);
     },
 
-    __createtextPage__: function () {
-        var geo = new THREE.PlaneBufferGeometry(3/6, 3/6, 1, 1);
+    /**
+     * Сдвинуть форму на шаг вверх.
+     * @private
+     */
+    moveToFront: function () {
+        this.__moveByDelta__(this.formZShift);
+    },
+
+    /**
+     * Сдвинуть на самый вверх.
+     * @private
+     */
+    bringToFront: function () {
+        this.controls.forEach(function (control) {
+            if (control.isGeometry)
+                control.geometry.position.z = -1 + this.elementsZShift;
+        }.bind(this));
+
+        this.papirus.position.z = -1;
+        this.textPage.position.z = -1 + this.elementsZShift;
+    },
+
+    __createPapirus__: function (x, y, width, height, modelsLibrary) {
+        var geo = new THREE.PlaneBufferGeometry(width / 4, height / 4, 1, 1);
+        var papirus = new THREE.Mesh(geo, modelsLibrary.materials.guiFormMaterial);
+        papirus.castShadow = false;
+        papirus.receiveShadow = false;
+        this.object3D.add(papirus);
+
+        papirus.position.x = x + width / 8;
+        papirus.position.y = y - height / 8;
+
+        return papirus;
+
+    },
+
+    __createtextPage__: function (x, y) {
+        var geo = new THREE.PlaneBufferGeometry(3 / 6, 3 / 6, 1, 1);
         var textPage = new THREE.Mesh(geo, this.textPageMaterial.material);
-        textPage.position.set(0, 0, 0.001);
+        this.object3D.add(textPage);
+        textPage.position.x = x + 3 / 12;
+        textPage.position.y = y - 3 / 12;
         return textPage;
-    }
+    },
+
+    /**
+     * перемещение формы по Z на указанную величину
+     * @param delta
+     * @private
+     */
+    __moveByDelta__: function (delta) {
+        this.controls.forEach(function (control) {
+            if (control.isGeometry)
+                control.geometry.position.z += delta;
+        });
+
+        this.papirus.position.z += delta;
+        this.textPage.position.z += delta;
+    },
 
 };

@@ -10,6 +10,7 @@ GAME.GuiText = function (x, y, width, height, text, fontSize, color, textPaper) 
     this.opacity = 1;
 
     this.isText = true;
+    this.isGeometry = false;
 };
 
 GAME.GuiText.prototype = {

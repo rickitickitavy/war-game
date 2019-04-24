@@ -10,7 +10,6 @@ GAME.ArmyModelsLibrary = function (gameMetadata, anisotropy, loadProgressCallbac
     this.loadMethodsList.push(this.__loadGroundNormalTexture__);
     this.loadMethodsList.push(this.__loadHeroStoneTexture__);
     this.loadMethodsList.push(this.__loadGuiFormTexture__);
-    this.loadMethodsList.push(this.__loadGuiAlphaTexture__);
     this.loadMethodsList.push(this.__loadGuiOkButtonTexture__);
     this.loadMethodsList.push(this.__loadGuiCancelButtonTexture__);
 
@@ -281,18 +280,10 @@ GAME.ArmyModelsLibrary.prototype = {
     },
 
     __loadGuiFormTexture__: function () {
-        this.__LoadTexture__("models/textures/gui/scroll1024_2048.png", function (texture) {
+        this.__LoadTexture__("models/textures/gui/form/olive-pergament1024_2048.png", function (texture) {
             // texture.center.set(0.5, 0.5);
             this.textures.guiFormTexture = texture;
             this.materials.guiFormMaterial.map = texture;
-        }.bind(this));
-
-    },
-
-    __loadGuiAlphaTexture__: function () {
-        this.__LoadTexture__("models/textures/gui/alpha2048_1024.png", function (texture) {
-            texture.center.set(0.5, 0.5);
-            this.textures.alpha_2048_1024 = texture;
         }.bind(this));
 
     },

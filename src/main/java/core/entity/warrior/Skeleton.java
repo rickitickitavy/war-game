@@ -31,7 +31,7 @@ public class Skeleton extends AbstractWarriorBaseClass {
 
   public static WarriorBaseClassInfo classInfo = new WarriorBaseClassInfoImpl(
           "Скелет"
-          , "Воин-скелет с легкой броней"
+          , "Воин-скелет с легкой броней. Получает половину урона от луков, и колющего оружия, но беззащитен перед дробящим оружием. Нельзя лечить. Можно призвать. Недоступно стрелковое оружие"
           , Skeleton.class
           , Collections.EMPTY_LIST
           , Collections.EMPTY_LIST

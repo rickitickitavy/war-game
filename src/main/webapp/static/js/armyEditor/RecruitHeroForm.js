@@ -10,8 +10,11 @@ GAME.RecruitHeroForm = function(guiFormManager, armyModelsLibrary) {
     this.textColorRegular = "#ffffff";
     this.textColorinfo = "#ffff00";
 
+    this.labelDescription;
+    this.labelWarriorsBaseClass;
 
-    this.form = new GAME.GuiForm(0.3, 1, 1.5, 2, this.armyModelsLibrary, this.guiFormManager, false);
+
+    this.form = new GAME.GuiForm(0.1, 1, 1.9, 2, this.armyModelsLibrary, this.guiFormManager, false);
 
     this.__createLabels__();
 
@@ -65,6 +68,7 @@ GAME.RecruitHeroForm.prototype = {
     __fillForm__: function () {
         if (this.warriorsBaseClassMetadata !== undefined) {
             this.labelWarriorsBaseClass.text = this.warriorsBaseClassMetadata.title;
+            this.labelDescription.text = this.warriorsBaseClassMetadata.description;
             this.form.update(false);
         }
     },
@@ -75,7 +79,7 @@ GAME.RecruitHeroForm.prototype = {
      * @private
      */
     __createButtonOk__: function(){
-        var button = this.form.createButton(0.3, -1.8, 0.15, 0.15
+        var button = this.form.createButton(1, -1.8, 0.15, 0.15
             , this.armyModelsLibrary.materials.guiOkButtonMaterial
             , this.__doRecruitAction__.bind(this));
         return button;
@@ -88,9 +92,12 @@ GAME.RecruitHeroForm.prototype = {
      */
     __createLabels__: function(){
         this.form.createText(200, 120, 2048, 180, "Нанять в отряд бойца ?", 130, this.textColorRegular);
-        this.form.createText(100, 280, 2048, 110, "Класс: ", 100, this.textColorRegular);
-        this.labelWarriorsBaseClass = this.form.createText(360, 280, 2048, 110, "КЛАСС", 100, this.textColorinfo);
+        this.form.createText(100, 280, 2048, 110, "Класс: ", 90, this.textColorRegular);
+        this.labelWarriorsBaseClass = this.form.createText(420, 280, 2048, 110, "КЛАСС", 90, this.textColorinfo);
 
+        this.form.createText(100, 420, 2048, 110, "Описание: ", 90, this.textColorRegular);
+        this.labelDescription = this.form.createText(420, 420, 1480, 500, "ОПИСАНИЕ", 90, this.textColorinfo);
+        this.labelDescription.wrapText = true;
     },
     //=================================================================================================================
 

@@ -28,7 +28,7 @@ public class Vityaz extends AbstractWarriorBaseClass {
 
   public static WarriorBaseClassInfo classInfo = new WarriorBaseClassInfoImpl(
           "Витязь"
-          , "Воин со средней броней"
+          , "Воин со средней броней. Доступно почти все оружие. Разносторонний средний наемник. Имеет дар \"боевой дух\", позволяющий увлекать за собой всех, окружающих бойцов."
           , Vityaz.class
           , Collections.EMPTY_LIST
           , Collections.EMPTY_LIST

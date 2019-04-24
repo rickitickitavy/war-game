@@ -4,13 +4,13 @@ GAME.GuiTextPaper = function (width, height) {
     this.color = "#000000";
     this.fontSize = 50;
     this.opacity = 1;
-    // this.fontName = "Caveat";
-    this.fontName = "Amatic SC";
+    this.fontName = "Caveat";
+    // this.fontName = "Amatic SC";
     /**
      * Межстрочный интервал от высоты шрифта
      * @type {number}
      */
-    this.interlineSpase = 0.1;
+    this.interlineSpase = 0.0;
 
     this.domCanvas = undefined;
     this.canvas2D = undefined;
@@ -61,14 +61,17 @@ GAME.GuiTextPaper.prototype = {
         } else {
             width = width || 0;
             height = height || 0;
-            if ((width > 0 || height > 0) && withClean || true) {
-                this.canvas2D.clearRect(x || 0, (y - height ) || 0, width || 0, height || 0);
+            x = x || 0;
+            y = y || 0;
+            withClean === undefined ? false : withClean;
+
+            if ((width > 0 || height > 0) && withClean ) {
+                this.canvas2D.clearRect(x , (y - height ), width, height);
             }
             this.canvas2D.globalAlpha = this.opacity;
-            // this.canvas2D.font = " " + this.fontSize + "px Caveat";
             this.canvas2D.font = " " + this.fontSize + "px " + this.fontName;
             this.canvas2D.fillStyle = this.color;
-            this.canvas2D.fillText(text, x || 0, y || 50);
+            this.canvas2D.fillText(text, x, y);
             this.material.needsUpdate = true;
             this.texture.needsUpdate = true;
         }
@@ -76,11 +79,7 @@ GAME.GuiTextPaper.prototype = {
     //=================================================================================================================
 
     __fillTextWithWraping__: function (text, x, y, width, height, withClean) {
-        width = width || 0;
-        height = height || 0;
-        x = x || 0;
-        y = y || 50;
-        if ((width > 0 || height > 0) && withClean || true){
+        if ((width > 0 || height > 0) && withClean){
             this.canvas2D.clearRect(x, y - height, width, height);
         }
         this.canvas2D.globalAlpha = this.opacity;
@@ -106,7 +105,7 @@ GAME.GuiTextPaper.prototype = {
                 }
 
                 // рисуем текст
-                this.canvas2D.fillText(line, x || 0, y);
+                this.canvas2D.fillText(line, x, y);
 
                 // новые координаты и строка
                 y += lineHeight;
@@ -119,7 +118,7 @@ GAME.GuiTextPaper.prototype = {
         }
         // и отрисока последней строки
         if (line.length > 0){
-            this.canvas2D.fillText(line, x || 0, y);
+            this.canvas2D.fillText(line, x, y);
         }
     },
     //=================================================================================================================

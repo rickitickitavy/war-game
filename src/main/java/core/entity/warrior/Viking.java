@@ -28,7 +28,7 @@ public class Viking extends AbstractWarriorBaseClass {
 
   public static WarriorBaseClassInfo classInfo = new WarriorBaseClassInfoImpl(
           "Викинг"
-          , "Воин с легкой броней"
+          , "Воин с легкой броней. Что-то тоже может. Не помню"
           , Viking.class
           , Collections.EMPTY_LIST
           , Collections.EMPTY_LIST

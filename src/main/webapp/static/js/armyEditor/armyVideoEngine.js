@@ -149,14 +149,15 @@ function doSomeThing() {
 
     // var paper = new GAME.GuiTextPaper(1024, 1024);
     // var geo = new THREE.SphereBufferGeometry(2, 64, 64);
-    // var text1 = new GAME.GuiText(0, 400, 1024, 120, "Проба текста", 110, "#ffffff", paper);
+    // var text1 = new GAME.GuiText(0, 400, 1024, 120, "Проба текста перенос слова должен быть где-то тут, но где именно не известно ", 110, "#ffffff", paper);
+    // text1.wrapText = true;
     // var mesh = new THREE.Mesh(geo, paper.init());
     //
     //
     // text1.draw();
     // scene.add(mesh);
     // mesh.position.set(0, 2, 6);
-    //
+
     // fn = function(){
     //     text1.text = Date.now() +"";
     //     text1.draw();

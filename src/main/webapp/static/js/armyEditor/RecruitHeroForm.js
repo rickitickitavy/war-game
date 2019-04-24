@@ -13,7 +13,7 @@ GAME.RecruitHeroForm = function(guiFormManager, armyModelsLibrary) {
 
     this.form = new GAME.GuiForm(0.3, 1, 1.5, 2, this.armyModelsLibrary, this.guiFormManager, false);
 
-    this.__createHeaders__();
+    this.__createLabels__();
 
     this.buttonOk = this.__createButtonOk__();
 
@@ -83,12 +83,13 @@ GAME.RecruitHeroForm.prototype = {
     //=================================================================================================================
 
     /**
-     * Заголовок формы
+     * Создание всех текстовых данных на форме
      * @private
      */
-    __createHeaders__: function(){
-        this.headerText = this.form.createText(100, 140, 2048, 150, "Нанять в отряд", 130, this.textColorRegular);
-        this.labelWarriorsBaseClass = this.form.createText(840, 140, 2048, 150, "КЛАСС", 130, this.textColorinfo);
+    __createLabels__: function(){
+        this.form.createText(200, 120, 2048, 180, "Нанять в отряд бойца ?", 130, this.textColorRegular);
+        this.form.createText(100, 280, 2048, 110, "Класс: ", 100, this.textColorRegular);
+        this.labelWarriorsBaseClass = this.form.createText(360, 280, 2048, 110, "КЛАСС", 100, this.textColorinfo);
 
     },
     //=================================================================================================================

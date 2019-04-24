@@ -284,6 +284,9 @@ GAME.ArmyModelsLibrary.prototype = {
             // texture.center.set(0.5, 0.5);
             this.textures.guiFormTexture = texture;
             this.materials.guiFormMaterial.map = texture;
+            this.materials.guiFormMaterial.opacity = 0.2;
+            // this.materials.guiFormMaterial.color = 0x101010;
+            // this.materials.guiFormMaterial.reflectivity = 0;
         }.bind(this));
 
     },
@@ -390,7 +393,7 @@ GAME.ArmyModelsLibrary.prototype = {
                 this.loadProgressCallback(texture);
                 this.__nextLoad__();
             }.bind(this));
-        tex.generateMipmaps = false;
+        // tex.generateMipmaps = false;
     },
 
     __prepareAndPassLoadedOject__: function (object, castShadow, receiveShadow, assignModelCallback) {

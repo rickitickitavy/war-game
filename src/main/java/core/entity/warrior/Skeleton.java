@@ -38,11 +38,11 @@ public class Skeleton extends AbstractWarriorBaseClass {
           , new GraphicsInfo()
           .setBaseViewModel(
                   new ModelInfo()
-                          .setMaterialsFile("models/mercenaries/skeleton/baseview/skeleton.mtl")
-                          .setModelFile("models/mercenaries/skeleton/baseview/skeleton.obj")
+                          .setMaterialsFile("models/mercenaries/skeleton2/baseview/skeleton2.mtl")
+                          .setModelFile("models/mercenaries/skeleton2/baseview/skeleton2.obj")
                           .setModelType(OBJ)
-                          .setScale(0.9F)
-                          .setFloorLevel(0.65F)));
+                          .setScale(4F)
+                          .setFloorLevel(0.F)));
 
   public Skeleton() {
     super(classInfo.getName(), classInfo.getDescription());

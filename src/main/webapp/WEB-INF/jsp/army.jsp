@@ -6,7 +6,7 @@
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
-    <link href="https://fonts.googleapis.com/css?family=Caveat|Marck+Script" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Amatic+SC|Caveat|Marck+Script" rel="stylesheet">
     <style>
         html, body {
             height: 100%;

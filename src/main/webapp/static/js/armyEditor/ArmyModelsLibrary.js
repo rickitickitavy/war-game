@@ -280,7 +280,7 @@ GAME.ArmyModelsLibrary.prototype = {
     },
 
     __loadGuiFormTexture__: function () {
-        this.__LoadTexture__("models/textures/gui/form/olive-pergament1024_2048.png", function (texture) {
+        this.__LoadTexture__("models/textures/gui/form/pergament2-1024-2048.png", function (texture) {
             // texture.center.set(0.5, 0.5);
             this.textures.guiFormTexture = texture;
             this.materials.guiFormMaterial.map = texture;

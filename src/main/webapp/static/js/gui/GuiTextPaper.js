@@ -48,10 +48,10 @@ GAME.GuiTextPaper.prototype = {
     },
     //=================================================================================================================
 
-    fillText: function (text, x, y, width, height) {
+    fillText: function (text, x, y, width, height, withClean) {
         width = width || 0;
         height = height || 0;
-        if (width > 0 || height > 0) {
+        if ((width > 0 || height > 0) && withClean || true){
             this.canvas2D.clearRect(x || 0, (y - height ) || 0, width || 0, height || 0);
         }
         this.canvas2D.globalAlpha = this.opacity;

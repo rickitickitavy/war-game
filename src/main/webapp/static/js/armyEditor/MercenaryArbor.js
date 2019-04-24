@@ -90,10 +90,7 @@ GAME.MercenaryArbor.prototype = {
     //===================================================================================
 
     __createRecruitForm__: function(){
-        var form = this.guiFormManager.createForm(0.2, 0, 1.5, 0.5, false);
-        var button = form.createButton(0, 0, 0.15, 0.15, this.armyModelsLibrary.materials.guiOkButtonMaterial, function(){this.testForm.show()}.bind(this));
-        var text = form.createText(100, 130, 512, 80, "проверка теста", 150, "#ffffff");
-        text.opacity = 0.6;
+        var form = new GAME.RecruitHeroForm(this.guiFormManager, this.armyModelsLibrary);
         return form;
     },
     //===================================================================================
@@ -106,18 +103,26 @@ GAME.MercenaryArbor.prototype = {
     //===================================================================================
 
     __mouseDownHandler__: function (mouseEvent) {
-        // режим найма героя не активен
         this.__detectSelections__(this.flowCamera.mousePosition);
+
         if (this.priorHoveredStoneIndex != -1
             && this.stones[this.priorHoveredStoneIndex].warriorsBaseClass) {
             // есть подсвеченный воин
+
+            // назначим форме метаданные
+            this.recruitWarriorForm.warriorsBaseClass = this.stones[this.priorHoveredStoneIndex].warriorsBaseClass;
+
+            // залочим камеру
             if (!this.recruitingMode) {
                 this.flowCamera.enabled = false;
                 this.recruitWarriorForm.show();
                 this.recruitingMode = true;
                 return true;
             }
+
             this.recruitingMode = true;
+
+
         } else {
             // если активен режим наема, то скрыть форму и отпустить камеру
             if (this.recruitingMode) {

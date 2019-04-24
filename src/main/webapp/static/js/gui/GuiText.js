@@ -16,10 +16,10 @@ GAME.GuiText = function (x, y, width, height, text, fontSize, color, textPaper) 
 GAME.GuiText.prototype = {
     constructor: GAME.GuiText,
 
-    draw: function () {
+    draw: function (withClean) {
         this.textPaper.color = this.color;
         this.textPaper.fontSize = this.fontSize;
         this.textPaper.opacity = this.opacity;
-        this.textPaper.fillText(this.text, this.x, this.y, this.width, this.height);
+        this.textPaper.fillText(this.text, this.x, this.y, this.width, this.height, withClean);
     },
 };

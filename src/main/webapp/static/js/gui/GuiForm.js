@@ -1,5 +1,6 @@
 GAME.GuiForm = function (x, y, width, height, modelsLibrary, guiFormManager, modal) {
     this.isForm = true;
+    this.isVisible = false;
 
     this.formZShift = 0.05;
     this.elementsZShift = 0.001;
@@ -32,17 +33,29 @@ GAME.GuiForm.prototype = {
     constructor: GAME.GuiForm,
 
     show: function () {
+        this.isVisible = true;
         this.textPageMaterial.clear();
-        this.controls.forEach(function (control) {
-            if (control.isText) {
-                control.draw();
-            }
-        }.bind(this));
+        this.update(false);
         this.guiFormManager.showForm(this);
     },
 
     hide: function () {
+        this.isVisible = false;
         this.guiFormManager.hideForm(this);
+    },
+
+    /**
+     * Отрисовать все текстовые элементы на форме
+     */
+    update: function(withClean){
+        if (this.isVisible) {
+            this.controls.forEach(function (control) {
+                if (control.isText) {
+                    control.draw(withClean);
+                }
+            }.bind(this));
+        }
+
     },
 
     createButton: function (x, y, width, height, material, clickEvent) {

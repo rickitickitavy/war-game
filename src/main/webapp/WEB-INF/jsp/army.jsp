@@ -37,18 +37,21 @@
     <script src="js/three/loaders/TDSLoader.js"></script>
     <%--<script src="js/three/OrbitControls.js"></script>--%>
     <script src="js/three/stats.min.js"></script>
-    <script src="js/armyEditor/ArmyModelsLibrary.js"></script>
-    <script src="js/armyEditor/ArmyEditorDecorator.js"></script>
-    <script src="js/armyEditor/armyVideoEngine.js"></script>
-    <script src="js/armyEditor/ArmyEditorHeroStone.js"></script>
-    <script src="js/armyEditor/MercenaryArbor.js"></script>
-    <script src="js/armyEditor/LightsBugHolder.js"></script>
+
     <script src="js/gui/FlowCamera.js"></script>
     <script src="js/gui/GuiButton.js"></script>
     <script src="js/gui/GuiForm.js"></script>
     <script src="js/gui/GuiTextPaper.js"></script>
     <script src="js/gui/GuiText.js"></script>
     <script src="js/gui/GuiFormManager.js"></script>
+
+    <script src="js/armyEditor/ArmyModelsLibrary.js"></script>
+    <script src="js/armyEditor/ArmyEditorDecorator.js"></script>
+    <script src="js/armyEditor/armyVideoEngine.js"></script>
+    <script src="js/armyEditor/ArmyEditorHeroStone.js"></script>
+    <script src="js/armyEditor/MercenaryArbor.js"></script>
+    <script src="js/armyEditor/LightsBugHolder.js"></script>
+    <script src="js/armyEditor/RecruitHeroForm.js"></script>
 
 
     <script src="js/armyEditor/army.js"></script>

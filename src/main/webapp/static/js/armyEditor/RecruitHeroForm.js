@@ -10,8 +10,8 @@ GAME.RecruitHeroForm = function(guiFormManager, armyModelsLibrary) {
     this.textColorRegular = "#ffffff";
     this.textColorinfo = "#ffff00";
 
-    this.labelDescription;
-    this.labelWarriorsBaseClass;
+    this.labelDescription = undefined;
+    this.labelWarriorsBaseClass = undefined;
 
 
     this.form = new GAME.GuiForm(0.1, 1, 1.9, 2, this.armyModelsLibrary, this.guiFormManager, false);

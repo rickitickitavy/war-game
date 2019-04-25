@@ -23,7 +23,7 @@ GAME.GuiForm = function (x, y, width, height, modelsLibrary, guiFormManager, mod
     // слой для отображения текста и рисования
     this.textPageMaterial = new GAME.GuiTextPaper(2048, 2048);
     this.textPageMaterial.init();
-    this.textPage = this.__createtextPage__(this.x, this.y);
+    this.textPage = this.__createTextPage__(this.x, this.y);
 
     this.bringToFront();
 
@@ -32,16 +32,24 @@ GAME.GuiForm = function (x, y, width, height, modelsLibrary, guiFormManager, mod
 GAME.GuiForm.prototype = {
     constructor: GAME.GuiForm,
 
+    /**
+     * Вывести на экран форму
+     * @param form
+     */
     show: function () {
         this.isVisible = true;
         this.textPageMaterial.clear();
         this.update(false);
-        this.guiFormManager.showForm(this);
+        this.guiFormManager.__showForm__(this);
     },
 
+    /**
+     * скрыть форму. Рекомендуется использовать метод show() у самой формы
+     * @param form
+     */
     hide: function () {
         this.isVisible = false;
-        this.guiFormManager.hideForm(this);
+        this.guiFormManager.__hideForm__(this);
     },
 
     /**
@@ -109,14 +117,33 @@ GAME.GuiForm.prototype = {
         this.textPage.position.z = -1 + this.elementsZShift;
     },
 
+    /**
+     * Отображает сообщение
+     * @param title
+     * @param text
+     */
     showMessage: function(title, text){
         this.guiFormManager.showMessage(title, text);
     },
 
+    /**
+     * Открывает форму с вопросом
+     * @param title
+     * @param question
+     * @param cancelCallback
+     * @param okCallback
+     */
     showQuestion: function(title, text, cancelCallback, okCallback){
         this.guiFormManager.showQuestion(title, text, cancelCallback, okCallback);
     },
 
+    /**
+     * Открывает форму с запросом одного параметра.
+     * @param title
+     * @param question
+     * @param cancelCallback
+     * @param okCallback
+     */
     prompt: function(title, text, cancelCallback, okCallback){
         this.guiFormManager.prompt(title, text, cancelCallback, okCallback);
     },
@@ -137,7 +164,7 @@ GAME.GuiForm.prototype = {
 
     },
 
-    __createtextPage__: function (x, y) {
+    __createTextPage__: function (x, y) {
         var geo = new THREE.PlaneBufferGeometry(3 / 6, 3 / 6, 1, 1);
         var textPage = new THREE.Mesh(geo, this.textPageMaterial.material);
         this.object3D.add(textPage);

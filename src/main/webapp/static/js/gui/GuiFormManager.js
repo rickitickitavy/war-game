@@ -31,7 +31,7 @@ GAME.GuiFormManager.prototype = {
     },
     //============================================================================
 
-    hideForm: function (form) {
+    __hideForm__: function (form) {
         if (this.forms[this.forms.length - 1] !== form) {
             console.error("closing not last opened form. rejected");
         } else {
@@ -44,7 +44,7 @@ GAME.GuiFormManager.prototype = {
     },
     //============================================================================
 
-    showForm: function (form) {
+    __showForm__: function (form) {
         this.scene.add(form.object3D);
         form.object3D.position.set(0, 0, 0);
 
@@ -59,6 +59,11 @@ GAME.GuiFormManager.prototype = {
     },
     //============================================================================
 
+    /**
+     * Отображает сообщение
+     * @param title
+     * @param text
+     */
     showMessage: function(title, text){
         this.messageBoxForm.labelTitle.text = title;
         this.messageBoxForm.labelMessage.text = text;
@@ -75,6 +80,13 @@ GAME.GuiFormManager.prototype = {
     },
     //============================================================================
 
+    /**
+     * Открывает форму с вопросом
+     * @param title
+     * @param question
+     * @param cancelCallback
+     * @param okCallback
+     */
     showQuestion: function(title, question, cancelCallback, okCallback){
         this.messageBoxForm.labelTitle.text = title;
         this.messageBoxForm.labelMessage.text = question;
@@ -91,6 +103,13 @@ GAME.GuiFormManager.prototype = {
     },
     //============================================================================
 
+    /**
+     * Открывает форму с запросом одного параметра.
+     * @param title
+     * @param question
+     * @param cancelCallback
+     * @param okCallback
+     */
     prompt: function(title, question, cancelCallback, okCallback){
         this.messageBoxForm.labelTitle.text = title;
         this.messageBoxForm.labelMessage.text = question;

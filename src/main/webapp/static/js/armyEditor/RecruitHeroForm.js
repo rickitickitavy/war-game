@@ -3,7 +3,8 @@
  * @param guiFormManager
  * @constructor
  */
-GAME.RecruitHeroForm = function(guiFormManager, armyModelsLibrary) {
+GAME.RecruitHeroForm = function (guiFormManager, armyModelsLibrary, apiRestClient) {
+    this.apiRestClient = apiRestClient;
     this.guiFormManager = guiFormManager;
     this.armyModelsLibrary = armyModelsLibrary;
 
@@ -52,13 +53,13 @@ GAME.RecruitHeroForm.prototype = {
      * установка метаданных класса, которые надо отобразить на форму
      * @param val
      */
-    set warriorsBaseClass(val){
+    set warriorsBaseClass(val) {
         this.warriorsBaseClassMetadata = val;
         this.form.textPageMaterial.clear();
         this.__fillForm__();
     },
 
-    get warriorsBaseClass(){
+    get warriorsBaseClass() {
         return this.warriorsBaseClassMetadata;
     },
 
@@ -83,7 +84,7 @@ GAME.RecruitHeroForm.prototype = {
      * Нажатие на кнопку НАНЯТЬ
      * @private
      */
-    __createButtonOk__: function(){
+    __createButtonOk__: function () {
         var button = this.form.createButton(1, -1.8, 0.15, 0.15
             , this.armyModelsLibrary.materials.guiOkButtonMaterial
             , this.__doRecruitAction__.bind(this));
@@ -95,7 +96,7 @@ GAME.RecruitHeroForm.prototype = {
      * Создание всех текстовых данных на форме
      * @private
      */
-    __createLabels__: function(){
+    __createLabels__: function () {
         this.form.createText(500, 120, 2048, 180, "Нанять в отряд бойца ?", 130, this.textColorRegular);
 
         this.form.createText(100, 280, 520, 110, "Класс: ", 90, this.textColorRegular);
@@ -121,17 +122,19 @@ GAME.RecruitHeroForm.prototype = {
     },
     //=================================================================================================================
 
-    __createDescription__: function(){
+    __createDescription__: function () {
 
     },
     //=================================================================================================================
 
-    __doRecruitAction__: function(){
-        this.form.prompt("проба заголовка", "Введите имя героя:");
-        // this.form.prompt("проба заголовка", "текст сообщения, который должен переноситься много раза. МНОГО," +
-        //     " МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, " +
-        //     "МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, " +
-        //     "МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, ");
+    __doRecruitAction__: function () {
+        this.form.prompt("Наем в отряд героя " + this.warriorsBaseClassMetadata.title, "Введите имя нового героя:"
+            , undefined, function (form, value) {
+                this.form.lockScreen();
+                this.apiRestClient.findPlayerHero(value, function(result){
+                    if (result == undefined);
+                }.bind(this));
+            }.bind(this));
     },
     //=================================================================================================================
 

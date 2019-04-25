@@ -20,6 +20,7 @@ var preloadDownCounter = 3;
 
 var form;
 var guiFormManager;
+var apiRestClient;
 
 function scene_setup() {
     scene = new THREE.Scene();
@@ -89,7 +90,7 @@ function initArmy3DGraphics(gameMetadata) {
     globalGameMetadata = gameMetadata;
 
     // загрузчик объектов сцены
-    armyModelsLibrary = new GAME.ArmyModelsLibrary(gameMetadata, anisotropy, function(object){
+    armyModelsLibrary = new GAME.ModelsLibrary(gameMetadata, anisotropy, function(object){
         preloadDownCounter--;
         _checkIfAllPreloadsDone();
     });
@@ -119,7 +120,11 @@ function runArmyEditor() {
     guiFormManager = new GAME.GuiFormManager(scene, flowCamera, armyModelsLibrary, renderer);
     armyEditorDecorator = new GAME.ArmyEditorDecorator(scene, render, armyModelsLibrary, flowCamera);
     armyEditorDecorator.decorate();
-    mercenaryArbor = new GAME.MercenaryArbor(scene, flowCamera, guiFormManager, armyModelsLibrary, globalGameMetadata, armyEditorDecorator.mercenaryArbor);
+    apiRestClient = new GAME.API(armyConfigurator.gameContextUUID, function(message){guiFormManager.showMessage("Ошибка обращения к серверу", message)});
+
+    mercenaryArbor = new GAME.MercenaryArbor(scene, flowCamera, guiFormManager, armyModelsLibrary
+        , globalGameMetadata, armyEditorDecorator.mercenaryArbor, apiRestClient);
+
     doSomeThing();
 
     render();

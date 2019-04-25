@@ -1,6 +1,6 @@
 GAME.GuiForm = function (x, y, width, height, modelsLibrary, guiFormManager, modal) {
     this.isForm = true;
-    this.isVisible = false;
+    this.visible = false;
 
     this.formZShift = 0.05;
     this.elementsZShift = 0.001;
@@ -37,7 +37,7 @@ GAME.GuiForm.prototype = {
      * @param form
      */
     show: function () {
-        this.isVisible = true;
+        this.visible = true;
         this.textPageMaterial.clear();
         this.update(false);
         this.guiFormManager.__showForm__(this);
@@ -48,7 +48,7 @@ GAME.GuiForm.prototype = {
      * @param form
      */
     hide: function () {
-        this.isVisible = false;
+        this.visible = false;
         this.guiFormManager.__hideForm__(this);
     },
 
@@ -56,7 +56,7 @@ GAME.GuiForm.prototype = {
      * Отрисовать все текстовые элементы на форме
      */
     update: function(withClean){
-        if (this.isVisible) {
+        if (this.visible) {
             this.controls.forEach(function (control) {
                 if (control.isText) {
                     control.draw(withClean);
@@ -135,6 +135,14 @@ GAME.GuiForm.prototype = {
      */
     showQuestion: function(title, text, cancelCallback, okCallback){
         this.guiFormManager.showQuestion(title, text, cancelCallback, okCallback);
+    },
+
+    lockScreen: function(){
+        this.guiFormManager.lockScreen();
+    },
+
+    unLockScreen: function(){
+        this.guiFormManager.unLockScreen();
     },
 
     /**

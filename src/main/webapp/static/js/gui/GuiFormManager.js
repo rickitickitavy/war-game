@@ -10,6 +10,8 @@ GAME.GuiFormManager = function (scene, flowCamera, modelsLibrary, renderer) {
      */
     this.messageBoxForm = this.__createMessageBoxForm__();
 
+    this.modalCursor = this.__createCursorForm__();
+
     /**
      * регистрация слушателя нажатия кнопок на формах
      */
@@ -80,6 +82,8 @@ GAME.GuiFormManager.prototype = {
     },
     //============================================================================
 
+
+
     /**
      * Открывает форму с вопросом
      * @param title
@@ -134,6 +138,20 @@ GAME.GuiFormManager.prototype = {
             this.messageBoxForm.update(false);
         }
 
+    },
+    //============================================================================
+
+    lockScreen: function(){
+        if (!this.modalCursor.visible) {
+            this.modalCursor.show();
+        }
+    },
+    //============================================================================
+
+    unLockScreen: function(){
+        if (this.modalCursor.visible) {
+            this.modalCursor.hide();
+        }
     },
     //============================================================================
 
@@ -240,8 +258,15 @@ GAME.GuiFormManager.prototype = {
             callback(this.messageBoxForm, inputValue);
         }
     },
+    //============================================================================
 
-//============================================================================
+    __createCursorForm__: function(){
+        var form = this.createForm(-0.10, 0.1, 0.2, 0.2, true);
+        return form;
+
+    },
+    //============================================================================
+    //============================================================================
 
 }
 ;

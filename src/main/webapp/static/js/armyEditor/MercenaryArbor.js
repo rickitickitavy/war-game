@@ -1,9 +1,21 @@
-GAME.MercenaryArbor = function (scene, flowCamera, guiFormManager, armyModelsLibrary, gameMetadata, mercenaryArbor) {
+/**
+ * Класс, обслуживающий таверну наемников
+ * @param scene
+ * @param flowCamera
+ * @param guiFormManager
+ * @param armyModelsLibrary
+ * @param gameMetadata
+ * @param mercenaryArbor
+ * @param apiRestClient
+ * @constructor
+ */
+GAME.MercenaryArbor = function (scene, flowCamera, guiFormManager, armyModelsLibrary, gameMetadata, mercenaryArbor, apiRestClient) {
     this.scene = scene;
     this.flowCamera = flowCamera;
     this.armyModelsLibrary = armyModelsLibrary;
     this.gameMetadata = gameMetadata;
     this.mercenaryArbor = mercenaryArbor;
+    this.apiRestClient = apiRestClient;
 
     this.guiFormManager = guiFormManager;
 
@@ -90,7 +102,7 @@ GAME.MercenaryArbor.prototype = {
     //===================================================================================
 
     __createRecruitForm__: function(){
-        var form = new GAME.RecruitHeroForm(this.guiFormManager, this.armyModelsLibrary);
+        var form = new GAME.RecruitHeroForm(this.guiFormManager, this.armyModelsLibrary, this.apiRestClient);
         return form;
     },
     //===================================================================================

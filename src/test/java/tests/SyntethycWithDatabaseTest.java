@@ -13,7 +13,7 @@ public class SyntethycWithDatabaseTest {
 //  AuthorityAndDatabaseTest authorityAndDatabaseTest;
 //
 //  @Autowired
-//  RestEditArmyTest restEditArmyTest;
+//  RestLoadArmyTest restEditArmyTest;
 
 //  @Test
 //  public void doTest() {

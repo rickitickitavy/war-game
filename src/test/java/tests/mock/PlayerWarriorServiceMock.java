@@ -6,6 +6,7 @@ import api.entity.warrior.Warrior;
 import api.game.map.Player;
 import core.database.entity.warrior.PlayerWarrior;
 import core.database.entity.warrior.WarriorEquipment;
+import core.entity.warrior.base.WarriorDto;
 
 import java.util.List;
 
@@ -14,12 +15,12 @@ import java.util.List;
  */
 public class PlayerWarriorServiceMock implements PlayerWarriorService {
   @Override
-  public Result<List<PlayerWarrior>> findAllWarriors(String userName) {
+  public Result<List<PlayerWarrior>> findAllHeroes(String userName) {
     return null;
   }
 
   @Override
-  public Result<PlayerWarrior> findWarriorByName(String userName, String warriorName) {
+  public Result<PlayerWarrior> findHeroByName(String userName, String warriorName) {
     return null;
   }
 
@@ -27,4 +28,10 @@ public class PlayerWarriorServiceMock implements PlayerWarriorService {
   public Result<WarriorEquipment> saveWarriorEquipment(Player player, Warrior warrior, String warriorEquipmentName) {
     return null;
   }
+
+  @Override
+  public Result<WarriorDto> loadWarriorEquipment(Player player, String warriorName, String warriorEquipmentName) {
+    return null;
+  }
+
 }

@@ -133,7 +133,7 @@ GAME.GuiFormManager.prototype = {
 
         form.labelTitle = form.createText(300, 110, 600, 140, "ЗАГОЛОВОК ОКНА", 90, "#ffffff" );
 
-        form.labelMessage = form.createText(100, 200, 1400, 530, "СООБЩЕНИЕ", 70, "#ffff00");
+        form.labelMessage = form.createText(100, 200, 1400, 300, "СООБЩЕНИЕ", 70, "#ffff00");
         form.labelMessage.wrapText = true;
 
         form.createButton(0.7, -0.43, 0.15, 0.15, this.modelsLibrary.materials.guiOkButtonMaterial,

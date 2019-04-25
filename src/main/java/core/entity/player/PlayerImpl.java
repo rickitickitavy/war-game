@@ -21,6 +21,7 @@ import core.database.entity.warrior.PlayerWarrior;
 import core.entity.abstracts.AbstractOwnerImpl;
 import core.entity.warrior.base.WarriorImpl;
 import core.system.ResultImpl;
+import core.system.error.GameErrors;
 import org.springframework.beans.factory.BeanFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
@@ -35,6 +36,7 @@ import java.util.stream.Collectors;
 import static api.enums.EventType.*;
 import static api.enums.OwnerTypeEnum.PLAYER;
 import static core.system.ResultImpl.fail;
+import static core.system.ResultImpl.success;
 import static core.system.error.GameErrors.*;
 
 @Component
@@ -601,8 +603,20 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
 
   @Override
   public Result<List<PlayerWarrior>> getAllHeroes() {
-    return playerWarriorService.findAllWarriors(getId());
+    return playerWarriorService.findAllHeroes(getId());
   }
+  //===================================================================================================
+
+  @Override
+  public Result<PlayerWarrior> findHero(String heroName) {
+    return playerWarriorService.findHeroByName(getId(), heroName)
+            .map(playerWarrior -> playerWarrior != null
+                    ? success(playerWarrior)
+                    // "В игре %s не найден герой %s игрока %s"
+                    : fail(GameErrors.WARRIOR_EQUIPMENT_NOT_FOUND.getError(getContext().getGameName(), heroName, getId())));
+
+  }
+
   //===================================================================================================
 
 }

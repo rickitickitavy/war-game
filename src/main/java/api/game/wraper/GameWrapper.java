@@ -302,6 +302,14 @@ public interface GameWrapper {
   Result<String> getPayerHeroesAsJson(String contextId, String userName);
 
   /**
+   * Получить геря и все варианты амуниции по имени
+   * @param contextId
+   * @param userName
+   * @return
+   */
+  Result<String> getPayerHeroAsJson(String contextId, String userName, String heroName);
+
+  /**
    * Получить список базовых классов воинов
    * @param contextId
    * @return

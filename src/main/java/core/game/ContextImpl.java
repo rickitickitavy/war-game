@@ -575,4 +575,15 @@ public class ContextImpl implements Context {
                     .map(player -> player.getAllHeroes()));
   }
   //===================================================================================================
+
+  @Override
+  public Result<PlayerWarrior> findPlayerHero(String userName, String heroName) {
+    return ifGameDeleting(false)
+            .map(fineContext -> ifGameRan(false))
+            .map(context -> context.findUserByName(userName)
+                    // запросим данные воина
+                    .map(player -> player.findHero(heroName)));
+  }
+
+  //===================================================================================================
 }

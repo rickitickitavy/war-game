@@ -79,6 +79,7 @@ GAME.GuiTextPaper.prototype = {
     //=================================================================================================================
 
     __fillTextWithWraping__: function (text, x, y, width, height, withClean) {
+        var startY = y;
         if ((width > 0 || height > 0) && withClean){
             this.canvas2D.clearRect(x, y - height, width, height);
         }
@@ -95,7 +96,7 @@ GAME.GuiTextPaper.prototype = {
         var line = "";
         var textWidth;
 
-        while (words.length > 0 && (y + lineHeight) <= height){
+        while (words.length > 0 && (y + lineHeight - startY) <= height){
             textWidth = this.canvas2D.measureText(line + " " + words.slice(-1)).width;
             if (textWidth > width) {
                 // ширина строки + новое слово превысила допустимую ширину.
@@ -117,7 +118,7 @@ GAME.GuiTextPaper.prototype = {
             }
         }
         // и отрисока последней строки
-        if (line.length > 0 && (y + lineHeight) <= height){
+        if (line.length > 0 && (y + lineHeight - startY) <= height){
             this.canvas2D.fillText(line, x, y);
         }
     },

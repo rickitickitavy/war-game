@@ -34,10 +34,13 @@ import java.util.List;
  */
 @RunWith(SpringRunner.class)
 @ContextConfiguration(loader = AnnotationConfigContextLoader.class, classes = {TestContextConfiguration.class, DatabaseConfiguration.class, SecurityConfig.class})
-@TestPropertySource(locations = { "classpath:application.yml" })
+@TestPropertySource(locations = {"classpath:application.yml"})
 @WebMvcTest(controllers = GameApiRestController.class, secure = true)
 @ActiveProfiles("mockMail")
-public class RestEditArmyTest extends AbstractRegistratorTest {
+public class RestLoadArmyTest extends AbstractRegistratorTest {
+
+  public static final String WARRIOR_NAME = "Каша";
+  public static final String WARRIOR_SAVE_NAME = WARRIOR_NAME + " вооружен";
 
   @Autowired
   AuthenticationProvider authenticationProvider;
@@ -67,111 +70,154 @@ public class RestEditArmyTest extends AbstractRegistratorTest {
   }
   //======================================================================================================
 
-  public RestEditArmyTest innerDoTest() {
+  public RestLoadArmyTest innerDoTest() {
     doLogin();
 
     // создадим технический контекст
     String restResult = gameApiRest.createTechnicalContext();
     ResultResponse rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
-    Assert.isTrue(rr != null, "Ответ на запрос временного контекста не является объектом" );
+    Assert.isTrue(rr != null, "Ответ на запрос временного контекста не является объектом");
     Assert.isTrue(!rr.isFailed(), rr.getErrorMessage());
     String contextId = rr.getResult();
 
 
     // запросим всех воинов игрока. с кривым контекстом
-    restResult = gameApiRest.getWarriorsList(contextId + "1");
+    restResult = gameApiRest.getHeroesList(contextId + "1");
     rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
-    Assert.isTrue(rr != null, "Ответ на запрос воинов игрока не является объектом 1" );
+    Assert.isTrue(rr != null, "Ответ на запрос воинов игрока не является объектом 1");
     Assert.isTrue(rr.isFailed(), "Ответ на запрос воинов игрока при неверном контексте");
 
     // запросим всех воинов игрока. нормально
-    restResult = gameApiRest.getWarriorsList(contextId);
+    restResult = gameApiRest.getHeroesList(contextId);
     rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
-    Assert.isTrue(rr != null, "Ответ на запрос воинов игрока не является объектом 2" );
+    Assert.isTrue(rr != null, "Ответ на запрос воинов игрока не является объектом 2");
     Assert.isTrue(!rr.isFailed(), rr.getErrorMessage());
 
 
     // запросим базовые классы воинов. с кривым контекстом
     restResult = gameApiRest.getBaseWarriorClasses(contextId + "1");
     rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
-    Assert.isTrue(rr != null, "Ответ на запрос базовых классов воинов не является объектом 1" );
+    Assert.isTrue(rr != null, "Ответ на запрос базовых классов воинов не является объектом 1");
     Assert.isTrue(rr.isFailed(), "Ответ на запрос базовых классов воинов при неверном контексте");
 
     // запросим базовые классы воинов
     restResult = gameApiRest.getBaseWarriorClasses(contextId);
     rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
-    Assert.isTrue(rr != null, "Ответ на запрос базовых классов воинов не является объектом" );
+    Assert.isTrue(rr != null, "Ответ на запрос базовых классов воинов не является объектом");
     Assert.isTrue(!rr.isFailed(), rr.getErrorMessage());
-    ClassesList classesList = new GsonBuilder().create().fromJson("{classesList:" +rr.getResult() +"}", ClassesList.class);
-    Assert.isTrue(classesList !=null, "Парсинг классов неверен");
+    ClassesList classesList = new GsonBuilder().create().fromJson("{classesList:" + rr.getResult() + "}", ClassesList.class);
+    Assert.isTrue(classesList != null, "Парсинг классов неверен");
     Assert.isTrue(classesList.classesList.size() >= 10, "Парсинг классов неверен. мало классов");
 
 
     // запросим базовые классы вооружения. с кривым контекстом
     restResult = gameApiRest.getWeaponClasses(contextId + "1");
     rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
-    Assert.isTrue(rr != null, "Ответ на запрос базовых классов Оружия не является объектом 1" );
+    Assert.isTrue(rr != null, "Ответ на запрос базовых классов Оружия не является объектом 1");
     Assert.isTrue(rr.isFailed(), "Ответ на запрос базовых классов Оружия при неверном контексте");
 
     // запросим базовые классы вооружения
     restResult = gameApiRest.getWeaponClasses(contextId);
     rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
-    Assert.isTrue(rr != null, "Ответ на запрос базовых классов Оружия не является объектом" );
+    Assert.isTrue(rr != null, "Ответ на запрос базовых классов Оружия не является объектом");
     Assert.isTrue(!rr.isFailed(), rr.getErrorMessage());
-    WeaponsList weaponsList = new GsonBuilder().create().fromJson("{weaponsList:" +rr.getResult() +"}", WeaponsList.class);
-    Assert.isTrue(weaponsList !=null, "Парсинг классов оружия неверен");
+    WeaponsList weaponsList = new GsonBuilder().create().fromJson("{weaponsList:" + rr.getResult() + "}", WeaponsList.class);
+    Assert.isTrue(weaponsList != null, "Парсинг классов оружия неверен");
     Assert.isTrue(weaponsList.weaponsList.size() >= 11, "Парсинг классов оружия неверен. мало классов");
 
 
     // запросим заклинания игрока. с кривым контекстом
     restResult = gameApiRest.getPlayerSpells(contextId + "1");
     rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
-    Assert.isTrue(rr != null, "Ответ на запрос заклинаний игрока не является объектом 1" );
+    Assert.isTrue(rr != null, "Ответ на запрос заклинаний игрока не является объектом 1");
     Assert.isTrue(rr.isFailed(), "Ответ на запрос заклинаний игрока при неверном контексте");
 
     // запросим заклинания игрока
     restResult = gameApiRest.getPlayerSpells(contextId);
     rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
-    Assert.isTrue(rr != null, "Ответ на запрос заклинаний игрока не является объектом 2" );
+    Assert.isTrue(rr != null, "Ответ на запрос заклинаний игрока не является объектом 2");
     Assert.isTrue(!rr.isFailed(), rr.getErrorMessage());
-    PlayerSpellsList spellsList = new GsonBuilder().create().fromJson("{spellsList:" +rr.getResult() +"}", PlayerSpellsList.class);
-    Assert.isTrue(spellsList !=null, "Парсинг классов заклинаний игрока неверен");
+    PlayerSpellsList spellsList = new GsonBuilder().create().fromJson("{spellsList:" + rr.getResult() + "}", PlayerSpellsList.class);
+    Assert.isTrue(spellsList != null, "Парсинг классов заклинаний игрока неверен");
     Assert.isTrue(spellsList.spellsList.size() >= 5, "Парсинг заклинаний неверен. мало классов");
 
 
     // запросим базовые артефакты игрока. с кривым контекстом
     restResult = gameApiRest.getPlayerArtifacts(contextId + "1");
     rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
-    Assert.isTrue(rr != null, "Ответ на запрос артефактов игрока не является объектом 1" );
+    Assert.isTrue(rr != null, "Ответ на запрос артефактов игрока не является объектом 1");
     Assert.isTrue(rr.isFailed(), "Ответ на запрос артефактов игрока при неверном контексте");
 
     // запросим базовые артефакты игрока
     restResult = gameApiRest.getPlayerArtifacts(contextId);
     rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
-    Assert.isTrue(rr != null, "Ответ на запрос артефактов игрока не является объектом 2" );
+    Assert.isTrue(rr != null, "Ответ на запрос артефактов игрока не является объектом 2");
     Assert.isTrue(!rr.isFailed(), rr.getErrorMessage());
-    ArtifactsList artifactsList = new GsonBuilder().create().fromJson("{artifactsList:" +rr.getResult() +"}", ArtifactsList.class);
-    Assert.isTrue(artifactsList !=null, "Парсинг артефактов игрока неверен");
+    ArtifactsList artifactsList = new GsonBuilder().create().fromJson("{artifactsList:" + rr.getResult() + "}", ArtifactsList.class);
+    Assert.isTrue(artifactsList != null, "Парсинг артефактов игрока неверен");
     Assert.isTrue(artifactsList.artifactsList.size() >= 3, "Парсинг артефактов игрока неверен. мало классов");
 
 
     // запросим базовые артефакты для воина . с кривым контекстом
     restResult = gameApiRest.getWarriorArtifacts(contextId + "1");
     rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
-    Assert.isTrue(rr != null, "Ответ на запрос артефактов для воина не является объектом 1" );
+    Assert.isTrue(rr != null, "Ответ на запрос артефактов для воина не является объектом 1");
     Assert.isTrue(rr.isFailed(), "Ответ на запрос артефактов игрока при неверном контексте");
 
     // запросим базовые артефакты для воинов
     restResult = gameApiRest.getWarriorArtifacts(contextId);
     rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
-    Assert.isTrue(rr != null, "Ответ на запрос артефактов для воина не является объектом" );
+    Assert.isTrue(rr != null, "Ответ на запрос артефактов для воина не является объектом");
     Assert.isTrue(!rr.isFailed(), rr.getErrorMessage());
-    artifactsList = new GsonBuilder().create().fromJson("{artifactsList:" +rr.getResult() +"}", ArtifactsList.class);
-    Assert.isTrue(artifactsList !=null, "Парсинг артефактов для воина неверен");
+    artifactsList = new GsonBuilder().create().fromJson("{artifactsList:" + rr.getResult() + "}", ArtifactsList.class);
+    Assert.isTrue(artifactsList != null, "Парсинг артефактов для воина неверен");
     Assert.isTrue(artifactsList.artifactsList.size() >= 2, "Парсинг артефактов для воина неверен. мало классов");
+
+    //запросим создание воина. Все хитрые комбинации выполняются в рамках других тестов. Тут простое создание через REST
+    restResult = gameApiRest.createWarrior(contextId, classesList.classesList.get(0).getTitle(), WARRIOR_NAME, 1, 1);
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    Assert.isTrue(rr != null, "Ответ на запрос создания воина не является объектом");
+    Assert.isTrue(!rr.isFailed(), rr.getErrorMessage());
+    String warriorId = rr.getResult();
+
+    restResult = gameApiRest.giveWeaponToWarrior(contextId, warriorId, weaponsList.weaponsList.get(0).getTitle());
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    Assert.isTrue(rr != null, "Ответ на запрос выдачи воину оружия не является объектом");
+    Assert.isTrue(!rr.isFailed(), rr.getErrorMessage());
+    String weaponId = rr.getResult();
+
+    restResult = gameApiRest.saveWarriorAmmunition(contextId, warriorId, WARRIOR_SAVE_NAME);
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    Assert.isTrue(rr != null, "Ответ на запрос сохранения конфигурации воина не является объектом");
+    Assert.isTrue(!rr.isFailed(), rr.getErrorMessage());
+    String warriorId2 = rr.getResult();
+    Assert.isTrue(warriorId.equals(warriorId2), "При сохранении конфигурации воина различаются оригинальный и сохраненный ID");
+
+    // Проверим, что сохранилась наша конфигурация
+    restResult = gameApiRest.getHeroesList(contextId);
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    Assert.isTrue(rr != null, "Ответ на запрос воинов игрока не является объектом 3");
+    Assert.isTrue(!rr.isFailed(), rr.getErrorMessage());
+    HeroesList heroesList = new GsonBuilder().create().fromJson("{heroesList:" + rr.getResult() + "}", HeroesList.class);
+    Assert.isTrue(heroesList != null, "Парсинг сохранения воинов неверен");
+    Assert.isTrue(heroesList.heroesList.stream().anyMatch(playerHeroJsonWrapper -> playerHeroJsonWrapper.getTitle().equals(WARRIOR_NAME)), "не найдено сохраненных героев");
+
+    // найдем саму сохраненную конфигурацию
+    restResult = gameApiRest.findHero(contextId, WARRIOR_NAME);
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    Assert.isTrue(rr != null, "Ответ на запрос сохраненного героя игрока не является объектом");
+    Assert.isTrue(!rr.isFailed(), rr.getErrorMessage());
+    PlayerHeroJsonWrapper playerWarrior = new GsonBuilder().create().fromJson(rr.getResult(), PlayerHeroJsonWrapper.class);
+    Assert.isTrue(playerWarrior.getEquipments() != null
+            && playerWarrior.getEquipments().get(WARRIOR_SAVE_NAME) != null, "аммуниция не сохранилась");
+
 
     doLogout();
     return this;
+  }
+
+  public class HeroesList {
+    public List<PlayerHeroJsonWrapper> heroesList;
   }
 
   public class ClassesList {
@@ -191,7 +237,7 @@ public class RestEditArmyTest extends AbstractRegistratorTest {
   }
 
   @Test
-  public void test(){
+  public void test() {
     initMap(gameWrapper);
     innerDoTest();
   }

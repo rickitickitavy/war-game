@@ -7,6 +7,7 @@ import api.entity.warrior.Warrior;
 import api.game.map.Player;
 import core.database.entity.warrior.PlayerWarrior;
 import core.database.entity.warrior.WarriorEquipment;
+import core.entity.warrior.base.WarriorDto;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Profile;
@@ -29,17 +30,22 @@ public class PlayerWarriorServiceImpl implements PlayerWarriorService {
   PlayerWarriorDao playerWarriorDao;
 
   @Override
-  public Result<List<PlayerWarrior>> findAllWarriors(String userName) {
+  public Result<List<PlayerWarrior>> findAllHeroes(String userName) {
     return playerWarriorDao.findAllWarriors(userName);
   }
 
   @Override
-  public Result<PlayerWarrior> findWarriorByName(String userName, String warriorName) {
-    return playerWarriorDao.findWarriorByName(userName, warriorName);
+  public Result<PlayerWarrior> findHeroByName(String userName, String heroName) {
+    return playerWarriorDao.findHeroByName(userName, heroName);
   }
 
   @Override
   public Result<WarriorEquipment> saveWarriorEquipment(Player player, Warrior warrior, String warriorEquipmentName) {
     return playerWarriorDao.saveWarriorEquipment(player, warrior, warriorEquipmentName);
+  }
+
+  @Override
+  public Result<WarriorDto> loadWarriorEquipment(Player player, String warriorName, String warriorEquipmentName) {
+    return null;
   }
 }

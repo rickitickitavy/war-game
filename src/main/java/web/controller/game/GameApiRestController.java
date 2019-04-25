@@ -27,7 +27,7 @@ public class GameApiRestController extends AbstractRestService {
   public static final String CREATE_TECHNICAL_CONTEXT_METHOD = "createTechnicalContext";
   public static final String CREATE_CONTEXT_METHOD = "createGame" +
           "";
-  public static final String GET_PLAYER_HERO_METHOD = "getPlayerHero";
+  public static final String FIND_PLAYER_HERO_METHOD = "findPlayerHero";
   public static final String GET_PLAYER_HEROES_METHOD = "getPlayerHeroes";
   public static final String GET_BASE_WARRIOR_CLASSES_METHOD = "getBaseWarriorClasses";
   public static final String GET_WEAPON_CLASSES_METHOD = "getWeaponClasses";
@@ -115,15 +115,15 @@ public class GameApiRestController extends AbstractRestService {
    *
    * @return
    */
-  @RequestMapping(method = GET, path = {"/" + GET_PLAYER_HEROES_METHOD}, produces = "application/json; charset=utf-8")
+  @RequestMapping(method = GET, path = {"/" + FIND_PLAYER_HERO_METHOD}, produces = "application/json; charset=utf-8")
   @ResponseBody
   public String findHero(@RequestParam(value = "contextId") String contextId
           , @RequestParam(value = "heroName") String heroName) {
     Result<String> warriorsResult = getLoggedinUserName()
             .map(userName -> gameWrapper.getPayerHeroAsJson(contextId, userName, heroName));
     return warriorsResult.isFail()
-            ? ResultResponse.failedAsJson(GET_PLAYER_HEROES_METHOD, warriorsResult.getError())
-            : ResultResponse.succeedAsJson(GET_PLAYER_HEROES_METHOD, warriorsResult.getResult());
+            ? ResultResponse.failedAsJson(FIND_PLAYER_HERO_METHOD, warriorsResult.getError())
+            : ResultResponse.succeedAsJson(FIND_PLAYER_HERO_METHOD, warriorsResult.getResult());
   }
   //===================================================================================
 

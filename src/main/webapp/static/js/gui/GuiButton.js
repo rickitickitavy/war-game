@@ -20,4 +20,15 @@ GAME.GuiButton.prototype = {
 
         return scroll;
     },
+
+    set visible(value){
+        this.geometry.visible = value;
+    },
+
+    get visible(){
+        return this.geometry.visible;
+    },
+
+
+
 };

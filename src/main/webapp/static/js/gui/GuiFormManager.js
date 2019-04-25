@@ -59,11 +59,57 @@ GAME.GuiFormManager.prototype = {
     },
     //============================================================================
 
-    showMessage: function(width, height, title, text){
+    showMessage: function(title, text){
         this.messageBoxForm.labelTitle.text = title;
         this.messageBoxForm.labelMessage.text = text;
+        this.messageBoxForm.buttonOk.visible = false;
+        this.messageBoxForm.okCallback = undefined;
+        this.messageBoxForm.cancelCallback = undefined;
         if (this.forms[this.forms.length - 1] !== this.messageBoxForm){
             this.messageBoxForm.show();
+        } else {
+            this.messageBoxForm.clear();
+            this.messageBoxForm.update(false);
+        }
+
+    },
+    //============================================================================
+
+    showQuestion: function(title, question, cancelCallback, okCallback){
+        this.messageBoxForm.labelTitle.text = title;
+        this.messageBoxForm.labelMessage.text = question;
+        this.messageBoxForm.buttonOk.visible = true;
+        this.messageBoxForm.okCallback = okCallback;
+        this.messageBoxForm.cancelCallback = cancelCallback;
+        if (this.forms[this.forms.length - 1] !== this.messageBoxForm){
+            this.messageBoxForm.show();
+        } else {
+            this.messageBoxForm.clear();
+            this.messageBoxForm.update(false);
+        }
+
+    },
+    //============================================================================
+
+    prompt: function(title, question, cancelCallback, okCallback){
+        this.messageBoxForm.labelTitle.text = title;
+        this.messageBoxForm.labelMessage.text = question;
+        this.messageBoxForm.buttonOk.visible = true;
+        this.messageBoxForm.okCallback = okCallback;
+        this.messageBoxForm.cancelCallback = cancelCallback;
+
+        if (this.forms[this.forms.length - 1] !== this.messageBoxForm){
+            this.messageBoxForm.show();
+
+            var inputX = 0.5 * this.renderer.context.canvas.width - 100;
+            var inputY = 0.5 * this.renderer.context.canvas.height - 12;
+
+            this.messageBoxForm.inputDom.removeAttribute("style");
+            this.messageBoxForm.inputDom.setAttribute("style", "position: absolute; opacity: 0.6; font-size: 22px;  width: 200px; top: " + inputY + "px; left: " + inputX + "px");
+            document.body.appendChild(this.messageBoxForm.inputDom);
+
+            this.messageBoxForm.inputVisible = true;
+
         } else {
             this.messageBoxForm.clear();
             this.messageBoxForm.update(false);
@@ -136,17 +182,47 @@ GAME.GuiFormManager.prototype = {
         form.labelMessage = form.createText(100, 200, 1400, 300, "СООБЩЕНИЕ", 70, "#ffff00");
         form.labelMessage.wrapText = true;
 
-        form.createButton(0.7, -0.43, 0.15, 0.15, this.modelsLibrary.materials.guiOkButtonMaterial,
-            function(){
-                this.messageBoxForm.hide();
-            }.bind(this));
+        form.inputDom = document.createElement("input");
+        form.inputDom.setAttribute("type", "text");
+
+        form.buttonOk = form.createButton(0.5, -0.43, 0.15, 0.15, this.modelsLibrary.materials.guiOkButtonMaterial,
+            this.__standardCloseAction__.bind(this, this.__messageOkCallbackWrapper__.bind(this)));
+
+        form.buttonCancel = form.createButton(0.9, -0.43, 0.15, 0.15, this.modelsLibrary.materials.guiCancelButtonMaterial,
+            this.__standardCloseAction__.bind(this, this.__messageCancelCallbackWrapper__.bind(this)));
 
         form.opacity = 0.8;
 
         return form;
-    }
+    },
     //============================================================================
-    //============================================================================
+
+    __messageCancelCallbackWrapper__: function(form){
+        if (this.messageBoxForm.cancelCallback) {
+            this.messageBoxForm.cancelCallback;
+        }
+    },
+
+    __messageOkCallbackWrapper__: function(form, inputValue){
+        if (this.messageBoxForm.okCallback) {
+            this.messageBoxForm.okCallback();
+        }
+    },
+
+    __standardCloseAction__: function(callback){
+        var inputValue;
+        if (this.messageBoxForm.inputVisible){
+            inputValue = this.messageBoxForm.inputDom.value;
+            this.messageBoxForm.inputVisible = undefined;
+            document.body.removeChild(this.messageBoxForm.inputDom);
+        }
+        this.messageBoxForm.hide();
+        if (callback) {
+            callback(this.messageBoxForm, inputValue);
+        }
+    },
+
+//============================================================================
 
 }
 ;

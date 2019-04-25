@@ -110,7 +110,15 @@ GAME.GuiForm.prototype = {
     },
 
     showMessage: function(title, text){
-        this.guiFormManager.showMessage(0, 0, title, text);
+        this.guiFormManager.showMessage(title, text);
+    },
+
+    showQuestion: function(title, text, cancelCallback, okCallback){
+        this.guiFormManager.showQuestion(title, text, cancelCallback, okCallback);
+    },
+
+    prompt: function(title, text, cancelCallback, okCallback){
+        this.guiFormManager.prompt(title, text, cancelCallback, okCallback);
     },
 
     __createPapirus__: function (x, y, width, height) {

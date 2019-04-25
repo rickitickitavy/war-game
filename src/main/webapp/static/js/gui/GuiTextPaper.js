@@ -41,6 +41,16 @@ GAME.GuiTextPaper.prototype = {
     //=================================================================================================================
 
     /**
+     * Очистить фрагмент или весь лист
+     */
+    clear: function (x, y, width, height) {
+        this.canvas2D.clearRect(x || 0, y || 0, width || this.width, height || this.height);
+        this.material.needsUpdate = true;
+        this.material.map.needsUpdate = true;
+    },
+    //=================================================================================================================
+
+    /**
      * освобождает ресурс. вызывать при скрытии формы
      */
     free: function () {
@@ -123,14 +133,5 @@ GAME.GuiTextPaper.prototype = {
         }
     },
     //=================================================================================================================
-
-    /**
-     * Очистить фрагмент или весь лист
-     */
-    clear: function (x, y, width, height) {
-        this.canvas2D.clearRect(x || 0, y || 0, width || this.width, height || this.height);
-        this.material.needsUpdate = true;
-        this.material.map.needsUpdate = true;
-    }
 
 };

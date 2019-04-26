@@ -1,10 +1,9 @@
-GAME.Army = function(dataLoadedCallback) {
-
-    this.dataLoadedCallback = dataLoadedCallback;
+GAME.Army = function() {
 
     this.apiUrl = "game/api/";
 
     this.gameMetadata;
+    this.armyEditor = new GAME.ArmyEditor(3, false);
 
     /**
      * UUID контекста
@@ -23,7 +22,7 @@ GAME.Army = function(dataLoadedCallback) {
         dataType: "json"
     });
 
-}
+};
 
 GAME.Army.prototype = {
     constructor: GAME.Army,
@@ -57,7 +56,7 @@ GAME.Army.prototype = {
     },
 
     __metadataLoadedCallback__: function(){
-        this.dataLoadedCallback(this.gameMetadata);
+        this.armyEditor.main(this.gameMetadata, this.gameContextUUID);
     },
 
     /**
@@ -89,5 +88,5 @@ GAME.Army.prototype = {
 var armyConfigurator;
 
 function main(){
-    armyConfigurator = new GAME.Army(initArmy3DGraphics);
+    armyConfigurator = new GAME.Army();
 }

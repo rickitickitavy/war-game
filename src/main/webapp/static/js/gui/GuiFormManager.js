@@ -161,7 +161,7 @@ GAME.GuiFormManager.prototype = {
      */
     render: function () {
         this.forms.forEach(this.__rearrangeForm__.bind(this));
-        this.light.position.set(camera.position.x, camera.position.y, camera.position.z);
+        this.light.position.set(this.flowCamera.camera.position.x, this.flowCamera.camera.position.y, this.flowCamera.camera.position.z);
     },
     //============================================================================
     //============================================================================
@@ -169,8 +169,8 @@ GAME.GuiFormManager.prototype = {
 
     __rearrangeForm__: function (form) {
         var camera = this.flowCamera.camera;
-        form.object3D.position.set(camera.position.x, camera.position.y, camera.position.z);
-        form.object3D.rotation.set(camera.rotation.x, camera.rotation.y, camera.rotation.z);
+        form.object3D.position.set(this.flowCamera.camera.position.x, this.flowCamera.camera.position.y, this.flowCamera.camera.position.z);
+        form.object3D.rotation.set(this.flowCamera.camera.rotation.x, this.flowCamera.camera.rotation.y, this.flowCamera.camera.rotation.z);
     },
     //============================================================================
 

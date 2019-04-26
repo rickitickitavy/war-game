@@ -49,7 +49,7 @@
     <script src="js/api/ModelsLibrary.js"></script>
 
     <script src="js/armyEditor/ArmyEditorDecorator.js"></script>
-    <script src="js/armyEditor/armyVideoEngine.js"></script>
+    <script src="js/armyEditor/ArmyEditor.js"></script>
     <script src="js/armyEditor/ArmyEditorHeroStone.js"></script>
     <script src="js/armyEditor/MercenaryArbor.js"></script>
     <script src="js/armyEditor/LightsBugHolder.js"></script>

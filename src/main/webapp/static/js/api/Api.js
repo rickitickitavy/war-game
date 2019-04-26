@@ -15,7 +15,7 @@ GAME.API = function (externalShowErrorMethod, contextUUID) {
      * UUID текущего контекста
      * @type {String}
      */
-    this.contextUUID = contextUUID;
+    this.gameContextUUID = contextUUID;
 
 };
 

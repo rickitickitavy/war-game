@@ -1,0 +1,180 @@
+GAME.ArmyEditor = function (anisotropy, useSSAO) {
+    this.scene;
+    this.camera;
+    this.renderer;
+    this.flowCamera;
+    this.ssaoPass;
+    this.effectComposer;
+    this.stats;
+
+    this.globalGameMetadata;
+
+    var useSSAO = useSSAO;
+    var anisotropy = anisotropy;
+
+    this.modelsLibrary;
+    this.armyEditorDecorator;
+
+    this.mercenaryArbor;
+
+    this.preloadDownCounter = 3;
+
+    this.guiFormManager;
+    this.apiRestClient;
+    this.gameContextUUID = undefined;
+};
+
+GAME.ArmyEditor.prototype = {
+    constructor: GAME.ArmyEditor,
+
+    scene_setup: function () {
+        this.scene = new THREE.Scene();
+
+        this.camera = new THREE.PerspectiveCamera(30, window.innerWidth / window.innerHeight, 0.1, 1000);
+        // camera = new THREE.OrthographicCamera(20, -20, 10, -10, 0.1, 1000);
+
+        this.renderer = new THREE.WebGLRenderer({
+            antialias: true,
+            // precision: "highp",
+            // logarithmicDepthBuffer: true,
+        });
+        this.renderer.setSize(window.innerWidth, window.innerHeight);
+        this.renderer.shadowMap.enabled = true;
+        this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        this.renderer.physicallyCorrectLights = true;
+        document.body.appendChild(this.renderer.domElement);
+
+        window.addEventListener('resize', this.__onWindowResize__.bind(this), false);
+
+        this.stats = new Stats();
+        var container = document.createElement('div');
+        document.body.appendChild(container);
+        container.appendChild(this.stats.dom);
+
+        if (this.useSSAO) {
+            var width = window.innerWidth;
+            var height = window.innerHeight;
+            this.ssaoPass = new THREE.SSAOPass(this.scene, this.camera, width, height);
+            this.ssaoPass.kernelRadius = 16;
+            this.ssaoPass.output = THREE.SSAOPass.OUTPUT.Default;
+            this.effectComposer = new THREE.EffectComposer(this.renderer);
+            this.effectComposer.addPass(this.ssaoPass);
+        }
+
+        this.flowCamera = new THREE.FlowCamera(this.camera, new THREE.Vector3(0, 5.4, 14), new THREE.Vector3(0, 3, 0)
+            , {
+                topLeft: new THREE.Vector2(-15.5, -4.5),
+                bottomRight: new THREE.Vector2(9.5, 17.5)
+            });
+        this.flowCamera.heightRestrictions.top = 200;
+        // flowCamera.enabled = false;
+    },
+    //-------------------------------------------------------------------------------
+
+    render: function () {
+        requestAnimationFrame(this.render.bind(this));
+        this.flowCamera.updateCamera();
+        this.armyEditorDecorator.lightBugsHolder.moveLightBugsCycle();
+        this.guiFormManager.render();
+        this.stats.begin();
+        if (this.useSSAO) {
+            this.effectComposer.render();
+        } else {
+            this.renderer.render(this.scene, this.camera);
+        }
+        this.stats.end();
+    },
+    //-------------------------------------------------------------------------------
+
+    main: function (gameMetadata, gameContextUUID) {
+
+        this.gameContextUUID = gameContextUUID;
+        this.globalGameMetadata = gameMetadata;
+
+        this.scene_setup();
+        window.onresize = this.__onWindowResize__.bind(this);
+
+        // загрузчик объектов сцены
+        this.modelsLibrary = new GAME.ModelsLibrary(gameMetadata, this.anisotropy, function (object) {
+            this.preloadDownCounter--;
+            this.__checkIfAllPreloadsDone__();
+        }.bind(this));
+        this.preloadDownCounter += this.modelsLibrary.getObjectsCount();
+        this.modelsLibrary.loadLibrary();
+
+    },
+    //===================================================================================
+
+    /**
+     * Проверяет дошел ли до нуля счетчик загрузок и, если да, то вызывает метод дальнейшей инициализации сцены
+     */
+    __checkIfAllPreloadsDone__: function () {
+        if (this.preloadDownCounter == 0) {
+            // все предзагружено
+            this.runArmyEditor();
+        }
+    },
+    //===================================================================================
+
+    /**
+     * запуск интерфейса набора героев в армию
+     */
+    runArmyEditor: function () {
+
+        this.guiFormManager = new GAME.GuiFormManager(this.scene, this.flowCamera, this.modelsLibrary, this.renderer);
+        this.armyEditorDecorator = new GAME.ArmyEditorDecorator(this.scene, this.modelsLibrary, this.flowCamera);
+        this.armyEditorDecorator.decorate();
+        this.apiRestClient = new GAME.API(this.gameContextUUID, function (message) {
+            this.guiFormManager.showMessage("Ошибка обращения к серверу", message)
+        });
+
+        this.mercenaryArbor = new GAME.MercenaryArbor(this.scene, this.flowCamera, this.guiFormManager, this.modelsLibrary
+            , this.globalGameMetadata, this.armyEditorDecorator.mercenaryArbor, this.apiRestClient);
+
+        this.doSomeThing();
+
+        this.render();
+    },
+    //===================================================================================
+
+    __onWindowResize__: function () {
+        var width = window.innerWidth;
+        var height = window.innerHeight;
+        this.camera.aspect = width / height;
+        this.camera.fov = 1900 / window.innerWidth * 30
+        this.camera.updateProjectionMatrix();
+        this.renderer.setSize(width, height);
+        if (this.useSSAO) {
+            this.ssaoPass.setSize(width, height);
+        }
+    },
+
+//===================================================================================
+
+//===================================================================================
+//===================================================================================
+//===================================================================================
+
+    doSomeThing: function () {
+
+        // var paper = new GAME.GuiTextPaper(1024, 1024);
+        // var geo = new THREE.SphereBufferGeometry(2, 64, 64);
+        // var text1 = new GAME.GuiText(0, 400, 1024, 120, "Проба текста перенос слова должен быть где-то тут, но где именно не известно ", 110, "#ffffff", paper);
+        // text1.wrapText = true;
+        // var mesh = new THREE.Mesh(geo, paper.init());
+        //
+        //
+        // text1.draw();
+        // scene.add(mesh);
+        // mesh.position.set(0, 2, 6);
+
+        // fn = function(){
+        //     text1.text = Date.now() +"";
+        //     text1.draw();
+        //     window.setTimeout(fn.bind(this), 500);
+        // }
+        //
+        // window.setTimeout(fn.bind(this), 500);
+    },
+
+};

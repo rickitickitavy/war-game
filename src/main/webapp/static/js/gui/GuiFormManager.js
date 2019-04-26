@@ -10,6 +10,8 @@ GAME.GuiFormManager = function (scene, flowCamera, modelsLibrary, renderer) {
      */
     this.messageBoxForm = this.__createMessageBoxForm__();
 
+    this.modalCursor = this.__createCursorForm__();
+
     /**
      * регистрация слушателя нажатия кнопок на формах
      */
@@ -31,7 +33,7 @@ GAME.GuiFormManager.prototype = {
     },
     //============================================================================
 
-    hideForm: function (form) {
+    __hideForm__: function (form) {
         if (this.forms[this.forms.length - 1] !== form) {
             console.error("closing not last opened form. rejected");
         } else {
@@ -44,7 +46,7 @@ GAME.GuiFormManager.prototype = {
     },
     //============================================================================
 
-    showForm: function (form) {
+    __showForm__: function (form) {
         this.scene.add(form.object3D);
         form.object3D.position.set(0, 0, 0);
 
@@ -59,9 +61,42 @@ GAME.GuiFormManager.prototype = {
     },
     //============================================================================
 
-    showMessage: function(width, height, title, text){
+    /**
+     * Отображает сообщение
+     * @param title
+     * @param text
+     */
+    showMessage: function(title, text){
         this.messageBoxForm.labelTitle.text = title;
         this.messageBoxForm.labelMessage.text = text;
+        this.messageBoxForm.buttonOk.visible = false;
+        this.messageBoxForm.okCallback = undefined;
+        this.messageBoxForm.cancelCallback = undefined;
+        if (this.forms[this.forms.length - 1] !== this.messageBoxForm){
+            this.messageBoxForm.show();
+        } else {
+            this.messageBoxForm.clear();
+            this.messageBoxForm.update(false);
+        }
+
+    },
+    //============================================================================
+
+
+
+    /**
+     * Открывает форму с вопросом
+     * @param title
+     * @param question
+     * @param cancelCallback
+     * @param okCallback
+     */
+    showQuestion: function(title, question, cancelCallback, okCallback){
+        this.messageBoxForm.labelTitle.text = title;
+        this.messageBoxForm.labelMessage.text = question;
+        this.messageBoxForm.buttonOk.visible = true;
+        this.messageBoxForm.okCallback = okCallback;
+        this.messageBoxForm.cancelCallback = cancelCallback;
         if (this.forms[this.forms.length - 1] !== this.messageBoxForm){
             this.messageBoxForm.show();
         } else {
@@ -73,21 +108,68 @@ GAME.GuiFormManager.prototype = {
     //============================================================================
 
     /**
+     * Открывает форму с запросом одного параметра.
+     * @param title
+     * @param question
+     * @param cancelCallback
+     * @param okCallback
+     */
+    prompt: function(title, question, cancelCallback, okCallback){
+        this.messageBoxForm.labelTitle.text = title;
+        this.messageBoxForm.labelMessage.text = question;
+        this.messageBoxForm.buttonOk.visible = true;
+        this.messageBoxForm.okCallback = okCallback;
+        this.messageBoxForm.cancelCallback = cancelCallback;
+
+        if (this.forms[this.forms.length - 1] !== this.messageBoxForm){
+            this.messageBoxForm.show();
+
+            var inputX = 0.5 * this.renderer.context.canvas.width - 100;
+            var inputY = 0.5 * this.renderer.context.canvas.height - 12;
+
+            this.messageBoxForm.inputDom.removeAttribute("style");
+            this.messageBoxForm.inputDom.setAttribute("style", "position: absolute; opacity: 0.6; font-size: 22px;  width: 200px; top: " + inputY + "px; left: " + inputX + "px");
+            document.body.appendChild(this.messageBoxForm.inputDom);
+
+            this.messageBoxForm.inputVisible = true;
+
+        } else {
+            this.messageBoxForm.clear();
+            this.messageBoxForm.update(false);
+        }
+
+    },
+    //============================================================================
+
+    lockScreen: function(){
+        if (!this.modalCursor.visible) {
+            this.modalCursor.show();
+        }
+    },
+    //============================================================================
+
+    unLockScreen: function(){
+        if (this.modalCursor.visible) {
+            this.modalCursor.hide();
+        }
+    },
+    //============================================================================
+
+    /**
      * Необходимо вызывать перед каждым рендерингом, если камера подвижна. Метод смещает объекты форм под камеру
      * и меняет их поворот, чтобы они были всегда под камерой неподвижно
      */
     render: function () {
         this.forms.forEach(this.__rearrangeForm__.bind(this));
-        this.light.position.set(camera.position.x, camera.position.y, camera.position.z);
+        this.light.position.set(this.flowCamera.camera.position.x, this.flowCamera.camera.position.y, this.flowCamera.camera.position.z);
     },
     //============================================================================
     //============================================================================
     //============================================================================
 
     __rearrangeForm__: function (form) {
-        var camera = this.flowCamera.camera;
-        form.object3D.position.set(camera.position.x, camera.position.y, camera.position.z);
-        form.object3D.rotation.set(camera.rotation.x, camera.rotation.y, camera.rotation.z);
+        form.object3D.position.set(this.flowCamera.camera.position.x, this.flowCamera.camera.position.y, this.flowCamera.camera.position.z);
+        form.object3D.rotation.set(this.flowCamera.camera.rotation.x, this.flowCamera.camera.rotation.y, this.flowCamera.camera.rotation.z);
     },
     //============================================================================
 
@@ -133,18 +215,55 @@ GAME.GuiFormManager.prototype = {
 
         form.labelTitle = form.createText(300, 110, 600, 140, "ЗАГОЛОВОК ОКНА", 90, "#ffffff" );
 
-        form.labelMessage = form.createText(100, 200, 1400, 530, "СООБЩЕНИЕ", 70, "#ffff00");
+        form.labelMessage = form.createText(100, 200, 1400, 300, "СООБЩЕНИЕ", 70, "#ffff00");
         form.labelMessage.wrapText = true;
 
-        form.createButton(0.7, -0.43, 0.15, 0.15, this.modelsLibrary.materials.guiOkButtonMaterial,
-            function(){
-                this.messageBoxForm.hide();
-            }.bind(this));
+        form.inputDom = document.createElement("input");
+        form.inputDom.setAttribute("type", "text");
+
+        form.buttonOk = form.createButton(0.5, -0.43, 0.15, 0.15, this.modelsLibrary.materials.guiOkButtonMaterial,
+            this.__standardCloseAction__.bind(this, this.__messageOkCallbackWrapper__.bind(this)));
+
+        form.buttonCancel = form.createButton(0.9, -0.43, 0.15, 0.15, this.modelsLibrary.materials.guiCancelButtonMaterial,
+            this.__standardCloseAction__.bind(this, this.__messageCancelCallbackWrapper__.bind(this)));
 
         form.opacity = 0.8;
 
         return form;
-    }
+    },
+    //============================================================================
+
+    __messageCancelCallbackWrapper__: function(form){
+        if (this.messageBoxForm.cancelCallback) {
+            this.messageBoxForm.cancelCallback(form);
+        }
+    },
+
+    __messageOkCallbackWrapper__: function(form, inputValue){
+        if (this.messageBoxForm.okCallback) {
+            this.messageBoxForm.okCallback(form, inputValue);
+        }
+    },
+
+    __standardCloseAction__: function(callback){
+        var inputValue;
+        if (this.messageBoxForm.inputVisible){
+            inputValue = this.messageBoxForm.inputDom.value;
+            this.messageBoxForm.inputVisible = false;
+            document.body.removeChild(this.messageBoxForm.inputDom);
+        }
+        this.messageBoxForm.hide();
+        if (callback) {
+            callback(this.messageBoxForm, inputValue);
+        }
+    },
+    //============================================================================
+
+    __createCursorForm__: function(){
+        var form = this.createForm(-0.10, 0.1, 0.2, 0.2, true);
+        return form;
+
+    },
     //============================================================================
     //============================================================================
 

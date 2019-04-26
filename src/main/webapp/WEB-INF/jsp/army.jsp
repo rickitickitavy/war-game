@@ -45,9 +45,11 @@
     <script src="js/gui/GuiText.js"></script>
     <script src="js/gui/GuiFormManager.js"></script>
 
-    <script src="js/armyEditor/ArmyModelsLibrary.js"></script>
+    <script src="js/api/Api.js"></script>
+    <script src="js/api/ModelsLibrary.js"></script>
+
     <script src="js/armyEditor/ArmyEditorDecorator.js"></script>
-    <script src="js/armyEditor/armyVideoEngine.js"></script>
+    <script src="js/armyEditor/ArmyEditor.js"></script>
     <script src="js/armyEditor/ArmyEditorHeroStone.js"></script>
     <script src="js/armyEditor/MercenaryArbor.js"></script>
     <script src="js/armyEditor/LightsBugHolder.js"></script>

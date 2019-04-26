@@ -1,6 +1,6 @@
 GAME.GuiForm = function (x, y, width, height, modelsLibrary, guiFormManager, modal) {
     this.isForm = true;
-    this.isVisible = false;
+    this.visible = false;
 
     this.formZShift = 0.05;
     this.elementsZShift = 0.001;
@@ -23,7 +23,7 @@ GAME.GuiForm = function (x, y, width, height, modelsLibrary, guiFormManager, mod
     // слой для отображения текста и рисования
     this.textPageMaterial = new GAME.GuiTextPaper(2048, 2048);
     this.textPageMaterial.init();
-    this.textPage = this.__createtextPage__(this.x, this.y);
+    this.textPage = this.__createTextPage__(this.x, this.y);
 
     this.bringToFront();
 
@@ -32,23 +32,35 @@ GAME.GuiForm = function (x, y, width, height, modelsLibrary, guiFormManager, mod
 GAME.GuiForm.prototype = {
     constructor: GAME.GuiForm,
 
+    /**
+     * Вывести на экран форму
+     * @param form
+     */
     show: function () {
-        this.isVisible = true;
-        this.textPageMaterial.clear();
-        this.update(false);
-        this.guiFormManager.showForm(this);
+        if (!this.visible) {
+            this.visible = true;
+            this.textPageMaterial.clear();
+            this.update(false);
+            this.guiFormManager.__showForm__(this);
+        }
     },
 
+    /**
+     * скрыть форму. Рекомендуется использовать метод show() у самой формы
+     * @param form
+     */
     hide: function () {
-        this.isVisible = false;
-        this.guiFormManager.hideForm(this);
+        if (this.visible) {
+            this.visible = false;
+            this.guiFormManager.__hideForm__(this);
+        }
     },
 
     /**
      * Отрисовать все текстовые элементы на форме
      */
-    update: function(withClean){
-        if (this.isVisible) {
+    update: function (withClean) {
+        if (this.visible) {
             this.controls.forEach(function (control) {
                 if (control.isText) {
                     control.draw(withClean);
@@ -61,7 +73,7 @@ GAME.GuiForm.prototype = {
     /**
      * стирает изображение всех текстовых данных
      */
-    clear: function(){
+    clear: function () {
         this.textPageMaterial.clear();
     },
 
@@ -109,13 +121,52 @@ GAME.GuiForm.prototype = {
         this.textPage.position.z = -1 + this.elementsZShift;
     },
 
-    showMessage: function(title, text){
-        this.guiFormManager.showMessage(0, 0, title, text);
+    /**
+     * Отображает сообщение
+     * @param title
+     * @param text
+     */
+    showMessage: function (title, text) {
+        this.guiFormManager.showMessage(title, text);
+    },
+
+    /**
+     * Открывает форму с вопросом
+     * @param title
+     * @param question
+     * @param cancelCallback
+     * @param okCallback
+     */
+    showQuestion: function (title, text, cancelCallback, okCallback) {
+        this.guiFormManager.showQuestion(title, text, cancelCallback, okCallback);
+    },
+
+    lockScreen: function () {
+        this.guiFormManager.lockScreen();
+    },
+
+    unLockScreen: function () {
+        this.guiFormManager.unLockScreen();
+    },
+
+    /**
+     * Открывает форму с запросом одного параметра.
+     * @param title
+     * @param question
+     * @param cancelCallback
+     * @param okCallback
+     */
+    prompt: function (title, text, cancelCallback, okCallback) {
+        this.guiFormManager.prompt(title, text, cancelCallback, okCallback);
     },
 
     __createPapirus__: function (x, y, width, height) {
         var geo = new THREE.PlaneBufferGeometry(width / 4, height / 4, 1, 1);
-        var texture = new THREE.MeshPhongMaterial({color: 0xffffff, transparent: true, map: this.modelsLibrary.textures.guiFormTexture})
+        var texture = new THREE.MeshPhongMaterial({
+            color: 0xffffff,
+            transparent: true,
+            map: this.modelsLibrary.textures.guiFormTexture
+        })
         // var texture = new THREE.MeshPhongMaterial({color: 0xffffff, emissiveIntensity: 1, emissive:0x2a180a, transparent: true,})
         var papirus = new THREE.Mesh(geo, texture);
         papirus.castShadow = false;
@@ -129,7 +180,7 @@ GAME.GuiForm.prototype = {
 
     },
 
-    __createtextPage__: function (x, y) {
+    __createTextPage__: function (x, y) {
         var geo = new THREE.PlaneBufferGeometry(3 / 6, 3 / 6, 1, 1);
         var textPage = new THREE.Mesh(geo, this.textPageMaterial.material);
         this.object3D.add(textPage);
@@ -157,11 +208,11 @@ GAME.GuiForm.prototype = {
      * Прозрачность фона формы
      * @param val
      */
-    set opacity(val){
+    set opacity(val) {
         this.papirus.material.opacity = val;
     },
 
-    get opacity(){
+    get opacity() {
         return this.papirus.material.opacity;
     }
 

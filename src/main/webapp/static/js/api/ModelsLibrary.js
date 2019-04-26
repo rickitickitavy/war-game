@@ -1,8 +1,46 @@
-GAME.ArmyModelsLibrary = function (gameMetadata, anisotropy, loadProgressCallback) {
+GAME.ModelsLibrary = function (gameMetadata, anisotropy, loadProgressCallback) {
     this.gameMetadata = gameMetadata;
     this.anisotropy = anisotropy;
     this.loadProgressCallback = loadProgressCallback;
     this.loadMethodsList = [];
+
+    this.arbor = undefined;
+    this.largeArbor = undefined;
+    this.well_1 = undefined;
+    this.trees = [];
+    this.wallLamp = undefined;
+    this.wallMountedTorch = undefined;
+
+    this.buildingsModelFilesPath = "models/buildings/";
+    this.interriorModelFilesPath = "models/interior/";
+    this.treesModelFilesPath = "models/trees/";
+    this.guiCursorsModelFilesPath = "models/gui/cursors";
+
+    this.cursors = {
+        skull: undefined,
+    }
+
+    this.textures = {
+        alpha_2048_1024: undefined,
+        guiFormTexture: undefined,
+        grass: undefined,
+        guiFormTexture: undefined,
+    };
+
+    this.materials = {
+        skyMaterial: new THREE.MeshBasicMaterial({
+            color: 0x888888,
+            emissive: 0x888888,
+            emissiveIntensity: 1,
+            side: THREE.BackSide,
+        }),
+        groundMaterial: new THREE.MeshPhongMaterial({color: 0xffffff}),
+        stoneMaterial: new THREE.MeshPhongMaterial({color: 0xffffff}),
+        // guiFormMaterial: new THREE.MeshPhongMaterial({color: 0xffffff, emissiveIntensity: 1, emissive:0x2a180a, transparent: true,}),
+        guiOkButtonMaterial: new THREE.MeshPhongMaterial({color: 0xffffff, transparent: true,}),
+        guiCancelButtonMaterial: new THREE.MeshPhongMaterial({color: 0xffffff, transparent: true,}),
+
+    };
 
     // текстуры
     this.loadMethodsList.push(this.__loadSkyTexture__);
@@ -27,48 +65,17 @@ GAME.ArmyModelsLibrary = function (gameMetadata, anisotropy, loadProgressCallbac
     this.loadMethodsList.push(this.__loadLargeArbor__);
     this.loadMethodsList.push(this.__loadWell_1__);
 
-    this.gameMetadata.warriorsBaseClasses.forEach(function(warriorsBaseClass){
+    // курсоры
+    // this.loadMethodsList.push(this.__loadCursor_Skull__);
+
+    this.gameMetadata.warriorsBaseClasses.forEach(function (warriorsBaseClass) {
         this.loadMethodsList.push(this.__loadWarriorsBaseClassModel__.bind(this, warriorsBaseClass));
     }.bind(this));
 
-
-    this.arbor = undefined;
-    this.largeArbor = undefined;
-    this.well_1 = undefined;
-    this.trees = [];
-    this.wallLamp = undefined;
-    this.wallMountedTorch = undefined;
-
-    this.buildingsModelFilesPath = "models/buildings/";
-    this.interriorModelFilesPath = "models/interior/";
-    this.treesModelFilesPath = "models/trees/";
-
-    this.textures = {
-        alpha_2048_1024 : undefined,
-        guiFormTexture: undefined,
-        grass: undefined,
-        guiFormTexture: undefined,
-    };
-
-    this.materials = {
-        skyMaterial: new THREE.MeshBasicMaterial({
-            color: 0x888888,
-            emissive: 0x888888,
-            emissiveIntensity: 1,
-            side: THREE.BackSide,
-        }),
-        groundMaterial: new THREE.MeshPhongMaterial({color: 0xffffff}),
-        stoneMaterial: new THREE.MeshPhongMaterial({color: 0xffffff}),
-        // guiFormMaterial: new THREE.MeshPhongMaterial({color: 0xffffff, emissiveIntensity: 1, emissive:0x2a180a, transparent: true,}),
-        guiOkButtonMaterial: new THREE.MeshPhongMaterial({color: 0xffffff, transparent: true,}),
-        guiCancelButtonMaterial: new THREE.MeshPhongMaterial({color: 0xffffff, transparent: true,}),
-
-    };
-
 };
 
-GAME.ArmyModelsLibrary.prototype = {
-    constructor: GAME.ArmyModelsLibrary,
+GAME.ModelsLibrary.prototype = {
+    constructor: GAME.ModelsLibrary,
 
     getObjectsCount: function () {
         return this.loadMethodsList.length;
@@ -76,6 +83,18 @@ GAME.ArmyModelsLibrary.prototype = {
 
     loadLibrary: function () {
         this.__nextLoad__();
+    },
+
+    __loadCursor_Skull__: function () {
+        this.__loadObjectOBJ__(this.guiCursorsModelFilesPath + "/skull/skull.mtl"
+            , this.guiCursorsModelFilesPath + "/skull/skull.obj"
+            , false, false
+            , function (object) {
+                object.scale.x = 0.1;
+                object.scale.y = 0.1;
+                object.scale.z = 0.1;
+                this.cursors.skull = object;
+            }.bind(this));
     },
 
     __loadWell_1__: function () {
@@ -314,17 +333,17 @@ GAME.ArmyModelsLibrary.prototype = {
      * @param warriorsBaseClass
      * @private
      */
-    __loadWarriorsBaseClassModel__: function(warriorsBaseClass){
+    __loadWarriorsBaseClassModel__: function (warriorsBaseClass) {
         if (warriorsBaseClass.graphicsInfo != undefined
             && warriorsBaseClass.graphicsInfo.baseViewModel != undefined) {
 
-            var assignObj = function(object){
+            var assignObj = function (object) {
                 warriorsBaseClass.models = {baseView: object};
                 this.loadProgressCallback(object);
                 this.__nextLoad__();
             }.bind(this);
 
-            switch (warriorsBaseClass.graphicsInfo.baseViewModel.modelType){
+            switch (warriorsBaseClass.graphicsInfo.baseViewModel.modelType) {
                 case "OBJ":
                     this.__loadObjectOBJ__(warriorsBaseClass.graphicsInfo.baseViewModel.materialsFile
                         , warriorsBaseClass.graphicsInfo.baseViewModel.modelFile, true, true, assignObj);
@@ -335,7 +354,8 @@ GAME.ArmyModelsLibrary.prototype = {
                     break;
                 default:
 
-            };
+            }
+            ;
 
         } else {
             warriorsBaseClass.models = {baseView: undefined};

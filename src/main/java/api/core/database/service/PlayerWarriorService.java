@@ -5,6 +5,7 @@ import api.entity.warrior.Warrior;
 import api.game.map.Player;
 import core.database.entity.warrior.PlayerWarrior;
 import core.database.entity.warrior.WarriorEquipment;
+import core.entity.warrior.base.WarriorDto;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
@@ -20,15 +21,18 @@ public interface PlayerWarriorService {
 
   /**
    * Получить всех воинов и все варианты аммуниции каждого для игрока
+   * @param userName
    * @return
    */
-  Result<List<PlayerWarrior>> findAllWarriors(String userName);
+  Result<List<PlayerWarrior>> findAllHeroes(String userName);
 
   /**
    * Получить по имени воина и все варианты его аммуниции
+   * @param userName
+   * @param heroName
    * @return
    */
-  Result<PlayerWarrior> findWarriorByName(String userName, String warriorName);
+  Result<PlayerWarrior> findHeroByName(String userName, String heroName);
 
   /**
    * Сохранить аммуницию воина
@@ -38,6 +42,15 @@ public interface PlayerWarriorService {
    * @return
    */
   Result<WarriorEquipment> saveWarriorEquipment(Player player, Warrior warrior, String warriorEquipmentName);
+
+  /**
+   * Загрузить аммуницию воина
+   * @param player
+   * @param warriorName
+   * @param warriorEquipmentName
+   * @return
+   */
+  Result<WarriorDto> loadWarriorEquipment(Player player, String warriorName, String warriorEquipmentName);
 
 
 }

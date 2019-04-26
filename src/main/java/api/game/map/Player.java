@@ -312,4 +312,12 @@ public interface Player extends Owner {
    */
   Result<List<PlayerWarrior>> getAllHeroes();
 
+
+  /**
+   * Получить параметры героя со всеми вариантами амуниции
+   * @param heroName
+   * @return
+   */
+  Result<PlayerWarrior> findHero(String heroName);
+
 }

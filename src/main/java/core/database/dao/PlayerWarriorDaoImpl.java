@@ -43,11 +43,11 @@ public class PlayerWarriorDaoImpl extends AbstractDao implements PlayerWarriorDa
   }
 
   @Override
-  public Result<PlayerWarrior> findWarriorByName(String userName, String warriorName) {
+  public Result<PlayerWarrior> findHeroByName(String userName, String heroName) {
     return success(true)
             .mapSafe(o -> success(getSession().createQuery(GET_WARRIOR_FOR_USER_NAME_AND_NAME_QUERY)
                     .setParameter("userName", userName)
-                    .setParameter("warriorName", warriorName)
+                    .setParameter("warriorName", heroName)
                     .uniqueResult()));
   }
 

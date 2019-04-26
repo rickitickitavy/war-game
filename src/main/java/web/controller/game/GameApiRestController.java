@@ -2,8 +2,11 @@ package web.controller.game;
 
 import api.core.Context;
 import api.core.Result;
+import api.entity.warrior.Warrior;
+import api.entity.weapon.Weapon;
 import api.game.map.metadata.GameRules;
 import api.game.wraper.GameWrapper;
+import api.geo.Coords;
 import core.entity.map.GameRulesImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -24,6 +27,7 @@ public class GameApiRestController extends AbstractRestService {
   public static final String CREATE_TECHNICAL_CONTEXT_METHOD = "createTechnicalContext";
   public static final String CREATE_CONTEXT_METHOD = "createGame" +
           "";
+  public static final String FIND_PLAYER_HERO_METHOD = "findPlayerHero";
   public static final String GET_PLAYER_HEROES_METHOD = "getPlayerHeroes";
   public static final String GET_BASE_WARRIOR_CLASSES_METHOD = "getBaseWarriorClasses";
   public static final String GET_WEAPON_CLASSES_METHOD = "getWeaponClasses";
@@ -31,8 +35,9 @@ public class GameApiRestController extends AbstractRestService {
   public static final String GET_PLAYER_ARTIFACTS_METHOD = "getPlayerArtifacts";
   public static final String GET_WARRIOR_ARTIFACTS_METHOD = "getWarriorArtifacts";
 
-  public static final String CREATE_HERO_METHOD = "createHero";
-
+  public static final String CREATE_WARRIOR_METHOD = "createWarrior";
+  public static final String GIVE_WEAPON_TO_WARRIOR_METHOD = "giveWeaponToWarrior";
+  public static final String SAVE_WARRIOR_AMMUNITION_METHOD = "saveWarriorAmmunition";
 
 
   @Autowired
@@ -47,16 +52,16 @@ public class GameApiRestController extends AbstractRestService {
   @ResponseBody
   public String createGame(
           @RequestParam(value = "maxStartCreaturePerPlayer") int maxStartCreaturePerPlayer
-          ,@RequestParam(value = "mapName") String mapName
-          ,@RequestParam(value = "gameName") String gameName
-          ,@RequestParam(value = "gameName", required = false, defaultValue = "false") boolean hidden
-          ,@RequestParam(value = "maxSummonedCreaturePerPlayer", required = false, defaultValue = "2") int maxSummonedCreaturePerPlayer
-          ,@RequestParam(value = "movesCountPerTurnForEachPlayer", required = false, defaultValue = "3") int movesCountPerTurnForEachPlayer
-          ,@RequestParam(value = "startMannaPoints", required = false, defaultValue = "50") int startMannaPoints
-          ,@RequestParam(value = "maxMannaPoints", required = false, defaultValue = "70") int maxMannaPoints
-          ,@RequestParam(value = "restorationMannaPointsPerTotalRound", required = false, defaultValue = "1") int restorationMannaPointsPerTotalRound
-          ,@RequestParam(value = "maxPlayerRoundTime", required = false, defaultValue = "6000") int maxPlayerRoundTime
-          ,@RequestParam(value = "warriorSize", required = false, defaultValue = "30") int warriorSize
+          , @RequestParam(value = "mapName") String mapName
+          , @RequestParam(value = "gameName") String gameName
+          , @RequestParam(value = "gameName", required = false, defaultValue = "false") boolean hidden
+          , @RequestParam(value = "maxSummonedCreaturePerPlayer", required = false, defaultValue = "2") int maxSummonedCreaturePerPlayer
+          , @RequestParam(value = "movesCountPerTurnForEachPlayer", required = false, defaultValue = "3") int movesCountPerTurnForEachPlayer
+          , @RequestParam(value = "startMannaPoints", required = false, defaultValue = "50") int startMannaPoints
+          , @RequestParam(value = "maxMannaPoints", required = false, defaultValue = "70") int maxMannaPoints
+          , @RequestParam(value = "restorationMannaPointsPerTotalRound", required = false, defaultValue = "1") int restorationMannaPointsPerTotalRound
+          , @RequestParam(value = "maxPlayerRoundTime", required = false, defaultValue = "6000") int maxPlayerRoundTime
+          , @RequestParam(value = "warriorSize", required = false, defaultValue = "30") int warriorSize
   ) {
     Result<Context> contextResult = getLoggedinUserName()
             .map(userName -> {
@@ -96,12 +101,29 @@ public class GameApiRestController extends AbstractRestService {
    */
   @RequestMapping(method = GET, path = {"/" + GET_PLAYER_HEROES_METHOD}, produces = "application/json; charset=utf-8")
   @ResponseBody
-  public String getWarriorsList(@RequestParam(value = "contextId") String contextId) {
+  public String getHeroesList(@RequestParam(value = "contextId") String contextId) {
     Result<String> warriorsListResult = getLoggedinUserName()
             .map(userName -> gameWrapper.getPayerHeroesAsJson(contextId, userName));
     return warriorsListResult.isFail()
             ? ResultResponse.failedAsJson(GET_PLAYER_HEROES_METHOD, warriorsListResult.getError())
             : ResultResponse.succeedAsJson(GET_PLAYER_HEROES_METHOD, warriorsListResult.getResult());
+  }
+  //===================================================================================
+
+  /**
+   * Получить героя и варианты его амуниции
+   *
+   * @return
+   */
+  @RequestMapping(method = GET, path = {"/" + FIND_PLAYER_HERO_METHOD}, produces = "application/json; charset=utf-8")
+  @ResponseBody
+  public String findHero(@RequestParam(value = "contextId") String contextId
+          , @RequestParam(value = "heroName") String heroName) {
+    Result<String> warriorsResult = getLoggedinUserName()
+            .map(userName -> gameWrapper.getPayerHeroAsJson(contextId, userName, heroName));
+    return warriorsResult.isFail()
+            ? ResultResponse.failedAsJson(FIND_PLAYER_HERO_METHOD, warriorsResult.getError())
+            : ResultResponse.succeedAsJson(FIND_PLAYER_HERO_METHOD, warriorsResult.getResult());
   }
   //===================================================================================
 
@@ -165,7 +187,72 @@ public class GameApiRestController extends AbstractRestService {
   }
   //===================================================================================
 
+  /**
+   * Создание воина на карте
+   * @param contextId
+   * @param warriorBaseClassName
+   * @param x
+   * @param y
+   * @return
+   */
+  @RequestMapping(method = GET, path = {"/" + CREATE_WARRIOR_METHOD}, produces = "application/json; charset=utf-8")
+  @ResponseBody
+  public String createWarrior(@RequestParam(value = "contextId") String contextId
+          , @RequestParam(value = "warriorBaseClassName") String warriorBaseClassName
+          , @RequestParam(value = "heroName") String heroName
+          , @RequestParam(value = "x") int x
+          , @RequestParam(value = "y") int y) {
+    Coords coords = new Coords(x, y);
+    Result<Warrior> createWarriorResult = getLoggedinUserName()
+            .map(userName -> gameWrapper.createWarrior(contextId, userName, warriorBaseClassName, coords))
+            .peak(warrior -> warrior.setTitle(heroName));
 
-  //@RequestParam(value="name", required=false, defaultValue="World") String name
+    return createWarriorResult.isFail()
+            ? ResultResponse.failedAsJson(CREATE_WARRIOR_METHOD, createWarriorResult.getError())
+            : ResultResponse.succeedAsJson(CREATE_WARRIOR_METHOD, createWarriorResult.getResult().getId());
+  }
+  //============================================================================================================
+
+  /**
+   * Выдать воину оружие
+   * @param contextId
+   * @param warriorId
+   * @param weaponName
+   * @return
+   */
+  @RequestMapping(method = GET, path = {"/" + GIVE_WEAPON_TO_WARRIOR_METHOD}, produces = "application/json; charset=utf-8")
+  @ResponseBody
+  public String giveWeaponToWarrior(@RequestParam(value = "contextId") String contextId
+          , @RequestParam(value = "warriorId") String warriorId
+          , @RequestParam(value = "weaponName") String weaponName) {
+    Result<Weapon> createWarriorResult = getLoggedinUserName()
+            .map(userName -> gameWrapper.giveWeaponToWarrior(contextId, userName, warriorId, weaponName));
+
+    return createWarriorResult.isFail()
+            ? ResultResponse.failedAsJson(GIVE_WEAPON_TO_WARRIOR_METHOD, createWarriorResult.getError())
+            : ResultResponse.succeedAsJson(GIVE_WEAPON_TO_WARRIOR_METHOD, createWarriorResult.getResult().getId());
+  }
+  //============================================================================================================
+
+  /**
+   * Сохранить конфигурацию воина
+   * @param contextId
+   * @param warriorId
+   * @param ammunitionName
+   * @return
+   */
+  @RequestMapping(method = GET, path = {"/" + SAVE_WARRIOR_AMMUNITION_METHOD}, produces = "application/json; charset=utf-8")
+  @ResponseBody
+  public String saveWarriorAmmunition(@RequestParam(value = "contextId") String contextId
+          , @RequestParam(value = "warriorId") String warriorId
+          , @RequestParam(value = "ammunitionName") String ammunitionName) {
+    Result<Warrior> createWarriorResult = getLoggedinUserName()
+            .map(userName -> gameWrapper.saveWarriorAmmunition(contextId, userName, warriorId, ammunitionName));
+
+    return createWarriorResult.isFail()
+            ? ResultResponse.failedAsJson(SAVE_WARRIOR_AMMUNITION_METHOD, createWarriorResult.getError())
+            : ResultResponse.succeedAsJson(SAVE_WARRIOR_AMMUNITION_METHOD, createWarriorResult.getResult().getId());
+  }
+  //============================================================================================================
 
 }

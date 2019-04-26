@@ -126,7 +126,7 @@ public class AuthorityAndDatabaseTest extends AbstractMapTest {
     warriorResult = gameWrapper.saveWarriorAmmunition(gameContext.getContextId(), USER_NAME, warrior1p1, "test1");
     assertSuccess(warriorResult);
     // проверим, что в базе есть эти записи
-    Result<PlayerWarrior> playerWarriorResult = playerWarriorService.findWarriorByName(player1, warrior1p1Impl.getTitle());
+    Result<PlayerWarrior> playerWarriorResult = playerWarriorService.findHeroByName(player1, warrior1p1Impl.getTitle());
     assertSuccess(playerWarriorResult);
     Assert.isTrue(playerWarriorResult.getResult() != null, "Не найденазапись с воином");
 
@@ -138,7 +138,7 @@ public class AuthorityAndDatabaseTest extends AbstractMapTest {
     warriorResult = gameWrapper.saveWarriorAmmunition(gameContext.getContextId(), USER_NAME, warrior1p1, "test1");
     assertSuccess(warriorResult);
     // проверим, что в базе есть эти записи
-    playerWarriorResult = playerWarriorService.findWarriorByName(player1, warrior1p1Impl.getTitle());
+    playerWarriorResult = playerWarriorService.findHeroByName(player1, warrior1p1Impl.getTitle());
     assertSuccess(playerWarriorResult);
     Assert.isTrue(playerWarriorResult.getResult() != null, "Не найденазапись с воином");
     // проверим, что там именно то, что надо

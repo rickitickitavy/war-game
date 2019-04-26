@@ -19,6 +19,7 @@ public enum GameErrors {
   , WARRIOR_CAN_T_MORE_MOVE_ON_THIS_TURN("WR-7", "Воин %s (id %s) игрока %s в игре %s (id %s) не может более выполнить перемещение в данном ходе")
   , WARRIOR_CAN_T_MOVE_TO_THIS_POINT("WR-8", "В игре %s (id %s)  воин '%s %s' (id %s) игрока %s не может переместиться на %s так как эти координаты заняты")
   , WARRIOR_CAN_T_ROLLBACK_MOVE("WR-9", "В игре %s (id %s) игрок %s не может откатить перемещение воина '%s %s' (id %s) так как откат заблокирован последующими действиями")
+  , WARRIOR_EQUIPMENT_NOT_FOUND("WR-10", "В игре %s не найден герой %s игрока %s")
 
   , WARRIOR_ATTACK_TARGET_IS_OUT_OF_RANGE("WR-30", "В игре %s (id %s)  воин '%s %s' (id %s) игрока %s не может атаковать воина '%s %s' (id %s) игрока %s так как дистанция для атаки велика")
   , WARRIOR_ATTACK_WEAPON_IS_OUT_OF_CHARGES("WR-31", "В игре %s (id %s)  воин '%s %s' (id %s) игрока %s не может атаковать воина '%s %s' (id %s) игрока %s так как не осталось зарядов")

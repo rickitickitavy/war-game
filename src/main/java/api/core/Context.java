@@ -405,6 +405,14 @@ public interface Context {
    */
   Result<Warrior> saveWarriorAmmunition(String userName, String warriorId, String ammunitionName);
 
+  /**
+   * Загрузить из БД экипировки воина пользователя
+   * @param userName
+   * @param heroName
+   * @return
+   */
+  Result<PlayerWarrior> findPlayerHero(String userName, String heroName);
+
 
   /**
    * Получить список героев пользователя

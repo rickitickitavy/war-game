@@ -3,9 +3,10 @@
  * @param guiFormManager
  * @constructor
  */
-GAME.RecruitHeroForm = function(guiFormManager, armyModelsLibrary) {
+GAME.RecruitHeroForm = function (guiFormManager, armyModelsLibrary, apiRestClient) {
+    this.apiRestClient = apiRestClient;
     this.guiFormManager = guiFormManager;
-    this.armyModelsLibrary = armyModelsLibrary;
+    this.modelsLibrary = armyModelsLibrary;
 
     this.textColorRegular = "#ffffff";
     this.textColorinfo = "#ffff00";
@@ -18,7 +19,7 @@ GAME.RecruitHeroForm = function(guiFormManager, armyModelsLibrary) {
     this.labelFightCost = undefined;
 
 
-    this.form = new GAME.GuiForm(0.1, 1, 1.9, 2, this.armyModelsLibrary, this.guiFormManager, false);
+    this.form = new GAME.GuiForm(0.1, 1, 1.9, 2, this.modelsLibrary, this.guiFormManager, false);
     this.form.opacity = 0.15;
 
     this.__createLabels__();
@@ -52,13 +53,13 @@ GAME.RecruitHeroForm.prototype = {
      * установка метаданных класса, которые надо отобразить на форму
      * @param val
      */
-    set warriorsBaseClass(val){
+    set warriorsBaseClass(val) {
         this.warriorsBaseClassMetadata = val;
         this.form.textPageMaterial.clear();
         this.__fillForm__();
     },
 
-    get warriorsBaseClass(){
+    get warriorsBaseClass() {
         return this.warriorsBaseClassMetadata;
     },
 
@@ -83,9 +84,9 @@ GAME.RecruitHeroForm.prototype = {
      * Нажатие на кнопку НАНЯТЬ
      * @private
      */
-    __createButtonOk__: function(){
+    __createButtonOk__: function () {
         var button = this.form.createButton(1, -1.8, 0.15, 0.15
-            , this.armyModelsLibrary.materials.guiOkButtonMaterial
+            , this.modelsLibrary.materials.guiOkButtonMaterial
             , this.__doRecruitAction__.bind(this));
         return button;
     },
@@ -95,7 +96,7 @@ GAME.RecruitHeroForm.prototype = {
      * Создание всех текстовых данных на форме
      * @private
      */
-    __createLabels__: function(){
+    __createLabels__: function () {
         this.form.createText(500, 120, 2048, 180, "Нанять в отряд бойца ?", 130, this.textColorRegular);
 
         this.form.createText(100, 280, 520, 110, "Класс: ", 90, this.textColorRegular);
@@ -121,16 +122,31 @@ GAME.RecruitHeroForm.prototype = {
     },
     //=================================================================================================================
 
-    __createDescription__: function(){
+    __createDescription__: function () {
 
     },
     //=================================================================================================================
 
-    __doRecruitAction__: function(){
-        this.form.showMessage("проба заголовка", "текст сообщения, который должен переноситься много раза. МНОГО," +
-            " МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, " +
-            "МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, " +
-            "МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, МНОГО, ");
+    __doRecruitAction__: function () {
+        this.form.prompt("Наем в отряд героя " + this.warriorsBaseClassMetadata.title, "Введите имя нового героя:"
+            , false, function (form, heroName) {
+
+                this.apiRestClient.findPlayerHero(heroName, function(heroName, result){
+                    if (result.result === ""){
+                        // в отряде еще нет воина с таким именем. отправим запрос на создание
+                        this.apiRestClient.createWarrior(this.warriorsBaseClassMetadata.title, heroName, 1, 1
+                            , function(heroName, result){
+                                // теперь сохраним в БД этого воина, чтобы он стал героем )))
+                                this.apiRestClient.saveWarriorAmmunition(result.result, "Пустой", function(heroName, result){
+                                    this.form.showMessage("Пополнение отряда", "В вашем отряде появился новый герой " + this.warriorsBaseClassMetadata.title + " " + heroName);
+                                }.bind(this, heroName));
+                            }.bind(this, heroName));
+                    } else {
+                        this.form.showMessage("Пополнение отряда", "В вашем отряде уже есть герой " + " " + " " + heroName);
+                    }
+                }.bind(this, heroName));
+
+            }.bind(this));
     },
     //=================================================================================================================
 

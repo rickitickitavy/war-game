@@ -1,9 +1,21 @@
-GAME.MercenaryArbor = function (scene, flowCamera, guiFormManager, armyModelsLibrary, gameMetadata, mercenaryArbor) {
+/**
+ * Класс, обслуживающий таверну наемников
+ * @param scene
+ * @param flowCamera
+ * @param guiFormManager
+ * @param armyModelsLibrary
+ * @param gameMetadata
+ * @param mercenaryArbor
+ * @param apiRestClient
+ * @constructor
+ */
+GAME.MercenaryArbor = function (scene, flowCamera, guiFormManager, modelsLibrary, gameMetadata, mercenaryArbor, apiRestClient) {
     this.scene = scene;
     this.flowCamera = flowCamera;
-    this.armyModelsLibrary = armyModelsLibrary;
+    this.modelsLibrary = modelsLibrary;
     this.gameMetadata = gameMetadata;
     this.mercenaryArbor = mercenaryArbor;
+    this.apiRestClient = apiRestClient;
 
     this.guiFormManager = guiFormManager;
 
@@ -90,14 +102,14 @@ GAME.MercenaryArbor.prototype = {
     //===================================================================================
 
     __createRecruitForm__: function(){
-        var form = new GAME.RecruitHeroForm(this.guiFormManager, this.armyModelsLibrary);
+        var form = new GAME.RecruitHeroForm(this.guiFormManager, this.modelsLibrary, this.apiRestClient);
         return form;
     },
     //===================================================================================
 
     __createTestForm__: function(){
         var form = this.guiFormManager.createForm(0.1, 0, 3, 2, true);
-        var button = form.createButton(0.05, -0.1, 0.2, 0.15, this.armyModelsLibrary.materials.guiOkButtonMaterial, function(){form.hide()}.bind(this));
+        var button = form.createButton(0.05, -0.1, 0.2, 0.15, this.modelsLibrary.materials.guiOkButtonMaterial, function(){form.hide()}.bind(this));
         return form;
     },
     //===================================================================================
@@ -179,7 +191,7 @@ GAME.MercenaryArbor.prototype = {
      */
     __setStones__: function () {
         this.stoneCoordinates.forEach(function (position) {
-            var stone = new GAME.HeroStone(position.x, position.y, position.z);
+            var stone = new GAME.HeroStone(position.x, position.y, position.z, this.modelsLibrary);
             this.stones.push(stone);
             this.mercenaryArbor.add(stone.object3D);
         }.bind(this))

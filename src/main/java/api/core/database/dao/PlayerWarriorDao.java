@@ -18,11 +18,13 @@ public interface PlayerWarriorDao {
    */
   Result<List<PlayerWarrior>> findAllWarriors(String userName);
 
-  /**
-   * Получить по имени воина и все варианты его аммуниции
-   * @return
-   */
-  Result<PlayerWarrior> findWarriorByName(String userName, String warriorName);
+    /**
+     * Получить по имени воина и все варианты его аммуниции
+     * @param userName
+     * @param heroName
+     * @return
+     */
+  Result<PlayerWarrior> findHeroByName(String userName, String heroName);
 
   /**
    * Сохранить аммуницию воина

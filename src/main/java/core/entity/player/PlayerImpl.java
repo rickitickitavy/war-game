@@ -601,8 +601,20 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
 
   @Override
   public Result<List<PlayerWarrior>> getAllHeroes() {
-    return playerWarriorService.findAllWarriors(getId());
+    return playerWarriorService.findAllHeroes(getId());
   }
+  //===================================================================================================
+
+  @Override
+  public Result<PlayerWarrior> findHero(String heroName) {
+    return playerWarriorService.findHeroByName(getId(), heroName);
+//            .map(playerWarrior -> playerWarrior != null
+//                    ? success(playerWarrior)
+//                    // "В игре %s не найден герой %s игрока %s"
+//                    : fail(GameErrors.WARRIOR_EQUIPMENT_NOT_FOUND.getError(getContext().getGameName(), heroName, getId())));
+
+  }
+
   //===================================================================================================
 
 }

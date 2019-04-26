@@ -363,6 +363,20 @@ public class GameWrapperImpl implements GameWrapper {
   //===================================================================================================
 
   @Override
+  public Result<String> getPayerHeroAsJson(String contextId, String userName, String heroName) {
+    return core.findGameContextByUID(contextId)
+            .mapSafe(context -> context.findPlayerHero(userName, heroName)
+                    .map(playerWarrior -> playerWarrior == null ? success("")
+                            : (Result<String>) success(new GsonBuilder().create().toJson(
+                            PlayerHeroJsonWrapper.fromEntity(playerWarrior))
+                    ))
+            )
+            .logIfError(logger);
+  }
+
+  //===================================================================================================
+
+  @Override
   public Result<String> getWarriorBaseClassesAsJson(String contextId) {
     return core.findGameContextByUID(contextId)
             .mapSafe(context ->

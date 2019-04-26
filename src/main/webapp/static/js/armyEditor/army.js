@@ -72,7 +72,7 @@ GAME.Army.prototype = {
     },
 
     /**
-     * Ответна запроссписка героев
+     * Ответ на запрос списка героев
      * @param result
      */
     __receiveHeroesListResult__(response){

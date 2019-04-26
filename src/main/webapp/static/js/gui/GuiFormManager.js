@@ -168,7 +168,6 @@ GAME.GuiFormManager.prototype = {
     //============================================================================
 
     __rearrangeForm__: function (form) {
-        var camera = this.flowCamera.camera;
         form.object3D.position.set(this.flowCamera.camera.position.x, this.flowCamera.camera.position.y, this.flowCamera.camera.position.z);
         form.object3D.rotation.set(this.flowCamera.camera.rotation.x, this.flowCamera.camera.rotation.y, this.flowCamera.camera.rotation.z);
     },
@@ -236,13 +235,13 @@ GAME.GuiFormManager.prototype = {
 
     __messageCancelCallbackWrapper__: function(form){
         if (this.messageBoxForm.cancelCallback) {
-            this.messageBoxForm.cancelCallback;
+            this.messageBoxForm.cancelCallback(form);
         }
     },
 
     __messageOkCallbackWrapper__: function(form, inputValue){
         if (this.messageBoxForm.okCallback) {
-            this.messageBoxForm.okCallback();
+            this.messageBoxForm.okCallback(form, inputValue);
         }
     },
 
@@ -250,7 +249,7 @@ GAME.GuiFormManager.prototype = {
         var inputValue;
         if (this.messageBoxForm.inputVisible){
             inputValue = this.messageBoxForm.inputDom.value;
-            this.messageBoxForm.inputVisible = undefined;
+            this.messageBoxForm.inputVisible = false;
             document.body.removeChild(this.messageBoxForm.inputDom);
         }
         this.messageBoxForm.hide();

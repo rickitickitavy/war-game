@@ -1,13 +1,15 @@
 /**
  * Класс, выполняющий запросы к игровому движку
  * @param externalShowErrorMethod
+ * @param lockCursor  - форма-блокиратор UI, для показа во время запросов к серверу
  * @param gameApiUrl
  * @constructor
  */
-GAME.API = function (externalShowErrorMethod, contextUUID) {
+GAME.API = function (contextUUID, lockCursor, externalShowErrorMethod) {
 
     this.externalShowErrorMethod = externalShowErrorMethod;
     this.gameApiUrl = "game/api/";
+    this.lockCursor = lockCursor;
 
     // this.apiUrl = "game/api/";
 
@@ -27,11 +29,15 @@ GAME.API.prototype = {
      * @param isTechical
      */
     createTechnicalContext: function (callback) {
+        this.lockCursor.show();
         // контекст технический
         $.ajax({
-            url: Game.apiUrl + "createTechnicalContext",
+            url: Game.gameApiUrl + "createTechnicalContext",
             data: "",
-            success: callback,
+            success: function (response) {
+                this.lockCursor.hide();
+                callback(response)
+            }.bind(this),
             error: this.__responseFailed__.bind(this),
             dataType: "json"
         });
@@ -43,25 +49,80 @@ GAME.API.prototype = {
      * @param heroName
      * @param callback
      */
-    findPlayerHero: function(heroName, callback){
-        // контекст технический
+    findPlayerHero: function (heroName, callback) {
+        this.lockCursor.show();
         $.ajax({
-            url: this.apiUrl + "findPlayerHero",
-            data: "heroName=" + heroName,
-            success: callback,
+            url: this.gameApiUrl + "findPlayerHero",
+            data: "contextId=" + this.gameContextUUID + "&heroName=" + heroName,
+            success: this.__parseSuccessResponse__.bind(this, callback),
             error: this.__responseFailed__.bind(this),
             dataType: "json"
         });
     },
     //=============================================================================================
 
-    __responseFailed__: function (result) {
-        if (result.responseJSON.error) {
-            this.externalShowErrorMethod(result.responseJSON.error);
+    /**
+     * добавить воина на карту
+     * @param heroName
+     * @param callback
+     */
+    createWarrior: function (warriorBaseClassName, heroName, x, y, callback) {
+        this.lockCursor.show();
+        $.ajax({
+            url: this.gameApiUrl + "createWarrior",
+            data: "contextId=" + this.gameContextUUID
+             + "&warriorBaseClassName=" + warriorBaseClassName
+             + "&heroName=" + heroName
+             + "&x=" + x
+             + "&y=" + y,
+            success: this.__parseSuccessResponse__.bind(this, callback),
+            error: this.__responseFailed__.bind(this),
+            dataType: "json"
+        });
+    },
+    //=============================================================================================
+
+    /**
+     * добавить воина на карту
+     * @param heroName
+     * @param callback
+     */
+    saveWarriorAmmunition: function (warriorId, ammunitionName, callback) {
+        this.lockCursor.show();
+        $.ajax({
+            url: this.gameApiUrl + "saveWarriorAmmunition",
+            data: "contextId=" + this.gameContextUUID
+             + "&warriorId=" + warriorId
+             + "&ammunitionName=" + ammunitionName,
+            success: this.__parseSuccessResponse__.bind(this, callback),
+            error: this.__responseFailed__.bind(this),
+            dataType: "json"
+        });
+    },
+    //=============================================================================================
+
+    /**
+     * Разбор нормального ответа от вызванного сервиса. В нем может быть ошибка
+     */
+    __parseSuccessResponse__: function (callback, response) {
+        this.lockCursor.hide();
+        if (response.failed) {
+            this.externalShowErrorMethod(response.errorCode + ": " + response.errorMessage);
         } else {
-            this.externalShowErrorMethod(result.responseJSON);
+            callback(response);
         }
-    }
+    },
+    //=============================================================================================
+
+    __responseFailed__: function (result) {
+        this.lockCursor.hide();
+        if (result.responseJSON.message) {
+            this.externalShowErrorMethod(result.responseJSON.message);
+        } else {
+            this.externalShowErrorMethod(result.responseJSON.error);
+        }
+    },
+    //=============================================================================================
 
 };
 

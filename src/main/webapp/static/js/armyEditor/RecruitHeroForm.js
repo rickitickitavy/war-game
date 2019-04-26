@@ -129,11 +129,23 @@ GAME.RecruitHeroForm.prototype = {
 
     __doRecruitAction__: function () {
         this.form.prompt("Наем в отряд героя " + this.warriorsBaseClassMetadata.title, "Введите имя нового героя:"
-            , undefined, function (form, value) {
-                this.form.lockScreen();
-                this.apiRestClient.findPlayerHero(value, function(result){
-                    if (result == undefined);
-                }.bind(this));
+            , false, function (form, heroName) {
+
+                this.apiRestClient.findPlayerHero(heroName, function(heroName, result){
+                    if (result.result === ""){
+                        // в отряде еще нет воина с таким именем. отправим запрос на создание
+                        this.apiRestClient.createWarrior(this.warriorsBaseClassMetadata.title, heroName, 1, 1
+                            , function(heroName, result){
+                                // теперь сохраним в БД этого воина, чтобы он стал героем )))
+                                this.apiRestClient.saveWarriorAmmunition(result.result, "Пустой", function(heroName, result){
+                                    this.form.showMessage("Пополнение отряда", "В вашем отряде появился новый герой " + this.warriorsBaseClassMetadata.title + " " + heroName);
+                                }.bind(this, heroName));
+                            }.bind(this, heroName));
+                    } else {
+                        this.form.showMessage("Пополнение отряда", "В вашем отряде уже есть герой " + " " + " " + heroName);
+                    }
+                }.bind(this, heroName));
+
             }.bind(this));
     },
     //=================================================================================================================

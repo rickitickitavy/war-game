@@ -124,9 +124,9 @@ GAME.ArmyEditor.prototype = {
         this.guiFormManager = new GAME.GuiFormManager(this.scene, this.flowCamera, this.modelsLibrary, this.renderer);
         this.armyEditorDecorator = new GAME.ArmyEditorDecorator(this.scene, this.modelsLibrary, this.flowCamera);
         this.armyEditorDecorator.decorate();
-        this.apiRestClient = new GAME.API(this.gameContextUUID, function (message) {
+        this.apiRestClient = new GAME.API(this.gameContextUUID, this.guiFormManager.modalCursor, function (message) {
             this.guiFormManager.showMessage("Ошибка обращения к серверу", message)
-        });
+        }.bind(this));
 
         this.mercenaryArbor = new GAME.MercenaryArbor(this.scene, this.flowCamera, this.guiFormManager, this.modelsLibrary
             , this.globalGameMetadata, this.armyEditorDecorator.mercenaryArbor, this.apiRestClient);

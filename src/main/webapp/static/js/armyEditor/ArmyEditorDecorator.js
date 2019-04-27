@@ -78,7 +78,6 @@ GAME.ArmyEditorDecorator.prototype = {
         this.scene.add(object);
 
 
-
         object = this.modelsLibrary.trees[2].clone();
         object.position.set(-17, 0, 8);
         this.scene.add(object);
@@ -104,7 +103,6 @@ GAME.ArmyEditorDecorator.prototype = {
         this.scene.add(object);
 
 
-
         object = this.modelsLibrary.trees[1].clone();
         object.position.set(-23, 0, -10);
         this.scene.add(object);
@@ -119,7 +117,6 @@ GAME.ArmyEditorDecorator.prototype = {
         this.scene.add(object);
 
 
-
         object = this.modelsLibrary.trees[3].clone();
         object.position.set(0, 0, -2);
         this.scene.add(object);
@@ -131,6 +128,14 @@ GAME.ArmyEditorDecorator.prototype = {
         object = this.modelsLibrary.trees[3].clone();
         object.position.set(-13, 0, -13);
         this.scene.add(object);
+
+        // object = this.modelsLibrary.trees[5].clone();
+        // object.position.set(4, 6, 0);
+        // this.scene.add(object);
+
+        // object = this.modelsLibrary.trees[6].clone();
+        // object.position.set(4, 0, 0);
+        // this.scene.add(object);
 
     },
 
@@ -151,7 +156,7 @@ GAME.ArmyEditorDecorator.prototype = {
 
         this.scene.add(this.moonLight);
 
-        this.sunLight = new THREE.DirectionalLight(0xffffcc, 2);
+        this.sunLight = new THREE.DirectionalLight(0xffffcc, 1.5);
         this.sunLight.position.set(40, 30, -10);
         this.sunLight.shadow.mapSize.width = 2048;
         this.sunLight.shadow.mapSize.height = 2048;
@@ -165,7 +170,7 @@ GAME.ArmyEditorDecorator.prototype = {
         this.sunLight.shadow.bias = -0.005;
         this.sunLight.angle = Math.PI / 2;
 
-        // scene.add(this.sunLight);
+        // this.scene.add(this.sunLight);
 
         this.ambientLight = new THREE.AmbientLight(0xffffff, 0.35);
         // this.ambientLight = new THREE.AmbientLight(0xffffff, 1.1);
@@ -174,7 +179,7 @@ GAME.ArmyEditorDecorator.prototype = {
     },
 //======================================================================================
 
-    __createLightBugHolder__: function(){
+    __createLightBugHolder__: function () {
         this.lightBugsHolder = new GAME.LightBugsHolder(this.scene, new THREE.Vector2(-28, -20), new THREE.Vector2(22, 20), 6);
     }
 //======================================================================================

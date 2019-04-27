@@ -8,13 +8,14 @@ GAME.ModelsLibrary = function (gameMetadata, anisotropy, loadProgressCallback) {
     this.largeArbor = undefined;
     this.well_1 = undefined;
     this.trees = [];
+    this.grasses = [];
     this.wallLamp = undefined;
     this.wallMountedTorch = undefined;
 
     this.buildingsModelFilesPath = "models/buildings/";
     this.interriorModelFilesPath = "models/interior/";
     this.treesModelFilesPath = "models/trees/";
-    this.guiCursorsModelFilesPath = "models/gui/cursors";
+    this.guiCursorsModelFilesPath = "models/gui/cursors/";
 
     this.cursors = {
         skull: undefined,
@@ -29,8 +30,8 @@ GAME.ModelsLibrary = function (gameMetadata, anisotropy, loadProgressCallback) {
 
     this.materials = {
         skyMaterial: new THREE.MeshBasicMaterial({
-            color: 0x888888,
-            emissive: 0x888888,
+            color: 0x555555,
+            emissive: 0x555555,
             emissiveIntensity: 1,
             side: THREE.BackSide,
         }),
@@ -60,6 +61,8 @@ GAME.ModelsLibrary = function (gameMetadata, anisotropy, loadProgressCallback) {
     this.loadMethodsList.push(this.__loadTree_2__);
     this.loadMethodsList.push(this.__loadTree_3__);
     this.loadMethodsList.push(this.__loadTree_4__);
+    this.loadMethodsList.push(this.__loadTree_5__);
+    this.loadMethodsList.push(this.__loadTree_6__);
 
     this.loadMethodsList.push(this.__loadArbor__);
     this.loadMethodsList.push(this.__loadLargeArbor__);
@@ -173,6 +176,36 @@ GAME.ModelsLibrary.prototype = {
                 var finalObject = new THREE.Group();
                 object.scale.set(0.01, 0.01, 0.01);
                 object.rotation.x = -Math.PI / 2;
+                // object.position.y = 0.8;
+                finalObject.add(object);
+                this.trees.push(finalObject);
+            }.bind(this));
+    },
+
+    __loadTree_5__: function () {
+        this.__loadObject3DS__(this.treesModelFilesPath
+            , this.treesModelFilesPath + "pine-tree.3ds"
+            , true
+            , false
+            , function (object) {
+                var finalObject = new THREE.Group();
+                object.scale.set(0.04, 0.04, 0.04);
+                object.rotation.x = -Math.PI / 2;
+                // object.position.y = 0.8;
+                finalObject.add(object);
+                this.trees.push(finalObject);
+            }.bind(this));
+    },
+
+    __loadTree_6__: function () {
+        this.__loadObjectOBJ__(this.treesModelFilesPath + "grows1/untitled-scene.mtl"
+            , this.treesModelFilesPath + "grows1/untitled-scene.obj"
+            , true
+            , false
+            , function (object) {
+                var finalObject = new THREE.Group();
+                // object.scale.set(0.4, 0.4, 0.4);
+                // object.rotation.x = -Math.PI / 2;
                 // object.position.y = 0.8;
                 finalObject.add(object);
                 this.trees.push(finalObject);

@@ -16,6 +16,7 @@ GAME.ArmyEditor = function (anisotropy, useSSAO) {
     this.armyEditorDecorator;
 
     this.mercenaryArbor;
+    this.campaignCamp = undefined;
 
     this.preloadDownCounter = 3;
 
@@ -130,6 +131,11 @@ GAME.ArmyEditor.prototype = {
 
         this.mercenaryArbor = new GAME.MercenaryArbor(this.scene, this.flowCamera, this.guiFormManager, this.modelsLibrary
             , this.globalGameMetadata, this.armyEditorDecorator.mercenaryArbor, this.apiRestClient);
+
+        this.campaignCamp = new GAME.CampaignCamp(this.scene, this.flowCamera, this.guiFormManager, this.modelsLibrary
+            , this.globalGameMetadata, this.apiRestClient);
+        this.campaignCamp.object3D.position.set(10, 0, 0);
+        this.scene.add(this.campaignCamp.object3D);
 
         this.doSomeThing();
 

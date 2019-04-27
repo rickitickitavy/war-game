@@ -29,6 +29,7 @@
     <script src="js/three/postprocessing/SSAOPass.js"></script>
     <script src="js/three/shaders/CopyShader.js"></script>
     <script src="js/three/SimplexNoise.js"></script>
+    <script src="js/three/objects/Fire.js"></script>
 
     <script src="js/gameMetadata.js"></script>
     <script src="js/three/loaders/FBXLoader.js"></script>
@@ -54,6 +55,7 @@
     <script src="js/armyEditor/MercenaryArbor.js"></script>
     <script src="js/armyEditor/LightsBugHolder.js"></script>
     <script src="js/armyEditor/RecruitHeroForm.js"></script>
+    <script src="js/armyEditor/CampaignCamp.js"></script>
 
 
     <script src="js/armyEditor/army.js"></script>

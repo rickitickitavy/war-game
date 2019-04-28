@@ -103,7 +103,7 @@ GAME.MercenaryArbor.prototype = {
     //===================================================================================
 
     __createRecruitForm__: function(){
-        var form = new GAME.RecruitHeroForm(this.guiFormManager, this.modelsLibrary, this.apiRestClient);
+        var form = new GAME.RecruitHeroForm(this.guiFormManager, this.modelsLibrary, this.apiRestClient, this.campaignCamp);
         return form;
     },
     //===================================================================================

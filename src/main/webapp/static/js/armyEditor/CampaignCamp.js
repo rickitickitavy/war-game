@@ -11,6 +11,8 @@ GAME.CampaignCamp = function(scene, flowCamera, guiFormManager, modelsLibrary, g
     this.gameMetadata = gameMetadata;
     this.apiRestClient = apiRestClient;
 
+    this.rayCaster = flowCamera.rayCaster;
+
     this.object3D = new THREE.Group();
 
     this.fireChaneSpeed = 0.3;
@@ -21,6 +23,11 @@ GAME.CampaignCamp = function(scene, flowCamera, guiFormManager, modelsLibrary, g
     this.fireLight = undefined;
     this.fire = this.__createFire__();
 
+    /**
+     * отмеченный в предыдущую проверку герой
+     * @type {number}
+     */
+    this.priorHoveredHeroIndex = -1;
 
     /**
      * Слоты расположения нанятых в отряд воинов вокруг костра
@@ -29,10 +36,15 @@ GAME.CampaignCamp = function(scene, flowCamera, guiFormManager, modelsLibrary, g
     var center = new THREE.Vector3(0, 0, 0);
     this.warriorSlots = [];
     this.__generateWarriorSlots__(center, 3, - 5 * Math.PI / 8, 5 * Math.PI / 8, 6);
-    this.__generateWarriorSlots__(center, 3.6, -9 * Math.PI / 16, 9 * Math.PI / 16, 11);
+    this.__generateWarriorSlots__(center, 4.7, -9 * Math.PI / 16, 9 * Math.PI / 16, 11);
 
     // заполним первично загруженные данные
     this.__initialFillWarriorsSlots__();
+
+    this.highLightSpotIntencity = 9;
+    this.highLightSpot = this.__createLight__();
+
+    this.flowCamera.mouseMoveEventListeners.push(this.__detectSelections__.bind(this));
 };
 
 GAME.CampaignCamp.prototype = {
@@ -185,6 +197,29 @@ GAME.CampaignCamp.prototype = {
     },
     //====================================================================================
 
+    __createLight__: function(){
+        var highLightSpot = this.__createSpotLight__();
+        highLightSpot.position.set(0, 2, 0);
+        highLightSpot.target = this.fire;
+        highLightSpot.target.updateMatrixWorld();
+        highLightSpot.intensity = 0.001;
+        this.object3D.add(highLightSpot);
+        return highLightSpot;
+    },
+    //====================================================================================
+
+    __createSpotLight__: function () {
+        var spotLight = new THREE.SpotLight(0xffaa44, 4, 3, Math.PI / 6, 0.65, 0.4);
+        spotLight.castShadow = true;
+        spotLight.shadow.mapSize.width = 512;
+        spotLight.shadow.mapSize.height = 512;
+        spotLight.shadow.camera.near = 1;
+        spotLight.shadow.camera.far = 5;
+        return spotLight;
+    },
+    //===================================================================================
+
+
     /**
      * Стартовое заполнение слотов нанятых героев. Выполняется на основе данных, зачитанных
      * при входе в режим редактирования отряда
@@ -195,8 +230,6 @@ GAME.CampaignCamp.prototype = {
          this.gameMetadata.playerHeroes.forEach(function(playerHero){
              this.warriorSlots[slotIndex++].warriorMetadata = playerHero;
          }.bind(this));
-
-         this.reserveWarriorSlot(this.gameMetadata.playerHeroes[0]);
     },
     //====================================================================================
 
@@ -228,15 +261,83 @@ GAME.CampaignCamp.prototype = {
         var stepAngle = arc / (placesCount - 1);
 
         while (placesCount-- > 0) {
-            var slotPosition = new THREE.Vector3(center.x + radius * Math.sin(startAngle)
+            var slotPosition = new THREE.Vector3(center.x + radius * Math.sin(startAngle) + Math.random() * 1.2 - 0.6
                 , center.y +  0
-                , center.z - radius * Math.cos(startAngle));
+                , center.z - radius * Math.cos(startAngle)  + Math.random() * 1.2 - 0.6);
 
             var warriorSlot = new GAME.CampWarriorSlot(slotPosition, - startAngle, this.gameMetadata, this.modelsLibrary, this);
             this.warriorSlots.push(warriorSlot);
 
             startAngle += stepAngle;
         }
-    }
+    },
+    //====================================================================================
+
+    __detectSelections__: function (mousePosition) {
+        this.rayCaster.setFromCamera(mousePosition, this.flowCamera.camera);
+
+        var newHoveredHeroIndex = -1;
+        for (var index = 0; index < this.warriorSlots.length; index++) {
+            if (this.warriorSlots[index].isBusy && !this.warriorSlots[index].isReserved) {
+                var objects = [this.warriorSlots[index].object3D];
+                var intersects = this.rayCaster.intersectObjects(objects, true);
+                if (intersects.length > 0) {
+                    newHoveredHeroIndex = index;
+                    break;
+                }
+            }
+        }
+
+        // если новый результат не равен предыдущему, то надо менять подсветку
+        if (newHoveredHeroIndex != this.priorHoveredHeroIndex) {
+            if (this.priorHoveredHeroIndex!= -1) {
+                this.__highLightHero__(this.priorHoveredHeroIndex, false);
+            }
+            if (newHoveredHeroIndex != -1) {
+                this.__highLightHero__(newHoveredHeroIndex, true);
+            }
+            this.priorHoveredHeroIndex = newHoveredHeroIndex;
+        }
+    },
+    //===================================================================================
+
+    /**
+     * Выполняет подсветку для переданного режима посветки
+     * @param postamentIndex
+     * @param hovered
+     * @private
+     */
+    __highLightHero__: function (heroIndex, highlighted) {
+        const hero = this.warriorSlots[heroIndex];
+
+        var emissiveIntensity = 1;
+        var emissive = 0;
+
+        if (highlighted) {
+            emissive = 0x03;
+            emissiveIntensity = 0.1;
+            this.highLightSpot.position.set(hero.object3D.position.x
+                , hero.object3D.position.y + 2
+                , hero.object3D.position.z);
+            this.highLightSpot.target = hero.object3D;
+            this.highLightSpot.intensity = this.highLightSpotIntencity;
+        } else {
+            this.highLightSpot.intensity = 0.0001;
+        }
+
+        if (hero.object3D) {
+            hero.object3D.traverse(function (child) {
+                if (child.material) {
+                    child.material.emissive.b = emissive;
+                    child.material.emissive.g = emissive;
+                    child.material.emissive.r = emissive;
+                    child.material.emissiveIntensity = emissiveIntensity;
+                }
+            }.bind(this));
+        }
+    },
+    //===================================================================================
+
+
     //====================================================================================
 };

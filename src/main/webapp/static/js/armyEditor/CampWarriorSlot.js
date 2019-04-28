@@ -161,7 +161,4 @@ GAME.CampWarriorSlot.prototype = {
         return this.thisWarriorMetadata;
     },
 
-    __getMetadataFromGlobal__: function () {
-        return undefined;
-    }
 };

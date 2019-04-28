@@ -136,7 +136,7 @@ GAME.ArmyEditor.prototype = {
         this.mercenaryArbor = new GAME.MercenaryArbor(this.scene, this.flowCamera, this.guiFormManager, this.modelsLibrary
             , this.gameMetadata, this.armyEditorDecorator.mercenaryArbor, this.apiRestClient, this.campaignCamp);
 
-        this.campaignCamp.object3D.position.set(10, 0, 0);
+        this.campaignCamp.object3D.position.set(10, 0, 8);
         this.scene.add(this.campaignCamp.object3D);
 
         this.doSomeThing();

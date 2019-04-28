@@ -3,10 +3,11 @@
  * @param guiFormManager
  * @constructor
  */
-GAME.RecruitHeroForm = function (guiFormManager, armyModelsLibrary, apiRestClient) {
+GAME.RecruitHeroForm = function (guiFormManager, armyModelsLibrary, apiRestClient, campaignCamp) {
     this.apiRestClient = apiRestClient;
     this.guiFormManager = guiFormManager;
     this.modelsLibrary = armyModelsLibrary;
+    this.campaignCamp = campaignCamp;
 
     this.textColorRegular = "#ffffff";
     this.textColorinfo = "#ffff00";
@@ -138,7 +139,11 @@ GAME.RecruitHeroForm.prototype = {
                             , function(heroName, result){
                                 // теперь сохраним в БД этого воина, чтобы он стал героем )))
                                 this.apiRestClient.saveWarriorAmmunition(result.result, "Пустой", function(heroName, result){
-                                    this.form.showMessage("Пополнение отряда", "В вашем отряде появился новый герой " + this.warriorsBaseClassMetadata.title + " " + heroName);
+                                    // Зачитаем структуры данных по созданному только что герою
+                                    this.apiRestClient.findPlayerHero(heroName, function(heroName, result) {
+                                        this.campaignCamp.reserveWarriorSlot(JSON.parse(result.result));
+                                        this.form.showMessage("Пополнение отряда", "В вашем отряде появился новый герой " + this.warriorsBaseClassMetadata.title + " " + heroName);
+                                    }.bind(this, heroName))
                                 }.bind(this, heroName));
                             }.bind(this, heroName));
                     } else {

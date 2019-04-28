@@ -18,16 +18,17 @@ GAME.ModelsLibrary = function (gameMetadata, anisotropy, loadProgressCallback) {
     this.interriorModelFilesPath = "models/interior/";
     this.treesModelFilesPath = "models/trees/";
     this.guiCursorsModelFilesPath = "models/gui/cursors/";
+    this.effectsModelFilesPath = "models/textures/effects/";
 
     this.cursors = {
         skull: undefined,
     }
 
     this.textures = {
-        alpha_2048_1024: undefined,
-        guiFormTexture: undefined,
-        grass: undefined,
-        guiFormTexture: undefined,
+        guiFormTexture: null,
+        grass: null,
+        guiFormTexture: null,
+        portal: null,
     };
 
     this.materials = {
@@ -53,6 +54,7 @@ GAME.ModelsLibrary = function (gameMetadata, anisotropy, loadProgressCallback) {
     this.loadMethodsList.push(this.__loadGuiFormTexture__);
     this.loadMethodsList.push(this.__loadGuiOkButtonTexture__);
     this.loadMethodsList.push(this.__loadGuiCancelButtonTexture__);
+    this.loadMethodsList.push(this.__loadEffectsPortal__);
 
     // светильники
     this.loadMethodsList.push(this.__loadWallMountedTorch__);
@@ -375,6 +377,14 @@ GAME.ModelsLibrary.prototype = {
         this.__LoadTexture__("models/textures/gui/buttons/cancel.png", function (texture) {
             texture.center.set(0.5, 0.5);
             this.materials.guiCancelButtonMaterial.map = texture;
+        }.bind(this));
+
+    },
+
+    __loadEffectsPortal__: function () {
+        this.__LoadTexture__(this.effectsModelFilesPath + "portal.png", function (texture) {
+            texture.center.set(0.5, 0.5);
+            this.textures.portal = texture;
         }.bind(this));
 
     },

@@ -171,10 +171,10 @@ GAME.ArmyEditorDecorator.prototype = {
         this.sunLight.shadow.bias = -0.005;
         this.sunLight.angle = Math.PI / 2;
 
-        this.scene.add(this.sunLight);
+        // this.scene.add(this.sunLight);
 
-        // this.ambientLight = new THREE.AmbientLight(0xffffff, 0.35);
-        this.ambientLight = new THREE.AmbientLight(0xffffff, 1.1);
+        this.ambientLight = new THREE.AmbientLight(0xffffff, 0.35);
+        // this.ambientLight = new THREE.AmbientLight(0xffffff, 1.1);
         this.scene.add(this.ambientLight);
 
     },

@@ -28,8 +28,8 @@ GAME.CampaignCamp = function(scene, flowCamera, guiFormManager, modelsLibrary, g
      */
     var center = new THREE.Vector3(0, 0, 0);
     this.warriorSlots = [];
-    this.__generateWarriorSlots__(center, 3, -3 * Math.PI / 4, 3 * Math.PI / 4, 4);
-    this.__generateWarriorSlots__(center, 5, -9 * Math.PI / 16, 9 * Math.PI / 16, 7);
+    this.__generateWarriorSlots__(center, 3, - 5 * Math.PI / 8, 5 * Math.PI / 8, 6);
+    this.__generateWarriorSlots__(center, 3.6, -9 * Math.PI / 16, 9 * Math.PI / 16, 11);
 
     // заполним первично загруженные данные
     this.__initialFillWarriorsSlots__();
@@ -51,8 +51,46 @@ GAME.CampaignCamp.prototype = {
             this.fireChangeStepsCount = (Math.floor(Math.abs(delta) * this.flowCamera.avgRateCoef / (this.fireChaneSpeed * (0.6 + Math.random() * 0.8)))) + 1;
             this.fireChangeStepValue = delta / this.fireChangeStepsCount;
         }
+
+        this.__animateReservedSlots__();
     },
     //========================================================================================
+
+    /**
+     * Найти свободный слот для размещения нового героя
+     */
+    findFreeWarriorSlot: function(){
+        var index = 0;
+        while (index < this.warriorSlots.length){
+            if (!this.warriorSlots[index].isBusy) {
+                return index;
+            }
+            index++;
+        }
+        return null;
+    },
+    //====================================================================================
+
+    /**
+     * Зарезервировать слот у костра отряда для воина. Воин создастся прозрачным
+     */
+    reserveWarriorSlot: function(heroMetadata){
+        var index = this.findFreeWarriorSlot();
+        if (index){
+            this.warriorSlots[index].reserve(heroMetadata);
+        }
+        return this.warriorSlots[index];
+    },
+    //====================================================================================
+
+    __animateReservedSlots__: function(){
+        this.warriorSlots.forEach(function(warriorSlot){
+            if (warriorSlot.isReserved){
+                warriorSlot.object3D.rotation.z -= 0.1 / this.flowCamera.avgRateCoef
+            }
+        }.bind(this));
+    },
+    //====================================================================================
 
     __createFire__: function(){
         var firePlace = new THREE.Group();
@@ -142,7 +180,7 @@ GAME.CampaignCamp.prototype = {
         // wood.rotation.set(0, - Math.PI / 2.1, 1);
         wood.rotation.x = - 7 * Math.PI / 4;
         wood.rotation.y = - Math.PI / 3 ;
-        wood.rotation.z = - 3* Math.PI / 2;
+        wood.rotation.z = - 3 * Math.PI / 2;
         object.add(wood);
     },
     //====================================================================================
@@ -153,10 +191,12 @@ GAME.CampaignCamp.prototype = {
      * @private
      */
     __initialFillWarriorsSlots__: function(){
-        // this.gameMetadata.player
-        this.warriorSlots.forEach(function(warriorSlot){
+        var slotIndex = 0;
+         this.gameMetadata.playerHeroes.forEach(function(playerHero){
+             this.warriorSlots[slotIndex++].warriorMetadata = playerHero;
+         }.bind(this));
 
-        }.bind(this));
+         this.reserveWarriorSlot(this.gameMetadata.playerHeroes[0]);
     },
     //====================================================================================
 
@@ -190,9 +230,9 @@ GAME.CampaignCamp.prototype = {
         while (placesCount-- > 0) {
             var slotPosition = new THREE.Vector3(center.x + radius * Math.sin(startAngle)
                 , center.y +  0
-                , center.z + radius * Math.cos(startAngle));
+                , center.z - radius * Math.cos(startAngle));
 
-            var warriorSlot = new GAME.CampWarriorSlot(slotPosition, this.gameMetadata);
+            var warriorSlot = new GAME.CampWarriorSlot(slotPosition, - startAngle, this.gameMetadata, this.modelsLibrary, this);
             this.warriorSlots.push(warriorSlot);
 
             startAngle += stepAngle;

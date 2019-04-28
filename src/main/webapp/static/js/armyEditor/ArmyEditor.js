@@ -183,6 +183,7 @@ GAME.ArmyEditor.prototype = {
         // }
         //
         // window.setTimeout(fn.bind(this), 500);
+
     },
 
 };

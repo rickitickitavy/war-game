@@ -32,7 +32,7 @@ GAME.ArmyEditorDecorator.prototype = {
     __setArbor__: function () {
         var arbor = this.modelsLibrary.arbor.clone();
         arbor.scale.set(2.0, 1.6, 2.0);
-        arbor.position.set(10, 0.1, -15);
+        arbor.position.set(14, 0.1, -7);
         arbor.rotation.set(0, -Math.PI / 8, 0);
         this.scene.add(arbor);
     },

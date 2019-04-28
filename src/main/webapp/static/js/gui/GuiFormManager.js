@@ -159,7 +159,7 @@ GAME.GuiFormManager.prototype = {
      * Необходимо вызывать перед каждым рендерингом, если камера подвижна. Метод смещает объекты форм под камеру
      * и меняет их поворот, чтобы они были всегда под камерой неподвижно
      */
-    render: function () {
+    dispatch: function () {
         this.forms.forEach(this.__rearrangeForm__.bind(this));
         this.light.position.set(this.flowCamera.camera.position.x, this.flowCamera.camera.position.y, this.flowCamera.camera.position.z);
     },

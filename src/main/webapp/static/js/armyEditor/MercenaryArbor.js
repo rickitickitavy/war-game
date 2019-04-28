@@ -9,13 +9,14 @@
  * @param apiRestClient
  * @constructor
  */
-GAME.MercenaryArbor = function (scene, flowCamera, guiFormManager, modelsLibrary, gameMetadata, mercenaryArbor, apiRestClient) {
+GAME.MercenaryArbor = function (scene, flowCamera, guiFormManager, modelsLibrary, gameMetadata, mercenaryArbor, apiRestClient, campaignCamp) {
     this.scene = scene;
     this.flowCamera = flowCamera;
     this.modelsLibrary = modelsLibrary;
     this.gameMetadata = gameMetadata;
     this.mercenaryArbor = mercenaryArbor;
     this.apiRestClient = apiRestClient;
+    this.campaignCamp = campaignCamp;
 
     this.guiFormManager = guiFormManager;
 

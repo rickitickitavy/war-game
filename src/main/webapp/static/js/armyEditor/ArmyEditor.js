@@ -7,7 +7,7 @@ GAME.ArmyEditor = function (anisotropy, useSSAO) {
     this.effectComposer;
     this.stats;
 
-    this.globalGameMetadata;
+    this.gameMetadata;
 
     var useSSAO = useSSAO;
     var anisotropy = anisotropy;
@@ -76,7 +76,8 @@ GAME.ArmyEditor.prototype = {
         requestAnimationFrame(this.render.bind(this));
         this.flowCamera.updateCamera();
         this.armyEditorDecorator.lightBugsHolder.moveLightBugsCycle();
-        this.guiFormManager.render();
+        this.guiFormManager.dispatch();
+        this.campaignCamp.animate();
         this.stats.begin();
         if (this.useSSAO) {
             this.effectComposer.render();
@@ -90,7 +91,7 @@ GAME.ArmyEditor.prototype = {
     main: function (gameMetadata, gameContextUUID) {
 
         this.gameContextUUID = gameContextUUID;
-        this.globalGameMetadata = gameMetadata;
+        this.gameMetadata = gameMetadata;
 
         this.scene_setup();
         window.onresize = this.__onWindowResize__.bind(this);
@@ -129,11 +130,12 @@ GAME.ArmyEditor.prototype = {
             this.guiFormManager.showMessage("Ошибка обращения к серверу", message)
         }.bind(this));
 
-        this.mercenaryArbor = new GAME.MercenaryArbor(this.scene, this.flowCamera, this.guiFormManager, this.modelsLibrary
-            , this.globalGameMetadata, this.armyEditorDecorator.mercenaryArbor, this.apiRestClient);
-
         this.campaignCamp = new GAME.CampaignCamp(this.scene, this.flowCamera, this.guiFormManager, this.modelsLibrary
-            , this.globalGameMetadata, this.apiRestClient);
+            , this.gameMetadata, this.apiRestClient);
+
+        this.mercenaryArbor = new GAME.MercenaryArbor(this.scene, this.flowCamera, this.guiFormManager, this.modelsLibrary
+            , this.gameMetadata, this.armyEditorDecorator.mercenaryArbor, this.apiRestClient, this.campaignCamp);
+
         this.campaignCamp.object3D.position.set(10, 0, 0);
         this.scene.add(this.campaignCamp.object3D);
 

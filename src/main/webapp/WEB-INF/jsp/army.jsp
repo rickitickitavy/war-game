@@ -31,7 +31,6 @@
     <script src="js/three/SimplexNoise.js"></script>
     <script src="js/three/objects/Fire.js"></script>
 
-    <script src="js/gameMetadata.js"></script>
     <script src="js/three/loaders/FBXLoader.js"></script>
     <script src="js/three/loaders/MTLLoader.js"></script>
     <script src="js/three/loaders/OBJLoader.js"></script>
@@ -47,6 +46,7 @@
     <script src="js/gui/GuiFormManager.js"></script>
 
     <script src="js/api/Api.js"></script>
+    <script src="js/api/GameMetadata.js"></script>
     <script src="js/api/ModelsLibrary.js"></script>
 
     <script src="js/armyEditor/ArmyEditorDecorator.js"></script>
@@ -55,6 +55,7 @@
     <script src="js/armyEditor/MercenaryArbor.js"></script>
     <script src="js/armyEditor/LightsBugHolder.js"></script>
     <script src="js/armyEditor/RecruitHeroForm.js"></script>
+    <script src="js/armyEditor/CampWarriorSlot.js"></script>
     <script src="js/armyEditor/CampaignCamp.js"></script>
 
 

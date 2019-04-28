@@ -12,7 +12,7 @@ GAME.Army = function() {
     this.gameContextUUID = undefined;
 
     // объект загрузки метаданных игры
-    this.gameMetadata = new GameMetadata(this.showError, this.apiUrl);
+    this.gameMetadata = new GAME.GameMetadata(this.showError, this.apiUrl);
 
     // Признак,что контекст технический
     $.ajax({
@@ -46,11 +46,8 @@ GAME.Army.prototype = {
         } else {
             this.gameContextUUID = response.result;
 
-            // и загрузим список героев игрока
-            this.__loadHeroes__();
-
             // и загрузим метеданные
-            this.gameMetadata.setGameContextId(this.gameContextUUID);
+            this.gameMetadata.gameContextUUID = this.gameContextUUID;
             this.gameMetadata.loadAll(this.__metadataLoadedCallback__.bind(this));
         }
     },
@@ -58,30 +55,6 @@ GAME.Army.prototype = {
     __metadataLoadedCallback__: function(){
         this.armyEditor.main(this.gameMetadata, this.gameContextUUID);
     },
-
-    /**
-     * Загрузка списка героев игрока
-     */
-    __loadHeroes__(){
-        $.ajax({
-            url: this.apiUrl + "getPlayerHeroes",
-            data: "contextId=" + this.gameContextUUID,
-            success: this.__receiveHeroesListResult__.bind(this),
-            dataType: "json"
-        });
-    },
-
-    /**
-     * Ответ на запрос списка героев
-     * @param result
-     */
-    __receiveHeroesListResult__(response){
-        if (response.failed) {
-            this.showError(response.errorMessage);
-        } else {
-
-        }
-    }
 
 };
 

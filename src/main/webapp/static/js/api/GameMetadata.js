@@ -1,83 +1,78 @@
-var GameMetadata = class {
+GAME.GameMetadata = function(externalShowErrorMethod, gameApiUrl){
+    /**
+     * Методо тображения ошибки
+     */
+    this.showErrorMethod = externalShowErrorMethod;//.bind(this);
+
+    this.gameApiUrl = gameApiUrl;
+
     /**
      * Базовые классы воинов
      */
-    warriorsBaseClasses;
+    this.warriorsBaseClasses;
 
     /**
      * Классы оружия
      */
-    weaponClasses;
+    this.weaponClasses;
 
     /**
      * Артефакты для героев
      */
-    warriorArtifacts;
+    this.warriorArtifacts;
 
     /**
      * Заклинания игрока
      */
-    playerSpells;
+    this.playerSpells;
 
     /**
      * Артефакты для игроков
      */
-    playerArtifacts;
+    this.playerArtifacts;
 
     /**
-     * контекст
+     * Метаданные воинов, нанятых в отряд героя
      */
-    self;
+    this.playerHeroes;
 
     /**
      * Контекст пользователя
      */
-    gameContextUUID;
+    this.gameContextUUID;
 
     /**
      * массив методов загрузки данных, выполнеямых последовательно методом LoadAll()
      */
-    loadMethodsList;
+    this.loadMethodsList = [];
 
-    /**
-     * Методо тображения ошибки
-     */
-    showErrorMethod;
 
-    gameApiUrl;
+};
 
-    constructor(externalShowErrorMethod, gameApiUrl){
-        this.loadMethodsList = [];
-        this.self = this;
-        this.showErrorMethod = externalShowErrorMethod.bind(this);
-        this.gameApiUrl = gameApiUrl;
-    }
-
-    /**
-     * Задать контекст игры
-     * @param contextId
-     */
-    setGameContextId(gameContextUUID){
-        this.gameContextUUID = gameContextUUID;
-    }
+GAME.GameMetadata.prototype = {
+  constructor: GAME.GameMetadata,
 
     /**
      * Загрузить все метаданные
      */
-    loadAll(loadMetadataIsDoneCallback){
-        this.loadMethodsList.push(this.loadWarriorBaseClasses);
-        this.loadMethodsList.push(this.loadWeaponClasses);
-        this.loadMethodsList.push(this.loadPlayerSpells);
-        this.loadMethodsList.push(this.loadWarriorArtifacts);
-        this.loadMethodsList.push(this.loadPlayerArtifacts);
+    loadAll: function(loadMetadataIsDoneCallback){
+        this.loadMethodsList.push(this.loadWarriorBaseClasses.bind(this));
+        this.loadMethodsList.push(this.loadWeaponClasses.bind(this));
+        this.loadMethodsList.push(this.loadPlayerSpells.bind(this));
+        this.loadMethodsList.push(this.loadWarriorArtifacts.bind(this));
+        this.loadMethodsList.push(this.loadPlayerArtifacts.bind(this));
+        this.loadMethodsList.push(this.__loadHeroes__.bind(this));
+
+
         this.loadMethodsList.push(loadMetadataIsDoneCallback);
         this.resultReceived(undefined);
-    }
+    },
+    //=========================================================================================
 
     /**
      * Загрузка базовых классов воинов
      */
-    loadWarriorBaseClasses(callback){
+    loadWarriorBaseClasses: function(callback){
         if (callback != undefined){
             this.loadMethodsList.push(callback);
         }
@@ -87,12 +82,13 @@ var GameMetadata = class {
             success: this.resultReceived.bind(this),
             dataType: "json"
         });
-    }
+    },
+    //=========================================================================================
 
     /**
      * Загрузка классов оружия
      */
-    loadWeaponClasses(callback){
+    loadWeaponClasses: function(callback){
         if (callback != undefined){
             this.loadMethodsList.push(callback);
         }
@@ -102,12 +98,13 @@ var GameMetadata = class {
             success: this.resultReceived.bind(this),
             dataType: "json"
         });
-    }
+    },
+    //=========================================================================================
 
     /**
      * Загрузка заклинаний игрока
      */
-    loadPlayerSpells(callback){
+    loadPlayerSpells: function(callback){
         if (callback != undefined){
             this.loadMethodsList.push(callback);
         }
@@ -117,12 +114,13 @@ var GameMetadata = class {
             success: this.resultReceived.bind(this),
             dataType: "json"
         });
-    }
+    },
+    //=========================================================================================
 
     /**
      * Загрузка артефактов для воинов
      */
-    loadWarriorArtifacts(callback){
+    loadWarriorArtifacts: function(callback){
         if (callback != undefined){
             this.loadMethodsList.push(callback);
         }
@@ -132,12 +130,13 @@ var GameMetadata = class {
             success: this.resultReceived.bind(this),
             dataType: "json"
         });
-    }
+    },
+    //=========================================================================================
 
     /**
      * Загрузка артефактов для игроков
      */
-    loadPlayerArtifacts(callback){
+    loadPlayerArtifacts: function(callback){
         if (callback != undefined){
             this.loadMethodsList.push(callback);
         }
@@ -147,13 +146,30 @@ var GameMetadata = class {
             success: this.resultReceived.bind(this),
             dataType: "json"
         });
-    }
+    },
+    //=========================================================================================
+
+    /**
+     * Загрузка списка героев игрока
+     */
+    __loadHeroes__: function(callback){
+        if (callback != undefined){
+            this.loadMethodsList.push(callback);
+        }
+        $.ajax({
+            url: this.gameApiUrl + "getPlayerHeroes",
+            data: "contextId=" + this.gameContextUUID,
+            success: this.resultReceived.bind(this),
+            dataType: "json"
+        });
+    },
+    //=========================================================================================
 
     /**
      * прием всех ответов на запрос загрузки данных
      * @param response
      */
-    resultReceived (response){
+    resultReceived: function(response){
         if (response != undefined && response.failed ){
             this.showErrorMethod(response.errorMessage);
         } else {
@@ -181,6 +197,10 @@ var GameMetadata = class {
                         this.playerArtifacts = JSON.parse(response.result);
                         break;
                     }
+                    case "getPlayerHeroes" : {
+                        this.playerHeroes = JSON.parse(response.result);
+                        break;
+                    }
                 }
             }
 
@@ -190,15 +210,18 @@ var GameMetadata = class {
                 loadMethod();
             }
         }
-    }
+    },
+    //=========================================================================================
 
-    findWarriorBaseClassByName(name){
+    findWarriorBaseClassByName: function(name){
         for (var index = 0; index < this.warriorsBaseClasses.length; index++){
             if (this.warriorsBaseClasses[index].title == name) {
                 return this.warriorsBaseClasses[index];
             }
         }
         return null;
-    }
+    },
+    //=========================================================================================
 
-}
+
+};

@@ -14,6 +14,12 @@ THREE.FlowCamera = function (camera, position, target, sceneSize) {
     this.rayCaster = new THREE.Raycaster();
 
     /**
+     * Сглаженный коэффициент реальных FPS от идеальных 60
+     * @type {number}
+     */
+    this.avgRateCoef = 1;
+
+    /**
      * слушатели нажатия кнопки мыши
      * @type {Array}
      */
@@ -97,7 +103,6 @@ THREE.FlowCamera.prototype = {
 
     _calcSpeed: function (sourceCoord, destCoord, timeMs) {
         // Чтобы не было рывков при слабых видюхах. сглаженное время между обсчетами смещения карты
-        this.avgIntervalMs = timeMs - (timeMs - this.avgIntervalMs) * (1 - this.avgIntervalMsSMA);
         timeMs = this.avgIntervalMs;
 
         var delta = (destCoord - sourceCoord) * timeMs * this.speedAcceleration / 1000.0;
@@ -157,6 +162,12 @@ THREE.FlowCamera.prototype = {
 
         var operDate = new Date();
 
+        var timeMs = operDate - this.lastTime;
+
+        // расчет среднего сглаженного интервала между кадрами
+        this.avgIntervalMs = timeMs - (timeMs - this.avgIntervalMs) * (1 - this.avgIntervalMsSMA);
+        this.avgRateCoef = 1000 / 60 / this.avgIntervalMs ;
+
 // перемещение камеры, если надо перемещать
         var deltaX = this.destenation.x - this.cameraPosition.x + this.delta.x;
         var deltaZ = this.destenation.z - this.cameraPosition.z + this.delta.z;
@@ -165,16 +176,13 @@ THREE.FlowCamera.prototype = {
         if ((Math.abs(deltaX) > 0.0001 || Math.abs(deltaZ) > 0.0001 || Math.abs(deltaY) > 0.0001)) {
             // надо двигать
             var movementX = this._calcSpeed(this.cameraPosition.x - this.delta.x
-                , this.destenation.x
-                , operDate - this.lastTime);
+                , this.destenation.x);
 
             var movementZ = this._calcSpeed(this.cameraPosition.z - this.delta.z
-                , this.destenation.z
-                , operDate - this.lastTime);
+                , this.destenation.z);
 
             var movementY = this._calcSpeed(this.cameraPosition.y
-                , this.destenation.y
-                , operDate - this.lastTime);
+                , this.destenation.y);
 
             var newX = this.cameraPosition.x - this.delta.x + movementX;
             var newZ = this.cameraPosition.z - this.delta.z + movementZ;

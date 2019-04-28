@@ -9,6 +9,8 @@ GAME.ModelsLibrary = function (gameMetadata, anisotropy, loadProgressCallback) {
     this.well_1 = undefined;
     this.trees = [];
     this.grasses = [];
+
+    this.wood = undefined;
     this.wallLamp = undefined;
     this.wallMountedTorch = undefined;
 
@@ -30,7 +32,7 @@ GAME.ModelsLibrary = function (gameMetadata, anisotropy, loadProgressCallback) {
 
     this.materials = {
         skyMaterial: new THREE.MeshBasicMaterial({
-            color: 0x555555,
+            color: 0x666666,
             emissive: 0x555555,
             emissiveIntensity: 1,
             side: THREE.BackSide,
@@ -63,6 +65,8 @@ GAME.ModelsLibrary = function (gameMetadata, anisotropy, loadProgressCallback) {
     this.loadMethodsList.push(this.__loadTree_4__);
     this.loadMethodsList.push(this.__loadTree_5__);
     this.loadMethodsList.push(this.__loadTree_6__);
+
+    this.loadMethodsList.push(this.__loadWood__);
 
     this.loadMethodsList.push(this.__loadArbor__);
     this.loadMethodsList.push(this.__loadLargeArbor__);
@@ -209,6 +213,21 @@ GAME.ModelsLibrary.prototype = {
                 // object.position.y = 0.8;
                 finalObject.add(object);
                 this.trees.push(finalObject);
+            }.bind(this));
+    },
+
+    __loadWood__: function () {
+        this.__loadObjectOBJ__(this.interriorModelFilesPath + "wood/wood.mtl"
+            , this.interriorModelFilesPath + "wood/wood.obj"
+            , true
+            , false
+            , function (object) {
+                var finalObject = new THREE.Group();
+                object.scale.set(50, 50, 50);
+                // object.rotation.x = -Math.PI / 2;
+                object.position.y = 0.07;
+                finalObject.add(object);
+                this.wood = finalObject;
             }.bind(this));
     },
 

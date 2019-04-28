@@ -23,16 +23,17 @@ GAME.ArmyEditorDecorator.prototype = {
         this.__setGround__();
         this.__setTrees__();
         this.__setLight__();
-        this.__setMercenaryArbor__();
+        this.__setArbor__();
         this.__setMercenaryLargeArbor__();
         this.__setWell_1__();
         this.__createLightBugHolder__();
     },
 
-    __setMercenaryArbor__: function () {
+    __setArbor__: function () {
         var arbor = this.modelsLibrary.arbor.clone();
         arbor.scale.set(2.0, 1.6, 2.0);
-        arbor.position.set(18, 0.1, 0);
+        arbor.position.set(10, 0.1, -15);
+        arbor.rotation.set(0, -Math.PI / 8, 0);
         this.scene.add(arbor);
     },
 
@@ -156,7 +157,7 @@ GAME.ArmyEditorDecorator.prototype = {
 
         this.scene.add(this.moonLight);
 
-        this.sunLight = new THREE.DirectionalLight(0xffffcc, 1.5);
+        this.sunLight = new THREE.DirectionalLight(0xffffcc, 3.5);
         this.sunLight.position.set(40, 30, -10);
         this.sunLight.shadow.mapSize.width = 2048;
         this.sunLight.shadow.mapSize.height = 2048;
@@ -170,10 +171,10 @@ GAME.ArmyEditorDecorator.prototype = {
         this.sunLight.shadow.bias = -0.005;
         this.sunLight.angle = Math.PI / 2;
 
-        // this.scene.add(this.sunLight);
+        this.scene.add(this.sunLight);
 
-        this.ambientLight = new THREE.AmbientLight(0xffffff, 0.35);
-        // this.ambientLight = new THREE.AmbientLight(0xffffff, 1.1);
+        // this.ambientLight = new THREE.AmbientLight(0xffffff, 0.35);
+        this.ambientLight = new THREE.AmbientLight(0xffffff, 1.1);
         this.scene.add(this.ambientLight);
 
     },

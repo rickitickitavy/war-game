@@ -1,4 +1,5 @@
-GAME.ModelsLibrary = function (gameMetadata, anisotropy, loadProgressCallback) {
+GAME.ModelsLibrary = function (gameMetadata, anisotropy, loadGauge, loadProgressCallback) {
+    this.loadGauge = loadGauge;
     this.gameMetadata = gameMetadata;
     this.anisotropy = anisotropy;
     this.loadProgressCallback = loadProgressCallback;
@@ -34,8 +35,8 @@ GAME.ModelsLibrary = function (gameMetadata, anisotropy, loadProgressCallback) {
     this.materials = {
         skyMaterial: new THREE.MeshBasicMaterial({
             color: 0x666666,
-            emissive: 0x555555,
-            emissiveIntensity: 1,
+            // emissive: 0x555555,
+            // emissiveIntensity: 1,
             side: THREE.BackSide,
         }),
         groundMaterial: new THREE.MeshPhongMaterial({color: 0xffffff}),
@@ -45,6 +46,8 @@ GAME.ModelsLibrary = function (gameMetadata, anisotropy, loadProgressCallback) {
         guiCancelButtonMaterial: new THREE.MeshPhongMaterial({color: 0xffffff, transparent: true,}),
 
     };
+
+    this.loadGauge.incProgress();
 
     // текстуры
     this.loadMethodsList.push(this.__loadSkyTexture__);
@@ -431,12 +434,14 @@ GAME.ModelsLibrary.prototype = {
 
     __loadObjectOBJ__: function (materialFile, modelFile, castShadow, receiveShadow, assignModelCallback) {
         var mtlLoader = new THREE.MTLLoader();
-        mtlLoader.setTexturePath(GAME.Utils.extractFilePath(materialFile) + "/");
+        mtlLoader.setResourcePath(GAME.Utils.extractFilePath(materialFile) + "/");
         mtlLoader.setPath(GAME.Utils.extractFilePath(materialFile) + "/");
 
         mtlLoader.load(GAME.Utils.extractFileName(materialFile), function (materials) {
             // загружен материал
             materials.preload();
+
+            this.loadGauge.incProgress();
 
             var modelLoader = new THREE.OBJLoader();
             modelLoader.setPath(GAME.Utils.extractFilePath(modelFile) + "/");
@@ -474,6 +479,7 @@ GAME.ModelsLibrary.prototype = {
                 texture.anisotropy = this.anisotropy;
                 assignTextureCallback(texture);
                 this.loadProgressCallback(texture);
+                this.loadGauge.incProgress();
                 this.__nextLoad__();
             }.bind(this));
         // tex.generateMipmaps = false;
@@ -487,6 +493,7 @@ GAME.ModelsLibrary.prototype = {
         object.receiveShadow = receiveShadow;
         object.castShadow = castShadow;
         assignModelCallback(object);
+        this.loadGauge.incProgress();
         this.loadProgressCallback(object);
         this.__nextLoad__();
     },

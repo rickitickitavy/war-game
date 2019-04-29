@@ -1,9 +1,10 @@
-GAME.Army = function() {
+GAME.Army = function () {
 
     this.apiUrl = "game/api/";
 
     this.gameMetadata;
     this.armyEditor = new GAME.ArmyEditor(3, false);
+    this.armyEditor.scene_setup();
 
     /**
      * UUID контекста
@@ -31,7 +32,7 @@ GAME.Army.prototype = {
      * Показать сообщение об ошибке
      * @param errorMessage
      */
-    showError: function(errorMessage){
+    showError: function (errorMessage) {
         allert(errorMessage);
     },
 
@@ -40,19 +41,19 @@ GAME.Army.prototype = {
      * реакция на получение ответа на запрос создания контекста
      * @param response
      */
-    __receiveCreateContextResult__: function(response) {
+    __receiveCreateContextResult__: function (response) {
         if (response.failed) {
             alert(response.errorMessage);
         } else {
             this.gameContextUUID = response.result;
-
+            this.armyEditor.loadGauge.incProgress();
             // и загрузим метеданные
             this.gameMetadata.gameContextUUID = this.gameContextUUID;
-            this.gameMetadata.loadAll(this.__metadataLoadedCallback__.bind(this));
+            this.gameMetadata.loadAll(this.__metadataLoadedCallback__.bind(this), this.armyEditor.loadGauge);
         }
     },
 
-    __metadataLoadedCallback__: function(){
+    __metadataLoadedCallback__: function () {
         this.armyEditor.main(this.gameMetadata, this.gameContextUUID);
     },
 
@@ -60,6 +61,6 @@ GAME.Army.prototype = {
 
 var armyConfigurator;
 
-function main(){
+function main() {
     armyConfigurator = new GAME.Army();
 }

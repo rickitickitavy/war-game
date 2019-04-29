@@ -151,6 +151,23 @@ GAME.CampWarriorSlot.prototype = {
             this.isReserved = false;
             this.campaignCamp.object3D.remove(this.object3D);
             this.object3D.material.emissiveMap.dispose();
+            this.object3D.geometry.dispose();
+            this.object3D.material.dispose();
+            this.object3D.dispose();
+        }
+    },
+    //============================================================================
+
+    /**
+     * Удалить со сцены объект, резервирующий место нанятого героя
+     * @private
+     */
+    __disposeHeroObject__: function(){
+        if (this.isReserved){
+            this.isReserved = false;
+            this.campaignCamp.object3D.remove(this.object3D);
+            this.object3D.material.emissiveMap.dispose();
+            this.object3D.geometry.dispose();
             this.object3D.material.dispose();
             this.object3D.dispose();
         }

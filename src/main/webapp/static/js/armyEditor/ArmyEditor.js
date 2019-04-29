@@ -16,13 +16,15 @@ GAME.ArmyEditor = function (anisotropy, useSSAO) {
     this.armyEditorDecorator;
 
     this.mercenaryArbor;
-    this.campaignCamp = undefined;
+    this.campaignCamp = null;
 
     this.preloadDownCounter = 3;
 
     this.guiFormManager;
     this.apiRestClient;
-    this.gameContextUUID = undefined;
+    this.gameContextUUID = null;
+    this.isInitialized = false;
+    this.loadGauge = null;
 };
 
 GAME.ArmyEditor.prototype = {
@@ -45,7 +47,9 @@ GAME.ArmyEditor.prototype = {
         this.renderer.physicallyCorrectLights = true;
         document.body.appendChild(this.renderer.domElement);
 
-        window.addEventListener('resize', this.__onWindowResize__.bind(this), false);
+        // window.addEventListener('resize', this.__onWindowResize__.bind(this), false);
+        window.onresize = this.__onWindowResize__.bind(this);
+
 
         this.stats = new Stats();
         var container = document.createElement('div');
@@ -62,22 +66,21 @@ GAME.ArmyEditor.prototype = {
             this.effectComposer.addPass(this.ssaoPass);
         }
 
-        this.flowCamera = new THREE.FlowCamera(this.camera, new THREE.Vector3(0, 5.4, 14), new THREE.Vector3(0, 3, 0)
-            , {
-                topLeft: new THREE.Vector2(-15.5, -4.5),
-                bottomRight: new THREE.Vector2(9.5, 17.5)
-            });
-        this.flowCamera.heightRestrictions.top = 200;
-        // flowCamera.enabled = false;
+        this.loadGauge = new GAME.LoadGauge(this.scene);
+        this.loadGauge.total = 46;
+
+        this.render();
     },
     //-------------------------------------------------------------------------------
 
     render: function () {
         requestAnimationFrame(this.render.bind(this));
-        this.flowCamera.updateCamera();
-        this.armyEditorDecorator.lightBugsHolder.moveLightBugsCycle();
-        this.guiFormManager.dispatch();
-        this.campaignCamp.animate();
+        if (this.isInitialized) {
+            this.flowCamera.updateCamera();
+            this.armyEditorDecorator.lightBugsHolder.moveLightBugsCycle();
+            this.guiFormManager.dispatch();
+            this.campaignCamp.animate();
+        }
         this.stats.begin();
         if (this.useSSAO) {
             this.effectComposer.render();
@@ -93,11 +96,21 @@ GAME.ArmyEditor.prototype = {
         this.gameContextUUID = gameContextUUID;
         this.gameMetadata = gameMetadata;
 
-        this.scene_setup();
-        window.onresize = this.__onWindowResize__.bind(this);
+        this.loadGauge.incProgress();
+
+        // this.scene_setup();
+        this.flowCamera = new THREE.FlowCamera(this.camera, new THREE.Vector3(0, 5.4, 14), new THREE.Vector3(0, 3, 0)
+            , {
+                topLeft: new THREE.Vector2(-15.5, -4.5),
+                bottomRight: new THREE.Vector2(9.5, 17.5)
+            });
+        this.flowCamera.heightRestrictions.top = 200;
+        this.loadGauge.incProgress();
+
+        // flowCamera.enabled = false;
 
         // загрузчик объектов сцены
-        this.modelsLibrary = new GAME.ModelsLibrary(gameMetadata, this.anisotropy, function (object) {
+        this.modelsLibrary = new GAME.ModelsLibrary(gameMetadata, this.anisotropy, this.loadGauge, function (object) {
             this.preloadDownCounter--;
             this.__checkIfAllPreloadsDone__();
         }.bind(this));
@@ -124,24 +137,36 @@ GAME.ArmyEditor.prototype = {
     runArmyEditor: function () {
 
         this.guiFormManager = new GAME.GuiFormManager(this.scene, this.flowCamera, this.modelsLibrary, this.renderer);
+        this.loadGauge.incProgress();
+
         this.armyEditorDecorator = new GAME.ArmyEditorDecorator(this.scene, this.modelsLibrary, this.flowCamera);
         this.armyEditorDecorator.decorate();
+        this.loadGauge.incProgress();
+
         this.apiRestClient = new GAME.API(this.gameContextUUID, this.guiFormManager.modalCursor, function (message) {
             this.guiFormManager.showMessage("Ошибка обращения к серверу", message)
         }.bind(this));
 
         this.campaignCamp = new GAME.CampaignCamp(this.scene, this.flowCamera, this.guiFormManager, this.modelsLibrary
             , this.gameMetadata, this.apiRestClient);
+        this.loadGauge.incProgress();
 
         this.mercenaryArbor = new GAME.MercenaryArbor(this.scene, this.flowCamera, this.guiFormManager, this.modelsLibrary
             , this.gameMetadata, this.armyEditorDecorator.mercenaryArbor, this.apiRestClient, this.campaignCamp);
+        this.loadGauge.incProgress();
 
         this.campaignCamp.object3D.position.set(10, 0, 8);
         this.scene.add(this.campaignCamp.object3D);
 
+        this.loadGauge.incProgress();
         this.doSomeThing();
 
-        this.render();
+        this.loadGauge.incProgress();
+
+        this.isInitialized = true;
+        this.loadGauge.hide();
+
+        // this.render();
     },
     //===================================================================================
 

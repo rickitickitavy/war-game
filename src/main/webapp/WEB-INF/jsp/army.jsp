@@ -38,6 +38,7 @@
     <%--<script src="js/three/OrbitControls.js"></script>--%>
     <script src="js/three/stats.min.js"></script>
 
+    <script src="js/gui/LoadGauge.js"></script>
     <script src="js/gui/FlowCamera.js"></script>
     <script src="js/gui/GuiButton.js"></script>
     <script src="js/gui/GuiForm.js"></script>

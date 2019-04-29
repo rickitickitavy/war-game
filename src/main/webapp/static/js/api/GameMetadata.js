@@ -55,7 +55,8 @@ GAME.GameMetadata.prototype = {
     /**
      * Загрузить все метаданные
      */
-    loadAll: function(loadMetadataIsDoneCallback){
+    loadAll: function(loadMetadataIsDoneCallback, loadGauge){
+        this.loadGauge = loadGauge;
         this.loadMethodsList.push(this.__loadWarriorBaseClasses__.bind(this));
         this.loadMethodsList.push(this.__loadWeaponClasses__.bind(this));
         this.loadMethodsList.push(this.__loadPlayerSpells__.bind(this));
@@ -174,6 +175,7 @@ GAME.GameMetadata.prototype = {
             this.showErrorMethod(response.errorMessage);
         } else {
             // а тут разберем что за ответ и приткнем данные куда надо
+            this.loadGauge.incProgress();
             if (response != undefined) {
                 switch (response.doneMethod) {
                     case "getBaseWarriorClasses" : {

@@ -24,12 +24,14 @@ GAME.ModelsLibrary = function (gameMetadata, anisotropy, loadGauge, loadProgress
     this.guiCursorsModelFilesPath = "models/gui/cursors/";
     this.effectsModelFilesPath = "models/textures/effects/";
 
+    this.guiTexturesFilesPath = "models/textures/gui/";
+
     this.cursors = {
         skull: undefined,
     };
 
     this.images = {
-        portals: [],
+        stones: [],
     };
 
     this.textures = {
@@ -66,6 +68,10 @@ GAME.ModelsLibrary = function (gameMetadata, anisotropy, loadGauge, loadProgress
     this.loadMethodsList.push(this.__loadGuiCancelButtonTexture__);
     this.loadMethodsList.push(this.__loadEffectsPortal_0__);
     this.loadMethodsList.push(this.__loadEffectsPortal_1__);
+
+    // images DOM
+    this.loadMethodsList.push(this.__loadGuiStone_0__);
+    this.loadMethodsList.push(this.__loadGuiStone_1__);
 
     // светильники
     this.loadMethodsList.push(this.__loadWallMountedTorch__);
@@ -409,6 +415,22 @@ GAME.ModelsLibrary.prototype = {
     },
     //================================================================================================
 
+    __loadGuiStone_0__: function () {
+        this.__LoadImage__(this.guiTexturesFilesPath + "form/stone1024_1024.jpg", function (image) {
+            this.images.stones.push(image);
+        }.bind(this));
+
+    },
+    //================================================================================================
+
+    __loadGuiStone_1__: function () {
+        this.__LoadImage__(this.guiTexturesFilesPath + "form/asphalt_2048_2048.jpg", function (image) {
+            this.images.stones.push(image);
+        }.bind(this));
+
+    },
+    //================================================================================================
+
     /**
      * Загрузка моделей базовых классов воинов
      * @param warriorsBaseClass
@@ -499,6 +521,18 @@ GAME.ModelsLibrary.prototype = {
                 this.__nextLoad__();
             }.bind(this));
         // tex.generateMipmaps = false;
+    },
+
+    __LoadImage__: function (textureFileName, assignTextureCallback) {
+        var img = document.createElement("img");
+        var imageLoad = function(event){
+            assignTextureCallback(event.target);
+            this.loadProgressCallback(event.target);
+            this.loadGauge.incProgress();
+            this.__nextLoad__();
+        };
+        img.onload = imageLoad.bind(this);
+        img.setAttribute("src", textureFileName);
     },
 
     __prepareAndPassLoadedOject__: function (object, castShadow, receiveShadow, assignModelCallback) {

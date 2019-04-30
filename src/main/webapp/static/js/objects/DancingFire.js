@@ -1,5 +1,5 @@
 GAME.DancingFire = function(color, intensity, distance, decay, intensityAmplitude, positionAmplitude, yPositionAmplitude){
-    this.intencityChaneSpeed = 0.3;
+    this.intencityChaneSpeed = 0.4;
     this.intensityCangeValue = 0;
     this.intensityChangeStepsCount = 1;
 
@@ -35,6 +35,7 @@ GAME.DancingFire.prototype = {
     constructor: GAME.DancingFire,
 
     animate: function(){
+
         this.fireLight.intensity += this.intensityCangeValue;
         if (--this.intensityChangeStepsCount == 0) {
             // пора выбрать новую яркость

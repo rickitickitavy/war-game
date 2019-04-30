@@ -60,7 +60,7 @@ GAME.GuiForm.prototype = {
     update: function (withClean) {
         if (this.visible) {
             this.controls.forEach(function (control) {
-                if (control.isText) {
+                if (control.isText || control.isImage) {
                     control.draw(withClean);
                 }
             }.bind(this));
@@ -87,6 +87,12 @@ GAME.GuiForm.prototype = {
         var text = new GAME.GuiText(x, y, width, height, text, fontSize, fontColor, this.textPageMaterial);
         this.controls.push(text);
         return text;
+    },
+
+    createImage: function (x, y, width, height, image, imgX, imgY, imgWidth, imgHeight) {
+        var img = new GAME.GuiImage(x, y, width, height, image, imgX, imgY, imgWidth, imgHeight, this.textPageMaterial);
+        this.controls.push(img);
+        return img;
     },
 
     /**
@@ -179,11 +185,11 @@ GAME.GuiForm.prototype = {
     },
 
     __createTextPage__: function (x, y) {
-        var geo = new THREE.PlaneBufferGeometry(3 / 6, 3 / 6, 1, 1);
+        var geo = new THREE.PlaneBufferGeometry(6 / 6, 6 / 6, 1, 1);
         var textPage = new THREE.Mesh(geo, this.textPageMaterial.material);
         this.object3D.add(textPage);
-        textPage.position.x = x + 3 / 12;
-        textPage.position.y = y - 3 / 12;
+        textPage.position.x = x + 6 / 12;
+        textPage.position.y = y - 6 / 12;
         return textPage;
     },
 

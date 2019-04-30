@@ -65,6 +65,11 @@ GAME.GuiTextPaper.prototype = {
     },
     //=================================================================================================================
 
+    drawImage: function(image, imgX, imgY, imgWidth, imgHeight, destX, destY, destWidth, destHeight){
+       this.canvas2D.drawImage(image, imgX, imgY, imgWidth, imgHeight, destX, destY, destWidth, destHeight);
+    },
+    //=================================================================================================================
+
     fillText: function (text, x, y, width, height, withClean, wrap) {
         if ( wrap || false){
             this.__fillTextWithWraping__(text, x, y, width, height, withClean);

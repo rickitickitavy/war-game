@@ -44,6 +44,7 @@
     <script src="js/gui/GuiForm.js"></script>
     <script src="js/gui/GuiTextPaper.js"></script>
     <script src="js/gui/GuiText.js"></script>
+    <script src="js/gui/GuiImage.js"></script>
     <script src="js/gui/GuiFormManager.js"></script>
     <script src="js/gui/MainMenu.js"></script>
 

@@ -56,7 +56,7 @@ GAME.CampaignCamp.prototype = {
      * Создает мерцание огня, смещение теней от огня и пр. Вызывается перед рендерингом сцены
      */
     animate: function(){
-        this.firePane.speed = 950 * GAME.flowCamera.avgRateCoef;
+        this.firePane.speed = 750 * GAME.flowCamera.avgRateCoef;
 
         this.fireLight.animate();
 
@@ -94,6 +94,8 @@ GAME.CampaignCamp.prototype = {
     __mouseDownEventListener__: function(){
         if (this.priorHoveredHeroIndex >= 0) {
             this.equipWarriorForm.show(this.warriorSlots[this.priorHoveredHeroIndex].warriorMetadata);
+            GAME.flowCamera.enabled = false;
+            GAME.flowCamera.destination.set(9.5, 5.4, 11);
             return true;
         } else {
             return false;
@@ -136,7 +138,7 @@ GAME.CampaignCamp.prototype = {
         firePlace.add(fire);
         this.object3D.add(firePlace);
 
-        this.fireLight = new GAME.DancingFire(0xff6600, 7.5, 17, 1.0, 3, 0.35, 0.3);
+        this.fireLight = new GAME.DancingFire(0xff6600, 7.5, 17, 1.0, 7, 0.35, 0.3);
        this.fireLight.position.set(0, 1, 0);
 
         firePlace.add(this.fireLight.light);

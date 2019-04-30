@@ -123,6 +123,7 @@ GAME.MercenaryArbor.prototype = {
             // залочим камеру
             if (!this.recruitingMode) {
                 GAME.flowCamera.enabled = false;
+                GAME.flowCamera.destination.set(-10.7, 4.12, 5.0);
                 this.recruitWarriorForm.show();
                 this.recruitingMode = true;
                 return true;

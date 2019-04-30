@@ -216,9 +216,9 @@ GAME.GuiFormManager.prototype = {
     __createMessageBoxForm__: function () {
         var form = this.createForm(-0.75, 0.3, 1.5, 0.6, true);
 
-        form.labelTitle = form.createText(300, 110, 600, 140, "ЗАГОЛОВОК ОКНА", 90, "#ffffff" );
+        form.labelTitle = form.createText(150, 55, 300, 70, "ЗАГОЛОВОК ОКНА", 45, "#ffffff" );
 
-        form.labelMessage = form.createText(100, 200, 1400, 300, "СООБЩЕНИЕ", 70, "#ffff00");
+        form.labelMessage = form.createText(50, 100, 700, 150, "СООБЩЕНИЕ", 35, "#ffff00");
         form.labelMessage.wrapText = true;
 
         form.inputDom = document.createElement("input");

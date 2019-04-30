@@ -13,7 +13,7 @@ GAME.EquipWarriorForm = function () {
     this.warriorMetadata = null;
 
     this.form = new GAME.GuiForm(-2, 1.0, 4, 2, true);
-    this.form.opacity = 0.6;
+    this.form.opacity = 1;
     this.__prepareForm__();
 };
 
@@ -41,7 +41,7 @@ GAME.EquipWarriorForm.prototype = {
      * @private
      */
     __prepareForm__: function () {
-
+        this.form.createImage(8, 8 ,2032, 1370, GAME.modelsLibrary.images.stones[1], 0, 0, 2048, 2048);
     },
     //=========================================================================
 

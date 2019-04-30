@@ -1,4 +1,7 @@
 GAME.ModelsLibrary = function (gameMetadata, anisotropy, loadGauge, loadProgressCallback) {
+
+    GAME.modelsLibrary = this;
+
     this.loadGauge = loadGauge;
     this.gameMetadata = gameMetadata;
     this.anisotropy = anisotropy;
@@ -23,13 +26,17 @@ GAME.ModelsLibrary = function (gameMetadata, anisotropy, loadGauge, loadProgress
 
     this.cursors = {
         skull: undefined,
-    }
+    };
+
+    this.images = {
+        portals: [],
+    };
 
     this.textures = {
         guiFormTexture: null,
         grass: null,
         guiFormTexture: null,
-        portal: null,
+        portals: [],
     };
 
     this.materials = {
@@ -57,7 +64,8 @@ GAME.ModelsLibrary = function (gameMetadata, anisotropy, loadGauge, loadProgress
     this.loadMethodsList.push(this.__loadGuiFormTexture__);
     this.loadMethodsList.push(this.__loadGuiOkButtonTexture__);
     this.loadMethodsList.push(this.__loadGuiCancelButtonTexture__);
-    this.loadMethodsList.push(this.__loadEffectsPortal__);
+    this.loadMethodsList.push(this.__loadEffectsPortal_0__);
+    this.loadMethodsList.push(this.__loadEffectsPortal_1__);
 
     // светильники
     this.loadMethodsList.push(this.__loadWallMountedTorch__);
@@ -384,10 +392,18 @@ GAME.ModelsLibrary.prototype = {
 
     },
 
-    __loadEffectsPortal__: function () {
+    __loadEffectsPortal_0__: function () {
         this.__LoadTexture__(this.effectsModelFilesPath + "portal.png", function (texture) {
             texture.center.set(0.5, 0.5);
-            this.textures.portal = texture;
+            this.textures.portals.push(texture);
+        }.bind(this));
+
+    },
+
+    __loadEffectsPortal_1__: function () {
+        this.__LoadTexture__(this.effectsModelFilesPath + "portal2.png", function (texture) {
+            texture.center.set(0.5, 0.5);
+            this.textures.portals.push(texture);
         }.bind(this));
 
     },

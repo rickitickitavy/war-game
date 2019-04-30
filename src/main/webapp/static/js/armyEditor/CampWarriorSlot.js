@@ -74,8 +74,8 @@ GAME.CampWarriorSlot.prototype = {
 
         var geo = new THREE.PlaneBufferGeometry(1, 1, 1, 1);
         var mat = new THREE.MeshPhongMaterial({
-            map: this.modelsLibrary.textures.portal, transparent: true
-            , emissiveMap: this.modelsLibrary.textures.portal.clone()
+            map: this.modelsLibrary.textures.portals[1], transparent: true
+            , emissiveMap: this.modelsLibrary.textures.portals[1].clone()
             , emissive: 0xffffff
             , emissiveIntensity: 1
         });

@@ -45,10 +45,12 @@
     <script src="js/gui/GuiTextPaper.js"></script>
     <script src="js/gui/GuiText.js"></script>
     <script src="js/gui/GuiFormManager.js"></script>
+    <script src="js/gui/MainMenu.js"></script>
 
-    <script src="js/api/Api.js"></script>
+    <script src="js/api/ApiRestClient.js"></script>
     <script src="js/api/GameMetadata.js"></script>
     <script src="js/api/ModelsLibrary.js"></script>
+    <script src="js/objects/DancingFire.js"></script>
 
     <script src="js/armyEditor/ArmyEditorDecorator.js"></script>
     <script src="js/armyEditor/ArmyEditor.js"></script>
@@ -56,6 +58,7 @@
     <script src="js/armyEditor/MercenaryArbor.js"></script>
     <script src="js/armyEditor/LightsBugHolder.js"></script>
     <script src="js/armyEditor/RecruitHeroForm.js"></script>
+    <script src="js/armyEditor/EquipWarriorForm.js"></script>
     <script src="js/armyEditor/CampWarriorSlot.js"></script>
     <script src="js/armyEditor/CampaignCamp.js"></script>
 

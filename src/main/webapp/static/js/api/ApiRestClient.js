@@ -5,8 +5,8 @@
  * @param gameApiUrl
  * @constructor
  */
-GAME.API = function (contextUUID, lockCursor, externalShowErrorMethod) {
-
+GAME.ApiRestClient = function (contextUUID, lockCursor, externalShowErrorMethod) {
+    GAME.apiRestClient = this;
     this.externalShowErrorMethod = externalShowErrorMethod;
     this.gameApiUrl = "game/api/";
     this.lockCursor = lockCursor;
@@ -21,8 +21,8 @@ GAME.API = function (contextUUID, lockCursor, externalShowErrorMethod) {
 
 };
 
-GAME.API.prototype = {
-    constructor: GAME.API,
+GAME.ApiRestClient.prototype = {
+    constructor: GAME.ApiRestClient,
 
     /**
      * создать контекст

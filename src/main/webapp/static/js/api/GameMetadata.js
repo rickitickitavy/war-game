@@ -1,4 +1,6 @@
 GAME.GameMetadata = function(externalShowErrorMethod, gameApiUrl){
+    GAME.gameMetadata = this;
+
     /**
      * Методо тображения ошибки
      */

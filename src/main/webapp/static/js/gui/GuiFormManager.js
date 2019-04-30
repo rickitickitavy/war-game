@@ -1,4 +1,7 @@
 GAME.GuiFormManager = function (scene, flowCamera, modelsLibrary, renderer) {
+
+    GAME.guiFormManager = this;
+
     this.flowCamera = flowCamera;
     this.scene = scene;
     this.modelsLibrary = modelsLibrary;
@@ -28,7 +31,7 @@ GAME.GuiFormManager.prototype = {
     constructor: GAME.GuiFormManager,
 
     createForm: function (x, y, width, height, modal) {
-        var form = new GAME.GuiForm(x, y, width, height, this.modelsLibrary, this, modal);
+        var form = new GAME.GuiForm(x, y, width, height, modal);
         return form;
     },
     //============================================================================

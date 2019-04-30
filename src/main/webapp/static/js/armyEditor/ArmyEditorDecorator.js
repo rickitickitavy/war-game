@@ -5,7 +5,7 @@ GAME.ArmyEditorDecorator = function (scene, modelsLibrary, flowCamera) {
 
     this.mercenaries = []; // наемники у беседки. Базовые классы
 
-    this.mercenaryArbor = undefined;
+    this.mercenaryArborObject = undefined;
 
     this.moonLight = undefined;
     this.ambientLight = undefined;
@@ -42,7 +42,7 @@ GAME.ArmyEditorDecorator.prototype = {
         arbor.position.set(-12, 1.7, 2.5);
         arbor.rotation.y = Math.PI / 8;
         this.scene.add(arbor);
-        this.mercenaryArbor = arbor;
+        this.mercenaryArborObject = arbor;
     },
 
     __setWell_1__: function () {
@@ -182,6 +182,29 @@ GAME.ArmyEditorDecorator.prototype = {
 
     __createLightBugHolder__: function () {
         this.lightBugsHolder = new GAME.LightBugsHolder(this.scene, new THREE.Vector2(-28, -20), new THREE.Vector2(22, 20), 6);
+    },
+//======================================================================================
+
+    __setStaticSnow__: function () {
+        var starsGeometry = new THREE.Geometry();
+
+        for ( var i = 0; i < 100000; i ++ ) {
+
+            var star = new THREE.Vector3();
+            star.x = THREE.Math.randFloatSpread( 40 );
+            star.y = 5 + THREE.Math.randFloatSpread( 10 );
+            star.z = THREE.Math.randFloatSpread( 40 );
+
+            starsGeometry.vertices.push( star );
+
+        }
+
+        var starsMaterial = new THREE.PointsMaterial( { color: 0x888888, size: 0.05 } );
+
+        var starField = new THREE.Points( starsGeometry, starsMaterial );
+
+        this.scene.add( starField );
+
     }
 //======================================================================================
 

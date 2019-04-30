@@ -3,10 +3,7 @@
  * @param guiFormManager
  * @constructor
  */
-GAME.RecruitHeroForm = function (guiFormManager, armyModelsLibrary, apiRestClient, campaignCamp) {
-    this.apiRestClient = apiRestClient;
-    this.guiFormManager = guiFormManager;
-    this.modelsLibrary = armyModelsLibrary;
+GAME.RecruitHeroForm = function (campaignCamp) {
     this.campaignCamp = campaignCamp;
 
     this.textColorRegular = "#ffffff";
@@ -20,7 +17,7 @@ GAME.RecruitHeroForm = function (guiFormManager, armyModelsLibrary, apiRestClien
     this.labelFightCost = undefined;
 
 
-    this.form = new GAME.GuiForm(0.1, 1, 1.9, 2, this.modelsLibrary, this.guiFormManager, false);
+    this.form = new GAME.GuiForm(0.1, 1, 1.9, 2, false);
     this.form.opacity = 0.15;
 
     this.__createLabels__();
@@ -87,7 +84,7 @@ GAME.RecruitHeroForm.prototype = {
      */
     __createButtonOk__: function () {
         var button = this.form.createButton(1, -1.8, 0.15, 0.15
-            , this.modelsLibrary.materials.guiOkButtonMaterial
+            , GAME.modelsLibrary.materials.guiOkButtonMaterial
             , this.__doRecruitAction__.bind(this));
         return button;
     },
@@ -132,16 +129,16 @@ GAME.RecruitHeroForm.prototype = {
         this.form.prompt("Наем в отряд героя " + this.warriorsBaseClassMetadata.title, "Введите имя нового героя:"
             , false, function (form, heroName) {
 
-                this.apiRestClient.findPlayerHero(heroName, function(heroName, result){
+                GAME.apiRestClient.findPlayerHero(heroName, function(heroName, result){
                     if (result.result === ""){
                         // в отряде еще нет воина с таким именем. отправим запрос на создание
-                        this.apiRestClient.createWarrior(this.warriorsBaseClassMetadata.title, heroName, 1, 1
+                        GAME.apiRestClient.createWarrior(this.warriorsBaseClassMetadata.title, heroName, 1, 1
                             , function(heroName, result){
                                 // теперь сохраним в БД этого воина, чтобы он стал героем )))
-                                this.apiRestClient.saveWarriorAmmunition(result.result, "Пустой", function(heroName, result){
+                                GAME.apiRestClient.saveWarriorAmmunition(result.result, "Пустой", function(heroName, result){
                                     // Зачитаем структуры данных по созданному только что герою
-                                    this.apiRestClient.findPlayerHero(heroName, function(heroName, result) {
-                                        this.campaignCamp.reserveWarriorSlot(JSON.parse(result.result));
+                                    GAME.apiRestClient.findPlayerHero(heroName, function(heroName, result) {
+                                        GAME.campaignCamp.reserveWarriorSlot(JSON.parse(result.result));
                                         this.form.showMessage("Пополнение отряда", "В вашем отряде появился новый герой " + this.warriorsBaseClassMetadata.title + " " + heroName);
                                     }.bind(this, heroName))
                                 }.bind(this, heroName));

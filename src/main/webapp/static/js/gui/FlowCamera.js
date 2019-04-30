@@ -1,5 +1,7 @@
 THREE.FlowCamera = function (camera, position, target, sceneSize) {
 
+    GAME.flowCamera = this;
+
     this.avgIntervalMs = 0;
     this.avgIntervalMsSMA = 0.01;
 

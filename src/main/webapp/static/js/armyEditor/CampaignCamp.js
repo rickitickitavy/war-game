@@ -4,6 +4,8 @@
  * @constructor
  */
 GAME.CampaignCamp = function(scene, flowCamera, guiFormManager, modelsLibrary, gameMetadata, apiRestClient){
+    GAME.campaignCamp = this;
+
     this.scene = scene;
     this.flowCamera = flowCamera;
     this.guiFormManager = guiFormManager;
@@ -15,12 +17,8 @@ GAME.CampaignCamp = function(scene, flowCamera, guiFormManager, modelsLibrary, g
 
     this.object3D = new THREE.Group();
 
-    this.fireChaneSpeed = 0.3;
-    this.fireChangeStepValue = 0;
-    this.fireChangeStepsCount = 1;
-
-    this.firePane = undefined;
-    this.fireLight = undefined;
+    this.firePane = null;
+    this.fireLight = null;
     this.fire = this.__createFire__();
 
     /**
@@ -37,6 +35,7 @@ GAME.CampaignCamp = function(scene, flowCamera, guiFormManager, modelsLibrary, g
     this.warriorSlots = [];
     this.__generateWarriorSlots__(center, 3, - 5 * Math.PI / 8, 5 * Math.PI / 8, 6);
     this.__generateWarriorSlots__(center, 4.7, -9 * Math.PI / 16, 9 * Math.PI / 16, 11);
+    this.__generateWarriorSlots__(center, 6.4, -9 * Math.PI / 16, 9 * Math.PI / 16, 17);
 
     // заполним первично загруженные данные
     this.__initialFillWarriorsSlots__();
@@ -45,6 +44,9 @@ GAME.CampaignCamp = function(scene, flowCamera, guiFormManager, modelsLibrary, g
     this.highLightSpot = this.__createLight__();
 
     this.flowCamera.mouseMoveEventListeners.push(this.__detectSelections__.bind(this));
+    this.flowCamera.mouseDownEventListeners.push(this.__mouseDownEventListener__.bind(this));
+
+    this.equipWarriorForm = new GAME.EquipWarriorForm();
 };
 
 GAME.CampaignCamp.prototype = {
@@ -54,15 +56,9 @@ GAME.CampaignCamp.prototype = {
      * Создает мерцание огня, смещение теней от огня и пр. Вызывается перед рендерингом сцены
      */
     animate: function(){
-        this.fireLight.intensity += this.fireChangeStepValue;
-        this.firePane.speed = 950 * this.flowCamera.avgRateCoef;
-        if (--this.fireChangeStepsCount == 0) {
-            // пора выбрать новую яркость
-            var newIntencity = 6 + Math.random() * 3.0;
-            var delta = newIntencity - this.fireLight.intensity;
-            this.fireChangeStepsCount = (Math.floor(Math.abs(delta) * this.flowCamera.avgRateCoef / (this.fireChaneSpeed * (0.6 + Math.random() * 0.8)))) + 1;
-            this.fireChangeStepValue = delta / this.fireChangeStepsCount;
-        }
+        this.firePane.speed = 950 * GAME.flowCamera.avgRateCoef;
+
+        this.fireLight.animate();
 
         this.__animateReservedSlots__();
     },
@@ -92,6 +88,16 @@ GAME.CampaignCamp.prototype = {
             this.warriorSlots[index].reserve(heroMetadata);
         }
         return this.warriorSlots[index];
+    },
+    //====================================================================================
+
+    __mouseDownEventListener__: function(){
+        if (this.priorHoveredHeroIndex >= 0) {
+            this.equipWarriorForm.show(this.warriorSlots[this.priorHoveredHeroIndex].warriorMetadata);
+            return true;
+        } else {
+            return false;
+        }
     },
     //====================================================================================
 
@@ -130,11 +136,10 @@ GAME.CampaignCamp.prototype = {
         firePlace.add(fire);
         this.object3D.add(firePlace);
 
-        this.fireLight = new THREE.PointLight(0xff6600, 4, 17, 1.0);
-        this.fireLight.position.set(0, 1, 0);
-        this.fireLight.castShadow = true;
+        this.fireLight = new GAME.DancingFire(0xff6600, 7.5, 17, 1.0, 3, 0.35, 0.3);
+       this.fireLight.position.set(0, 1, 0);
 
-        firePlace.add(this.fireLight);
+        firePlace.add(this.fireLight.light);
         this.__createWoods__(firePlace);
 
         return firePlace;

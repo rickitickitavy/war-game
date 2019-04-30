@@ -15,7 +15,7 @@ GAME.ArmyEditor = function (anisotropy, useSSAO) {
     this.modelsLibrary;
     this.armyEditorDecorator;
 
-    this.mercenaryArbor;
+    this.mercenaryArborObject;
     this.campaignCamp = null;
 
     this.preloadDownCounter = 3;
@@ -25,6 +25,7 @@ GAME.ArmyEditor = function (anisotropy, useSSAO) {
     this.gameContextUUID = null;
     this.isInitialized = false;
     this.loadGauge = null;
+    this.mainMenu = null;
 };
 
 GAME.ArmyEditor.prototype = {
@@ -32,6 +33,7 @@ GAME.ArmyEditor.prototype = {
 
     scene_setup: function () {
         this.scene = new THREE.Scene();
+        GAME.scene = this.scene;
 
         this.camera = new THREE.PerspectiveCamera(30, window.innerWidth / window.innerHeight, 0.1, 1000);
         // camera = new THREE.OrthographicCamera(20, -20, 10, -10, 0.1, 1000);
@@ -143,7 +145,7 @@ GAME.ArmyEditor.prototype = {
         this.armyEditorDecorator.decorate();
         this.loadGauge.incProgress();
 
-        this.apiRestClient = new GAME.API(this.gameContextUUID, this.guiFormManager.modalCursor, function (message) {
+        this.apiRestClient = new GAME.ApiRestClient(this.gameContextUUID, this.guiFormManager.modalCursor, function (message) {
             this.guiFormManager.showMessage("Ошибка обращения к серверу", message)
         }.bind(this));
 
@@ -151,8 +153,7 @@ GAME.ArmyEditor.prototype = {
             , this.gameMetadata, this.apiRestClient);
         this.loadGauge.incProgress();
 
-        this.mercenaryArbor = new GAME.MercenaryArbor(this.scene, this.flowCamera, this.guiFormManager, this.modelsLibrary
-            , this.gameMetadata, this.armyEditorDecorator.mercenaryArbor, this.apiRestClient, this.campaignCamp);
+        this.mercenaryArborObject = new GAME.MercenaryArbor(this.armyEditorDecorator.mercenaryArborObject);
         this.loadGauge.incProgress();
 
         this.campaignCamp.object3D.position.set(10, 0, 8);
@@ -165,6 +166,8 @@ GAME.ArmyEditor.prototype = {
 
         this.isInitialized = true;
         this.loadGauge.hide();
+
+        this.mainMenu = new GAME.MainMenu(document.body);
 
         // this.render();
     },
@@ -189,6 +192,8 @@ GAME.ArmyEditor.prototype = {
 //===================================================================================
 
     doSomeThing: function () {
+
+        //This will add a starfield to the background of a scene
 
         // var paper = new GAME.GuiTextPaper(1024, 1024);
         // var geo = new THREE.SphereBufferGeometry(2, 64, 64);

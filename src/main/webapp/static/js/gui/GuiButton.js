@@ -14,7 +14,7 @@ GAME.GuiButton.prototype = {
     __createScroll__: function(x, y, width, height, material){
         var geo = new THREE.PlaneBufferGeometry(width, height, 1, 1);
         var scroll = new THREE.Mesh(geo, material);
-        scroll.position.z = 0.001;
+        scroll.position.z = 0.0015;
         scroll.position.x = x;
         scroll.position.y = y;
 

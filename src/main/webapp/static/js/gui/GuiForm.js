@@ -118,7 +118,7 @@ GAME.GuiForm.prototype = {
     bringToFront: function () {
         this.controls.forEach(function (control) {
             if (control.isGeometry)
-                control.geometry.position.z = -1 + this.elementsZShift;
+                control.geometry.position.z = -1 + this.elementsZShift + (control.isButton ? this.elementsZShift / 10 : 0);
         }.bind(this));
 
         this.papirus.position.z = -1;

@@ -6,14 +6,7 @@
  * @param warriorId
  * @constructor
  */
-GAME.CampWarriorSlot = function (position, angle, gameMetadata, modelsLibrary, campaignCamp, warriorId) {
-
-    this.campaignCamp = campaignCamp;
-
-    this.gameMetadata = gameMetadata;
-    if (!gameMetadata) {
-        console.error("gameMetadata can't be undefined");
-    }
+GAME.CampWarriorSlot = function (position, angle, warriorId) {
 
     /**
      * Данные класса воина
@@ -30,11 +23,6 @@ GAME.CampWarriorSlot = function (position, angle, gameMetadata, modelsLibrary, c
      * Угол поворота от костра
      */
     this.angle = angle;
-
-    /**
-     * Модели и текстуры
-     */
-    this.modelsLibrary = modelsLibrary;
 
     this.thisWarriorMetadata = null;
 
@@ -74,8 +62,8 @@ GAME.CampWarriorSlot.prototype = {
 
         var geo = new THREE.PlaneBufferGeometry(1, 1, 1, 1);
         var mat = new THREE.MeshPhongMaterial({
-            map: this.modelsLibrary.textures.portals[1], transparent: true
-            , emissiveMap: this.modelsLibrary.textures.portals[1].clone()
+            map: GAME.modelsLibrary.textures.portals[1], transparent: true
+            , emissiveMap: GAME.modelsLibrary.textures.portals[1].clone()
             , emissive: 0xffffff
             , emissiveIntensity: 1
         });
@@ -86,7 +74,7 @@ GAME.CampWarriorSlot.prototype = {
             , this.position.y + 0.01
             , this.position.z);
 
-        this.campaignCamp.object3D.add(this.object3D);
+        GAME.campaignCamp.object3D.add(this.object3D);
     },
     //============================================================================
 
@@ -106,6 +94,14 @@ GAME.CampWarriorSlot.prototype = {
     },
     //============================================================================
 
+    animate: function () {
+        if (this.isReserved){
+            this.object3D.rotation.z -= 0.1 / GAME.flowCamera.avgRateCoef;
+        }
+
+    },
+    //============================================================================
+
     set warriorMetadata(heroMetadata) {
         this.thisWarriorMetadata = heroMetadata;
         if (heroMetadata === null || !heroMetadata) {
@@ -115,7 +111,7 @@ GAME.CampWarriorSlot.prototype = {
             this.isBusy = false;
         } else {
             // Найдем базовую модель воина
-            this.warriorsBaseClassMetadata = this.gameMetadata.findWarriorBaseClassByName(heroMetadata.baseClassName);
+            this.warriorsBaseClassMetadata = GAME.gameMetadata.findWarriorBaseClassByName(heroMetadata.baseClassName);
 
             this.object3D = this.warriorsBaseClassMetadata.models.baseView.clone();
             this.object3D.traverse(function (child) {
@@ -134,7 +130,7 @@ GAME.CampWarriorSlot.prototype = {
 
             this.object3D.rotation.y = this.angle;
 
-            this.campaignCamp.object3D.add(this.object3D);
+            GAME.campaignCamp.object3D.add(this.object3D);
 
             this.isBusy = true;
         }
@@ -149,7 +145,7 @@ GAME.CampWarriorSlot.prototype = {
     __disposeReservedObject__: function(){
         if (this.isReserved){
             this.isReserved = false;
-            this.campaignCamp.object3D.remove(this.object3D);
+            GAME.campaignCamp.object3D.remove(this.object3D);
             this.object3D.material.emissiveMap.dispose();
             this.object3D.geometry.dispose();
             this.object3D.material.dispose();
@@ -165,7 +161,7 @@ GAME.CampWarriorSlot.prototype = {
     __disposeHeroObject__: function(){
         if (this.isReserved){
             this.isReserved = false;
-            this.campaignCamp.object3D.remove(this.object3D);
+            GAME.campaignCamp.object3D.remove(this.object3D);
             this.object3D.material.emissiveMap.dispose();
             this.object3D.geometry.dispose();
             this.object3D.material.dispose();

@@ -53,6 +53,7 @@ GAME.ModelsLibrary = function (gameMetadata, anisotropy, loadGauge, loadProgress
         // guiFormMaterial: new THREE.MeshPhongMaterial({color: 0xffffff, emissiveIntensity: 1, emissive:0x2a180a, transparent: true,}),
         guiOkButtonMaterial: new THREE.MeshPhongMaterial({color: 0xffffff, transparent: true,}),
         guiCancelButtonMaterial: new THREE.MeshPhongMaterial({color: 0xffffff, transparent: true,}),
+        guiEditButtonMaterial: new THREE.MeshPhongMaterial({color: 0xffffff, transparent: true,}),
 
     };
 
@@ -64,14 +65,15 @@ GAME.ModelsLibrary = function (gameMetadata, anisotropy, loadGauge, loadProgress
     this.loadMethodsList.push(this.__loadGroundNormalTexture__);
     this.loadMethodsList.push(this.__loadHeroStoneTexture__);
     this.loadMethodsList.push(this.__loadGuiFormTexture__);
-    this.loadMethodsList.push(this.__loadGuiOkButtonTexture__);
-    this.loadMethodsList.push(this.__loadGuiCancelButtonTexture__);
     this.loadMethodsList.push(this.__loadEffectsPortal_0__);
     this.loadMethodsList.push(this.__loadEffectsPortal_1__);
 
+    this.loadMethodsList.push(this.__loadGuiOkButtonTexture__);
+    this.loadMethodsList.push(this.__loadGuiCancelButtonTexture__);
+    this.loadMethodsList.push(this.__loadGuiEditButtonTexture__);
+
     // images DOM
     this.loadMethodsList.push(this.__loadGuiStone_0__);
-    this.loadMethodsList.push(this.__loadGuiStone_1__);
 
     // светильники
     this.loadMethodsList.push(this.__loadWallMountedTorch__);
@@ -398,6 +400,14 @@ GAME.ModelsLibrary.prototype = {
 
     },
 
+    __loadGuiEditButtonTexture__: function () {
+        this.__LoadTexture__("models/textures/gui/buttons/editButton.png", function (texture) {
+            texture.center.set(0.5, 0.5);
+            this.materials.guiEditButtonMaterial.map = texture;
+        }.bind(this));
+
+    },
+
     __loadEffectsPortal_0__: function () {
         this.__LoadTexture__(this.effectsModelFilesPath + "portal.png", function (texture) {
             texture.center.set(0.5, 0.5);
@@ -416,15 +426,7 @@ GAME.ModelsLibrary.prototype = {
     //================================================================================================
 
     __loadGuiStone_0__: function () {
-        this.__LoadImage__(this.guiTexturesFilesPath + "form/stone1024_1024.jpg", function (image) {
-            this.images.stones.push(image);
-        }.bind(this));
-
-    },
-    //================================================================================================
-
-    __loadGuiStone_1__: function () {
-        this.__LoadImage__(this.guiTexturesFilesPath + "form/asphalt_2048_2048.jpg", function (image) {
+        this.__LoadImage__(this.guiTexturesFilesPath + "form/stone3_2048_1024.jpg", function (image) {
             this.images.stones.push(image);
         }.bind(this));
 

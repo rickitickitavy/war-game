@@ -82,6 +82,7 @@ GAME.ArmyEditor.prototype = {
             this.armyEditorDecorator.lightBugsHolder.moveLightBugsCycle();
             this.guiFormManager.dispatch();
             this.campaignCamp.animate();
+            this.armyEditorDecorator.animate();
         }
         this.stats.begin();
         if (this.useSSAO) {
@@ -149,8 +150,7 @@ GAME.ArmyEditor.prototype = {
             this.guiFormManager.showMessage("Ошибка обращения к серверу", message)
         }.bind(this));
 
-        this.campaignCamp = new GAME.CampaignCamp(this.scene, this.flowCamera, this.guiFormManager, this.modelsLibrary
-            , this.gameMetadata, this.apiRestClient);
+        this.campaignCamp = new GAME.CampaignCamp();
         this.loadGauge.incProgress();
 
         this.mercenaryArborObject = new GAME.MercenaryArbor(this.armyEditorDecorator.mercenaryArborObject);
@@ -169,7 +169,6 @@ GAME.ArmyEditor.prototype = {
 
         this.mainMenu = new GAME.MainMenu(document.body);
 
-        // this.render();
     },
     //===================================================================================
 

@@ -3,17 +3,10 @@
  * @param scene
  * @constructor
  */
-GAME.CampaignCamp = function(scene, flowCamera, guiFormManager, modelsLibrary, gameMetadata, apiRestClient){
+GAME.CampaignCamp = function(){
     GAME.campaignCamp = this;
 
-    this.scene = scene;
-    this.flowCamera = flowCamera;
-    this.guiFormManager = guiFormManager;
-    this.modelsLibrary = modelsLibrary;
-    this.gameMetadata = gameMetadata;
-    this.apiRestClient = apiRestClient;
-
-    this.rayCaster = flowCamera.rayCaster;
+    this.rayCaster = GAME.flowCamera.rayCaster;
 
     this.object3D = new THREE.Group();
 
@@ -43,8 +36,8 @@ GAME.CampaignCamp = function(scene, flowCamera, guiFormManager, modelsLibrary, g
     this.highLightSpotIntencity = 9;
     this.highLightSpot = this.__createLight__();
 
-    this.flowCamera.mouseMoveEventListeners.push(this.__detectSelections__.bind(this));
-    this.flowCamera.mouseDownEventListeners.push(this.__mouseDownEventListener__.bind(this));
+    GAME.flowCamera.mouseMoveEventListeners.push(this.__detectSelections__.bind(this));
+    GAME.flowCamera.mouseDownEventListeners.push(this.__mouseDownEventListener__.bind(this));
 
     this.equipWarriorForm = new GAME.EquipWarriorForm();
 };
@@ -95,7 +88,7 @@ GAME.CampaignCamp.prototype = {
         if (this.priorHoveredHeroIndex >= 0) {
             this.equipWarriorForm.show(this.warriorSlots[this.priorHoveredHeroIndex].warriorMetadata);
             GAME.flowCamera.enabled = false;
-            GAME.flowCamera.destination.set(9.5, 5.4, 11);
+            GAME.flowCamera.destination.set(6.5, 5.4, 11);
             return true;
         } else {
             return false;
@@ -105,9 +98,7 @@ GAME.CampaignCamp.prototype = {
 
     __animateReservedSlots__: function(){
         this.warriorSlots.forEach(function(warriorSlot){
-            if (warriorSlot.isReserved){
-                warriorSlot.object3D.rotation.z -= 0.1 / this.flowCamera.avgRateCoef
-            }
+            warriorSlot.animate();
         }.bind(this));
     },
     //====================================================================================
@@ -132,9 +123,9 @@ GAME.CampaignCamp.prototype = {
         fire.colorBias = 0.88;
         fire.color1.set(0xffffff);
         fire.color2.set(0xffa000);
-        fire.color3.set(0x404040);
+        fire.color3.set(0x282828);
         fire.position.set(0, 1.3, 0);
-        this.scene.add( fire );
+        GAME.scene.add( fire );
         firePlace.add(fire);
         this.object3D.add(firePlace);
 
@@ -151,7 +142,7 @@ GAME.CampaignCamp.prototype = {
     __createWoods__: function(object){
 
         var createWood = function(){
-            var wood = this.modelsLibrary.wood.clone();
+            var wood = GAME.modelsLibrary.wood.clone();
             wood.castShadow = false;
             wood.receiveShadow = false;
             return wood;
@@ -234,7 +225,7 @@ GAME.CampaignCamp.prototype = {
      */
     __initialFillWarriorsSlots__: function(){
         var slotIndex = 0;
-         this.gameMetadata.playerHeroes.forEach(function(playerHero){
+        GAME.gameMetadata.playerHeroes.forEach(function(playerHero){
              this.warriorSlots[slotIndex++].warriorMetadata = playerHero;
          }.bind(this));
     },
@@ -272,7 +263,7 @@ GAME.CampaignCamp.prototype = {
                 , center.y +  0
                 , center.z - radius * Math.cos(startAngle)  + Math.random() * 1.2 - 0.6);
 
-            var warriorSlot = new GAME.CampWarriorSlot(slotPosition, - startAngle, this.gameMetadata, this.modelsLibrary, this);
+            var warriorSlot = new GAME.CampWarriorSlot(slotPosition, - startAngle);
             this.warriorSlots.push(warriorSlot);
 
             startAngle += stepAngle;
@@ -281,7 +272,7 @@ GAME.CampaignCamp.prototype = {
     //====================================================================================
 
     __detectSelections__: function (mousePosition) {
-        this.rayCaster.setFromCamera(mousePosition, this.flowCamera.camera);
+        this.rayCaster.setFromCamera(mousePosition, GAME.flowCamera.camera);
 
         var newHoveredHeroIndex = -1;
         for (var index = 0; index < this.warriorSlots.length; index++) {

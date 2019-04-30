@@ -17,7 +17,7 @@ GAME.RecruitHeroForm = function (campaignCamp) {
     this.labelFightCost = undefined;
 
 
-    this.form = new GAME.GuiForm(0.1, 1, 1.9, 2, false);
+    this.form = new GAME.GuiForm(0, 1, 1.9, 2, false);
     this.form.opacity = 0.15;
 
     this.__createLabels__();

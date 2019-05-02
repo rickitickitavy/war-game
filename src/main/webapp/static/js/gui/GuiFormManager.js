@@ -117,7 +117,7 @@ GAME.GuiFormManager.prototype = {
      * @param cancelCallback
      * @param okCallback
      */
-    prompt: function(title, question, cancelCallback, okCallback){
+    prompt: function(title, question, defaultValue, cancelCallback, okCallback){
         this.messageBoxForm.labelTitle.text = title;
         this.messageBoxForm.labelMessage.text = question;
         this.messageBoxForm.buttonOk.visible = true;
@@ -133,6 +133,9 @@ GAME.GuiFormManager.prototype = {
             this.messageBoxForm.inputDom.removeAttribute("style");
             this.messageBoxForm.inputDom.setAttribute("style", "position: absolute; opacity: 0.6; font-size: 22px;  width: 200px; top: " + inputY + "px; left: " + inputX + "px");
             document.body.appendChild(this.messageBoxForm.inputDom);
+            if (defaultValue) {
+                this.messageBoxForm.inputDom.value = defaultValue;
+            }
 
             this.messageBoxForm.inputVisible = true;
 

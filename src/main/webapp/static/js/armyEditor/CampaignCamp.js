@@ -3,7 +3,7 @@
  * @param scene
  * @constructor
  */
-GAME.CampaignCamp = function(){
+GAME.CampaignCamp = function () {
     GAME.campaignCamp = this;
 
     this.rayCaster = GAME.flowCamera.rayCaster;
@@ -19,6 +19,7 @@ GAME.CampaignCamp = function(){
      * @type {number}
      */
     this.priorHoveredHeroIndex = -1;
+    this.detectSelectionEnabled = true;
 
     /**
      * Слоты расположения нанятых в отряд воинов вокруг костра
@@ -26,7 +27,7 @@ GAME.CampaignCamp = function(){
      */
     var center = new THREE.Vector3(0, 0, 0);
     this.warriorSlots = [];
-    this.__generateWarriorSlots__(center, 3, - 5 * Math.PI / 8, 5 * Math.PI / 8, 6);
+    this.__generateWarriorSlots__(center, 3, -5 * Math.PI / 8, 5 * Math.PI / 8, 6);
     this.__generateWarriorSlots__(center, 4.7, -9 * Math.PI / 16, 9 * Math.PI / 16, 11);
     this.__generateWarriorSlots__(center, 6.4, -9 * Math.PI / 16, 9 * Math.PI / 16, 17);
 
@@ -48,21 +49,21 @@ GAME.CampaignCamp.prototype = {
     /**
      * Создает мерцание огня, смещение теней от огня и пр. Вызывается перед рендерингом сцены
      */
-    animate: function(){
+    animate: function () {
         this.firePane.speed = 750 * GAME.flowCamera.avgRateCoef;
 
         this.fireLight.animate();
 
-        this.__animateReservedSlots__();
+        this.__animateSlots__();
     },
     //========================================================================================
 
     /**
      * Найти свободный слот для размещения нового героя
      */
-    findFreeWarriorSlot: function(){
+    findFreeWarriorSlot: function () {
         var index = 0;
-        while (index < this.warriorSlots.length){
+        while (index < this.warriorSlots.length) {
             if (!this.warriorSlots[index].isBusy) {
                 return index;
             }
@@ -75,19 +76,20 @@ GAME.CampaignCamp.prototype = {
     /**
      * Зарезервировать слот у костра отряда для воина. Воин создастся прозрачным
      */
-    reserveWarriorSlot: function(heroMetadata){
+    reserveWarriorSlot: function (heroMetadata) {
         var index = this.findFreeWarriorSlot();
-        if (index){
+        if (index) {
             this.warriorSlots[index].reserve(heroMetadata);
         }
         return this.warriorSlots[index];
     },
     //====================================================================================
 
-    __mouseDownEventListener__: function(){
+    __mouseDownEventListener__: function () {
         if (this.priorHoveredHeroIndex >= 0) {
             this.equipWarriorForm.show(this.warriorSlots[this.priorHoveredHeroIndex].warriorMetadata);
             GAME.flowCamera.enabled = false;
+            this.disableDetectSelection();
             GAME.flowCamera.destination.set(6.5, 5.4, 11);
             return true;
         } else {
@@ -96,26 +98,26 @@ GAME.CampaignCamp.prototype = {
     },
     //====================================================================================
 
-    __animateReservedSlots__: function(){
-        this.warriorSlots.forEach(function(warriorSlot){
+    __animateSlots__: function () {
+        this.warriorSlots.forEach(function (warriorSlot) {
             warriorSlot.animate();
         }.bind(this));
     },
     //====================================================================================
 
-    __createFire__: function(){
+    __createFire__: function () {
         var firePlace = new THREE.Group();
-        var plane = new THREE.PlaneBufferGeometry( 3, 5 );
-        var fire = new THREE.Fire( plane, {
+        var plane = new THREE.PlaneBufferGeometry(3, 5);
+        var fire = new THREE.Fire(plane, {
             textureWidth: 512,
             textureHeight: 1024,
             debug: false
-        } );
+        });
         this.firePane = fire;
 
-        fire.addSource( 0.45, 0.1, 0.1, 0.5, 0.0, 1.0 );
-        fire.addSource( 0.55, 0.12, 0.1, 0.5, 0.0, 1.0 );
-        fire.addSource( 0.65, 0.1, 0.1, 0.5, 0.0, 1.0 );
+        fire.addSource(0.45, 0.1, 0.1, 0.5, 0.0, 1.0);
+        fire.addSource(0.55, 0.12, 0.1, 0.5, 0.0, 1.0);
+        fire.addSource(0.65, 0.1, 0.1, 0.5, 0.0, 1.0);
         fire.drag = 0;
         fire.swirl = 29.16;
         fire.speed = 950;
@@ -125,12 +127,12 @@ GAME.CampaignCamp.prototype = {
         fire.color2.set(0xffa000);
         fire.color3.set(0x282828);
         fire.position.set(0, 1.3, 0);
-        GAME.scene.add( fire );
+        GAME.scene.add(fire);
         firePlace.add(fire);
         this.object3D.add(firePlace);
 
         this.fireLight = new GAME.DancingFire(0xff6600, 7.5, 17, 1.0, 7, 0.35, 0.3);
-       this.fireLight.position.set(0, 1, 0);
+        this.fireLight.position.set(0, 1, 0);
 
         firePlace.add(this.fireLight.light);
         this.__createWoods__(firePlace);
@@ -139,9 +141,9 @@ GAME.CampaignCamp.prototype = {
     },
     //====================================================================================
 
-    __createWoods__: function(object){
+    __createWoods__: function (object) {
 
-        var createWood = function(){
+        var createWood = function () {
             var wood = GAME.modelsLibrary.wood.clone();
             wood.castShadow = false;
             wood.receiveShadow = false;
@@ -154,7 +156,7 @@ GAME.CampaignCamp.prototype = {
         object.add(wood);
 
         wood = createWood();
-        wood.rotation.y = - Math.PI / 10;
+        wood.rotation.y = -Math.PI / 10;
         wood.position.set(-0.2, 0, 0);
         object.add(wood);
 
@@ -173,7 +175,7 @@ GAME.CampaignCamp.prototype = {
         object.add(wood);
 
         wood = createWood();
-        wood.rotation.y = - Math.PI / 3;
+        wood.rotation.y = -Math.PI / 3;
         wood.position.set(0.45, 0, -0.2);
         object.add(wood);
 
@@ -188,14 +190,14 @@ GAME.CampaignCamp.prototype = {
         wood = createWood();
         wood.position.set(-0.3, 0.2, 0.2);
         // wood.rotation.set(0, - Math.PI / 2.1, 1);
-        wood.rotation.x = - 7 * Math.PI / 4;
-        wood.rotation.y = - Math.PI / 3 ;
-        wood.rotation.z = - 3 * Math.PI / 2;
+        wood.rotation.x = -7 * Math.PI / 4;
+        wood.rotation.y = -Math.PI / 3;
+        wood.rotation.z = -3 * Math.PI / 2;
         object.add(wood);
     },
     //====================================================================================
 
-    __createLight__: function(){
+    __createLight__: function () {
         var highLightSpot = this.__createSpotLight__();
         highLightSpot.position.set(0, 2, 0);
         highLightSpot.target = this.fire;
@@ -223,11 +225,11 @@ GAME.CampaignCamp.prototype = {
      * при входе в режим редактирования отряда
      * @private
      */
-    __initialFillWarriorsSlots__: function(){
+    __initialFillWarriorsSlots__: function () {
         var slotIndex = 0;
-        GAME.gameMetadata.playerHeroes.forEach(function(playerHero){
-             this.warriorSlots[slotIndex++].warriorMetadata = playerHero;
-         }.bind(this));
+        GAME.gameMetadata.playerHeroes.forEach(function (playerHero) {
+            this.warriorSlots[slotIndex++].warriorMetadata = playerHero;
+        }.bind(this));
     },
     //====================================================================================
 
@@ -242,16 +244,16 @@ GAME.CampaignCamp.prototype = {
      * @param placesCount  int
      * @private
      */
-    __generateWarriorSlots__: function(center, radius, startAngle, endAngle, placesCount){
-        if (Math.abs(startAngle) > Math.PI * 17 / 18){
+    __generateWarriorSlots__: function (center, radius, startAngle, endAngle, placesCount) {
+        if (Math.abs(startAngle) > Math.PI * 17 / 18) {
             console.error("absolute value of startAngle must be between - 17 Pi /18 and 18 Pi / 18");
             return;
         }
-        if (Math.abs(endAngle) > Math.PI * 17 / 18){
+        if (Math.abs(endAngle) > Math.PI * 17 / 18) {
             console.error("absolute value of endAngle must be between - 17 Pi /18 and 18 Pi / 18");
             return;
         }
-        if (placesCount < 2){
+        if (placesCount < 2) {
             console.error("placesCount must be crater than 2");
             return;
         }
@@ -260,10 +262,10 @@ GAME.CampaignCamp.prototype = {
 
         while (placesCount-- > 0) {
             var slotPosition = new THREE.Vector3(center.x + radius * Math.sin(startAngle) + Math.random() * 1.2 - 0.6
-                , center.y +  0
-                , center.z - radius * Math.cos(startAngle)  + Math.random() * 1.2 - 0.6);
+                , center.y + 0
+                , center.z - radius * Math.cos(startAngle) + Math.random() * 1.2 - 0.6);
 
-            var warriorSlot = new GAME.CampWarriorSlot(slotPosition, - startAngle);
+            var warriorSlot = new GAME.CampWarriorSlot(slotPosition, -startAngle);
             this.warriorSlots.push(warriorSlot);
 
             startAngle += stepAngle;
@@ -272,29 +274,31 @@ GAME.CampaignCamp.prototype = {
     //====================================================================================
 
     __detectSelections__: function (mousePosition) {
-        this.rayCaster.setFromCamera(mousePosition, GAME.flowCamera.camera);
+        if (this.detectSelectionEnabled) {
+            this.rayCaster.setFromCamera(mousePosition, GAME.flowCamera.camera);
 
-        var newHoveredHeroIndex = -1;
-        for (var index = 0; index < this.warriorSlots.length; index++) {
-            if (this.warriorSlots[index].isBusy && !this.warriorSlots[index].isReserved) {
-                var objects = [this.warriorSlots[index].object3D];
-                var intersects = this.rayCaster.intersectObjects(objects, true);
-                if (intersects.length > 0) {
-                    newHoveredHeroIndex = index;
-                    break;
+            var newHoveredHeroIndex = -1;
+            for (var index = 0; index < this.warriorSlots.length; index++) {
+                if (this.warriorSlots[index].isBusy && !this.warriorSlots[index].isReserved) {
+                    var objects = [this.warriorSlots[index].object3D];
+                    var intersects = this.rayCaster.intersectObjects(objects, true);
+                    if (intersects.length > 0) {
+                        newHoveredHeroIndex = index;
+                        break;
+                    }
                 }
             }
-        }
 
-        // если новый результат не равен предыдущему, то надо менять подсветку
-        if (newHoveredHeroIndex != this.priorHoveredHeroIndex) {
-            if (this.priorHoveredHeroIndex!= -1) {
-                this.__highLightHero__(this.priorHoveredHeroIndex, false);
+            // если новый результат не равен предыдущему, то надо менять подсветку
+            if (newHoveredHeroIndex != this.priorHoveredHeroIndex) {
+                if (this.priorHoveredHeroIndex != -1) {
+                    this.__highLightHero__(this.priorHoveredHeroIndex, false);
+                }
+                if (newHoveredHeroIndex != -1) {
+                    this.__highLightHero__(newHoveredHeroIndex, true);
+                }
+                this.priorHoveredHeroIndex = newHoveredHeroIndex;
             }
-            if (newHoveredHeroIndex != -1) {
-                this.__highLightHero__(newHoveredHeroIndex, true);
-            }
-            this.priorHoveredHeroIndex = newHoveredHeroIndex;
         }
     },
     //===================================================================================
@@ -336,6 +340,23 @@ GAME.CampaignCamp.prototype = {
     },
     //===================================================================================
 
+    /**
+     * Разрешить проверку на какого нанятого воина у костра наведена мышь
+     */
+    enableDetectSelection: function(){
+        this.detectSelectionEnabled = true;
+        if (this.priorHoveredHeroIndex >= 0){
+            this.__highLightHero__(this.priorHoveredHeroIndex, false);
+        }
+        this.priorHoveredHeroIndex = -1;
+    },
+    //====================================================================================
 
+    /**
+     * запретить проверку на какого нанятого воина у костра наведена мышь
+     */
+    disableDetectSelection: function(){
+        this.detectSelectionEnabled = false;
+    },
     //====================================================================================
 };

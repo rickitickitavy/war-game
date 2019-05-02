@@ -160,8 +160,8 @@ GAME.GuiForm.prototype = {
      * @param cancelCallback
      * @param okCallback
      */
-    prompt: function (title, text, cancelCallback, okCallback) {
-        GAME.guiFormManager.prompt(title, text, cancelCallback, okCallback);
+    prompt: function (title, text, defaultValue, cancelCallback, okCallback) {
+        GAME.guiFormManager.prompt(title, text, defaultValue, cancelCallback, okCallback);
     },
 
     __createPapirus__: function (x, y, width, height) {

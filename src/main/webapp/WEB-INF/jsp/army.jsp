@@ -52,6 +52,7 @@
     <script src="js/api/GameMetadata.js"></script>
     <script src="js/api/ModelsLibrary.js"></script>
     <script src="js/objects/DancingFire.js"></script>
+    <script src="js/effect/animator/WayPath.js"></script>
 
     <script src="js/armyEditor/ArmyEditorDecorator.js"></script>
     <script src="js/armyEditor/ArmyEditor.js"></script>

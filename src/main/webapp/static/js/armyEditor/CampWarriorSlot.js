@@ -46,6 +46,16 @@ GAME.CampWarriorSlot = function (position, angle, warriorId) {
      * @type {undefined}
      */
     this.object3D = null;
+
+    /**
+     * Путь от места у костра до места представления игроку
+     */
+    this.campWayPath = this.__createCampWayPath__();
+
+    /**
+     * Путь от палатки наемников до места у костра
+     */
+    this.arriveWayPath = this.__createArriveWatPath__();
 };
 
 GAME.CampWarriorSlot.prototype = {
@@ -134,6 +144,16 @@ GAME.CampWarriorSlot.prototype = {
 
             this.isBusy = true;
         }
+
+    },
+    //============================================================================
+
+    __createCampWayPath__: function(){
+
+    },
+    //============================================================================
+
+    __createArriveWatPath__: function(){
 
     },
     //============================================================================

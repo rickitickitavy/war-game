@@ -51,6 +51,7 @@ GAME.EquipWarriorForm.prototype = {
             , function () {
                 this.form.hide();
                 GAME.flowCamera.enabled = true;
+                GAME.campaignCamp.enableDetectSelection();
             }.bind(this));
         return button;
     },
@@ -58,7 +59,7 @@ GAME.EquipWarriorForm.prototype = {
     __createButtonEditName__: function () {
         return this.form.createButton(1.3, -0.04, 0.09, 0.09, GAME.modelsLibrary.materials.guiEditButtonMaterial
             , function() {
-                this.form.prompt("Переименование героя", "Введите новое имя героя", null,
+                this.form.prompt("Переименование героя", "Введите новое имя героя", this.warriorMetadata.title, null,
                     function(form, newName){
                         // Проверить на повтор имени
                         GAME.apiRestClient.findPlayerHero(newName, function(newName, response){

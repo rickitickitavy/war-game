@@ -36,16 +36,23 @@ GAME.CampWarriorSlot = function (position, angle, warriorId) {
     this.isReserved = false;
 
     /**
-     * Тут хранится метаданные, прикопанные при резервировании слота
-     * @type {null}
-     */
-    this.savedHeroMetadata = null;
-
-    /**
      * фигура воина, стоящего на ЭТОМ слоте
      * @type {undefined}
      */
     this.object3D = null;
+    this.objectReserved3D = null;
+
+    /**
+     * Точка, откуда прибывает нанятый воин к костру
+     * @type {THREE.Vector}
+     */
+    this.arriveFromPoint = new THREE.Vector4(-19.8, 0, 0.4, 0);
+
+    /**
+     * Точка, обхода костра
+     * @type {THREE.Vector}
+     */
+    this.arriveAroundFirePoint = new THREE.Vector4(0, 0, -6, 0);
 
     /**
      * Путь от места у костра до места представления игроку
@@ -68,7 +75,15 @@ GAME.CampWarriorSlot.prototype = {
     reserve: function(heroMetadata){
         this.isBusy = true;
         this.isReserved = true;
-        this.savedHeroMetadata = heroMetadata;
+        this.thisWarriorMetadata = heroMetadata;
+
+        this.__createWarriorObject3D__();
+
+        // Поставим в исходную точку
+        this.object3D.position.set(this.arriveFromPoint.x
+            , this.arriveFromPoint.y + this.warriorsBaseClassMetadata.graphicsInfo.baseViewModel.floorLevel
+            , this.arriveFromPoint.z);
+
 
         var geo = new THREE.PlaneBufferGeometry(1, 1, 1, 1);
         var mat = new THREE.MeshPhongMaterial({
@@ -77,14 +92,19 @@ GAME.CampWarriorSlot.prototype = {
             , emissive: 0xffffff
             , emissiveIntensity: 1
         });
-        this.object3D = new THREE.Mesh(geo, mat);
+        this.objectReserved3D = new THREE.Mesh(geo, mat);
 
-        this.object3D.rotation.set(-Math.PI / 2, 0, 0);
-        this.object3D.position.set(this.position.x
+        this.objectReserved3D.rotation.set(-Math.PI / 2, 0, 0);
+        this.objectReserved3D.position.set(this.position.x
             , this.position.y + 0.01
             , this.position.z);
 
-        GAME.campaignCamp.object3D.add(this.object3D);
+        GAME.campaignCamp.object3D.add(this.objectReserved3D);
+
+        // запустим перемещение нанятого воина к костру
+        this.arriveWayPath.moveTo(-1, this.object3D, function(){
+            this.commitReserve();
+        }.bind(this))
     },
     //============================================================================
 
@@ -98,17 +118,16 @@ GAME.CampWarriorSlot.prototype = {
             return;
         }
         this.isBusy = true;
+        this.isReserved = false;
         this.__disposeReservedObject__();
-
-        this.heroMetadata = this.savedHeroMetadata;
     },
     //============================================================================
 
     animate: function () {
         if (this.isReserved){
-            this.object3D.rotation.z -= 0.1 / GAME.flowCamera.avgRateCoef;
+            this.objectReserved3D.rotation.z -= 0.1 / GAME.flowCamera.avgRateCoef;
+            this.arriveWayPath.animate();
         }
-
     },
     //============================================================================
 
@@ -117,34 +136,43 @@ GAME.CampWarriorSlot.prototype = {
         if (heroMetadata === null || !heroMetadata) {
             // удалить героя со слота
             this.warriorsBaseClassMetadata = null;
-            this.object3D.dispose();
+            this.__disposeHeroObject__();
             this.isBusy = false;
         } else {
-            // Найдем базовую модель воина
-            this.warriorsBaseClassMetadata = GAME.gameMetadata.findWarriorBaseClassByName(heroMetadata.baseClassName);
-
-            this.object3D = this.warriorsBaseClassMetadata.models.baseView.clone();
-            this.object3D.traverse(function (child) {
-                if (child.material) {
-                    child.material = child.material.clone();
-                }
-            }.bind(this));
-
+            this.__createWarriorObject3D__();
             this.object3D.position.set(this.position.x
                 , this.position.y + this.warriorsBaseClassMetadata.graphicsInfo.baseViewModel.floorLevel
                 , this.position.z);
-
-            this.object3D.scale.x = this.warriorsBaseClassMetadata.graphicsInfo.baseViewModel.scale;
-            this.object3D.scale.y = this.warriorsBaseClassMetadata.graphicsInfo.baseViewModel.scale;
-            this.object3D.scale.z = this.warriorsBaseClassMetadata.graphicsInfo.baseViewModel.scale;
-
-            this.object3D.rotation.y = this.angle;
-
-            GAME.campaignCamp.object3D.add(this.object3D);
-
-            this.isBusy = true;
         }
 
+    },
+    //============================================================================
+
+    /**
+     * Создать фишуру фоина и поместить ее на сцену
+     * @private
+     */
+    __createWarriorObject3D__: function(){
+
+        // Найдем базовую модель воина
+        this.warriorsBaseClassMetadata = GAME.gameMetadata.findWarriorBaseClassByName(this.thisWarriorMetadata.baseClassName);
+
+        this.object3D = this.warriorsBaseClassMetadata.models.baseView.clone();
+        this.object3D.traverse(function (child) {
+            if (child.material) {
+                child.material = child.material.clone();
+            }
+        }.bind(this));
+
+        this.object3D.scale.x = this.warriorsBaseClassMetadata.graphicsInfo.baseViewModel.scale;
+        this.object3D.scale.y = this.warriorsBaseClassMetadata.graphicsInfo.baseViewModel.scale;
+        this.object3D.scale.z = this.warriorsBaseClassMetadata.graphicsInfo.baseViewModel.scale;
+
+        this.object3D.rotation.y = this.angle;
+
+        GAME.campaignCamp.object3D.add(this.object3D);
+
+        this.isBusy = true;
     },
     //============================================================================
 
@@ -153,8 +181,22 @@ GAME.CampWarriorSlot.prototype = {
     },
     //============================================================================
 
+    /**
+     * Создает путь перемещения нанятого воина от таверны до места у костра
+     * @private
+     */
     __createArriveWatPath__: function(){
+        var wayPath = new GAME.WayPath();
+        wayPath.addWayPoints([this.arriveFromPoint
+            , new THREE.Vector4(-6, 0, -2)
+        ]);
 
+        if (this.position.x > 0){
+            wayPath.addWayPoints([this.arriveAroundFirePoint]);
+        }
+        wayPath.addLastWayPoint(new THREE.Vector4(this.position.x, this.position.y, this.position.z, this.angle));
+        wayPath.moveSpeed = 2;
+        return wayPath;
     },
     //============================================================================
 
@@ -165,11 +207,12 @@ GAME.CampWarriorSlot.prototype = {
     __disposeReservedObject__: function(){
         if (this.isReserved){
             this.isReserved = false;
-            GAME.campaignCamp.object3D.remove(this.object3D);
-            this.object3D.material.emissiveMap.dispose();
-            this.object3D.geometry.dispose();
-            this.object3D.material.dispose();
-            this.object3D.dispose();
+            GAME.campaignCamp.objectReserved3D.remove(this.object3D);
+            this.objectReserved3D.material.emissiveMap.dispose();
+            this.objectReserved3D.geometry.dispose();
+            this.objectReserved3D.material.dispose();
+            this.objectReserved3D.dispose();
+            this.objectReserved3D = null;
         }
     },
     //============================================================================

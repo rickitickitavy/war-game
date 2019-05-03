@@ -126,7 +126,7 @@ GAME.RecruitHeroForm.prototype = {
     //=================================================================================================================
 
     __doRecruitAction__: function () {
-        this.form.prompt("Наем в отряд героя " + this.warriorsBaseClassMetadata.title, "Введите имя нового героя:"
+        this.form.prompt("Наем в отряд героя " + this.warriorsBaseClassMetadata.title, "Введите имя нового героя:", ""
             , false, function (form, heroName) {
 
                 GAME.apiRestClient.findPlayerHero(heroName, function(heroName, result){

@@ -132,6 +132,15 @@ GAME.WayPath.prototype = {
      * @param destinationWayPointIndex 0 - начало, -1 - конец или любое значение куда двигаться
      */
     moveTo: function (destinationWayPointIndex, object3D, callbackWhenFinished) {
+        if (!object3D) {
+            object3D = this.object3D;
+        }
+        if (!object3D){
+            console.error("object3D can't bee null");
+        }
+        if (this.wayPoints.length === 0) {
+            console.error("there is no one wayPoint is defined");
+        }
         if (destinationWayPointIndex === -1) {
             destinationWayPointIndex = this.wayPoints.length - 1;
         }
@@ -175,12 +184,20 @@ GAME.WayPath.prototype = {
     //=========================================================================================
 
     addWayPoints: function (newWayPoints) {
-        newWayPoints.forEach(this.__addWayPoint__.bind(this));
+        newWayPoints.forEach(function(newWayPoint){
+            this.__addWayPoint__(newWayPoint, false)
+        }.bind(this));
         return this;
     },
     //=========================================================================================
 
-    __addWayPoint__: function (wayPoint) {
+    addLastWayPoint: function (lastWayPoint) {
+        this.__addWayPoint__(lastWayPoint, true);
+        return this;
+    },
+    //=========================================================================================
+
+    __addWayPoint__: function (wayPoint, isLast) {
         if (this.wayPoints.length > 0) {
             var deltaX = wayPoint.x - this.wayPoints[this.wayPoints.length - 1].x;
             var deltaZ = -(wayPoint.z - this.wayPoints[this.wayPoints.length - 1].z);
@@ -207,6 +224,9 @@ GAME.WayPath.prototype = {
                 // this.wayPoints.push(new THREE.Vector4(wayPoint.x, wayPoint.y, wayPoint.z, angle));
 
             } else {
+                if (!isLast) {
+                    wayPoint.w = this.wayPoints[this.wayPoints.length - 1].w;
+                }
                 this.wayPoints.push(wayPoint);
             }
         } else {

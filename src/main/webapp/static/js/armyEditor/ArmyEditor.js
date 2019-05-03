@@ -201,6 +201,7 @@ GAME.ArmyEditor.prototype = {
             , new THREE.Vector4(-10,0,6,0)
             , new THREE.Vector4(-10,0,10,0)
             , new THREE.Vector4(3,0,3,0)
+            , new THREE.Vector4(3,5,3,0)
             , new THREE.Vector4(-2,0,0,0)
             , ]);
 

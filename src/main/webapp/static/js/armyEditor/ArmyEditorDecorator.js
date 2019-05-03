@@ -5,7 +5,7 @@ GAME.ArmyEditorDecorator = function (scene, modelsLibrary, flowCamera) {
 
     this.mercenaries = []; // наемники у беседки. Базовые классы
 
-    this.mercenaryArbor = undefined;
+    this.mercenaryArborObject = undefined;
 
     this.moonLight = undefined;
     this.ambientLight = undefined;
@@ -23,16 +23,31 @@ GAME.ArmyEditorDecorator.prototype = {
         this.__setGround__();
         this.__setTrees__();
         this.__setLight__();
-        this.__setMercenaryArbor__();
+        this.__setArbor__();
         this.__setMercenaryLargeArbor__();
         this.__setWell_1__();
         this.__createLightBugHolder__();
+
+        // this.__setStaticSnow__();
     },
 
-    __setMercenaryArbor__: function () {
+    animate: function(){
+        // if (Math.random()<= 0.01){
+        //     this.moonLight.intensity = 6;
+        //     // this.ambientLight.color = 0x4488ff;
+        // }  else
+        //     if (this.moonLight.intensity == 6){
+        //     this.moonLight.intensity = 0.7;
+        //     // this.ambientLight.color = 0xffffff;
+        //
+        // }
+    },
+
+    __setArbor__: function () {
         var arbor = this.modelsLibrary.arbor.clone();
         arbor.scale.set(2.0, 1.6, 2.0);
-        arbor.position.set(18, 0.1, 0);
+        arbor.position.set(14, 0.1, -7);
+        arbor.rotation.set(0, -Math.PI / 8, 0);
         this.scene.add(arbor);
     },
 
@@ -41,7 +56,7 @@ GAME.ArmyEditorDecorator.prototype = {
         arbor.position.set(-12, 1.7, 2.5);
         arbor.rotation.y = Math.PI / 8;
         this.scene.add(arbor);
-        this.mercenaryArbor = arbor;
+        this.mercenaryArborObject = arbor;
     },
 
     __setWell_1__: function () {
@@ -78,7 +93,6 @@ GAME.ArmyEditorDecorator.prototype = {
         this.scene.add(object);
 
 
-
         object = this.modelsLibrary.trees[2].clone();
         object.position.set(-17, 0, 8);
         this.scene.add(object);
@@ -104,7 +118,6 @@ GAME.ArmyEditorDecorator.prototype = {
         this.scene.add(object);
 
 
-
         object = this.modelsLibrary.trees[1].clone();
         object.position.set(-23, 0, -10);
         this.scene.add(object);
@@ -119,7 +132,6 @@ GAME.ArmyEditorDecorator.prototype = {
         this.scene.add(object);
 
 
-
         object = this.modelsLibrary.trees[3].clone();
         object.position.set(0, 0, -2);
         this.scene.add(object);
@@ -131,6 +143,14 @@ GAME.ArmyEditorDecorator.prototype = {
         object = this.modelsLibrary.trees[3].clone();
         object.position.set(-13, 0, -13);
         this.scene.add(object);
+
+        // object = this.modelsLibrary.trees[5].clone();
+        // object.position.set(4, 6, 0);
+        // this.scene.add(object);
+
+        // object = this.modelsLibrary.trees[6].clone();
+        // object.position.set(4, 0, 0);
+        // this.scene.add(object);
 
     },
 
@@ -151,7 +171,7 @@ GAME.ArmyEditorDecorator.prototype = {
 
         this.scene.add(this.moonLight);
 
-        this.sunLight = new THREE.DirectionalLight(0xffffcc, 2);
+        this.sunLight = new THREE.DirectionalLight(0xffffcc, 3.5);
         this.sunLight.position.set(40, 30, -10);
         this.sunLight.shadow.mapSize.width = 2048;
         this.sunLight.shadow.mapSize.height = 2048;
@@ -165,7 +185,7 @@ GAME.ArmyEditorDecorator.prototype = {
         this.sunLight.shadow.bias = -0.005;
         this.sunLight.angle = Math.PI / 2;
 
-        // scene.add(this.sunLight);
+        // this.scene.add(this.sunLight);
 
         this.ambientLight = new THREE.AmbientLight(0xffffff, 0.35);
         // this.ambientLight = new THREE.AmbientLight(0xffffff, 1.1);
@@ -174,8 +194,31 @@ GAME.ArmyEditorDecorator.prototype = {
     },
 //======================================================================================
 
-    __createLightBugHolder__: function(){
+    __createLightBugHolder__: function () {
         this.lightBugsHolder = new GAME.LightBugsHolder(this.scene, new THREE.Vector2(-28, -20), new THREE.Vector2(22, 20), 6);
+    },
+//======================================================================================
+
+    __setStaticSnow__: function () {
+        var starsGeometry = new THREE.Geometry();
+
+        for ( var i = 0; i < 100000; i ++ ) {
+
+            var star = new THREE.Vector3();
+            star.x = THREE.Math.randFloatSpread( 40 );
+            star.y = 5 + THREE.Math.randFloatSpread( 10 );
+            star.z = THREE.Math.randFloatSpread( 40 );
+
+            starsGeometry.vertices.push( star );
+
+        }
+
+        var starsMaterial = new THREE.PointsMaterial( { color: 0x888888, size: 0.05 } );
+
+        var starField = new THREE.Points( starsGeometry, starsMaterial );
+
+        this.scene.add( starField );
+
     }
 //======================================================================================
 

@@ -68,6 +68,34 @@ GAME.LightBugsHolder.prototype = {
     },
     //==========================================================================
 
+    __createLightBugNoLight__: function (color) {
+
+        var bugGeo = new THREE.SphereBufferGeometry(0.01, 6, 6);
+        var bugMat = new THREE.MeshLambertMaterial({emissive: color, emissiveIntensity: 2});
+        var lightMesh = new THREE.Mesh(bugGeo, bugMat);
+        lightMesh.receiveShadow = false;
+        lightMesh.position.set(0, 0.5, -1.7);
+        var lightBug = {
+            light: lightMesh,
+            destination: {
+                x: 0,
+                y: 0,
+                z: 0
+            },
+            speed: {
+                x: 0,
+                y: 0,
+                z: 0
+            },
+            stepCount: 0,
+        };
+        this.__generateNewDestination__(lightBug);
+        lightBug.light.position.set(lightBug.destination.x, lightBug.destination.y, lightBug.destination.z);
+        this.__generateNewDestination__(lightBug);
+        return lightBug;
+    },
+    //==========================================================================
+
 
     __createBugs__: function (amount) {
         for (var index = 0; index < amount; index++) {

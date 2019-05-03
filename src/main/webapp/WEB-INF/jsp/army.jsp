@@ -29,8 +29,8 @@
     <script src="js/three/postprocessing/SSAOPass.js"></script>
     <script src="js/three/shaders/CopyShader.js"></script>
     <script src="js/three/SimplexNoise.js"></script>
+    <script src="js/three/objects/Fire.js"></script>
 
-    <script src="js/gameMetadata.js"></script>
     <script src="js/three/loaders/FBXLoader.js"></script>
     <script src="js/three/loaders/MTLLoader.js"></script>
     <script src="js/three/loaders/OBJLoader.js"></script>
@@ -38,15 +38,21 @@
     <%--<script src="js/three/OrbitControls.js"></script>--%>
     <script src="js/three/stats.min.js"></script>
 
+    <script src="js/gui/LoadGauge.js"></script>
     <script src="js/gui/FlowCamera.js"></script>
     <script src="js/gui/GuiButton.js"></script>
     <script src="js/gui/GuiForm.js"></script>
     <script src="js/gui/GuiTextPaper.js"></script>
     <script src="js/gui/GuiText.js"></script>
+    <script src="js/gui/GuiImage.js"></script>
     <script src="js/gui/GuiFormManager.js"></script>
+    <script src="js/gui/MainMenu.js"></script>
 
-    <script src="js/api/Api.js"></script>
+    <script src="js/api/ApiRestClient.js"></script>
+    <script src="js/api/GameMetadata.js"></script>
     <script src="js/api/ModelsLibrary.js"></script>
+    <script src="js/objects/DancingFire.js"></script>
+    <script src="js/effect/animator/WayPath.js"></script>
 
     <script src="js/armyEditor/ArmyEditorDecorator.js"></script>
     <script src="js/armyEditor/ArmyEditor.js"></script>
@@ -54,6 +60,9 @@
     <script src="js/armyEditor/MercenaryArbor.js"></script>
     <script src="js/armyEditor/LightsBugHolder.js"></script>
     <script src="js/armyEditor/RecruitHeroForm.js"></script>
+    <script src="js/armyEditor/EquipWarriorForm.js"></script>
+    <script src="js/armyEditor/CampWarriorSlot.js"></script>
+    <script src="js/armyEditor/CampaignCamp.js"></script>
 
 
     <script src="js/armyEditor/army.js"></script>

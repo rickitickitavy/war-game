@@ -1,0 +1,32 @@
+# Blender MTL File: 'None'
+# Material Count: 3
+
+newmtl Standard
+Ns 96.078431
+Ka 0.000000 0.000000 0.000000
+Kd 0.690196 0.690196 0.690196
+Ks 0.012549 0.012549 0.012549
+Ni 1.000000
+d 1.000000
+illum 2
+map_Kd iTrees-02_Bark-CherryOld-01.jpg
+
+newmtl Standard2
+Ns 96.078431
+Ka 0.000000 0.000000 0.000000
+Kd 0.137255 1.000000 0.000000
+Ks 0.012549 0.012549 0.012549
+Ni 1.000000
+d 1.000000
+illum 2
+map_Ke itrees-02-leaf_002.jpg
+
+newmtl wire_006134006
+Ns 96.078431
+Ka 0.000000 0.000000 0.000000
+Kd 0.019608 0.525490 0.019608
+Ks 0.010000 0.010000 0.010000
+Ni 1.000000
+d 1.000000
+illum 2
+map_Kd iTrees-02_Bark-CherryYng-01.jpg

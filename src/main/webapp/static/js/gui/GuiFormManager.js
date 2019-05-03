@@ -1,4 +1,7 @@
 GAME.GuiFormManager = function (scene, flowCamera, modelsLibrary, renderer) {
+
+    GAME.guiFormManager = this;
+
     this.flowCamera = flowCamera;
     this.scene = scene;
     this.modelsLibrary = modelsLibrary;
@@ -28,7 +31,7 @@ GAME.GuiFormManager.prototype = {
     constructor: GAME.GuiFormManager,
 
     createForm: function (x, y, width, height, modal) {
-        var form = new GAME.GuiForm(x, y, width, height, this.modelsLibrary, this, modal);
+        var form = new GAME.GuiForm(x, y, width, height, modal);
         return form;
     },
     //============================================================================
@@ -114,7 +117,7 @@ GAME.GuiFormManager.prototype = {
      * @param cancelCallback
      * @param okCallback
      */
-    prompt: function(title, question, cancelCallback, okCallback){
+    prompt: function(title, question, defaultValue, cancelCallback, okCallback){
         this.messageBoxForm.labelTitle.text = title;
         this.messageBoxForm.labelMessage.text = question;
         this.messageBoxForm.buttonOk.visible = true;
@@ -130,6 +133,9 @@ GAME.GuiFormManager.prototype = {
             this.messageBoxForm.inputDom.removeAttribute("style");
             this.messageBoxForm.inputDom.setAttribute("style", "position: absolute; opacity: 0.6; font-size: 22px;  width: 200px; top: " + inputY + "px; left: " + inputX + "px");
             document.body.appendChild(this.messageBoxForm.inputDom);
+            if (defaultValue) {
+                this.messageBoxForm.inputDom.value = defaultValue;
+            }
 
             this.messageBoxForm.inputVisible = true;
 
@@ -159,7 +165,7 @@ GAME.GuiFormManager.prototype = {
      * Необходимо вызывать перед каждым рендерингом, если камера подвижна. Метод смещает объекты форм под камеру
      * и меняет их поворот, чтобы они были всегда под камерой неподвижно
      */
-    render: function () {
+    dispatch: function () {
         this.forms.forEach(this.__rearrangeForm__.bind(this));
         this.light.position.set(this.flowCamera.camera.position.x, this.flowCamera.camera.position.y, this.flowCamera.camera.position.z);
     },
@@ -213,9 +219,9 @@ GAME.GuiFormManager.prototype = {
     __createMessageBoxForm__: function () {
         var form = this.createForm(-0.75, 0.3, 1.5, 0.6, true);
 
-        form.labelTitle = form.createText(300, 110, 600, 140, "ЗАГОЛОВОК ОКНА", 90, "#ffffff" );
+        form.labelTitle = form.createText(150, 55, 300, 70, "ЗАГОЛОВОК ОКНА", 45, "#ffffff" );
 
-        form.labelMessage = form.createText(100, 200, 1400, 300, "СООБЩЕНИЕ", 70, "#ffff00");
+        form.labelMessage = form.createText(50, 100, 700, 150, "СООБЩЕНИЕ", 35, "#ffff00");
         form.labelMessage.wrapText = true;
 
         form.inputDom = document.createElement("input");

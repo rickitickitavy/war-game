@@ -1,4 +1,8 @@
-GAME.ModelsLibrary = function (gameMetadata, anisotropy, loadProgressCallback) {
+GAME.ModelsLibrary = function (gameMetadata, anisotropy, loadGauge, loadProgressCallback) {
+
+    GAME.modelsLibrary = this;
+
+    this.loadGauge = loadGauge;
     this.gameMetadata = gameMetadata;
     this.anisotropy = anisotropy;
     this.loadProgressCallback = loadProgressCallback;
@@ -8,30 +12,40 @@ GAME.ModelsLibrary = function (gameMetadata, anisotropy, loadProgressCallback) {
     this.largeArbor = undefined;
     this.well_1 = undefined;
     this.trees = [];
+    this.grasses = [];
+
+    this.wood = undefined;
     this.wallLamp = undefined;
     this.wallMountedTorch = undefined;
 
     this.buildingsModelFilesPath = "models/buildings/";
     this.interriorModelFilesPath = "models/interior/";
     this.treesModelFilesPath = "models/trees/";
-    this.guiCursorsModelFilesPath = "models/gui/cursors";
+    this.guiCursorsModelFilesPath = "models/gui/cursors/";
+    this.effectsModelFilesPath = "models/textures/effects/";
+
+    this.guiTexturesFilesPath = "models/textures/gui/";
 
     this.cursors = {
         skull: undefined,
-    }
+    };
+
+    this.images = {
+        stones: [],
+    };
 
     this.textures = {
-        alpha_2048_1024: undefined,
-        guiFormTexture: undefined,
-        grass: undefined,
-        guiFormTexture: undefined,
+        guiFormTexture: null,
+        grass: null,
+        guiFormTexture: null,
+        portals: [],
     };
 
     this.materials = {
         skyMaterial: new THREE.MeshBasicMaterial({
-            color: 0x888888,
-            emissive: 0x888888,
-            emissiveIntensity: 1,
+            color: 0x666666,
+            // emissive: 0x555555,
+            // emissiveIntensity: 1,
             side: THREE.BackSide,
         }),
         groundMaterial: new THREE.MeshPhongMaterial({color: 0xffffff}),
@@ -39,8 +53,11 @@ GAME.ModelsLibrary = function (gameMetadata, anisotropy, loadProgressCallback) {
         // guiFormMaterial: new THREE.MeshPhongMaterial({color: 0xffffff, emissiveIntensity: 1, emissive:0x2a180a, transparent: true,}),
         guiOkButtonMaterial: new THREE.MeshPhongMaterial({color: 0xffffff, transparent: true,}),
         guiCancelButtonMaterial: new THREE.MeshPhongMaterial({color: 0xffffff, transparent: true,}),
+        guiEditButtonMaterial: new THREE.MeshPhongMaterial({color: 0xffffff, transparent: true,}),
 
     };
+
+    this.loadGauge.incProgress();
 
     // текстуры
     this.loadMethodsList.push(this.__loadSkyTexture__);
@@ -48,8 +65,15 @@ GAME.ModelsLibrary = function (gameMetadata, anisotropy, loadProgressCallback) {
     this.loadMethodsList.push(this.__loadGroundNormalTexture__);
     this.loadMethodsList.push(this.__loadHeroStoneTexture__);
     this.loadMethodsList.push(this.__loadGuiFormTexture__);
+    this.loadMethodsList.push(this.__loadEffectsPortal_0__);
+    this.loadMethodsList.push(this.__loadEffectsPortal_1__);
+
     this.loadMethodsList.push(this.__loadGuiOkButtonTexture__);
     this.loadMethodsList.push(this.__loadGuiCancelButtonTexture__);
+    this.loadMethodsList.push(this.__loadGuiEditButtonTexture__);
+
+    // images DOM
+    this.loadMethodsList.push(this.__loadGuiStone_0__);
 
     // светильники
     this.loadMethodsList.push(this.__loadWallMountedTorch__);
@@ -60,6 +84,10 @@ GAME.ModelsLibrary = function (gameMetadata, anisotropy, loadProgressCallback) {
     this.loadMethodsList.push(this.__loadTree_2__);
     this.loadMethodsList.push(this.__loadTree_3__);
     this.loadMethodsList.push(this.__loadTree_4__);
+    this.loadMethodsList.push(this.__loadTree_5__);
+    this.loadMethodsList.push(this.__loadTree_6__);
+
+    this.loadMethodsList.push(this.__loadWood__);
 
     this.loadMethodsList.push(this.__loadArbor__);
     this.loadMethodsList.push(this.__loadLargeArbor__);
@@ -176,6 +204,51 @@ GAME.ModelsLibrary.prototype = {
                 // object.position.y = 0.8;
                 finalObject.add(object);
                 this.trees.push(finalObject);
+            }.bind(this));
+    },
+
+    __loadTree_5__: function () {
+        this.__loadObject3DS__(this.treesModelFilesPath
+            , this.treesModelFilesPath + "pine-tree.3ds"
+            , true
+            , false
+            , function (object) {
+                var finalObject = new THREE.Group();
+                object.scale.set(0.04, 0.04, 0.04);
+                object.rotation.x = -Math.PI / 2;
+                // object.position.y = 0.8;
+                finalObject.add(object);
+                this.trees.push(finalObject);
+            }.bind(this));
+    },
+
+    __loadTree_6__: function () {
+        this.__loadObjectOBJ__(this.treesModelFilesPath + "grows1/untitled-scene.mtl"
+            , this.treesModelFilesPath + "grows1/untitled-scene.obj"
+            , true
+            , false
+            , function (object) {
+                var finalObject = new THREE.Group();
+                // object.scale.set(0.4, 0.4, 0.4);
+                // object.rotation.x = -Math.PI / 2;
+                // object.position.y = 0.8;
+                finalObject.add(object);
+                this.trees.push(finalObject);
+            }.bind(this));
+    },
+
+    __loadWood__: function () {
+        this.__loadObjectOBJ__(this.interriorModelFilesPath + "wood/wood.mtl"
+            , this.interriorModelFilesPath + "wood/wood.obj"
+            , true
+            , false
+            , function (object) {
+                var finalObject = new THREE.Group();
+                object.scale.set(50, 50, 50);
+                // object.rotation.x = -Math.PI / 2;
+                object.position.y = 0.07;
+                finalObject.add(object);
+                this.wood = finalObject;
             }.bind(this));
     },
 
@@ -326,6 +399,38 @@ GAME.ModelsLibrary.prototype = {
         }.bind(this));
 
     },
+
+    __loadGuiEditButtonTexture__: function () {
+        this.__LoadTexture__("models/textures/gui/buttons/editButton.png", function (texture) {
+            texture.center.set(0.5, 0.5);
+            this.materials.guiEditButtonMaterial.map = texture;
+        }.bind(this));
+
+    },
+
+    __loadEffectsPortal_0__: function () {
+        this.__LoadTexture__(this.effectsModelFilesPath + "portal.png", function (texture) {
+            texture.center.set(0.5, 0.5);
+            this.textures.portals.push(texture);
+        }.bind(this));
+
+    },
+
+    __loadEffectsPortal_1__: function () {
+        this.__LoadTexture__(this.effectsModelFilesPath + "portal2.png", function (texture) {
+            texture.center.set(0.5, 0.5);
+            this.textures.portals.push(texture);
+        }.bind(this));
+
+    },
+    //================================================================================================
+
+    __loadGuiStone_0__: function () {
+        this.__LoadImage__(this.guiTexturesFilesPath + "form/stone3_2048_1024.jpg", function (image) {
+            this.images.stones.push(image);
+        }.bind(this));
+
+    },
     //================================================================================================
 
     /**
@@ -369,12 +474,14 @@ GAME.ModelsLibrary.prototype = {
 
     __loadObjectOBJ__: function (materialFile, modelFile, castShadow, receiveShadow, assignModelCallback) {
         var mtlLoader = new THREE.MTLLoader();
-        mtlLoader.setTexturePath(GAME.Utils.extractFilePath(materialFile) + "/");
+        mtlLoader.setResourcePath(GAME.Utils.extractFilePath(materialFile) + "/");
         mtlLoader.setPath(GAME.Utils.extractFilePath(materialFile) + "/");
 
         mtlLoader.load(GAME.Utils.extractFileName(materialFile), function (materials) {
             // загружен материал
             materials.preload();
+
+            this.loadGauge.incProgress();
 
             var modelLoader = new THREE.OBJLoader();
             modelLoader.setPath(GAME.Utils.extractFilePath(modelFile) + "/");
@@ -412,9 +519,22 @@ GAME.ModelsLibrary.prototype = {
                 texture.anisotropy = this.anisotropy;
                 assignTextureCallback(texture);
                 this.loadProgressCallback(texture);
+                this.loadGauge.incProgress();
                 this.__nextLoad__();
             }.bind(this));
         // tex.generateMipmaps = false;
+    },
+
+    __LoadImage__: function (textureFileName, assignTextureCallback) {
+        var img = document.createElement("img");
+        var imageLoad = function(event){
+            assignTextureCallback(event.target);
+            this.loadProgressCallback(event.target);
+            this.loadGauge.incProgress();
+            this.__nextLoad__();
+        };
+        img.onload = imageLoad.bind(this);
+        img.setAttribute("src", textureFileName);
     },
 
     __prepareAndPassLoadedOject__: function (object, castShadow, receiveShadow, assignModelCallback) {
@@ -425,6 +545,7 @@ GAME.ModelsLibrary.prototype = {
         object.receiveShadow = receiveShadow;
         object.castShadow = castShadow;
         assignModelCallback(object);
+        this.loadGauge.incProgress();
         this.loadProgressCallback(object);
         this.__nextLoad__();
     },

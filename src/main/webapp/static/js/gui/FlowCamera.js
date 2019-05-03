@@ -1,7 +1,9 @@
 THREE.FlowCamera = function (camera, position, target, sceneSize) {
 
+    GAME.flowCamera = this;
+
     this.avgIntervalMs = 0;
-    this.avgIntervalMsSMA = 0.01;
+    this.avgIntervalMsSMA = 0.07;
 
     this.camera = camera;
 
@@ -12,6 +14,12 @@ THREE.FlowCamera = function (camera, position, target, sceneSize) {
     this.target = target;
 
     this.rayCaster = new THREE.Raycaster();
+
+    /**
+     * Сглаженный коэффициент реальных FPS от идеальных 60
+     * @type {number}
+     */
+    this.avgRateCoef = 1;
 
     /**
      * слушатели нажатия кнопки мыши
@@ -55,7 +63,7 @@ THREE.FlowCamera = function (camera, position, target, sceneSize) {
     this.speedAcceleration = 10.0;
 
     // куда камера стремится
-    this.destenation = new THREE.Vector3(target.x, position.y, target.z);
+    this.destination = new THREE.Vector3(target.x, position.y, target.z);
 
     //минимальная скорость передвижения
     this.minMoveSpeed = 0.001;
@@ -97,7 +105,6 @@ THREE.FlowCamera.prototype = {
 
     _calcSpeed: function (sourceCoord, destCoord, timeMs) {
         // Чтобы не было рывков при слабых видюхах. сглаженное время между обсчетами смещения карты
-        this.avgIntervalMs = timeMs - (timeMs - this.avgIntervalMs) * (1 - this.avgIntervalMsSMA);
         timeMs = this.avgIntervalMs;
 
         var delta = (destCoord - sourceCoord) * timeMs * this.speedAcceleration / 1000.0;
@@ -133,10 +140,10 @@ THREE.FlowCamera.prototype = {
         // тут расчет новых координат
         if ((this.mousePosition.x !== this.oldMousePosition.x
                 || this.mousePosition.y !== this.oldMousePosition.y) && this.enabled) {
-            this.destenation.x = (this.sceneSize.bottomRight.x - this.sceneSize.topLeft.x) * (this.mousePosition.x + 1.0) / 2.0
+            this.destination.x = (this.sceneSize.bottomRight.x - this.sceneSize.topLeft.x) * (this.mousePosition.x + 1.0) / 2.0
                 + this.sceneSize.topLeft.x;
 
-            this.destenation.z = (this.sceneSize.bottomRight.y - this.sceneSize.topLeft.y) * (1.0 - this.mousePosition.y) / 2.0
+            this.destination.z = (this.sceneSize.bottomRight.y - this.sceneSize.topLeft.y) * (1.0 - this.mousePosition.y) / 2.0
                 + this.sceneSize.topLeft.y;
         }
 
@@ -157,24 +164,27 @@ THREE.FlowCamera.prototype = {
 
         var operDate = new Date();
 
+        var timeMs = operDate - this.lastTime;
+
+        // расчет среднего сглаженного интервала между кадрами
+        this.avgIntervalMs = timeMs - (timeMs - this.avgIntervalMs) * (1 - this.avgIntervalMsSMA);
+        this.avgRateCoef = 1000 / 60 / this.avgIntervalMs ;
+
 // перемещение камеры, если надо перемещать
-        var deltaX = this.destenation.x - this.cameraPosition.x + this.delta.x;
-        var deltaZ = this.destenation.z - this.cameraPosition.z + this.delta.z;
-        var deltaY = this.destenation.y - this.cameraPosition.y;
+        var deltaX = this.destination.x - this.cameraPosition.x + this.delta.x;
+        var deltaZ = this.destination.z - this.cameraPosition.z + this.delta.z;
+        var deltaY = this.destination.y - this.cameraPosition.y;
 
         if ((Math.abs(deltaX) > 0.0001 || Math.abs(deltaZ) > 0.0001 || Math.abs(deltaY) > 0.0001)) {
             // надо двигать
             var movementX = this._calcSpeed(this.cameraPosition.x - this.delta.x
-                , this.destenation.x
-                , operDate - this.lastTime);
+                , this.destination.x);
 
             var movementZ = this._calcSpeed(this.cameraPosition.z - this.delta.z
-                , this.destenation.z
-                , operDate - this.lastTime);
+                , this.destination.z);
 
             var movementY = this._calcSpeed(this.cameraPosition.y
-                , this.destenation.y
-                , operDate - this.lastTime);
+                , this.destination.y);
 
             var newX = this.cameraPosition.x - this.delta.x + movementX;
             var newZ = this.cameraPosition.z - this.delta.z + movementZ;
@@ -213,11 +223,11 @@ THREE.FlowCamera.prototype = {
         event.preventDefault();
         event.stopPropagation();
         if (this.enabled) {
-            this.destenation.y += event.deltaY * 0.01;
-            if (this.destenation.y < this.heightRestrictions.bottom) {
-                this.destenation.y = this.heightRestrictions.bottom;
-            } else if (this.destenation.y > this.heightRestrictions.top) {
-                this.destenation.y = this.heightRestrictions.top;
+            this.destination.y += event.deltaY * 0.01;
+            if (this.destination.y < this.heightRestrictions.bottom) {
+                this.destination.y = this.heightRestrictions.bottom;
+            } else if (this.destination.y > this.heightRestrictions.top) {
+                this.destination.y = this.heightRestrictions.top;
             }
         }
     }

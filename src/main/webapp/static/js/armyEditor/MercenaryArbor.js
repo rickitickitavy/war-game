@@ -9,17 +9,13 @@
  * @param apiRestClient
  * @constructor
  */
-GAME.MercenaryArbor = function (scene, flowCamera, guiFormManager, modelsLibrary, gameMetadata, mercenaryArbor, apiRestClient) {
-    this.scene = scene;
-    this.flowCamera = flowCamera;
-    this.modelsLibrary = modelsLibrary;
-    this.gameMetadata = gameMetadata;
-    this.mercenaryArbor = mercenaryArbor;
-    this.apiRestClient = apiRestClient;
+GAME.MercenaryArbor = function (mercenaryArborObject) {
+    GAME.mercenaryArborObject = this;
 
-    this.guiFormManager = guiFormManager;
+    this.mercenaryArborObject = mercenaryArborObject;
 
-    this.rayCaster = flowCamera.rayCaster;
+    this.rayCaster = GAME.flowCamera.rayCaster;
+
     this.priorHoveredStoneIndex = -1;
 
     this.highLightSpotIntencity = 9;
@@ -49,12 +45,12 @@ GAME.MercenaryArbor = function (scene, flowCamera, guiFormManager, modelsLibrary
     this.highLightSpot.target = this.stones[0].object3D;
     this.highLightSpot.target.updateMatrixWorld();
     this.highLightSpot.intensity = 0.001;
-    this.mercenaryArbor.add(this.highLightSpot);
+    this.mercenaryArborObject.add(this.highLightSpot);
 
     this.__SetWarriorBaseClassesToStones__();
 
-    this.flowCamera.mouseMoveEventListeners.push(this.__detectSelections__.bind(this));
-    this.flowCamera.mouseDownEventListeners.push(this.__mouseDownHandler__.bind(this));
+    GAME.flowCamera.mouseMoveEventListeners.push(this.__detectSelections__.bind(this));
+    GAME.flowCamera.mouseDownEventListeners.push(this.__mouseDownHandler__.bind(this));
 
 };
 
@@ -102,20 +98,20 @@ GAME.MercenaryArbor.prototype = {
     //===================================================================================
 
     __createRecruitForm__: function(){
-        var form = new GAME.RecruitHeroForm(this.guiFormManager, this.modelsLibrary, this.apiRestClient);
+        var form = new GAME.RecruitHeroForm(this.campaignCamp);
         return form;
     },
     //===================================================================================
 
     __createTestForm__: function(){
-        var form = this.guiFormManager.createForm(0.1, 0, 3, 2, true);
-        var button = form.createButton(0.05, -0.1, 0.2, 0.15, this.modelsLibrary.materials.guiOkButtonMaterial, function(){form.hide()}.bind(this));
+        var form = GAME.guiFormManager.createForm(0.1, 0, 3, 2, true);
+        var button = form.createButton(0.05, -0.1, 0.2, 0.15, GAME.modelsLibrary.materials.guiOkButtonMaterial, function(){form.hide()}.bind(this));
         return form;
     },
     //===================================================================================
 
     __mouseDownHandler__: function (mouseEvent) {
-        this.__detectSelections__(this.flowCamera.mousePosition);
+        this.__detectSelections__(GAME.flowCamera.mousePosition);
 
         if (this.priorHoveredStoneIndex != -1
             && this.stones[this.priorHoveredStoneIndex].warriorsBaseClass) {
@@ -126,7 +122,8 @@ GAME.MercenaryArbor.prototype = {
 
             // залочим камеру
             if (!this.recruitingMode) {
-                this.flowCamera.enabled = false;
+                GAME.flowCamera.enabled = false;
+                GAME.flowCamera.destination.set(-10.7, 4.12, 5.0);
                 this.recruitWarriorForm.show();
                 this.recruitingMode = true;
                 return true;
@@ -140,7 +137,7 @@ GAME.MercenaryArbor.prototype = {
             if (this.recruitingMode) {
                 this.recruitingMode = false;
                 this.recruitWarriorForm.hide();
-                this.flowCamera.enabled = true;
+                GAME.flowCamera.enabled = true;
                 return true;
             } else {
                 return false;
@@ -156,7 +153,7 @@ GAME.MercenaryArbor.prototype = {
      * @param mouseCoords
      */
     __detectSelections__: function (mousePosition) {
-        this.rayCaster.setFromCamera(mousePosition, this.flowCamera.camera);
+        this.rayCaster.setFromCamera(mousePosition, GAME.flowCamera.camera);
 
         var newHoveredPostamentIndex = -1;
         for (var index = 0; index < this.stones.length; index++) {
@@ -191,9 +188,9 @@ GAME.MercenaryArbor.prototype = {
      */
     __setStones__: function () {
         this.stoneCoordinates.forEach(function (position) {
-            var stone = new GAME.HeroStone(position.x, position.y, position.z, this.modelsLibrary);
+            var stone = new GAME.HeroStone(position.x, position.y, position.z, GAME.modelsLibrary);
             this.stones.push(stone);
-            this.mercenaryArbor.add(stone.object3D);
+            this.mercenaryArborObject.add(stone.object3D);
         }.bind(this))
     },
     //===================================================================================
@@ -216,7 +213,7 @@ GAME.MercenaryArbor.prototype = {
      */
     __SetWarriorBaseClassesToStones__: function () {
         var stoneIndex = 0;
-        this.gameMetadata.warriorsBaseClasses.forEach(function (warriorBaseClass) {
+        GAME.gameMetadata.warriorsBaseClasses.forEach(function (warriorBaseClass) {
             if (warriorBaseClass.models.baseView != undefined) {
                 // Есть загруженная модель воина
                 var object = warriorBaseClass.models.baseView.clone();

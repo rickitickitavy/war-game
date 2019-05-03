@@ -1,12 +1,10 @@
-GAME.GuiForm = function (x, y, width, height, modelsLibrary, guiFormManager, modal) {
+GAME.GuiForm = function (x, y, width, height, modal) {
     this.isForm = true;
     this.visible = false;
 
     this.formZShift = 0.05;
     this.elementsZShift = 0.001;
 
-    this.modelsLibrary = modelsLibrary;
-    this.guiFormManager = guiFormManager;
     this.x = x / 4;
     this.y = y / 4;
     this.isModal = modal;
@@ -41,7 +39,7 @@ GAME.GuiForm.prototype = {
             this.visible = true;
             this.textPageMaterial.clear();
             this.update(false);
-            this.guiFormManager.__showForm__(this);
+            GAME.guiFormManager.__showForm__(this);
         }
     },
 
@@ -52,7 +50,7 @@ GAME.GuiForm.prototype = {
     hide: function () {
         if (this.visible) {
             this.visible = false;
-            this.guiFormManager.__hideForm__(this);
+            GAME.guiFormManager.__hideForm__(this);
         }
     },
 
@@ -62,7 +60,7 @@ GAME.GuiForm.prototype = {
     update: function (withClean) {
         if (this.visible) {
             this.controls.forEach(function (control) {
-                if (control.isText) {
+                if (control.isText || control.isImage) {
                     control.draw(withClean);
                 }
             }.bind(this));
@@ -91,6 +89,12 @@ GAME.GuiForm.prototype = {
         return text;
     },
 
+    createImage: function (x, y, width, height, image, imgX, imgY, imgWidth, imgHeight) {
+        var img = new GAME.GuiImage(x, y, width, height, image, imgX, imgY, imgWidth, imgHeight, this.textPageMaterial);
+        this.controls.push(img);
+        return img;
+    },
+
     /**
      * Сдвинуть форму на шаг вниз.
      * @private
@@ -114,7 +118,7 @@ GAME.GuiForm.prototype = {
     bringToFront: function () {
         this.controls.forEach(function (control) {
             if (control.isGeometry)
-                control.geometry.position.z = -1 + this.elementsZShift;
+                control.geometry.position.z = -1 + this.elementsZShift + (control.isButton ? this.elementsZShift / 10 : 0);
         }.bind(this));
 
         this.papirus.position.z = -1;
@@ -127,7 +131,7 @@ GAME.GuiForm.prototype = {
      * @param text
      */
     showMessage: function (title, text) {
-        this.guiFormManager.showMessage(title, text);
+        GAME.guiFormManager.showMessage(title, text);
     },
 
     /**
@@ -138,15 +142,15 @@ GAME.GuiForm.prototype = {
      * @param okCallback
      */
     showQuestion: function (title, text, cancelCallback, okCallback) {
-        this.guiFormManager.showQuestion(title, text, cancelCallback, okCallback);
+        GAME.guiFormManager.showQuestion(title, text, cancelCallback, okCallback);
     },
 
     lockScreen: function () {
-        this.guiFormManager.lockScreen();
+        GAME.guiFormManager.lockScreen();
     },
 
     unLockScreen: function () {
-        this.guiFormManager.unLockScreen();
+        GAME.guiFormManager.unLockScreen();
     },
 
     /**
@@ -156,8 +160,8 @@ GAME.GuiForm.prototype = {
      * @param cancelCallback
      * @param okCallback
      */
-    prompt: function (title, text, cancelCallback, okCallback) {
-        this.guiFormManager.prompt(title, text, cancelCallback, okCallback);
+    prompt: function (title, text, defaultValue, cancelCallback, okCallback) {
+        GAME.guiFormManager.prompt(title, text, defaultValue, cancelCallback, okCallback);
     },
 
     __createPapirus__: function (x, y, width, height) {
@@ -165,7 +169,7 @@ GAME.GuiForm.prototype = {
         var texture = new THREE.MeshPhongMaterial({
             color: 0xffffff,
             transparent: true,
-            map: this.modelsLibrary.textures.guiFormTexture
+            map: GAME.modelsLibrary.textures.guiFormTexture
         })
         // var texture = new THREE.MeshPhongMaterial({color: 0xffffff, emissiveIntensity: 1, emissive:0x2a180a, transparent: true,})
         var papirus = new THREE.Mesh(geo, texture);
@@ -181,11 +185,11 @@ GAME.GuiForm.prototype = {
     },
 
     __createTextPage__: function (x, y) {
-        var geo = new THREE.PlaneBufferGeometry(3 / 6, 3 / 6, 1, 1);
+        var geo = new THREE.PlaneBufferGeometry(6 / 6, 6 / 6, 1, 1);
         var textPage = new THREE.Mesh(geo, this.textPageMaterial.material);
         this.object3D.add(textPage);
-        textPage.position.x = x + 3 / 12;
-        textPage.position.y = y - 3 / 12;
+        textPage.position.x = x + 6 / 12;
+        textPage.position.y = y - 6 / 12;
         return textPage;
     },
 

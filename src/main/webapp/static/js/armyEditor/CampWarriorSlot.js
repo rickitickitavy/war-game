@@ -55,9 +55,15 @@ GAME.CampWarriorSlot = function (position, angle, warriorId) {
     this.arriveAroundFirePoint = new THREE.Vector4(0, 0, -6, 0);
 
     /**
+     * Координата представления воина игроку
+     * @type {Vector4}
+     */
+    this.presentToPlayerPoint = new THREE.Vector4(0, 0, 3, 0);
+
+    /**
      * Путь от места у костра до места представления игроку
      */
-    this.campWayPath = this.__createCampWayPath__();
+    this.presentToPlayerWayPath = this.__createPresentToPlayerWayPath__();
 
     /**
      * Путь от палатки наемников до места у костра
@@ -117,9 +123,9 @@ GAME.CampWarriorSlot.prototype = {
             console.error("CampWarriorSlot has not been reserved! Committing unsupported!");
             return;
         }
+        this.__disposeReservedObject__();
         this.isBusy = true;
         this.isReserved = false;
-        this.__disposeReservedObject__();
     },
     //============================================================================
 
@@ -128,6 +134,25 @@ GAME.CampWarriorSlot.prototype = {
             this.objectReserved3D.rotation.z -= 0.1 / GAME.flowCamera.avgRateCoef;
             this.arriveWayPath.animate();
         }
+        if (this.presentToPlayerWayPath.isActive){
+            this.presentToPlayerWayPath.animate();
+        }
+    },
+    //============================================================================
+
+    /**
+     * Подвести героя к месту перед костром для представления герою
+     */
+    presentToPlayer: function(callback){
+        this.presentToPlayerWayPath.moveTo(-1, this.object3D, callback);
+    },
+    //============================================================================
+
+    /**
+     * Вернуть георя с любой позиции на место у костра
+     */
+    backToPlace: function(){
+        this.presentToPlayerWayPath.moveTo(0, this.object3D, null);
     },
     //============================================================================
 
@@ -176,8 +201,27 @@ GAME.CampWarriorSlot.prototype = {
     },
     //============================================================================
 
-    __createCampWayPath__: function(){
-
+    /**
+     * Создает путь от места у костра до места представления воина игроку ПЕРЕД костром
+     * @private
+     */
+    __createPresentToPlayerWayPath__: function(){
+        var wayPath = new GAME.WayPath();
+        wayPath.addWayPointAsIs(new THREE.Vector4(this.position.x
+            , this.position.y
+            , this.position.z
+            , this.angle));
+        if (this.position.x < 0) {
+            wayPath.addWayPoints([new THREE.Vector4(-2, 0, 0.5, 0)
+                , new THREE.Vector4(-2, 0, 2, 0)
+                , this.presentToPlayerPoint,]);
+        } else {
+            wayPath.addWayPoints([new THREE.Vector4(2, 0, 0.5, 0)
+                , new THREE.Vector4(2, 0, 2, 0)
+                , this.presentToPlayerPoint,]);
+        }
+        wayPath.addWayPointAsIs(this.presentToPlayerPoint);
+        return wayPath;
     },
     //============================================================================
 
@@ -194,7 +238,8 @@ GAME.CampWarriorSlot.prototype = {
         if (this.position.x > 0){
             wayPath.addWayPoints([this.arriveAroundFirePoint]);
         }
-        wayPath.addLastWayPoint(new THREE.Vector4(this.position.x, this.position.y, this.position.z, this.angle));
+        wayPath.addWayPoints([new THREE.Vector4(this.position.x, this.position.y, this.position.z, this.angle)]);
+        wayPath.addWayPointAsIs(new THREE.Vector4(this.position.x, this.position.y, this.position.z, this.angle));
         wayPath.moveSpeed = 2;
         return wayPath;
     },
@@ -207,11 +252,10 @@ GAME.CampWarriorSlot.prototype = {
     __disposeReservedObject__: function(){
         if (this.isReserved){
             this.isReserved = false;
-            GAME.campaignCamp.objectReserved3D.remove(this.object3D);
+            GAME.campaignCamp.object3D.remove(this.objectReserved3D);
             this.objectReserved3D.material.emissiveMap.dispose();
             this.objectReserved3D.geometry.dispose();
             this.objectReserved3D.material.dispose();
-            this.objectReserved3D.dispose();
             this.objectReserved3D = null;
         }
     },

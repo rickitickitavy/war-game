@@ -191,13 +191,13 @@ GAME.WayPath.prototype = {
     },
     //=========================================================================================
 
-    addLastWayPoint: function (lastWayPoint) {
-        this.__addWayPoint__(lastWayPoint, true);
+    addWayPointAsIs: function (newWayPoint) {
+        this.__addWayPoint__(newWayPoint, true);
         return this;
     },
     //=========================================================================================
 
-    __addWayPoint__: function (wayPoint, isLast) {
+    __addWayPoint__: function (wayPoint, addAsIs) {
         if (this.wayPoints.length > 0) {
             var deltaX = wayPoint.x - this.wayPoints[this.wayPoints.length - 1].x;
             var deltaZ = -(wayPoint.z - this.wayPoints[this.wayPoints.length - 1].z);
@@ -224,7 +224,7 @@ GAME.WayPath.prototype = {
                 // this.wayPoints.push(new THREE.Vector4(wayPoint.x, wayPoint.y, wayPoint.z, angle));
 
             } else {
-                if (!isLast) {
+                if (!addAsIs) {
                     wayPoint.w = this.wayPoints[this.wayPoints.length - 1].w;
                 }
                 this.wayPoints.push(wayPoint);

@@ -18,7 +18,7 @@ GAME.CampaignCamp = function () {
      * отмеченный в предыдущую проверку герой
      * @type {number}
      */
-    this.priorHoveredHeroIndex = -1;
+    this.currentHoveredHeroIndex = -1;
     this.detectSelectionEnabled = true;
 
     /**
@@ -85,9 +85,20 @@ GAME.CampaignCamp.prototype = {
     },
     //====================================================================================
 
+    /**
+     * Вернуть вызванного в данный момент для представления воина назад к месту у костра
+     */
+    backPresentedWarrior: function(){
+        if (this.currentHoveredHeroIndex >= 0) {
+            this.warriorSlots[this.currentHoveredHeroIndex].backToPlace();
+        }
+    },
+    //====================================================================================
+
     __mouseDownEventListener__: function () {
-        if (this.priorHoveredHeroIndex >= 0) {
-            this.equipWarriorForm.show(this.warriorSlots[this.priorHoveredHeroIndex].warriorMetadata);
+        if (this.currentHoveredHeroIndex >= 0) {
+            this.equipWarriorForm.show(this.warriorSlots[this.currentHoveredHeroIndex].warriorMetadata);
+            this.warriorSlots[this.currentHoveredHeroIndex].presentToPlayer(null);
             GAME.flowCamera.enabled = false;
             this.disableDetectSelection();
             GAME.flowCamera.destination.set(6.5, 5.4, 11);
@@ -290,14 +301,14 @@ GAME.CampaignCamp.prototype = {
             }
 
             // если новый результат не равен предыдущему, то надо менять подсветку
-            if (newHoveredHeroIndex != this.priorHoveredHeroIndex) {
-                if (this.priorHoveredHeroIndex != -1) {
-                    this.__highLightHero__(this.priorHoveredHeroIndex, false);
+            if (newHoveredHeroIndex != this.currentHoveredHeroIndex) {
+                if (this.currentHoveredHeroIndex != -1) {
+                    this.__highLightHero__(this.currentHoveredHeroIndex, false);
                 }
                 if (newHoveredHeroIndex != -1) {
                     this.__highLightHero__(newHoveredHeroIndex, true);
                 }
-                this.priorHoveredHeroIndex = newHoveredHeroIndex;
+                this.currentHoveredHeroIndex = newHoveredHeroIndex;
             }
         }
     },
@@ -345,10 +356,10 @@ GAME.CampaignCamp.prototype = {
      */
     enableDetectSelection: function(){
         this.detectSelectionEnabled = true;
-        if (this.priorHoveredHeroIndex >= 0){
-            this.__highLightHero__(this.priorHoveredHeroIndex, false);
+        if (this.currentHoveredHeroIndex >= 0){
+            this.__highLightHero__(this.currentHoveredHeroIndex, false);
         }
-        this.priorHoveredHeroIndex = -1;
+        this.currentHoveredHeroIndex = -1;
     },
     //====================================================================================
 

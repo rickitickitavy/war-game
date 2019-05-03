@@ -51,6 +51,7 @@ GAME.EquipWarriorForm.prototype = {
             , function () {
                 this.form.hide();
                 GAME.flowCamera.enabled = true;
+                GAME.campaignCamp.backPresentedWarrior();
                 GAME.campaignCamp.enableDetectSelection();
             }.bind(this));
         return button;

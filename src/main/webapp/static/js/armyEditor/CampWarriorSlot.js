@@ -58,7 +58,8 @@ GAME.CampWarriorSlot = function (position, angle, warriorId) {
      * Координата представления воина игроку
      * @type {Vector4}
      */
-    this.presentToPlayerPoint = new THREE.Vector4(0, 0, 3, 0);
+    this.presentToPlayerPoints = [new THREE.Vector4(-1, 0, 3, 0), new THREE.Vector4(-1, 0, 4, 0)];
+    // this.presentToPlayerPoints = [new THREE.Vector4(-2.2, 0, 3, 0), new THREE.Vector4(-2.2, 3, 11, 0)];
 
     /**
      * Путь от места у костра до места представления игроку
@@ -213,14 +214,13 @@ GAME.CampWarriorSlot.prototype = {
             , this.angle));
         if (this.position.x < 0) {
             wayPath.addWayPoints([new THREE.Vector4(-2, 0, 0.5, 0)
-                , new THREE.Vector4(-2, 0, 2, 0)
-                , this.presentToPlayerPoint,]);
+                , new THREE.Vector4(-2, 0, 2, 0)]);
         } else {
             wayPath.addWayPoints([new THREE.Vector4(2, 0, 0.5, 0)
-                , new THREE.Vector4(2, 0, 2, 0)
-                , this.presentToPlayerPoint,]);
+                , new THREE.Vector4(2, 0, 2, 0)]);
         }
-        wayPath.addWayPointAsIs(this.presentToPlayerPoint);
+        wayPath.addWayPoints(this.presentToPlayerPoints);
+        wayPath.addWayPointAsIs(this.presentToPlayerPoints[1]);
         wayPath.moveSpeed = 2;
         return wayPath;
     },

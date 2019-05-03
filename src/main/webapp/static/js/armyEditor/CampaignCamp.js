@@ -50,7 +50,7 @@ GAME.CampaignCamp.prototype = {
      * Создает мерцание огня, смещение теней от огня и пр. Вызывается перед рендерингом сцены
      */
     animate: function () {
-        this.firePane.speed = 750 * GAME.flowCamera.avgRateCoef;
+        this.firePane.speed = 650 * GAME.flowCamera.avgRateCoef;
 
         this.fireLight.animate();
 
@@ -126,17 +126,15 @@ GAME.CampaignCamp.prototype = {
         });
         this.firePane = fire;
 
-        fire.addSource(0.45, 0.1, 0.1, 0.5, 0.0, 1.0);
         fire.addSource(0.55, 0.12, 0.1, 0.5, 0.0, 1.0);
-        fire.addSource(0.65, 0.1, 0.1, 0.5, 0.0, 1.0);
         fire.drag = 0;
-        fire.swirl = 29.16;
-        fire.speed = 950;
+        fire.swirl = 19.16;
+        fire.speed = 650;
         fire.burnRate = 1.61;
-        fire.colorBias = 0.88;
+        fire.colorBias = 0.28;
         fire.color1.set(0xffffff);
         fire.color2.set(0xffa000);
-        fire.color3.set(0x282828);
+        fire.color3.set(0x880000);
         fire.position.set(0, 1.3, 0);
         GAME.scene.add(fire);
         firePlace.add(fire);
@@ -209,6 +207,7 @@ GAME.CampaignCamp.prototype = {
     //====================================================================================
 
     __createLight__: function () {
+
         var highLightSpot = this.__createSpotLight__();
         highLightSpot.position.set(0, 2, 0);
         highLightSpot.target = this.fire;

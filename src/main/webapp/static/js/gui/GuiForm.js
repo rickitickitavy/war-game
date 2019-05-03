@@ -2,7 +2,7 @@ GAME.GuiForm = function (x, y, width, height, modal) {
     this.isForm = true;
     this.visible = false;
 
-    this.formZShift = 0.05;
+    this.formZShift = 0.01;
     this.elementsZShift = 0.001;
 
     this.x = x / 4;

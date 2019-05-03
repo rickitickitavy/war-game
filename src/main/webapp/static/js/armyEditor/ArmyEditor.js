@@ -225,7 +225,9 @@ GAME.ArmyEditor.prototype = {
 
         GAME.armyEditor.__mesh = obj;
 
-        this.wayPath.moveTo(-1, obj, null);
+        this.wayPath.moveTo(-1, obj, function (obj) {
+            this.wayPath.moveTo(0, obj, null);
+        }.bind(this, obj));
 
         //This will add a starfield to the background of a scene
 

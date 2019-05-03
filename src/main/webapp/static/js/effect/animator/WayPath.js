@@ -12,7 +12,7 @@ GAME.WayPath = function () {
     /**
      * скорость перемещения. ед / сек
      */
-    this.moveSpeed = 3;
+    this.moveSpeed = 6;
 
     /**
      * координаты, по которым идет перемещение.
@@ -92,9 +92,20 @@ GAME.WayPath.prototype = {
                 // Пора искть новый
                 if (this.destinationWayPointIndex == this.wayPointIndexMovingTo) {
                     // движение завершено
-                    this.active = false;
-                    if (this.callbackWhenFinished) {
-                        this.callbackWhenFinished(object3D);
+                    // развернемся как положено в оригинальной точке
+                    if (this.direction < 0) {
+                        this.direction = 1;
+                        this.__calcDeltas__(new THREE.Vector4(
+                            this.wayPoints[this.wayPointIndexMovingTo].x
+                            , this.wayPoints[this.wayPointIndexMovingTo].y
+                            , this.wayPoints[this.wayPointIndexMovingTo].z
+                            , this.wayPoints[this.wayPointIndexMovingTo].w + Math.PI)
+                            , this.wayPoints[this.wayPointIndexMovingTo]);
+                    } else {
+                        this.active = false;
+                        if (this.callbackWhenFinished) {
+                            this.callbackWhenFinished(this.object3D);
+                        }
                     }
                 } else {
                     // движение к следующей точке
@@ -148,12 +159,12 @@ GAME.WayPath.prototype = {
         }
 
         // Начнем движение к ближайшей точке
-        object3D.rotation.y = this.direction * this.wayPoints[closestIndex].w;
+        object3D.rotation.y = this.wayPoints[closestIndex].w + (this.direction < 0 ? Math.PI : 0);
 
         this.__calcDeltas__(new THREE.Vector4(object3D.position.x
             , object3D.position.y
             , object3D.position.z
-            , object3D.rotation.y), this.wayPoints[closestIndex]);
+            , object3D.rotation.y - (this.direction < 0 ? Math.PI : 0)), this.wayPoints[closestIndex]);
 
         this.active = true;
         this.wayPointIndexMovingTo = closestIndex;
@@ -179,7 +190,7 @@ GAME.WayPath.prototype = {
                 var angle = Math.asin(sinA);
                 if (deltaZ > 0) {
                     if (angle < 0) {
-                        angle = - Math.PI - angle;
+                        angle = -Math.PI - angle;
                     } else {
                         angle = Math.PI - angle;
                     }
@@ -191,6 +202,10 @@ GAME.WayPath.prototype = {
                     , angle));
                 // добавим основной вектор перемещения с тем же углом
                 this.wayPoints.push(new THREE.Vector4(wayPoint.x, wayPoint.y, wayPoint.z, angle));
+
+                // добавим вектор разворота для обратного пути
+                // this.wayPoints.push(new THREE.Vector4(wayPoint.x, wayPoint.y, wayPoint.z, angle));
+
             } else {
                 this.wayPoints.push(wayPoint);
             }
@@ -210,7 +225,15 @@ GAME.WayPath.prototype = {
         var deltaX = destPos.x - currentPos.x;
         var deltaY = destPos.y - currentPos.y;
         var deltaZ = destPos.z - currentPos.z;
-        var deltaAngle = destPos.w - (currentPos.w * this.direction);
+        var deltaAngle = destPos.w + (this.direction < 0 ? Math.PI : 0) - (currentPos.w + (this.direction < 0 ? Math.PI : 0));
+        if (Math.abs(deltaAngle) > 2 * Math.PI) {
+            deltaAngle = deltaAngle - 2 * Math.PI * (Math.floor(deltaAngle / 2 / Math.PI));
+        }
+        if (Math.abs(deltaAngle) > Math.PI) {
+            deltaAngle = deltaAngle < 0
+                ? Math.PI * 2 + deltaAngle
+                : deltaAngle - 2 * Math.PI;
+        }
 
         var maxDelta = Math.max(Math.abs(deltaX), Math.abs(deltaY), Math.abs(deltaZ));
         var curMoveSpeed = this.moveSpeed / GAME.flowCamera.avgRateCoef / 60;
@@ -228,6 +251,15 @@ GAME.WayPath.prototype = {
     ,
     //=========================================================================================
 
+    /**
+     * Оборачивает угол из прямого для движения в обратный для движения в обратном направлении
+     * @param angle
+     * @private
+     */
+    __revertAngle__: function (angle) {
+
+    },
+    //=========================================================================================
 
     /**
      * Указывает активно ли сейчас движение по этому пути

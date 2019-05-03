@@ -195,41 +195,41 @@ GAME.ArmyEditor.prototype = {
 
     doSomeThing: function () {
 
-        this.wayPath = new GAME.WayPath();
-        this.wayPath.addWayPoints([new THREE.Vector4(0,0,0,0)
-            // , new THREE.Vector4(0,0,0,2)
-            , new THREE.Vector4(-10,0,6,0)
-            , new THREE.Vector4(-10,0,10,0)
-            , new THREE.Vector4(3,0,3,0)
-            , new THREE.Vector4(3,5,3,0)
-            , new THREE.Vector4(-2,0,0,0)
-            , ]);
-
-        var geo = new THREE.BoxBufferGeometry(1, 1, 2, 1, 1, 1);
-        var mat = new THREE.MeshPhongMaterial({color: 0xffff00});
-        var mesh = new THREE.Mesh(geo, mat);
-
-        var geo2 = new THREE.SphereBufferGeometry(0.4, 16, 15);
-        var mat2 = new THREE.MeshPhongMaterial({color: 0xff0000});
-        var mesh2 = new THREE.Mesh(geo2, mat2);
-
-        mesh2.position.z = 0.5;
-        mesh2.position.y = 0.5;
-
-        var obj = new THREE.Group();
-
-        obj.add(mesh);
-        obj.add(mesh2);
-
-
-        GAME.scene.add(obj);
-
-        GAME.armyEditor.__mesh = obj;
-
-        this.wayPath.moveTo(-1, obj, function (obj) {
-            this.wayPath.moveTo(0, obj, null);
-        }.bind(this, obj));
-
+        // this.wayPath = new GAME.WayPath();
+        // this.wayPath.addWayPoints([new THREE.Vector4(0,0,0,0)
+        //     // , new THREE.Vector4(0,0,0,2)
+        //     , new THREE.Vector4(-10,0,6,0)
+        //     , new THREE.Vector4(-10,0,10,0)
+        //     , new THREE.Vector4(3,0,3,0)
+        //     , new THREE.Vector4(3,5,3,0)
+        //     , new THREE.Vector4(-2,0,0,0)
+        //     , ]);
+        //
+        // var geo = new THREE.BoxBufferGeometry(1, 1, 2, 1, 1, 1);
+        // var mat = new THREE.MeshPhongMaterial({color: 0xffff00});
+        // var mesh = new THREE.Mesh(geo, mat);
+        //
+        // var geo2 = new THREE.SphereBufferGeometry(0.4, 16, 15);
+        // var mat2 = new THREE.MeshPhongMaterial({color: 0xff0000});
+        // var mesh2 = new THREE.Mesh(geo2, mat2);
+        //
+        // mesh2.position.z = 0.5;
+        // mesh2.position.y = 0.5;
+        //
+        // var obj = new THREE.Group();
+        //
+        // obj.add(mesh);
+        // obj.add(mesh2);
+        //
+        //
+        // GAME.scene.add(obj);
+        //
+        // GAME.armyEditor.__mesh = obj;
+        //
+        // this.wayPath.moveTo(-1, obj, function (obj) {
+        //     this.wayPath.moveTo(0, obj, null);
+        // }.bind(this, obj));
+        //
         //This will add a starfield to the background of a scene
 
         // var paper = new GAME.GuiTextPaper(1024, 1024);

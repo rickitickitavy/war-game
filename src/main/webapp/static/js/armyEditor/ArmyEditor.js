@@ -85,7 +85,6 @@ GAME.ArmyEditor.prototype = {
             this.guiFormManager.dispatch();
             this.campaignCamp.animate();
             this.armyEditorDecorator.animate();
-            this.wayPath.animate();
         }
         this.stats.begin();
         if (this.useSSAO) {

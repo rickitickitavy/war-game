@@ -221,6 +221,7 @@ GAME.CampWarriorSlot.prototype = {
                 , this.presentToPlayerPoint,]);
         }
         wayPath.addWayPointAsIs(this.presentToPlayerPoint);
+        wayPath.moveSpeed = 2;
         return wayPath;
     },
     //============================================================================

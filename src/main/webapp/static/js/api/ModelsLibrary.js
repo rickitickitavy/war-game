@@ -22,9 +22,12 @@ GAME.ModelsLibrary = function (gameMetadata, anisotropy, loadGauge, loadProgress
     this.interriorModelFilesPath = "models/interior/";
     this.treesModelFilesPath = "models/trees/";
     this.guiCursorsModelFilesPath = "models/gui/cursors/";
+    this.weaponsModelFilesPath = "models/weapons/";
     this.effectsModelFilesPath = "models/textures/effects/";
 
     this.guiTexturesFilesPath = "models/textures/gui/";
+
+    this.commonResourcesPath = "models/textures/forModels/";
 
     this.cursors = {
         skull: undefined,
@@ -55,6 +58,10 @@ GAME.ModelsLibrary = function (gameMetadata, anisotropy, loadGauge, loadProgress
         guiCancelButtonMaterial: new THREE.MeshPhongMaterial({color: 0xffffff, transparent: true,}),
         guiEditButtonMaterial: new THREE.MeshPhongMaterial({color: 0xffffff, transparent: true,}),
 
+    };
+
+    this.weapons = {
+        smallVikingShield: null,
     };
 
     this.loadGauge.incProgress();
@@ -97,9 +104,13 @@ GAME.ModelsLibrary = function (gameMetadata, anisotropy, loadGauge, loadProgress
     // this.loadMethodsList.push(this.__loadCursor_Skull__);
 
     this.gameMetadata.warriorsBaseClasses.forEach(function (warriorsBaseClass) {
-        this.loadMethodsList.push(this.__loadWarriorsBaseClassModel__.bind(this, warriorsBaseClass));
+        this.loadMethodsList.push(this.__loadAnyBaseClassModel__.bind(this, warriorsBaseClass));
     }.bind(this));
 
+    // вооружения
+    this.gameMetadata.weaponClasses.forEach(function(weaponClass){
+        this.loadMethodsList.push(this.__loadAnyBaseClassModel__.bind(this, weaponClass));
+    }.bind(this));
 };
 
 GAME.ModelsLibrary.prototype = {
@@ -435,35 +446,32 @@ GAME.ModelsLibrary.prototype = {
 
     /**
      * Загрузка моделей базовых классов воинов
-     * @param warriorsBaseClass
+     * @param anyBaseClassMetadata
      * @private
      */
-    __loadWarriorsBaseClassModel__: function (warriorsBaseClass) {
-        if (warriorsBaseClass.graphicsInfo != undefined
-            && warriorsBaseClass.graphicsInfo.baseViewModel != undefined) {
+    __loadAnyBaseClassModel__: function (anyBaseClassMetadata) {
+        if (anyBaseClassMetadata.graphicsInfo != undefined
+            && anyBaseClassMetadata.graphicsInfo.baseViewModel != undefined) {
 
             var assignObj = function (object) {
-                warriorsBaseClass.models = {baseView: object};
-                this.loadProgressCallback(object);
-                this.__nextLoad__();
+                anyBaseClassMetadata.models = {baseView: object};
             }.bind(this);
 
-            switch (warriorsBaseClass.graphicsInfo.baseViewModel.modelType) {
+            switch (anyBaseClassMetadata.graphicsInfo.baseViewModel.modelType) {
                 case "OBJ":
-                    this.__loadObjectOBJ__(warriorsBaseClass.graphicsInfo.baseViewModel.materialsFile
-                        , warriorsBaseClass.graphicsInfo.baseViewModel.modelFile, true, true, assignObj);
+                    this.__loadObjectOBJ__(anyBaseClassMetadata.graphicsInfo.baseViewModel.materialsFile
+                        , anyBaseClassMetadata.graphicsInfo.baseViewModel.modelFile, true, true, assignObj);
                     break;
                 case "3DS":
-                    this.__loadObject3DS__(warriorsBaseClass.graphicsInfo.baseViewModel.materialsFile
-                        , warriorsBaseClass.graphicsInfo.baseViewModel.modelFile, true, true, assignObj);
+                    this.__loadObject3DS__(anyBaseClassMetadata.graphicsInfo.baseViewModel.materialsFile
+                        , anyBaseClassMetadata.graphicsInfo.baseViewModel.modelFile, true, true, assignObj);
                     break;
                 default:
 
-            }
-            ;
+            };
 
         } else {
-            warriorsBaseClass.models = {baseView: undefined};
+            anyBaseClassMetadata.models = {baseView: undefined};
             this.loadProgressCallback();
             this.__nextLoad__();
         }
@@ -495,9 +503,41 @@ GAME.ModelsLibrary.prototype = {
         }.bind(this));
     },
 
+    /**
+     * Загрузка модели с использованием общего ресурсного пространства текстур
+     * @param materialFile
+     * @param modelFile
+     * @param castShadow
+     * @param receiveShadow
+     * @param assignModelCallback
+     * @private
+     */
+    __loadObjectOBJCommonResources__: function (materialFile, modelFile, castShadow, receiveShadow, assignModelCallback) {
+        var mtlLoader = new THREE.MTLLoader();
+        mtlLoader.setResourcePath(this.commonResourcesPath);
+        mtlLoader.setPath(GAME.Utils.extractFilePath(materialFile) + "/");
+
+        mtlLoader.load(GAME.Utils.extractFileName(materialFile), function (materials) {
+            // загружен материал
+            materials.preload();
+
+            this.loadGauge.incProgress();
+
+            var modelLoader = new THREE.OBJLoader();
+            modelLoader.setPath(GAME.Utils.extractFilePath(modelFile) + "/");
+            modelLoader.setMaterials(materials);
+
+            // грузим саму модель
+            modelLoader.load(GAME.Utils.extractFileName(modelFile), function (object) {
+                // объект загружен
+                this.__prepareAndPassLoadedOject__(object, castShadow, receiveShadow, assignModelCallback);
+            }.bind(this));
+        }.bind(this));
+    },
+
     __loadObjectFBX__: function (texturesPAth, modelFile, castShadow, receiveShadow, assignModelCallback) {
         var loader = new THREE.FBXLoader();
-        loader.setResourcePath(texturesPAth)
+        loader.setResourcePath(texturesPAth);
         loader.load(modelFile, function (object) {
             this.__prepareAndPassLoadedOject__(object, castShadow, receiveShadow, assignModelCallback);
         }.bind(this));

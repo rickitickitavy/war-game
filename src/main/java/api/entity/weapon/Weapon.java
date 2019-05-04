@@ -3,6 +3,7 @@ package api.entity.weapon;
 import api.core.Owner;
 import api.core.Result;
 import api.entity.ability.Ability;
+import api.entity.graphics.GraphicsInfo;
 import api.entity.warrior.Warrior;
 import api.enums.ArmorClassEnum;
 import api.enums.WeaponClassEnum;
@@ -154,6 +155,12 @@ public interface Weapon extends Owner{
    * @return
    */
   int getDefenceCost();
+
+  /**
+   * Данные о графическом представлении предмета
+   * @return
+   */
+  GraphicsInfo getGraphicsInfo();
 
   /**
    * Вернуть вероятность отражения атаки оружием данного класса. В процентах

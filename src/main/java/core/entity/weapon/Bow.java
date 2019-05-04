@@ -1,11 +1,15 @@
 package core.entity.weapon;
 
+import api.entity.graphics.GraphicsInfo;
+import api.entity.graphics.ModelInfo;
 import api.enums.WeaponClassEnum;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import java.util.UUID;
+
+import static api.entity.graphics.ModelType.OBJ;
 
 /**
  * Обычный меч
@@ -41,6 +45,14 @@ public class Bow extends AbstractWeaponImpl {
     this.fadeDamagePercentPerLength = 3;
     this.neededHandsCountToTakeWeapon = 2;
     this.secondWeaponName = SECOND_WEAPON_NAME;
+    this.graphicsInfo = new GraphicsInfo()
+            .setBaseViewModel(
+                    new ModelInfo()
+                            .setMaterialsFile("models/weapons/simpleBow/bow.mtl")
+                            .setModelFile("models/weapons/simpleBow/bow.obj")
+                            .setModelType(OBJ)
+                            .setScale(0.27F)
+                            .setFloorLevel(0F));
   }
 
   @Override

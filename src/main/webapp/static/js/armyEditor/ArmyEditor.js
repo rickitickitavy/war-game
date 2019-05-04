@@ -20,7 +20,7 @@ GAME.ArmyEditor = function (anisotropy, useSSAO) {
     this.mercenaryArborObject;
     this.campaignCamp = null;
 
-    this.preloadDownCounter = 3;
+    this.preloadDownCounter = 0;
 
     this.guiFormManager;
     this.apiRestClient;

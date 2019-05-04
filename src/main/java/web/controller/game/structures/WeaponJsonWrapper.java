@@ -1,5 +1,6 @@
 package web.controller.game.structures;
 
+import api.entity.graphics.GraphicsInfo;
 import api.entity.weapon.Weapon;
 
 import java.util.Collection;
@@ -31,6 +32,8 @@ public class WeaponJsonWrapper {
 
   private String weaponClass;
   private String armor;
+
+  private GraphicsInfo graphicsInfo;
 
   private List<AbilityJsonWrapper> abilities;
 
@@ -289,6 +292,20 @@ public class WeaponJsonWrapper {
     return this;
   }
   //===============================================================================
+
+  /**
+   * Информация о графике и моделях
+   * @return
+   */
+  public GraphicsInfo getGraphicsInfo() {
+    return graphicsInfo;
+  }
+
+  public WeaponJsonWrapper setGraphicsInfo(GraphicsInfo graphicsInfo) {
+    this.graphicsInfo = graphicsInfo;
+    return this;
+  }
+  //===============================================================================
   //===============================================================================
 
   public static WeaponJsonWrapper fromEntity(Weapon weapon){
@@ -307,7 +324,8 @@ public class WeaponJsonWrapper {
             .setMaxMeleeDamage(weapon.getMeleeMaxDamage())
             .setMaxMeleeRange(weapon.getMeleeAttackRange())
             .setArmor(weapon.getArmorClass() == null ? "" : weapon.getArmorClass().getTitle())
-            .setAbilities(AbilityJsonWrapper.listFromEntities(weapon.getAbilities()));
+            .setAbilities(AbilityJsonWrapper.listFromEntities(weapon.getAbilities()))
+            .setGraphicsInfo(weapon.getGraphicsInfo());
   }
   //===============================================================================
 

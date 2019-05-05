@@ -1,11 +1,15 @@
 package core.entity.weapon;
 
+import api.entity.graphics.GraphicsInfo;
+import api.entity.graphics.ModelInfo;
 import api.enums.WeaponClassEnum;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import java.util.UUID;
+
+import static api.entity.graphics.ModelType.OBJ;
 
 /**
  * Обычный меч
@@ -32,7 +36,21 @@ public class Sword extends AbstractWeaponImpl {
     this.dealsMeleeDamage = true;
     this.meleeAttackRange = 2;
     this.neededHandsCountToTakeWeapon = 1;
+    this.graphicsInfo = new GraphicsInfo()
+            .setBaseViewModel(
+                    new ModelInfo()
+                            .setMaterialsFile("models/weapons/longSwordOfSun/longswordofsun.mtl")
+                            .setModelFile("models/weapons/longSwordOfSun/longswordofsun.obj")
+                            .setModelType(OBJ)
+                            .setScale(10F)
+                            .setFloorLevel(0F)
+                            .setRotationX(-0.7F)
+                            .setRotationY(0.52F)
+                            .setRotationZ(0.5F)
+            );
+
   }
+
   @Override
   public WeaponClassEnum getWeaponClass() {
     return WeaponClassEnum.MELEE;

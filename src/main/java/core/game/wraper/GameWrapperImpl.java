@@ -20,9 +20,7 @@ import core.entity.map.GameRulesImpl;
 import core.entity.warrior.Skeleton;
 import core.entity.warrior.Viking;
 import core.entity.warrior.Vityaz;
-import core.entity.weapon.Bow;
-import core.entity.weapon.ShortSword;
-import core.entity.weapon.Sword;
+import core.entity.weapon.*;
 import core.system.event.EventImpl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -61,6 +59,9 @@ public class GameWrapperImpl implements GameWrapper {
     core.registerWeaponClass(Bow.CLASS_NAME, Bow.class);
     core.registerWeaponClass(ShortSword.CLASS_NAME, ShortSword.class);
     core.registerWeaponClass(Sword.CLASS_NAME, Sword.class);
+
+    core.registerWeaponClass(SmallShield.CLASS_NAME, SmallShield.class);
+    core.registerWeaponClass(KiteShield.CLASS_NAME, KiteShield.class);
 
 //    core.registerArtifactForWarriorClass(TestArtifactRainbowArrowForWarrior.CLASS_NAME, TestArtifactRainbowArrowForWarrior.class);
 //

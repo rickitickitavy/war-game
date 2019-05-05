@@ -88,7 +88,7 @@ GAME.CampWarriorSlot.prototype = {
 
         // Поставим в исходную точку
         this.object3D.position.set(this.arriveFromPoint.x
-            , this.arriveFromPoint.y + this.warriorsBaseClassMetadata.graphicsInfo.baseViewModel.floorLevel
+            , this.arriveFromPoint.y
             , this.arriveFromPoint.z);
 
 
@@ -189,10 +189,6 @@ GAME.CampWarriorSlot.prototype = {
                 child.material = child.material.clone();
             }
         }.bind(this));
-
-        this.object3D.scale.x = this.warriorsBaseClassMetadata.graphicsInfo.baseViewModel.scale;
-        this.object3D.scale.y = this.warriorsBaseClassMetadata.graphicsInfo.baseViewModel.scale;
-        this.object3D.scale.z = this.warriorsBaseClassMetadata.graphicsInfo.baseViewModel.scale;
 
         this.object3D.rotation.y = this.angle;
 

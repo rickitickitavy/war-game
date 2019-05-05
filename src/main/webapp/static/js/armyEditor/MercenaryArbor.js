@@ -188,7 +188,7 @@ GAME.MercenaryArbor.prototype = {
      */
     __setStones__: function () {
         this.stoneCoordinates.forEach(function (position) {
-            var stone = new GAME.HeroStone(position.x, position.y, position.z, GAME.modelsLibrary);
+            var stone = new GAME.HeroStone(position.x, position.y, position.z);
             this.stones.push(stone);
             this.mercenaryArborObject.add(stone.object3D);
         }.bind(this))
@@ -226,10 +226,7 @@ GAME.MercenaryArbor.prototype = {
                 this.stones[stoneIndex].warriorsBaseClass = warriorBaseClass;
                 this.stones[stoneIndex].heroObject = object;
                 this.stones[stoneIndex].object3D.add(object);
-                object.position.y = warriorBaseClass.graphicsInfo.baseViewModel.floorLevel;
-                object.scale.x = warriorBaseClass.graphicsInfo.baseViewModel.scale;
-                object.scale.y = warriorBaseClass.graphicsInfo.baseViewModel.scale;
-                object.scale.z = warriorBaseClass.graphicsInfo.baseViewModel.scale;
+                object.position.y = 0;
                 stoneIndex++;
             }
         }.bind(this))

@@ -71,7 +71,7 @@ GAME.ArmyEditor.prototype = {
         }
 
         this.loadGauge = new GAME.LoadGauge(this.scene);
-        this.loadGauge.total = 46;
+        this.loadGauge.total = 54;
 
         this.render();
     },
@@ -193,6 +193,17 @@ GAME.ArmyEditor.prototype = {
 //===================================================================================
 
     doSomeThing: function () {
+
+        GAME.testWeapons = [];
+        var weaponX = 8;
+        for (var i = 0; i < GAME.gameMetadata.weaponClasses.length; i++){
+            if (GAME.gameMetadata.weaponClasses[i].models.baseView){
+                var obj = GAME.gameMetadata.weaponClasses[i].models.baseView.clone();
+                obj.position.set(weaponX++, 1.5, 3.6);
+                GAME.testWeapons.push(obj);
+                GAME.scene.add(obj);
+            }
+        }
 
         // this.wayPath = new GAME.WayPath();
         // this.wayPath.addWayPoints([new THREE.Vector4(0,0,0,0)

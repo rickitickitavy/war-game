@@ -108,7 +108,7 @@ GAME.ModelsLibrary = function (gameMetadata, anisotropy, loadGauge, loadProgress
     }.bind(this));
 
     // вооружения
-    this.gameMetadata.weaponClasses.forEach(function(weaponClass){
+    this.gameMetadata.weaponClasses.forEach(function (weaponClass) {
         this.loadMethodsList.push(this.__loadAnyBaseClassModel__.bind(this, weaponClass));
     }.bind(this));
 };
@@ -454,7 +454,18 @@ GAME.ModelsLibrary.prototype = {
             && anyBaseClassMetadata.graphicsInfo.baseViewModel != undefined) {
 
             var assignObj = function (object) {
-                anyBaseClassMetadata.models = {baseView: object};
+                if (Math.abs(1 - anyBaseClassMetadata.graphicsInfo.baseViewModel.scale) > 0.01) {
+                    object.scale.set(anyBaseClassMetadata.graphicsInfo.baseViewModel.scale
+                        , anyBaseClassMetadata.graphicsInfo.baseViewModel.scale
+                        , anyBaseClassMetadata.graphicsInfo.baseViewModel.scale);
+                }
+                var group = new THREE.Group();
+                group.add(object);
+                object.position.set(0, anyBaseClassMetadata.graphicsInfo.baseViewModel.floorLevel, 0);
+                object.rotation.set(anyBaseClassMetadata.graphicsInfo.baseViewModel.rotationX
+                    , anyBaseClassMetadata.graphicsInfo.baseViewModel.rotationY
+                    , anyBaseClassMetadata.graphicsInfo.baseViewModel.rotationZ);
+                anyBaseClassMetadata.models = {baseView: group};
             }.bind(this);
 
             switch (anyBaseClassMetadata.graphicsInfo.baseViewModel.modelType) {
@@ -468,7 +479,8 @@ GAME.ModelsLibrary.prototype = {
                     break;
                 default:
 
-            };
+            }
+            ;
 
         } else {
             anyBaseClassMetadata.models = {baseView: undefined};
@@ -567,7 +579,7 @@ GAME.ModelsLibrary.prototype = {
 
     __LoadImage__: function (textureFileName, assignTextureCallback) {
         var img = document.createElement("img");
-        var imageLoad = function(event){
+        var imageLoad = function (event) {
             assignTextureCallback(event.target);
             this.loadProgressCallback(event.target);
             this.loadGauge.incProgress();

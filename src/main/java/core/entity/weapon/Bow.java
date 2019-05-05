@@ -51,7 +51,7 @@ public class Bow extends AbstractWeaponImpl {
                             .setMaterialsFile("models/weapons/simpleBow/bow.mtl")
                             .setModelFile("models/weapons/simpleBow/bow.obj")
                             .setModelType(OBJ)
-                            .setScale(0.27F)
+                            .setScale(0.15F)
                             .setFloorLevel(0F));
   }
 

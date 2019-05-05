@@ -134,7 +134,7 @@ GAME.CampaignCamp.prototype = {
         fire.colorBias = 0.28;
         fire.color1.set(0xffffff);
         fire.color2.set(0xffa000);
-        fire.color3.set(0x880000);
+        fire.color3.set(0xcc0000);
         fire.position.set(0, 1.3, 0);
         GAME.scene.add(fire);
         firePlace.add(fire);

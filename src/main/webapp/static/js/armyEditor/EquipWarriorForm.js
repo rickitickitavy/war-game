@@ -10,11 +10,13 @@
 GAME.EquipWarriorForm = function () {
     GAME.equipWarriorForm = this;
 
+    this.onCloseListener = null;
+
     this.rayCaster = GAME.flowCamera.rayCaster;
 
     this.warriorMetadata = null;
 
-    this.form = new GAME.GuiForm(-2, 1.0, 1.5, 2, true);
+    this.form = new GAME.GuiForm(-2, 1.0, 1.5, 2, false);
 
     this.labelWarriorName = null;
     this.buttonEditWarriorName = null;
@@ -45,7 +47,25 @@ GAME.EquipWarriorForm = function () {
     this.form.opacity = 1;
     this.__prepareForm__();
 
-    GAME.flowCamera.mouseMoveEventListeners.push(this.__detectSelections__.bind(this));
+    GAME.flowCamera.mouseMoveEventListeners.push(this.__mouseMoveEventListener__.bind(this));
+    GAME.flowCamera.mouseDownEventListeners.push(this.__mouseDownEventListener__.bind(this));
+    GAME.flowCamera.mouseUpEventListeners.push(this.__mouseUpEventListener__.bind(this));
+
+    /**
+     * код группы взятого предмета (из this.items)
+     * @type {number}
+     */
+    this.takenStuffGroupIndex = -1;
+
+    /**
+     * код взятого предмета в группе
+     * @type {number}
+     */
+    this.takenStuffIndex = -1;
+
+
+    this.tempVector3 = new THREE.Vector3();
+    this.tempVector3_2 = new THREE.Vector3();
 };
 
 GAME.EquipWarriorForm.prototype = {
@@ -74,8 +94,9 @@ GAME.EquipWarriorForm.prototype = {
     __closeForm__: function () {
         this.form.hide();
         GAME.flowCamera.enabled = true;
-        GAME.campaignCamp.backPresentedWarrior();
-        GAME.campaignCamp.enableDetectSelection();
+        if (this.onCloseListener){
+            this.onCloseListener();
+        }
     },
     //=========================================================================
 
@@ -266,5 +287,77 @@ GAME.EquipWarriorForm.prototype = {
             }
         }
     },
+    //=========================================================================
+
+    /**
+     * Преобразует координату мыши в трехмерную координату мира
+     * @param z -- координата глубина для которой подбераются X м Y
+     */
+    __getMouseFormCoordinates__: function (mousePosition, z) {
+        this.tempVector3.set(
+            mousePosition.x,
+            mousePosition.y,
+            z );
+        this.tempVector3.unproject( GAME.flowCamera.camera );
+        this.tempVector3.sub( GAME.flowCamera.camera.position ).normalize();
+
+        this.tempVector3.y -= Math.sin(GAME.flowCamera.camera.rotation.x);
+        this.tempVector3.x -= Math.sin(GAME.flowCamera.camera.rotation.y);
+        this.tempVector3.multiplyScalar(z / this.tempVector3.z);
+        return this.tempVector3;
+    },
+    //============================================================================
+
+    __mouseMoveEventListener__: function(mousePosition){
+        if (this.takenStuffIndex >= 0) {
+            // Есть захваченный предмет. Надо его двигать
+            var z = this.items[this.takenStuffGroupIndex].modelObjects[this.takenStuffIndex].object3D.position.z;
+            var newCoordinates = this.__getMouseFormCoordinates__(mousePosition, z);
+            this.items[this.takenStuffGroupIndex].modelObjects[this.takenStuffIndex].object3D.position.set(newCoordinates.x, newCoordinates.y, z);
+            return true;
+        } else {
+            this.__detectSelections__(mousePosition);
+        }
+    },
+    //=========================================================================
+
+    __mouseDownEventListener__: function (event) {
+        if (event.buttons == 1){
+            // нажали левую кнопку мыши. Без правой и прочей херни
+            // Определим какой предмет взят и взят ли
+            for (var stuffGroupIndex = 0; stuffGroupIndex < this.items.length; stuffGroupIndex++){
+                if (this.items[stuffGroupIndex].selectedIndex >= 0){
+                    // есть предмет в этой группе
+                    this.takenStuffGroupIndex = stuffGroupIndex;
+                    this.takenStuffIndex = this.items[stuffGroupIndex].selectedIndex;
+
+                    //
+
+                    return true; // ппрервать цепь обработки нажатия кнопки мыши
+                }
+            }
+        }
+    },
+    //=========================================================================
+
+
+    __mouseUpEventListener__: function (event) {
+        if (event.buttons == 0 && this.takenStuffIndex >= 0){
+            // отпустили левую кнопку мыши. и был ранее захвачен предмет
+            this.takenStuffGroupIndex = -1;
+            this.takenStuffIndex = -1;
+        }
+    },
+    //=========================================================================
+
+    get visible(){
+        return this.form.visible;
+    },
+    //=========================================================================
+
+    set closeListener(value){
+        this.onCloseListener = value;
+    }
+    //=========================================================================
 
 };

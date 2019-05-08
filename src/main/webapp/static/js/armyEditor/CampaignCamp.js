@@ -37,10 +37,22 @@ GAME.CampaignCamp = function () {
     this.highLightSpotIntencity = 9;
     this.highLightSpot = this.__createLight__();
 
+    this.presentPano = this.__createPresentPano__();
+
+
     GAME.flowCamera.mouseMoveEventListeners.push(this.__detectSelections__.bind(this));
     GAME.flowCamera.mouseDownEventListeners.push(this.__mouseDownEventListener__.bind(this));
 
+    this.savedCamDestination = new THREE.Vector3();
     this.equipWarriorForm = new GAME.EquipWarriorForm();
+    this.equipWarriorForm.closeListener = function () {
+        this.highLightSpot.intensity = 0.0001;
+        this.highLightSpot.distance = 3;
+        this.backPresentedWarrior();
+        this.enableDetectSelection();
+        GAME.flowCamera.destination.copy(this.savedCamDestination);
+
+    }.bind(this);
 };
 
 GAME.CampaignCamp.prototype = {
@@ -88,21 +100,51 @@ GAME.CampaignCamp.prototype = {
     /**
      * Вернуть вызванного в данный момент для представления воина назад к месту у костра
      */
-    backPresentedWarrior: function(){
+    backPresentedWarrior: function () {
         if (this.currentHoveredHeroIndex >= 0) {
             this.warriorSlots[this.currentHoveredHeroIndex].backToPlace();
         }
     },
     //====================================================================================
 
+    __createPresentPano__: function(){
+      var mat = new THREE.MeshPhongMaterial({color: 0, transparent: true, opacity: 0});
+      var geo = new THREE.PlaneBufferGeometry(10, 3, 1, 1);
+      var mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(0, 1.5, 2);
+      this.object3D.add(mesh);
+      return mesh;
+    },
+    //====================================================================================
+
+
+
     __mouseDownEventListener__: function () {
-        if (this.currentHoveredHeroIndex >= 0) {
-            this.equipWarriorForm.show(this.warriorSlots[this.currentHoveredHeroIndex].warriorMetadata);
-            this.warriorSlots[this.currentHoveredHeroIndex].presentToPlayer(null);
+        if (!this.equipWarriorForm.visible && this.currentHoveredHeroIndex >= 0) {
+            // this.equipWarriorForm.show(this.warriorSlots[this.currentHoveredHeroIndex].warriorMetadata);
+
+            this.warriorSlots[this.currentHoveredHeroIndex].presentToPlayer(function () {
+                this.equipWarriorForm.show(this.warriorSlots[this.currentHoveredHeroIndex].warriorMetadata);
+                this.savedCamDestination.copy(GAME.flowCamera.destination);
+
+                // GAME.flowCamera.destination.set(10.5, 0.5, -3);
+                GAME.flowCamera.destination.set(7.25, 1, 6);
+
+                this.__highLightHero__(this.currentHoveredHeroIndex, false);
+                var hero = this.warriorSlots[this.currentHoveredHeroIndex];
+                this.highLightSpot.position.set(hero.object3D.position.x
+                    , hero.object3D.position.y + 0.5
+                    , hero.object3D.position.z + 3.3);
+                this.highLightSpot.target = this.presentPano;
+                this.highLightSpot.intensity = this.highLightSpotIntencity;
+                this.highLightSpot.distance = 5.5;
+                // this.highLightSpot.color = 5.5;
+            }.bind(this));
+
+            this.__highLightHero__(this.currentHoveredHeroIndex, false);
             GAME.flowCamera.enabled = false;
             this.disableDetectSelection();
-            // GAME.flowCamera.destination.set(6.5, 5.4, 11);
-            GAME.flowCamera.destination.set(7.25, 1, 6);
+            // GAME.flowCamera.destination.set(7.25, 1, 6);
             return true;
         } else {
             return false;
@@ -116,6 +158,10 @@ GAME.CampaignCamp.prototype = {
         }.bind(this));
     },
     //====================================================================================
+
+    __creteFlameObject__: function(){
+
+    },
 
     __createFire__: function () {
         var firePlace = new THREE.Group();
@@ -136,8 +182,7 @@ GAME.CampaignCamp.prototype = {
         fire.color1.set(0xffffff);
         fire.color2.set(0xffa000);
         fire.color3.set(0xcc0000);
-        fire.position.set(0, 1.3, 0);
-        GAME.scene.add(fire);
+        fire.position.set(0, 1.8, 0);
         firePlace.add(fire);
         this.object3D.add(firePlace);
 
@@ -347,9 +392,9 @@ GAME.CampaignCamp.prototype = {
     /**
      * Разрешить проверку на какого нанятого воина у костра наведена мышь
      */
-    enableDetectSelection: function(){
+    enableDetectSelection: function () {
         this.detectSelectionEnabled = true;
-        if (this.currentHoveredHeroIndex >= 0){
+        if (this.currentHoveredHeroIndex >= 0) {
             this.__highLightHero__(this.currentHoveredHeroIndex, false);
         }
         this.currentHoveredHeroIndex = -1;
@@ -359,7 +404,7 @@ GAME.CampaignCamp.prototype = {
     /**
      * запретить проверку на какого нанятого воина у костра наведена мышь
      */
-    disableDetectSelection: function(){
+    disableDetectSelection: function () {
         this.detectSelectionEnabled = false;
     },
     //====================================================================================

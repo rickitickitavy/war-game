@@ -20,8 +20,9 @@
     <script src="js/jquery-3.3.1.js"></script>
     <script src="js/three/inflate.min.js"></script>
     <script src="js/three/three.js"></script>
-    <script src="js/defineGameGlobal.js"></script>
-    <script src="js/utils.js"></script>
+    <script src="js/core/defineGameGlobal.js"></script>
+    <script src="js/core/Utils.js"></script>
+    <script src="js/core/ItemsGroup.js"></script>
 
     <script src="js/three/shaders/SSAOShader.js"></script>
     <script src="js/three/postprocessing/EffectComposer.js"></script>

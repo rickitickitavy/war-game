@@ -13,6 +13,8 @@ public class ModelInfo {
   private float rotationY = 0;
   private float rotationZ = 0;
 
+  private Vector3 center = new Vector3(0, 0, 0);
+
   /**
    * файл материалов модели
    * @return
@@ -103,6 +105,15 @@ public class ModelInfo {
 
   public ModelInfo  setRotationZ(float rotationZ) {
     this.rotationZ = rotationZ;
+    return this;
+  }
+
+  public Vector3 getCenter() {
+    return center;
+  }
+
+  public ModelInfo setCenter(Vector3 center) {
+    this.center = center;
     return this;
   }
 }

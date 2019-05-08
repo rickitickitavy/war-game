@@ -10,6 +10,8 @@
 GAME.EquipWarriorForm = function () {
     GAME.equipWarriorForm = this;
 
+    this.rayCaster = GAME.flowCamera.rayCaster;
+
     this.warriorMetadata = null;
 
     this.form = new GAME.GuiForm(-2, 1.0, 1.5, 2, true);
@@ -18,8 +20,32 @@ GAME.EquipWarriorForm = function () {
     this.buttonEditWarriorName = null;
     this.labelClassName = null;
 
+    /**
+     * вооружение на форме выбора
+     * @type {{selectedIndex: number, items: Array}}
+     */
+    this.formWeapons = new GAME.CORE.ItemsGroup();
+    this.formArtifacts = new GAME.CORE.ItemsGroup();
+
+    this.warriorEquipments = new GAME.CORE.ItemsGroup();
+    this.warriorArtifacts = new GAME.CORE.ItemsGroup();
+
+    /**
+     * Различные группы предметов, используемые формой
+     * @type {[null,null,null,null]}
+     */
+    this.items = [this.formWeapons
+        , this.formArtifacts
+        , this.warriorEquipments
+        , this.warriorArtifacts
+        ,];
+
+    this.itemTransparentLayerMaterial = new THREE.MeshPhongMaterial({color: 0x000000, transparent: true, opacity: 0});
+
     this.form.opacity = 1;
     this.__prepareForm__();
+
+    GAME.flowCamera.mouseMoveEventListeners.push(this.__detectSelections__.bind(this));
 };
 
 GAME.EquipWarriorForm.prototype = {
@@ -43,9 +69,9 @@ GAME.EquipWarriorForm.prototype = {
 
     /**
      * закрывание этой формы
-      * @private
+     * @private
      */
-    __closeForm__: function(){
+    __closeForm__: function () {
         this.form.hide();
         GAME.flowCamera.enabled = true;
         GAME.campaignCamp.backPresentedWarrior();
@@ -57,7 +83,7 @@ GAME.EquipWarriorForm.prototype = {
      * Сохранения сделанных изменений в экипировках
      * @private
      */
-    __saveEquipments__: function(){
+    __saveEquipments__: function () {
         this.__closeForm__();
     },
     //=========================================================================
@@ -72,7 +98,7 @@ GAME.EquipWarriorForm.prototype = {
             , this.__closeForm__.bind(this));
         return button;
     },
-    //=================================================================================================================
+    //==========================================================================
 
     /**
      * Нажатие на кнопку Сохранить
@@ -88,12 +114,12 @@ GAME.EquipWarriorForm.prototype = {
 
     __createButtonEditName__: function () {
         return this.form.createButton(1.3, -0.04, 0.09, 0.09, GAME.modelsLibrary.materials.guiEditButtonMaterial
-            , function() {
+            , function () {
                 this.form.prompt("Переименование героя", "Введите новое имя героя", this.warriorMetadata.title, null,
-                    function(form, newName){
+                    function (form, newName) {
                         // Проверить на повтор имени
-                        GAME.apiRestClient.findPlayerHero(newName, function(newName, response){
-                            if (response.result === ""){
+                        GAME.apiRestClient.findPlayerHero(newName, function (newName, response) {
+                            if (response.result === "") {
                                 this.warriorMetadata.title = newName;
                                 this.labelWarriorName.text = newName;
                                 this.warriorMetadata.needRename = true;
@@ -122,7 +148,123 @@ GAME.EquipWarriorForm.prototype = {
         this.buttonEditWarriorName = this.__createButtonEditName__();
         this.__createButtonClose__();
         this.__createButtonOk__();
+
+        this.__prepareWeaponsGrid__();
     },
     //=========================================================================
+
+    /**
+     * Содает копию объекта предмета для использования. Так же создает невидимый слой
+     * @param metadata
+     * @private
+     */
+    __createStuffCopyFromMetadata__: function(metadata, scaleFactor, z){
+        var obj = new THREE.Group();
+        var stuff = metadata.models.baseView.clone();
+        stuff.scale.set(scaleFactor, scaleFactor, scaleFactor);
+        stuff.position.set(metadata.graphicsInfo.baseViewModel.center.x * scaleFactor
+            , metadata.graphicsInfo.baseViewModel.center.y * scaleFactor
+            , z);
+        obj.add(stuff);
+
+        var objSize = new THREE.Box3().setFromObject(obj).getSize();
+        var layerGeo = new THREE.PlaneBufferGeometry(objSize.x, objSize.y, 1, 1);
+        var layer = new THREE.Mesh(layerGeo, this.itemTransparentLayerMaterial);
+        obj.add(layer);
+        layer.position.set(0, 0, z);
+
+        obj.rotation.set(-0.2, 0.4, 0.2);
+        return obj;
+
+    },
+    //=========================================================================
+
+
+    /**
+     * Размещает сетку из оружия
+     * @private
+     */
+    __prepareWeaponsGrid__: function () {
+        var startXPosition = -0.45;
+        var startYPosition = 0;
+        var maxXPos = 5;
+        var xPos = 0;
+        var yPos = 0;
+        var xStep = 0.06;
+        var yStep = 0.2;
+        var scaleFactor = 0.07;
+
+        var updatePos = function () {
+            xPos++;
+            if (xPos > maxXPos) {
+                xPos = 0;
+                yPos++;
+            }
+        }.bind(this);
+
+        GAME.gameMetadata.weaponClasses.forEach(function (weaponClass) {
+            if (weaponClass.models.baseView) {
+                var obj = this.__createStuffCopyFromMetadata__(weaponClass, scaleFactor, 0);
+                this.form.object3D.add(obj);
+                obj.position.set(startXPosition + xPos * xStep
+                    , startYPosition + yPos * yStep
+                    , -0.99);
+                updatePos();
+                this.formWeapons.addModelObject(obj, weaponClass);
+
+                var line = new THREE.CylinderBufferGeometry(0.001, 0.001, 3, 3, 1);
+                var mat = new THREE.MeshBasicMaterial({color: 0x000000});
+                var lineMesh = new THREE.Mesh(line, mat);
+                lineMesh.rotation.z = Math.PI / 2;
+                lineMesh.position.set(-0.25, startYPosition, -0.99);
+                // this.form.object3D.add(lineMesh);
+
+            }
+        }.bind(this));
+    },
+    //=========================================================================
+
+    /**
+     * Проверка массива объектов на предмет нахождения одного из них под указателем мыши
+     * @param itemsToCheck
+     * @private
+     */
+    __checkArrayForSelections__: function (itemsToCheck, mousePosition) {
+        this.rayCaster.setFromCamera(mousePosition, GAME.flowCamera.camera);
+
+        for (var index = 0; index < itemsToCheck.length; index++) {
+            var objects = [itemsToCheck[index].object3D];
+            var intersects = this.rayCaster.intersectObjects(objects, true);
+            if (intersects.length > 0) {
+                return index;
+            }
+        }
+        return -1;
+    },
+    //=========================================================================
+
+    /**
+     * Находит предметы, под мышью
+     * @private
+     */
+    __detectSelections__: function (mousePosition) {
+        if (this.form.visible) {
+            for (var index = 0; index < this.items.length; index++) {
+                var selectedItemIndex = this.__checkArrayForSelections__(this.items[index].modelObjects, mousePosition);
+                if (this.items[index].setSelectedIndex(selectedItemIndex) && selectedItemIndex >= 0) {
+                    // отметка сместилась на эту группу или на ЭТОЙ группе. В любом случае уберем ее со всех осталных
+                    for (var clearIndex = 0; clearIndex < this.items.length; clearIndex++) {
+                        if (clearIndex != index) {
+                            this.items[clearIndex].setSelectedIndex(-1);
+                        }
+                    }
+                }
+                // если в этом наборе есть отмеченный элемент, то можно остальные не проверять
+                if (selectedItemIndex >= 0) {
+                    return
+                }
+            }
+        }
+    },
 
 };

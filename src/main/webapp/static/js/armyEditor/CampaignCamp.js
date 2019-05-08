@@ -101,7 +101,8 @@ GAME.CampaignCamp.prototype = {
             this.warriorSlots[this.currentHoveredHeroIndex].presentToPlayer(null);
             GAME.flowCamera.enabled = false;
             this.disableDetectSelection();
-            GAME.flowCamera.destination.set(6.5, 5.4, 11);
+            // GAME.flowCamera.destination.set(6.5, 5.4, 11);
+            GAME.flowCamera.destination.set(7.25, 1, 6);
             return true;
         } else {
             return false;
@@ -338,14 +339,7 @@ GAME.CampaignCamp.prototype = {
         }
 
         if (hero.object3D) {
-            hero.object3D.traverse(function (child) {
-                if (child.material) {
-                    child.material.emissive.b = emissive;
-                    child.material.emissive.g = emissive;
-                    child.material.emissive.r = emissive;
-                    child.material.emissiveIntensity = emissiveIntensity;
-                }
-            }.bind(this));
+            GAME.Utils.highLightObject(hero.object3D, emissive, emissive, emissive, emissiveIntensity);
         }
     },
     //===================================================================================

@@ -84,28 +84,23 @@ GAME.MercenaryArbor.prototype = {
         }
 
         if (stone.heroObject) {
-            stone.heroObject.traverse(function (child) {
-                if (child.material) {
-                    child.material.emissive.b = emissive;
-                    child.material.emissive.g = emissive;
-                    child.material.emissive.r = emissive;
-                    child.material.emissiveIntensity = emissiveIntensity;
-                }
-            }.bind(this));
+            GAME.Utils.highLightObject(stone.heroObject, emissive, emissive, emissive, emissiveIntensity);
         }
 
     },
     //===================================================================================
 
-    __createRecruitForm__: function(){
+    __createRecruitForm__: function () {
         var form = new GAME.RecruitHeroForm(this.campaignCamp);
         return form;
     },
     //===================================================================================
 
-    __createTestForm__: function(){
+    __createTestForm__: function () {
         var form = GAME.guiFormManager.createForm(0.1, 0, 3, 2, true);
-        var button = form.createButton(0.05, -0.1, 0.2, 0.15, GAME.modelsLibrary.materials.guiOkButtonMaterial, function(){form.hide()}.bind(this));
+        var button = form.createButton(0.05, -0.1, 0.2, 0.15, GAME.modelsLibrary.materials.guiOkButtonMaterial, function () {
+            form.hide()
+        }.bind(this));
         return form;
     },
     //===================================================================================

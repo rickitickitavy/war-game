@@ -58,7 +58,7 @@ GAME.CampWarriorSlot = function (position, angle, warriorId) {
      * Координата представления воина игроку
      * @type {Vector4}
      */
-    this.presentToPlayerPoints = [new THREE.Vector4(-1, 0, 3, 0), new THREE.Vector4(-1, 0, 4, 0)];
+    this.presentToPlayerPoints = [new THREE.Vector4(-1, 0, 3, 0), new THREE.Vector4(-1, 0, 3.7, 0)];
     // this.presentToPlayerPoints = [new THREE.Vector4(-2.2, 0, 3, 0), new THREE.Vector4(-2.2, 3, 11, 0)];
 
     /**

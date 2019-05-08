@@ -2,6 +2,7 @@ package core.entity.weapon;
 
 import api.entity.graphics.GraphicsInfo;
 import api.entity.graphics.ModelInfo;
+import api.entity.graphics.Vector3;
 import api.enums.ArmorClassEnum;
 import api.enums.WeaponClassEnum;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
@@ -44,7 +45,9 @@ public class KiteShield extends AbstractWeaponImpl {
                             .setModelType(OBJ)
                             .setScale(1F)
                             .setFloorLevel(0F)
-                            .setRotationX((float) Math.PI / 2F));
+                            .setRotationX((float) Math.PI / 2F)
+                            .setCenter(new Vector3(0, 0.015D / 0.07D, 0))
+            );
   }
 
   @Override

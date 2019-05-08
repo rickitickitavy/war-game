@@ -2,6 +2,7 @@ package core.entity.weapon;
 
 import api.entity.graphics.GraphicsInfo;
 import api.entity.graphics.ModelInfo;
+import api.entity.graphics.Vector3;
 import api.enums.WeaponClassEnum;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
@@ -52,7 +53,8 @@ public class Bow extends AbstractWeaponImpl {
                             .setModelFile("models/weapons/simpleBow/bow.obj")
                             .setModelType(OBJ)
                             .setScale(0.15F)
-                            .setFloorLevel(0F));
+                            .setFloorLevel(0F)
+                            .setCenter(new Vector3(0.2, 0, 0)));
   }
 
   @Override

@@ -2,6 +2,7 @@ package core.entity.weapon;
 
 import api.entity.graphics.GraphicsInfo;
 import api.entity.graphics.ModelInfo;
+import api.entity.graphics.Vector3;
 import api.enums.WeaponClassEnum;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
@@ -42,11 +43,12 @@ public class Sword extends AbstractWeaponImpl {
                             .setMaterialsFile("models/weapons/longSwordOfSun/longswordofsun.mtl")
                             .setModelFile("models/weapons/longSwordOfSun/longswordofsun.obj")
                             .setModelType(OBJ)
-                            .setScale(10F)
+                            .setScale(7F)
                             .setFloorLevel(0F)
                             .setRotationX(-0.7F)
                             .setRotationY(0.52F)
                             .setRotationZ(0.5F)
+                            .setCenter(new Vector3(0, -0.035D / 0.07D, 0))
             );
 
   }

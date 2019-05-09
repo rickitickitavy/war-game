@@ -32,6 +32,19 @@ GAME.EquipWarriorForm = function () {
 
     this.form.opacity = 1;
 
+
+    /**
+     * центр для размещения оружия у воина
+     */
+    this.warriorsWeaponsMiddleCoords = new THREE.Vector3(-2, 2.5, 3);
+
+    /**
+     * интервал между предметами по горизонтали над воином. Дополнительно
+     * @type {number}
+     */
+    this.warriorsWeaponsHorizontalInterval = 0.2;
+
+
     /**
      * габариты и мето для размещения оружия
      */
@@ -117,10 +130,27 @@ GAME.EquipWarriorForm.prototype = {
     //=========================================================================
 
     /**
+     * Перенос всех предметов от воина на форму. С изменением масштаба
+     * @private
+     */
+    __moveAllStuffsToForm__: function(){
+        this.items.modelObjects.forEach(function(stuff){
+            if (stuff.ownerType === GAME.STUFF_OWNER.WARRIOR){
+                this.__moveStuffToForm__(stuff, true);
+            }
+        }.bind(this));
+    },
+    //=========================================================================
+
+    /**
      * закрывание этой формы
      * @private
      */
     __closeForm__: function () {
+        // все предметы на форму
+        this.__moveAllStuffsToForm__();
+
+        // закроем
         this.form.hide();
         GAME.flowCamera.enabled = true;
         if (this.onCloseListener) {
@@ -248,7 +278,44 @@ GAME.EquipWarriorForm.prototype = {
     },
     //=========================================================================
 
+    __reArrangeItemsOfWarrior__: function(){
+        var nextWeaponX = this.warriorsWeaponsMiddleCoords.x;
+        var weaponsHeight = 0;
+        var weapons = [];
 
+        this.items.modelObjects.forEach(function(item){
+            if (item.ownerType === GAME.STUFF_OWNER.WARRIOR){
+                // item.object3D.scale.set(1, 1, 1);
+                // предмет принадлежит воину
+                switch (item.stuffType){
+                    case GAME.STUFF_TYPE.WEAPPON:
+                        // это оружие
+                        const objSize = item.object3D.children.find(child => {return child.name === "layer"}).objSize;
+                        const normWidth = objSize.x / this.formStuffScaleFactor;
+                        const normHeight = objSize.y / this.formStuffScaleFactor;
+
+                        // позиции для предмета. Прикидочные
+                        item.object3D.position.x = nextWeaponX + normWidth / 2;
+
+                        nextWeaponX += normWidth + this.warriorsWeaponsHorizontalInterval;
+                        if (weaponsHeight < normHeight){
+                            weaponsHeight = normHeight;
+                        }
+                        weapons.push(item);
+                        break;
+                }
+            }
+        }.bind(this));
+
+        // теперь скорректируем координаты
+        const middleX = nextWeaponX / 2;
+        const middleY = weaponsHeight / 2;
+        weapons.forEach(function(weapon){
+            weapon.object3D.position.set(weapon.object3D.position.x - middleX
+                , this.warriorsWeaponsMiddleCoords.y - middleY
+            , this.warriorsWeaponsMiddleCoords.z);
+        }.bind(this));
+    },
     //=========================================================================
 
     /**
@@ -256,7 +323,7 @@ GAME.EquipWarriorForm.prototype = {
      * @param fullReorder
      * @private
      */
-    __reArrangeItemsOnForm__: function (fullReorder) {
+    __reArrangeItemsOnForm__: function () {
         var nextWeaponXpos = this.weaponPlaceCoords.x;
         var nextWeaponYpos = this.weaponPlaceCoords.y;
         var maxWeaponXpos = nextWeaponXpos + this.weaponPlaceWidth;
@@ -343,7 +410,7 @@ GAME.EquipWarriorForm.prototype = {
             }
         }.bind(this));
 
-        this.__reArrangeItemsOnForm__(false);
+        this.__reArrangeItemsOnForm__();
     },
     //=========================================================================
 
@@ -423,6 +490,14 @@ GAME.EquipWarriorForm.prototype = {
                 // есть предмет в этой группе
                 this.takenStuffIndex = this.items.selectedIndex;
                 this.savedWeaponCoords.copy(this.items.selectedModelObject.object3D.position);
+
+                // если объект принадлежит воину, то перенести его на форму
+                if (this.items.selectedModelObject.ownerType === GAME.STUFF_OWNER.WARRIOR){
+                    this.__moveStuffToForm__(this.items.selectedModelObject, true);
+                    this.__reArrangeItemsOfWarrior__();
+                    // передвинем предмет под мышь
+                    this.__mouseMoveEventListener__(GAME.flowCamera.mousePosition);
+                }
                 return true; // ппрервать цепь обработки нажатия кнопки мыши
             }
         }
@@ -442,26 +517,48 @@ GAME.EquipWarriorForm.prototype = {
 
                 if (droppedOnWarrior) {
                     // отпустили на герое
-                    this.items.modelObjects[this.takenStuffIndex].ownerType = GAME.STUFF_OWNER.WARRIOR;
-                    this.__reArrangeItemsOnForm__(false);
+                    this.__moveStuffToWarrior__(this.items.modelObjects[this.takenStuffIndex]);
+                    this.__reArrangeItemsOfWarrior__();
+                    this.__reArrangeItemsOnForm__();
                 } else {
-                    // бросили предмет где-то еще. Вернем на место
-                    this.items.modelObjects[this.takenStuffIndex].object3D.position.copy(this.savedWeaponCoords);
+                    // бросили предмет не на герое еще. перестроим предметы формы
+                    this.__reArrangeItemsOnForm__();
                 }
             } else {
-                // принадлежит воину
-                if (droppedOnWarrior) {
-                    // бросили предмет на воине. Вернем на место
-                    this.items.modelObjects[this.takenStuffIndex].object3D.position.copy(this.savedWeaponCoords);
-                } else {
-                    // вернули на форму
-                    this.items.modelObjects[this.takenStuffIndex].ownerType = GAME.STUFF_OWNER.BAG;
-                    this.__reArrangeItemsOnForm__(false);
-                }
-
+                this.guiFormManager.showMessage("Сбой логики", "объект не может принадлежать воину")
             }
             this.takenStuffIndex = -1;
         }
+    },
+    //=========================================================================
+
+    __moveStuffToWarrior__: function(stuff){
+        stuff.ownerType = GAME.STUFF_OWNER.WARRIOR;
+
+        // восстановить масштаб
+        const newScale = 1 / this.formStuffScaleFactor;
+        stuff.object3D.scale.set(newScale, newScale, newScale);
+
+        // перенести с формы в лагерь
+        this.form.object3D.remove(stuff.object3D);
+        GAME.campaignCamp.object3D.add(stuff.object3D);
+    },
+    //=========================================================================
+
+    __moveStuffToForm__: function(stuff, rescale){
+        stuff.ownerType = GAME.STUFF_OWNER.BAG;
+
+        // восстановить масштаб
+        if (rescale) {
+            const newScale = 1; //this.formStuffScaleFactor;
+            stuff.object3D.scale.set(newScale, newScale, newScale);
+        }
+
+        // перенести с лагеря на форму
+        GAME.campaignCamp.object3D.remove(stuff.object3D);
+        this.form.object3D.add(stuff.object3D);
+        stuff.object3D.position.z = -0.99;
+
     },
     //=========================================================================
 

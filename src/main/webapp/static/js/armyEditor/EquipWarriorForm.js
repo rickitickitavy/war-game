@@ -26,36 +26,58 @@ GAME.EquipWarriorForm = function () {
      * вооружение на форме выбора
      * @type {{selectedIndex: number, items: Array}}
      */
-    this.formWeapons = new GAME.CORE.ItemsGroup();
-    this.formArtifacts = new GAME.CORE.ItemsGroup();
-
-    this.warriorEquipments = new GAME.CORE.ItemsGroup();
-    this.warriorArtifacts = new GAME.CORE.ItemsGroup();
-
-    /**
-     * Различные группы предметов, используемые формой
-     * @type {[null,null,null,null]}
-     */
-    this.items = [this.formWeapons
-        , this.formArtifacts
-        , this.warriorEquipments
-        , this.warriorArtifacts
-        ,];
+    this.items = new GAME.ItemsGroup();
 
     this.itemTransparentLayerMaterial = new THREE.MeshPhongMaterial({color: 0x000000, transparent: true, opacity: 0});
 
     this.form.opacity = 1;
+
+    /**
+     * габариты и мето для размещения оружия
+     */
+    this.weaponPlaceCoords = new THREE.Vector2(-0.45, 0);
+
+    /**
+     * Ширина места с оружием
+     * @type {number}
+     */
+    this.weaponPlaceWidth = 0.3;
+
+    /**
+     * интервал между предметами по горизонтали. Дополнительно
+     * @type {number}
+     */
+    this.weaponsOnFormHorizontalInterval = 0.016;
+
+    /**
+     * интервал между предметами по вертикали. Дополнительно
+     * @type {number}
+     */
+    this.weaponsOnFormVerticalInterval = 0.01;
+
+    /**
+     * габариты и мето для размещения оружия
+     */
+    this.artifactsPlaceCoords = new THREE.Vector2(1, -0.5);
+
+    /**
+     * Ширина места с оружием
+     * @type {number}
+     */
+    this.artifactsPlaceWidth = 1;
+
+    /**
+     * масщтаб предметов для показа на форме
+     * @type {number}
+     */
+    this.formStuffScaleFactor = 0.07;
+
+
     this.__prepareForm__();
 
     GAME.flowCamera.mouseMoveEventListeners.push(this.__mouseMoveEventListener__.bind(this));
     GAME.flowCamera.mouseDownEventListeners.push(this.__mouseDownEventListener__.bind(this));
     GAME.flowCamera.mouseUpEventListeners.push(this.__mouseUpEventListener__.bind(this));
-
-    /**
-     * код группы взятого предмета (из this.items)
-     * @type {number}
-     */
-    this.takenStuffGroupIndex = -1;
 
     /**
      * код взятого предмета в группе
@@ -94,7 +116,7 @@ GAME.EquipWarriorForm.prototype = {
     __closeForm__: function () {
         this.form.hide();
         GAME.flowCamera.enabled = true;
-        if (this.onCloseListener){
+        if (this.onCloseListener) {
             this.onCloseListener();
         }
     },
@@ -179,9 +201,25 @@ GAME.EquipWarriorForm.prototype = {
      * @param metadata
      * @private
      */
-    __createStuffCopyFromMetadata__: function(metadata, scaleFactor, z){
+    __createStuffCopyFromMetadata__: function (metadata, scaleFactor, z) {
         var obj = new THREE.Group();
         var stuff = metadata.models.baseView.clone();
+
+        // копия материалов
+        stuff.traverse(function (child) {
+            if (child.material) {
+                if (child.material.constructor === Array) {
+                    var newMat = [];
+                    child.material.forEach(child1 => {
+                        newMat.push(child1.clone());
+                    });
+                    child.material = newMat;
+                } else {
+                    child.material = child.material.clone();
+                }
+            }
+        });
+
         stuff.scale.set(scaleFactor, scaleFactor, scaleFactor);
         stuff.position.set(metadata.graphicsInfo.baseViewModel.center.x * scaleFactor
             , metadata.graphicsInfo.baseViewModel.center.y * scaleFactor
@@ -191,6 +229,11 @@ GAME.EquipWarriorForm.prototype = {
         var objSize = new THREE.Box3().setFromObject(obj).getSize();
         var layerGeo = new THREE.PlaneBufferGeometry(objSize.x, objSize.y, 1, 1);
         var layer = new THREE.Mesh(layerGeo, this.itemTransparentLayerMaterial);
+        layer.name = "layer";
+        layer.objSize = {
+            x: objSize.x,
+            y: objSize.y
+        };
         obj.add(layer);
         layer.position.set(0, 0, z);
 
@@ -200,48 +243,99 @@ GAME.EquipWarriorForm.prototype = {
     },
     //=========================================================================
 
+    /**
+     * вычисляет координаты для предметов на форме
+     * @param fullReorder
+     * @private
+     */
+    __reArrangeItemsOnForm__: function (fullReorder) {
+        var nextWeaponXpos = this.weaponPlaceCoords.x;
+        var nextWeaponYpos = this.weaponPlaceCoords.y;
+        var maxWeaponXpos = nextWeaponXpos + this.weaponPlaceWidth;
+        var currentWeaponLineHeight = 0;
+        var weaponsLineObjects = [];
+
+        var nextArtifactXPos = this.artifactsPlaceCoords.x;
+        var nextArtifactYpos = this.artifactsPlaceCoords.y;
+        var artifactLineObjects = [];
+
+
+        this.items.modelObjects.forEach(function (item) {
+            if (item.ownerType === GAME.STUFF_OWNER.BAG) {
+                // этот предмет в багаже. На форму его
+                var obj = item.object3D;
+                // получим размер объекта
+                var objLayer = obj.children.find(subObj => {
+                    return subObj.name === "layer"
+                });
+                var objSize = objLayer.objSize;
+
+                switch (item.stuffType) {
+                    case GAME.STUFF_TYPE.WEAPPON:
+                        // проверим не вышли ли мы за предельг=ную ширину
+                        if (nextWeaponXpos + objSize.x > maxWeaponXpos) {
+                            //  превышено. Перейдем на следующую строку
+                            // для начала поместим на оодну линию все предметы
+                            var middleY = nextWeaponYpos - currentWeaponLineHeight / 2;
+                            weaponsLineObjects.forEach(function (stuff) {
+                                stuff.position.y = middleY;
+                            }.bind(this));
+
+                            // новая строка
+                            nextWeaponYpos -= (currentWeaponLineHeight + this.weaponsOnFormVerticalInterval);
+                            currentWeaponLineHeight = 0;
+                            nextWeaponXpos = this.weaponPlaceCoords.x;
+                            weaponsLineObjects = [];
+                        }
+
+                        // расположим предмет
+                        obj.position.x = nextWeaponXpos + objSize.x / 2;
+                        nextWeaponXpos += objSize.x + this.weaponsOnFormHorizontalInterval;
+                        if (currentWeaponLineHeight < objSize.y) {
+                            currentWeaponLineHeight = objSize.y;
+                        }
+                        weaponsLineObjects.push(obj);
+                        break;
+                }
+
+
+            }
+        }.bind(this));
+
+        if (weaponsLineObjects.length > 0) {
+            var middleY = nextWeaponYpos - currentWeaponLineHeight / 2;
+            weaponsLineObjects.forEach(function (stuff) {
+                stuff.position.y = middleY;
+            }.bind(this));
+        }
+    },
+    //=========================================================================
 
     /**
      * Размещает сетку из оружия
      * @private
      */
     __prepareWeaponsGrid__: function () {
-        var startXPosition = -0.45;
-        var startYPosition = 0;
-        var maxXPos = 5;
-        var xPos = 0;
-        var yPos = 0;
-        var xStep = 0.06;
-        var yStep = 0.2;
-        var scaleFactor = 0.07;
-
-        var updatePos = function () {
-            xPos++;
-            if (xPos > maxXPos) {
-                xPos = 0;
-                yPos++;
-            }
-        }.bind(this);
-
         GAME.gameMetadata.weaponClasses.forEach(function (weaponClass) {
             if (weaponClass.models.baseView) {
-                var obj = this.__createStuffCopyFromMetadata__(weaponClass, scaleFactor, 0);
-                this.form.object3D.add(obj);
-                obj.position.set(startXPosition + xPos * xStep
-                    , startYPosition + yPos * yStep
-                    , -0.99);
-                updatePos();
-                this.formWeapons.addModelObject(obj, weaponClass);
+                for (var copies = 0; copies < weaponClass.graphicsInfo.countOnForm; copies++) {
+                    var obj = this.__createStuffCopyFromMetadata__(weaponClass, this.formStuffScaleFactor, 0);
+                    this.form.object3D.add(obj);
+                    obj.position.set(0, 0, -0.99);
+                    this.items.addModelObject(obj, weaponClass, GAME.STUFF_TYPE.WEAPPON);
 
-                var line = new THREE.CylinderBufferGeometry(0.001, 0.001, 3, 3, 1);
-                var mat = new THREE.MeshBasicMaterial({color: 0x000000});
-                var lineMesh = new THREE.Mesh(line, mat);
-                lineMesh.rotation.z = Math.PI / 2;
-                lineMesh.position.set(-0.25, startYPosition, -0.99);
-                // this.form.object3D.add(lineMesh);
+                    // var line = new THREE.CylinderBufferGeometry(0.001, 0.001, 3, 3, 1);
+                    // var mat = new THREE.MeshBasicMaterial({color: 0x000000});
+                    // var lineMesh = new THREE.Mesh(line, mat);
+                    // lineMesh.rotation.z = Math.PI / 2;
+                    // lineMesh.position.set(-0.25, startYPosition, -0.99);
+                    // this.form.object3D.add(lineMesh);
+                }
 
             }
         }.bind(this));
+
+        this.__reArrangeItemsOnForm__(false);
     },
     //=========================================================================
 
@@ -270,21 +364,8 @@ GAME.EquipWarriorForm.prototype = {
      */
     __detectSelections__: function (mousePosition) {
         if (this.form.visible) {
-            for (var index = 0; index < this.items.length; index++) {
-                var selectedItemIndex = this.__checkArrayForSelections__(this.items[index].modelObjects, mousePosition);
-                if (this.items[index].setSelectedIndex(selectedItemIndex) && selectedItemIndex >= 0) {
-                    // отметка сместилась на эту группу или на ЭТОЙ группе. В любом случае уберем ее со всех осталных
-                    for (var clearIndex = 0; clearIndex < this.items.length; clearIndex++) {
-                        if (clearIndex != index) {
-                            this.items[clearIndex].setSelectedIndex(-1);
-                        }
-                    }
-                }
-                // если в этом наборе есть отмеченный элемент, то можно остальные не проверять
-                if (selectedItemIndex >= 0) {
-                    return
-                }
-            }
+            var selectedItemIndex = this.__checkArrayForSelections__(this.items.modelObjects, mousePosition);
+            this.items.setSelectedIndex(selectedItemIndex);
         }
     },
     //=========================================================================
@@ -293,71 +374,76 @@ GAME.EquipWarriorForm.prototype = {
      * Преобразует координату мыши в трехмерную координату мира
      * @param z -- координата глубина для которой подбераются X м Y
      */
-    __getMouseFormCoordinates__: function (mousePosition, z) {
-        this.tempVector3.set(
-            mousePosition.x,
-            mousePosition.y,
-            z );
-        this.tempVector3.unproject( GAME.flowCamera.camera );
-        this.tempVector3.sub( GAME.flowCamera.camera.position ).normalize();
+    __getMouseFormCoordinates__:
 
-        this.tempVector3.y -= Math.sin(GAME.flowCamera.camera.rotation.x);
-        this.tempVector3.x -= Math.sin(GAME.flowCamera.camera.rotation.y);
-        this.tempVector3.multiplyScalar(z / this.tempVector3.z);
-        return this.tempVector3;
-    },
-    //============================================================================
+        function (mousePosition, z) {
+            this.tempVector3.set(
+                mousePosition.x,
+                mousePosition.y,
+                z);
+            this.tempVector3.unproject(GAME.flowCamera.camera);
+            this.tempVector3.sub(GAME.flowCamera.camera.position).normalize();
 
-    __mouseMoveEventListener__: function(mousePosition){
+            this.tempVector3.y -= Math.sin(GAME.flowCamera.camera.rotation.x);
+            this.tempVector3.x -= Math.sin(GAME.flowCamera.camera.rotation.y);
+            this.tempVector3.multiplyScalar(z / this.tempVector3.z);
+            return this.tempVector3;
+        }
+
+    ,
+//============================================================================
+
+    __mouseMoveEventListener__: function (mousePosition) {
         if (this.takenStuffIndex >= 0) {
             // Есть захваченный предмет. Надо его двигать
-            var z = this.items[this.takenStuffGroupIndex].modelObjects[this.takenStuffIndex].object3D.position.z;
+            var z = this.items.modelObjects[this.takenStuffIndex].object3D.position.z;
             var newCoordinates = this.__getMouseFormCoordinates__(mousePosition, z);
-            this.items[this.takenStuffGroupIndex].modelObjects[this.takenStuffIndex].object3D.position.set(newCoordinates.x, newCoordinates.y, z);
+            this.items.modelObjects[this.takenStuffIndex].object3D.position.set(newCoordinates.x, newCoordinates.y, z);
             return true;
         } else {
             this.__detectSelections__(mousePosition);
         }
-    },
+    }
+    ,
     //=========================================================================
 
     __mouseDownEventListener__: function (event) {
-        if (event.buttons == 1){
+        if (event.buttons == 1) {
             // нажали левую кнопку мыши. Без правой и прочей херни
             // Определим какой предмет взят и взят ли
-            for (var stuffGroupIndex = 0; stuffGroupIndex < this.items.length; stuffGroupIndex++){
-                if (this.items[stuffGroupIndex].selectedIndex >= 0){
-                    // есть предмет в этой группе
-                    this.takenStuffGroupIndex = stuffGroupIndex;
-                    this.takenStuffIndex = this.items[stuffGroupIndex].selectedIndex;
-
-                    //
-
-                    return true; // ппрервать цепь обработки нажатия кнопки мыши
-                }
+            if (this.items.selectedIndex >= 0) {
+                // есть предмет в этой группе
+                this.takenStuffIndex = this.items.selectedIndex;
+                return true; // ппрервать цепь обработки нажатия кнопки мыши
             }
         }
     },
     //=========================================================================
 
 
-    __mouseUpEventListener__: function (event) {
-        if (event.buttons == 0 && this.takenStuffIndex >= 0){
-            // отпустили левую кнопку мыши. и был ранее захвачен предмет
-            this.takenStuffGroupIndex = -1;
-            this.takenStuffIndex = -1;
+    __mouseUpEventListener__:
+
+        function (event) {
+            if (event.buttons == 0 && this.takenStuffIndex >= 0) {
+                // отпустили левую кнопку мыши. и был ранее захвачен предмет
+
+                this.takenStuffIndex = -1;
+            }
         }
-    },
-    //=========================================================================
 
-    get visible(){
+    ,
+//=========================================================================
+
+    get visible() {
         return this.form.visible;
-    },
-    //=========================================================================
+    }
+    ,
+//=========================================================================
 
-    set closeListener(value){
+    set closeListener(value) {
         this.onCloseListener = value;
     }
-    //=========================================================================
+//=========================================================================
 
-};
+}
+;

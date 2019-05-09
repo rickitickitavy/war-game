@@ -24,7 +24,7 @@ public class WeaponJsonWrapper {
   private int minMeleeDamage;
   private int maxMeleeDamage;
   private int maxMeleeRange;
-  private int requiredHandles;
+  private int handsCount;
 
   private int attackCost;
 
@@ -213,12 +213,12 @@ public class WeaponJsonWrapper {
    * Кол-во рук для использования оружия
    * @return
    */
-  public int getRequiredHandles() {
-    return requiredHandles;
+  public int getHandsCount() {
+    return handsCount;
   }
 
-  public WeaponJsonWrapper setRequiredHandles(int requiredHandles) {
-    this.requiredHandles = requiredHandles;
+  public WeaponJsonWrapper setHandsCount(int handsCount) {
+    this.handsCount = handsCount;
     return this;
   }
   //===============================================================================
@@ -313,7 +313,7 @@ public class WeaponJsonWrapper {
             .setTitle(weapon.getTitle())
             .setDescription(weapon.getDescription())
             .setWeaponClass(weapon.getWeaponClass().getTitle())
-            .setRequiredHandles(weapon.getNeededHandsCountToTakeWeapon())
+            .setHandsCount(weapon.getNeededHandsCountToTakeWeapon())
             .setHasRangeAttack(weapon.isCanDealRangedDamage())
             .setMinRangeDamage(weapon.getRangedMinDamage())
             .setMaxRangeDamage(weapon.getRangedMaxDamage())

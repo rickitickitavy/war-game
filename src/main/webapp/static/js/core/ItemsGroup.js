@@ -1,16 +1,41 @@
-GAME.CORE.ItemsGroup = function () {
+GAME.ItemsGroup = function () {
     this.modelObjects = [];
     this.selectedIndex = -1;
 };
 
-GAME.CORE.ItemsGroup.prototype = {
-    constructor: GAME.CORE.ItemsGroup,
+GAME.STUFF_TYPE = {
+    WEAPPON: 0,
+    ARTIFACT: 1,
+};
 
-    addModelObject: function (object3D, metadata) {
+GAME.STUFF_OWNER = {
+    WARRIOR: 0,
+    BAG: 1,
+};
+
+
+GAME.ItemsGroup.prototype = {
+    constructor: GAME.ItemsGroup,
+
+    STUFF_TYPE: {
+        WEAPPON: 0,
+        ARTIFACT: 1,
+    },
+
+    /**
+     * Добавить модель.
+     * @param object3D
+     * @param metadata
+     * @param stuffType    GAME.STUFF_TYPE
+     * @returns {{metadata: *, object3D: *, enabled: boolean, stuffType: *}}
+     */
+    addModelObject: function (object3D, metadata, stuffType) {
         var mObj = {
             metadata: metadata,
             object3D: object3D,
             enabled: true,
+            stuffType: stuffType,
+            ownerType: GAME.STUFF_OWNER.BAG,
         };
         this.modelObjects.push(mObj);
         return mObj;

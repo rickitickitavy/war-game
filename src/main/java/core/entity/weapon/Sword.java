@@ -49,7 +49,8 @@ public class Sword extends AbstractWeaponImpl {
                             .setRotationY(0.52F)
                             .setRotationZ(0.5F)
                             .setCenter(new Vector3(0, -0.035D / 0.07D, 0))
-            );
+            )
+            .setCountOnForm(4);
 
   }
 

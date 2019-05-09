@@ -1,8 +1,5 @@
 package core.entity.weapon;
 
-import api.entity.graphics.GraphicsInfo;
-import api.entity.graphics.ModelInfo;
-import api.entity.graphics.Vector3;
 import api.enums.ArmorClassEnum;
 import api.enums.WeaponClassEnum;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
@@ -11,7 +8,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.UUID;
 
-import static api.entity.graphics.ModelType.OBJ;
+import static core.entity.weapon.WeaponsGraphicInfos.KITE_SHIELD;
 
 /**
  * маленький щит
@@ -37,17 +34,7 @@ public class KiteShield extends AbstractWeaponImpl {
     this.neededHandsCountToTakeWeapon = 1;
     this.armorClass = ArmorClassEnum.ARMOR_1;
     this.defenceCost = 30;
-    this.graphicsInfo = new GraphicsInfo()
-            .setBaseViewModel(
-                    new ModelInfo()
-                            .setMaterialsFile("models/weapons/kiteShield/kiteshield.mtl")
-                            .setModelFile("models/weapons/kiteShield/kiteshield.obj")
-                            .setModelType(OBJ)
-                            .setScale(1F)
-                            .setFloorLevel(0F)
-                            .setRotationX((float) Math.PI / 2F)
-                            .setCenter(new Vector3(0, 0.015D / 0.07D, 0))
-            );
+    this.graphicsInfo = KITE_SHIELD;
   }
 
   @Override

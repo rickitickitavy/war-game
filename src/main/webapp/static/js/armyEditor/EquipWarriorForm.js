@@ -202,7 +202,7 @@ GAME.EquipWarriorForm.prototype = {
                                 this.warriorMetadata.title = newName;
                                 this.labelWarriorName.text = newName;
                                 this.warriorMetadata.needRename = true;
-                                this.form.update(false);
+                                this.form.update(true);
                             } else {
                                 // уже есть герой с такимименем
                                 this.form.showMessage("Переименование героя", "В вашем отряде уже есть герой с именем " + newName);
@@ -225,8 +225,10 @@ GAME.EquipWarriorForm.prototype = {
 
         mesh.position.set(0.187, 0.1675, -1);
 
+        this.form.createText(350, 40, 180, 40, "СКЛАД", 45, "#ffffff");
+
         this.form.createText(800, 60, 180, 40, "Воин", 45, "#ffffff");
-        this.labelWarriorName = this.form.createText(905, 60, 400, 40, "Имя воина", 45, "#ffff00");
+        this.labelWarriorName = this.form.createText(905, 60, 400, 70, "Имя воина", 45, "#ffff00");
 
         this.__createButtonEditName__();
         this.__createButtonClose__();
@@ -275,7 +277,7 @@ GAME.EquipWarriorForm.prototype = {
             y: objSize.y
         };
         obj.add(layer);
-        layer.position.set(0, 0, z);
+        layer.position.set(0, 0, z + 0.001);
 
         obj.rotation.set(-0.2, 0.4, 0.2);
         return obj;
@@ -544,7 +546,7 @@ GAME.EquipWarriorForm.prototype = {
         const newScale = 1 / this.formStuffScaleFactor;
         stuff.object3D.scale.set(newScale, newScale, newScale);
 
-        // перенести с формы в лагерь
+        // перенести с формы к воину
         this.form.object3D.remove(stuff.object3D);
         GAME.campaignCamp.object3D.add(stuff.object3D);
     },
@@ -559,7 +561,7 @@ GAME.EquipWarriorForm.prototype = {
             stuff.object3D.scale.set(newScale, newScale, newScale);
         }
 
-        // перенести с лагеря на форму
+        // перенести с воина на форму
         GAME.campaignCamp.object3D.remove(stuff.object3D);
         this.form.object3D.add(stuff.object3D);
         stuff.object3D.position.z = -0.99;

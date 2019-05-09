@@ -1,7 +1,5 @@
 package core.entity.weapon;
 
-import api.entity.graphics.GraphicsInfo;
-import api.entity.graphics.ModelInfo;
 import api.enums.ArmorClassEnum;
 import api.enums.WeaponClassEnum;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
@@ -10,7 +8,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.UUID;
 
-import static api.entity.graphics.ModelType.OBJ;
+import static core.entity.weapon.WeaponsGraphicInfos.SMALL_SHIELD;
 
 /**
  * маленький щит
@@ -36,14 +34,7 @@ public class SmallShield extends AbstractWeaponImpl {
     this.neededHandsCountToTakeWeapon = 1;
     this.armorClass = ArmorClassEnum.ARMOR_1;
     this.defenceCost = 20;
-    this.graphicsInfo = new GraphicsInfo()
-            .setBaseViewModel(
-                    new ModelInfo()
-                            .setMaterialsFile("models/weapons/smallVikingShield/vikingshield.mtl")
-                            .setModelFile("models/weapons/smallVikingShield/vikingshield.obj")
-                            .setModelType(OBJ)
-                            .setScale(1F)
-                            .setFloorLevel(0F));
+    this.graphicsInfo = SMALL_SHIELD;
   }
 
   @Override

@@ -1,8 +1,5 @@
 package core.entity.weapon;
 
-import api.entity.graphics.GraphicsInfo;
-import api.entity.graphics.ModelInfo;
-import api.entity.graphics.Vector3;
 import api.enums.WeaponClassEnum;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
@@ -10,7 +7,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.UUID;
 
-import static api.entity.graphics.ModelType.OBJ;
+import static core.entity.weapon.WeaponsGraphicInfos.SWORD;
 
 /**
  * Обычный меч
@@ -37,20 +34,7 @@ public class Sword extends AbstractWeaponImpl {
     this.dealsMeleeDamage = true;
     this.meleeAttackRange = 2;
     this.neededHandsCountToTakeWeapon = 1;
-    this.graphicsInfo = new GraphicsInfo()
-            .setBaseViewModel(
-                    new ModelInfo()
-                            .setMaterialsFile("models/weapons/longSwordOfSun/longswordofsun.mtl")
-                            .setModelFile("models/weapons/longSwordOfSun/longswordofsun.obj")
-                            .setModelType(OBJ)
-                            .setScale(7F)
-                            .setFloorLevel(0F)
-                            .setRotationX(-0.7F)
-                            .setRotationY(0.52F)
-                            .setRotationZ(0.5F)
-                            .setCenter(new Vector3(0, -0.035D / 0.07D, 0))
-            )
-            .setCountOnForm(4);
+    this.graphicsInfo = SWORD;
 
   }
 

@@ -1,0 +1,81 @@
+package core.entity.weapon;
+
+import api.entity.graphics.GraphicsInfo;
+import api.entity.graphics.ModelInfo;
+import api.entity.graphics.Vector3;
+
+import static api.entity.graphics.ModelType.OBJ;
+
+public class WeaponsGraphicInfos {
+
+  public static final GraphicsInfo CLAYMORE = new GraphicsInfo()
+          .setBaseViewModel(
+                  new ModelInfo()
+                          .setMaterialsFile("models/weapons/claymore/Mini_claymore.mtl")
+                          .setModelFile("models/weapons/claymore/Mini_claymore.obj")
+                          .setModelType(OBJ)
+                          .setScale(0.15F)
+                          .setFloorLevel(0F)
+                          .setRotationX((float) (-Math.PI / 2.0))
+                          .setRotationZ((float) (Math.PI / 2.0))
+                          .setCenter(new Vector3(0, 0.18, 0)))
+          .setCountOnForm(2);
+
+  public static final GraphicsInfo SHORT_BOW = new GraphicsInfo()
+          .setBaseViewModel(
+                  new ModelInfo()
+                          .setMaterialsFile("models/weapons/simpleBow/bow.mtl")
+                          .setModelFile("models/weapons/simpleBow/bow.obj")
+                          .setModelType(OBJ)
+                          .setScale(0.15F)
+                          .setFloorLevel(0F)
+                          .setCenter(new Vector3(0.2, 0, 0)));
+
+  public static final GraphicsInfo KITE_SHIELD = new GraphicsInfo()
+          .setBaseViewModel(
+                  new ModelInfo()
+                          .setMaterialsFile("models/weapons/kiteShield/kiteshield.mtl")
+                          .setModelFile("models/weapons/kiteShield/kiteshield.obj")
+                          .setModelType(OBJ)
+                          .setScale(1F)
+                          .setFloorLevel(0F)
+                          .setRotationX((float) Math.PI / 2F)
+                          .setCenter(new Vector3(0, 0.015D / 0.07D, 0)));
+
+
+  public static final GraphicsInfo SMALL_SHIELD = new GraphicsInfo()
+          .setBaseViewModel(
+                  new ModelInfo()
+                          .setMaterialsFile("models/weapons/smallVikingShield/vikingshield.mtl")
+                          .setModelFile("models/weapons/smallVikingShield/vikingshield.obj")
+                          .setModelType(OBJ)
+                          .setScale(1F)
+                          .setFloorLevel(0F));
+
+  public static final GraphicsInfo SWORD = new GraphicsInfo()
+          .setBaseViewModel(
+                  new ModelInfo()
+                          .setMaterialsFile("models/weapons/longSwordOfSun/longswordofsun.mtl")
+                          .setModelFile("models/weapons/longSwordOfSun/longswordofsun.obj")
+                          .setModelType(OBJ)
+                          .setScale(7F)
+                          .setFloorLevel(0F)
+                          .setRotationX(-0.7F)
+                          .setRotationY(0.52F)
+                          .setRotationZ(0.5F)
+                          .setCenter(new Vector3(0, -0.035D / 0.07D, 0))
+          )
+          .setCountOnForm(2);
+
+  public static final GraphicsInfo SMALL_AXE = new GraphicsInfo()
+          .setBaseViewModel(
+                  new ModelInfo()
+                          .setMaterialsFile("models/weapons/smallAxe/smallaxe.mtl")
+                          .setModelFile("models/weapons/smallAxe/smallaxe.obj")
+                          .setModelType(OBJ)
+                          .setFloorLevel(0F)
+                          .setScale(100F)
+                          .setCenter(new Vector3(0, -0.2, 0))
+          )
+          .setCountOnForm(2);
+}

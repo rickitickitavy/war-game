@@ -109,9 +109,9 @@ GAME.CampaignCamp.prototype = {
 
     __createPresentPano__: function(){
       var mat = new THREE.MeshPhongMaterial({color: 0, transparent: true, opacity: 0});
-      var geo = new THREE.PlaneBufferGeometry(10, 3, 1, 1);
+      var geo = new THREE.PlaneBufferGeometry(6.4, 3, 1, 1);
       var mesh = new THREE.Mesh(geo, mat);
-      mesh.position.set(0, 1.5, 2);
+      mesh.position.set(-0.6, 1.5, 2);
       this.object3D.add(mesh);
       return mesh;
     },

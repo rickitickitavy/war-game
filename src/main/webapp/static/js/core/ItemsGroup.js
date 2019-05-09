@@ -98,5 +98,8 @@ GAME.ItemsGroup.prototype = {
     },
     //===================================================================================
 
+    get selectedModelObject(){
+        return this.selectedIndex >= 0 ? this.modelObjects[this.selectedIndex] : null;
+    }
 
 };

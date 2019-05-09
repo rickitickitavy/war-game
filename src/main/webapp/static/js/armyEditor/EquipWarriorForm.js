@@ -35,7 +35,7 @@ GAME.EquipWarriorForm = function () {
     /**
      * габариты и мето для размещения оружия
      */
-    this.weaponPlaceCoords = new THREE.Vector2(-0.45, 0);
+    this.weaponPlaceCoords = new THREE.Vector2(-0.48, 0.2);
 
     /**
      * Ширина места с оружием
@@ -85,9 +85,16 @@ GAME.EquipWarriorForm = function () {
      */
     this.takenStuffIndex = -1;
 
+    /**
+     * Координаты, откуда был взят предмет, чтобы, если что, то быстро его вернуть на место
+     * @type {Vector3}
+     */
+    this.savedWeaponCoords = new THREE.Vector3(0, 0, 0);
+
 
     this.tempVector3 = new THREE.Vector3();
     this.tempVector3_2 = new THREE.Vector3();
+
 };
 
 GAME.EquipWarriorForm.prototype = {
@@ -136,10 +143,9 @@ GAME.EquipWarriorForm.prototype = {
      * @private
      */
     __createButtonClose__: function () {
-        var button = this.form.createButton(0.9, -1.8, 0.15, 0.15
+        return this.form.createButton(0.9, -1.8, 0.15, 0.15
             , GAME.modelsLibrary.materials.guiCancelButtonMaterial
             , this.__closeForm__.bind(this));
-        return button;
     },
     //==========================================================================
 
@@ -148,10 +154,9 @@ GAME.EquipWarriorForm.prototype = {
      * @private
      */
     __createButtonOk__: function () {
-        var button = this.form.createButton(0.5, -1.8, 0.15, 0.15
+        return this.form.createButton(0.5, -1.8, 0.15, 0.15
             , GAME.modelsLibrary.materials.guiOkButtonMaterial
             , this.__saveEquipments__.bind(this));
-        return button;
     },
     //=================================================================================================================
 
@@ -182,13 +187,13 @@ GAME.EquipWarriorForm.prototype = {
      * @private
      */
     __prepareForm__: function () {
-        var img = this.form.createImage(8, 8, 752, 1008, GAME.modelsLibrary.images.stones[0], 0, 0, 756, 1024);
+        this.form.createImage(8, 8, 752, 1008, GAME.modelsLibrary.images.stones[0], 0, 0, 756, 1024);
         this.form.createImage(800, 0, 1280, 374, GAME.modelsLibrary.images.stones[0], 0, 0, 1280, 374);
 
         this.form.createText(35, 60, 180, 40, "Воин", 45, "#ffffff");
         this.labelWarriorName = this.form.createText(140, 60, 400, 40, "Имя воина", 45, "#ffff00");
 
-        this.buttonEditWarriorName = this.__createButtonEditName__();
+        this.__createButtonEditName__();
         this.__createButtonClose__();
         this.__createButtonOk__();
 
@@ -202,21 +207,21 @@ GAME.EquipWarriorForm.prototype = {
      * @private
      */
     __createStuffCopyFromMetadata__: function (metadata, scaleFactor, z) {
-        var obj = new THREE.Group();
-        var stuff = metadata.models.baseView.clone();
+        const obj = new THREE.Group();
+        const stuff = metadata.models.baseView.clone();
 
         // копия материалов
         stuff.traverse(function (child) {
             if (child.material) {
                 if (child.material.constructor === Array) {
-                    var newMat = [];
+                    const newMat = [];
                     child.material.forEach(child1 => {
                         newMat.push(child1.clone());
                     });
                     child.material = newMat;
-                } else {
+                } else
                     child.material = child.material.clone();
-                }
+
             }
         });
 
@@ -226,9 +231,9 @@ GAME.EquipWarriorForm.prototype = {
             , z);
         obj.add(stuff);
 
-        var objSize = new THREE.Box3().setFromObject(obj).getSize();
-        var layerGeo = new THREE.PlaneBufferGeometry(objSize.x, objSize.y, 1, 1);
-        var layer = new THREE.Mesh(layerGeo, this.itemTransparentLayerMaterial);
+        const objSize = new THREE.Box3().setFromObject(obj).getSize();
+        const layerGeo = new THREE.PlaneBufferGeometry(objSize.x, objSize.y, 1, 1);
+        const layer = new THREE.Mesh(layerGeo, this.itemTransparentLayerMaterial);
         layer.name = "layer";
         layer.objSize = {
             x: objSize.x,
@@ -241,6 +246,9 @@ GAME.EquipWarriorForm.prototype = {
         return obj;
 
     },
+    //=========================================================================
+
+
     //=========================================================================
 
     /**
@@ -408,12 +416,13 @@ GAME.EquipWarriorForm.prototype = {
     //=========================================================================
 
     __mouseDownEventListener__: function (event) {
-        if (event.buttons == 1) {
+        if (event.buttons === 1) {
             // нажали левую кнопку мыши. Без правой и прочей херни
             // Определим какой предмет взят и взят ли
             if (this.items.selectedIndex >= 0) {
                 // есть предмет в этой группе
                 this.takenStuffIndex = this.items.selectedIndex;
+                this.savedWeaponCoords.copy(this.items.selectedModelObject.object3D.position);
                 return true; // ппрервать цепь обработки нажатия кнопки мыши
             }
         }
@@ -421,18 +430,40 @@ GAME.EquipWarriorForm.prototype = {
     //=========================================================================
 
 
-    __mouseUpEventListener__:
+    __mouseUpEventListener__: function (event) {
+        if (event.buttons === 0 && this.takenStuffIndex >= 0) {
+            // отпустили левую кнопку мыши. и был ранее захвачен предмет
+            this.rayCaster.setFromCamera(GAME.flowCamera.mousePosition, GAME.flowCamera.camera);
+            var droppedOnWarrior = this.rayCaster.intersectObjects([GAME.campaignCamp.presentPano], true).length > 0;
 
-        function (event) {
-            if (event.buttons == 0 && this.takenStuffIndex >= 0) {
-                // отпустили левую кнопку мыши. и был ранее захвачен предмет
+            // если предмет принадлежал форме и отпущен не над панелью воина, то просто вернуть его на место
+            if (this.items.modelObjects[this.takenStuffIndex].ownerType === GAME.STUFF_OWNER.BAG) {
+                // было в багажнике
 
-                this.takenStuffIndex = -1;
+                if (droppedOnWarrior) {
+                    // отпустили на герое
+                    this.items.modelObjects[this.takenStuffIndex].ownerType = GAME.STUFF_OWNER.WARRIOR;
+                    this.__reArrangeItemsOnForm__(false);
+                } else {
+                    // бросили предмет где-то еще. Вернем на место
+                    this.items.modelObjects[this.takenStuffIndex].object3D.position.copy(this.savedWeaponCoords);
+                }
+            } else {
+                // принадлежит воину
+                if (droppedOnWarrior) {
+                    // бросили предмет на воине. Вернем на место
+                    this.items.modelObjects[this.takenStuffIndex].object3D.position.copy(this.savedWeaponCoords);
+                } else {
+                    // вернули на форму
+                    this.items.modelObjects[this.takenStuffIndex].ownerType = GAME.STUFF_OWNER.BAG;
+                    this.__reArrangeItemsOnForm__(false);
+                }
+
             }
+            this.takenStuffIndex = -1;
         }
-
-    ,
-//=========================================================================
+    },
+    //=========================================================================
 
     get visible() {
         return this.form.visible;

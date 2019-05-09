@@ -105,6 +105,8 @@ THREE.FlowCamera.prototype = {
      * @private
      */
     __flowCameraMouseDown__: function (event) {
+        this.mousePosition.x = ( event.clientX / window.innerWidth ) * 2 - 1;
+        this.mousePosition.y = -( event.clientY / window.innerHeight ) * 2 + 1;
         for (var listenerEventIndex = 0; listenerEventIndex < this.mouseDownEventListeners.length; listenerEventIndex++) {
             var stopChain = this.mouseDownEventListeners[listenerEventIndex](event);
             if (stopChain) {
@@ -121,6 +123,8 @@ THREE.FlowCamera.prototype = {
      * @private
      */
     __flowCameraMouseUp__: function (event) {
+        this.mousePosition.x = ( event.clientX / window.innerWidth ) * 2 - 1;
+        this.mousePosition.y = -( event.clientY / window.innerHeight ) * 2 + 1;
         for (var listenerEventIndex = 0; listenerEventIndex < this.mouseUpEventListeners.length; listenerEventIndex++) {
             var stopChain = this.mouseUpEventListeners[listenerEventIndex](event);
             if (stopChain) {

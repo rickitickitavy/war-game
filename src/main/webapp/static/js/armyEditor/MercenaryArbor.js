@@ -21,7 +21,6 @@ GAME.MercenaryArbor = function (mercenaryArborObject) {
     this.highLightSpotIntencity = 9;
 
     this.recruitWarriorForm = this.__createRecruitForm__();
-    this.testForm = this.__createTestForm__();
 
     this.recruitingMode = false;
 
@@ -92,15 +91,6 @@ GAME.MercenaryArbor.prototype = {
 
     __createRecruitForm__: function () {
         var form = new GAME.RecruitHeroForm(this.campaignCamp);
-        return form;
-    },
-    //===================================================================================
-
-    __createTestForm__: function () {
-        var form = GAME.guiFormManager.createForm(0.1, 0, 3, 2, true);
-        var button = form.createButton(0.05, -0.1, 0.2, 0.15, GAME.modelsLibrary.materials.guiOkButtonMaterial, function () {
-            form.hide()
-        }.bind(this));
         return form;
     },
     //===================================================================================

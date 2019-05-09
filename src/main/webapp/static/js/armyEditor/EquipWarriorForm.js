@@ -30,7 +30,7 @@ GAME.EquipWarriorForm = function () {
 
     this.itemTransparentLayerMaterial = new THREE.MeshPhongMaterial({color: 0x000000, transparent: true, opacity: 0});
 
-    this.form.opacity = 1;
+    this.form.opacity = 0.2;
 
 
     /**
@@ -139,6 +139,7 @@ GAME.EquipWarriorForm.prototype = {
                 this.__moveStuffToForm__(stuff, true);
             }
         }.bind(this));
+        this.__reArrangeItemsOnForm__();
     },
     //=========================================================================
 
@@ -191,7 +192,7 @@ GAME.EquipWarriorForm.prototype = {
     //=================================================================================================================
 
     __createButtonEditName__: function () {
-        return this.form.createButton(1.3, -0.04, 0.09, 0.09, GAME.modelsLibrary.materials.guiEditButtonMaterial
+        return this.form.createButton(2.3, -0.04, 0.09, 0.09, GAME.modelsLibrary.materials.guiEditButtonMaterial
             , function () {
                 this.form.prompt("Переименование героя", "Введите новое имя героя", this.warriorMetadata.title, null,
                     function (form, newName) {
@@ -217,11 +218,15 @@ GAME.EquipWarriorForm.prototype = {
      * @private
      */
     __prepareForm__: function () {
-        this.form.createImage(8, 8, 752, 1008, GAME.modelsLibrary.images.stones[0], 0, 0, 756, 1024);
-        this.form.createImage(800, 0, 1280, 374, GAME.modelsLibrary.images.stones[0], 0, 0, 1280, 374);
+        const geo = new THREE.PlaneBufferGeometry(0.62, 0.165, 1, 1);
+        const mesh = new THREE.Mesh(geo, this.form.papirus.material);
+        this.form.object3D.add(mesh);
+        mesh.name = "addForm";
 
-        this.form.createText(35, 60, 180, 40, "Воин", 45, "#ffffff");
-        this.labelWarriorName = this.form.createText(140, 60, 400, 40, "Имя воина", 45, "#ffff00");
+        mesh.position.set(0.187, 0.1675, -1);
+
+        this.form.createText(800, 60, 180, 40, "Воин", 45, "#ffffff");
+        this.labelWarriorName = this.form.createText(905, 60, 400, 40, "Имя воина", 45, "#ffff00");
 
         this.__createButtonEditName__();
         this.__createButtonClose__();

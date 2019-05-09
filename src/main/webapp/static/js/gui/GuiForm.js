@@ -116,12 +116,16 @@ GAME.GuiForm.prototype = {
      * @private
      */
     bringToFront: function () {
-        this.controls.forEach(function (control) {
-            if (control.isGeometry)
-                control.geometry.position.z = -1 + this.elementsZShift + (control.isButton ? this.elementsZShift / 10 : 0);
+        this.object3D.children.forEach(function(child){
+            child.position.z = -1 + this.elementsZShift;
         }.bind(this));
 
-        this.papirus.position.z = -1;
+        // сдвиг чуть вверх индивидуально дл кнопок
+        this.controls.forEach(function (control) {
+            if (control.isButton)
+                control.geometry.position.z = -1 + this.elementsZShift * 1.01;
+        }.bind(this));
+
         this.textPage.position.z = -1 + this.elementsZShift;
     },
 
@@ -199,13 +203,10 @@ GAME.GuiForm.prototype = {
      * @private
      */
     __moveByDelta__: function (delta) {
-        this.controls.forEach(function (control) {
-            if (control.isGeometry)
-                control.geometry.position.z += delta;
-        });
 
-        this.papirus.position.z += delta;
-        this.textPage.position.z += delta;
+        this.object3D.children.forEach(function(child){
+            child.position.z += delta;
+        }.bind(this));
     },
 
     /**

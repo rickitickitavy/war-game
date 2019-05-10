@@ -3,7 +3,7 @@ package web.controller.game.structures;
 import core.database.entity.warrior.PlayerWarrior;
 
 import java.util.List;
-import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -13,7 +13,7 @@ import java.util.stream.Collectors;
 public class PlayerHeroJsonWrapper {
   private String title;
   private String baseClassName;
-  private Map<String, String> equipments;
+  private Set<WarriorEquipmentJsonWrapper> equipments;
   private int expirience;
   private int deathCount;
 
@@ -83,13 +83,14 @@ public class PlayerHeroJsonWrapper {
 
   /**
    * пары название экипировки - сериализованные данные экипировки
+   *
    * @return
    */
-  public Map<String, String> getEquipments() {
+  public Set<WarriorEquipmentJsonWrapper> getEquipments() {
     return equipments;
   }
 
-  public PlayerHeroJsonWrapper setEquipments(Map<String, String> equipments) {
+  public PlayerHeroJsonWrapper setEquipments(Set<WarriorEquipmentJsonWrapper> equipments) {
     this.equipments = equipments;
     return this;
   }
@@ -103,7 +104,8 @@ public class PlayerHeroJsonWrapper {
             .setTitle(playerWarrior.getName())
             .setEquipments(playerWarrior.getWarriorEquipments()
                     .stream()
-                    .collect(Collectors.toMap(equipment -> equipment.getName() ,equipment -> equipment.getSerializedJson())));
+                    .map(warriorEquipment -> WarriorEquipmentJsonWrapper.fromEntity(warriorEquipment))
+                    .collect(Collectors.toSet()));
   }
   //===============================================================================
 

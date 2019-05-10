@@ -114,7 +114,7 @@ GAME.RecruitHeroForm.prototype = {
 
         this.form.createText(50, 490, 260, 55, "Описание: ", 45, this.textColorRegular);
         this.labelDescription = this.form.createText(310, 490, 640, 400, "ОПИСАНИЕ", 45, this.textColorinfo);
-        this.labelDescription.wrapText = true;
+        this.labelDescription.wordWrap = true;
 
 
     },

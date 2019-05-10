@@ -67,6 +67,21 @@ public class WeaponsGraphicInfos {
           )
           .setCountOnForm(2);
 
+  public static final GraphicsInfo SHORT_SWORD = new GraphicsInfo()
+          .setBaseViewModel(
+                  new ModelInfo()
+                          .setMaterialsFile("models/weapons/shortSword/shortsword.mtl")
+                          .setModelFile("models/weapons/shortSword/shortsword.obj")
+                          .setModelType(OBJ)
+                          .setScale(2F)
+//                          .setFloorLevel(0F)
+//                          .setRotationX(-0.7F)
+//                          .setRotationY(0.52F)
+//                          .setRotationZ(0.5F)
+                          .setCenter(new Vector3(0, -0.2, 0))
+          )
+          .setCountOnForm(2);
+
   public static final GraphicsInfo SMALL_AXE = new GraphicsInfo()
           .setBaseViewModel(
                   new ModelInfo()
@@ -78,4 +93,15 @@ public class WeaponsGraphicInfos {
                           .setCenter(new Vector3(0, -0.2, 0))
           )
           .setCountOnForm(2);
+
+  public static final GraphicsInfo OLD_IRON_ARMOR = new GraphicsInfo()
+          .setBaseViewModel(
+                  new ModelInfo()
+                          .setMaterialsFile("models/weapons/oldIronArmor/ironarmor.mtl")
+                          .setModelFile("models/weapons/oldIronArmor/ironarmor.obj")
+                          .setModelType(OBJ)
+                          .setFloorLevel(0F)
+                          .setScale(130F)
+                          .setCenter(new Vector3(0, -0.3, 0))
+          );
 }

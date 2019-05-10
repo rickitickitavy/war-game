@@ -71,7 +71,7 @@ GAME.ArmyEditor.prototype = {
         }
 
         this.loadGauge = new GAME.LoadGauge(this.scene);
-        this.loadGauge.total = 54;
+        this.loadGauge.total = 60;
 
         this.render();
     },
@@ -245,7 +245,7 @@ GAME.ArmyEditor.prototype = {
         // var paper = new GAME.GuiTextPaper(1024, 1024);
 
         // var text1 = new GAME.GuiText(0, 400, 1024, 120, "Проба текста перенос слова должен быть где-то тут, но где именно не известно ", 110, "#ffffff", paper);
-        // text1.wrapText = true;
+        // text1.wordWrap = true;
         //
         //
         // text1.draw();

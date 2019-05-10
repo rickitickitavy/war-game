@@ -75,7 +75,7 @@ public class PlayerWarriorDaoImpl extends AbstractDao implements PlayerWarriorDa
                                       }))
                       // теперь сохраним саму конфигурацию аммуниции
                       .map(presentPlayerWarrior -> {
-                        // если есть набораммунициистаким названием, то заменим его
+                        // если есть набор аммуниции с таким названием, то заменим его
                         for (WarriorEquipment entityWarriorEquipment : ((PlayerWarrior)presentPlayerWarrior).getWarriorEquipments()){
                           if (entityWarriorEquipment.getName().equalsIgnoreCase(warriorEquipmentName)){
                             entityWarrior.getWarriorEquipments().remove(entityWarriorEquipment);

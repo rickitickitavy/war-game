@@ -209,7 +209,7 @@ public class RestLoadArmyTest extends AbstractRegistratorTest {
     Assert.isTrue(!rr.isFailed(), rr.getErrorMessage());
     PlayerHeroJsonWrapper playerWarrior = new GsonBuilder().create().fromJson(rr.getResult(), PlayerHeroJsonWrapper.class);
     Assert.isTrue(playerWarrior.getEquipments() != null
-            && playerWarrior.getEquipments().get(WARRIOR_SAVE_NAME) != null, "аммуниция не сохранилась");
+            && playerWarrior.getEquipments().stream().anyMatch(warriorEquipment -> warriorEquipment.getName().equals(WARRIOR_SAVE_NAME)), "аммуниция не сохранилась");
 
 
     doLogout();

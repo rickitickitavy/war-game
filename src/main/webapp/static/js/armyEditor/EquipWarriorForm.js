@@ -54,7 +54,7 @@ GAME.EquipWarriorForm = function () {
      * Ширина места с оружием
      * @type {number}
      */
-    this.weaponPlaceWidth = 0.3;
+    this.weaponPlaceWidth = 0.35;
 
     /**
      * интервал между предметами по горизонтали. Дополнительно
@@ -108,6 +108,14 @@ GAME.EquipWarriorForm = function () {
     this.tempVector3 = new THREE.Vector3();
     this.tempVector3_2 = new THREE.Vector3();
 
+    /**
+     * Варианты экипировки
+     * @type {Array}
+     */
+    this.equipVariantsCount = 5;
+    this.equipVariantButtons = [];
+    this.__createEquipVariantButtons__();
+
 };
 
 GAME.EquipWarriorForm.prototype = {
@@ -117,6 +125,95 @@ GAME.EquipWarriorForm.prototype = {
         this.warriorMetadata = warriorMetadata;
         this.__fillForm__();
         this.form.show();
+    },
+    //=========================================================================
+
+    /**
+     * реакция на нажатие кнопки добавления варианта экипировки в этом слоте
+     * @param index - индекс слота
+     * @private
+     */
+    __createEquipVariant__: function (index) {
+        this.form.prompt("Создание новой экипировки", "Введите название"
+            , this.warriorMetadata.equipments[index].name, null, null);
+    },
+    //=========================================================================
+
+    __renameEquipment__: function(index){
+        this.form.prompt("Переименование экипировки", "Новое название"
+            , this.warriorMetadata.equipments[index].name, null, null);
+    },
+    //=========================================================================
+
+    __removeEquipment__: function(index){
+        this.form.showQuestion("Удаление варианта экипировки"
+        , "Удалить экипировку \"" + this.warriorMetadata.equipments[index].name + "\""
+        , null, null);
+    },
+    //=========================================================================
+
+    /**
+     * Создание кнопок вариантов экипировки
+     * @private
+     */
+    __createEquipVariantButtons__: function () {
+        const addEquipButtonWidth = 0.2;
+        const addEquipButtonMargin = 0.3;
+        const addEquipButtonsStartX = 1.65;
+        const addEquipButtonsY = -0.2;
+
+        const startLabelsX = 900;
+        const labelWidth = 220;
+        const labelMargin = 35;
+        const labelY = 270;
+
+        const equipButtonsStartX = 1.7;
+        const equipButtonWidth = 0.4;
+        const equipButtonMargin = 0.1;
+        const equipButtonHeight = 0.17;
+        const equipButtonY = -0.485;
+
+        const removeEquipButtonWidth = 0.07;
+        const removeEquipButtonY = -0.4;
+
+        const alphaMaterial = new THREE.MeshBasicMaterial({color: 0x0000ff, transparent: true, opacity: 0});
+
+        for (var index = 0; index < this.equipVariantsCount; index++) {
+            // Кнопка добавления варианта экипировки
+            const btn = this.form.createButton(addEquipButtonsStartX + (addEquipButtonWidth + addEquipButtonMargin) * index, addEquipButtonsY, addEquipButtonWidth
+                , addEquipButtonWidth, GAME.modelsLibrary.materials.guiAddEquipVariantMaterial,
+                this.__createEquipVariant__.bind(this, index));
+
+            // название экипировки
+            const labelConfigName = this.form.createText(startLabelsX + (labelWidth + labelMargin) * (index - 0.45)
+                , labelY
+                , labelWidth, 90, "1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0"
+                , 30, "#ffff00");
+            labelConfigName.wordWrap = true;
+
+            // прозрачная кнопка переименования поверх имени экипировки
+            const buttonChangeEquipName = this.form.createButton(equipButtonsStartX + (equipButtonWidth + equipButtonMargin) * (index - 0.33)
+                , equipButtonY
+                , equipButtonWidth, equipButtonHeight, alphaMaterial,
+                this.__renameEquipment__.bind(this, index));
+
+            // кнопка удаления варианта экипировки
+            const buttonRemoveEquipment = this.form.createButton(addEquipButtonsStartX + (addEquipButtonWidth + addEquipButtonMargin) * (index + 1) - addEquipButtonMargin
+                , removeEquipButtonY
+                , removeEquipButtonWidth, removeEquipButtonWidth
+                , GAME.modelsLibrary.materials.guiCancelButtonMaterial
+                , this.__removeEquipment__.bind(this, index));
+
+            // СОбираем все в единый объект
+            this.equipVariantButtons.push({
+                addEquipButton: btn,
+                index: index,
+                labelName: labelConfigName,
+                buttonEquipName: buttonChangeEquipName,
+                buttonRemoveEquipment: buttonRemoveEquipment,
+
+            })
+        }
     },
     //=========================================================================
 
@@ -133,9 +230,9 @@ GAME.EquipWarriorForm.prototype = {
      * Перенос всех предметов от воина на форму. С изменением масштаба
      * @private
      */
-    __moveAllStuffsToForm__: function(){
-        this.items.modelObjects.forEach(function(stuff){
-            if (stuff.ownerType === GAME.STUFF_OWNER.WARRIOR){
+    __moveAllStuffsToForm__: function () {
+        this.items.modelObjects.forEach(function (stuff) {
+            if (stuff.ownerType === GAME.STUFF_OWNER.WARRIOR) {
                 this.__moveStuffToForm__(stuff, true);
             }
         }.bind(this));
@@ -285,19 +382,21 @@ GAME.EquipWarriorForm.prototype = {
     },
     //=========================================================================
 
-    __reArrangeItemsOfWarrior__: function(){
+    __reArrangeItemsOfWarrior__: function () {
         var nextWeaponX = this.warriorsWeaponsMiddleCoords.x;
         var weaponsHeight = 0;
         var weapons = [];
 
-        this.items.modelObjects.forEach(function(item){
-            if (item.ownerType === GAME.STUFF_OWNER.WARRIOR){
+        this.items.modelObjects.forEach(function (item) {
+            if (item.ownerType === GAME.STUFF_OWNER.WARRIOR) {
                 // item.object3D.scale.set(1, 1, 1);
                 // предмет принадлежит воину
-                switch (item.stuffType){
+                switch (item.stuffType) {
                     case GAME.STUFF_TYPE.WEAPPON:
                         // это оружие
-                        const objSize = item.object3D.children.find(child => {return child.name === "layer"}).objSize;
+                        const objSize = item.object3D.children.find(child => {
+                            return child.name === "layer"
+                        }).objSize;
                         const normWidth = objSize.x / this.formStuffScaleFactor;
                         const normHeight = objSize.y / this.formStuffScaleFactor;
 
@@ -305,7 +404,7 @@ GAME.EquipWarriorForm.prototype = {
                         item.object3D.position.x = nextWeaponX + normWidth / 2;
 
                         nextWeaponX += normWidth + this.warriorsWeaponsHorizontalInterval;
-                        if (weaponsHeight < normHeight){
+                        if (weaponsHeight < normHeight) {
                             weaponsHeight = normHeight;
                         }
                         weapons.push(item);
@@ -317,10 +416,10 @@ GAME.EquipWarriorForm.prototype = {
         // теперь скорректируем координаты
         const middleX = nextWeaponX / 2;
         const middleY = weaponsHeight / 2;
-        weapons.forEach(function(weapon){
+        weapons.forEach(function (weapon) {
             weapon.object3D.position.set(weapon.object3D.position.x - middleX
                 , this.warriorsWeaponsMiddleCoords.y - middleY
-            , this.warriorsWeaponsMiddleCoords.z);
+                , this.warriorsWeaponsMiddleCoords.z);
         }.bind(this));
     },
     //=========================================================================
@@ -457,7 +556,6 @@ GAME.EquipWarriorForm.prototype = {
      * @param z -- координата глубина для которой подбераются X м Y
      */
     __getMouseFormCoordinates__:
-
         function (mousePosition, z) {
             this.tempVector3.set(
                 mousePosition.x,
@@ -499,7 +597,7 @@ GAME.EquipWarriorForm.prototype = {
                 this.savedWeaponCoords.copy(this.items.selectedModelObject.object3D.position);
 
                 // если объект принадлежит воину, то перенести его на форму
-                if (this.items.selectedModelObject.ownerType === GAME.STUFF_OWNER.WARRIOR){
+                if (this.items.selectedModelObject.ownerType === GAME.STUFF_OWNER.WARRIOR) {
                     this.__moveStuffToForm__(this.items.selectedModelObject, true);
                     this.__reArrangeItemsOfWarrior__();
                     // передвинем предмет под мышь
@@ -539,7 +637,7 @@ GAME.EquipWarriorForm.prototype = {
     },
     //=========================================================================
 
-    __moveStuffToWarrior__: function(stuff){
+    __moveStuffToWarrior__: function (stuff) {
         stuff.ownerType = GAME.STUFF_OWNER.WARRIOR;
 
         // восстановить масштаб
@@ -552,7 +650,7 @@ GAME.EquipWarriorForm.prototype = {
     },
     //=========================================================================
 
-    __moveStuffToForm__: function(stuff, rescale){
+    __moveStuffToForm__: function (stuff, rescale) {
         stuff.ownerType = GAME.STUFF_OWNER.BAG;
 
         // восстановить масштаб

@@ -57,6 +57,7 @@ GAME.ModelsLibrary = function (gameMetadata, anisotropy, loadGauge, loadProgress
         guiOkButtonMaterial: new THREE.MeshPhongMaterial({color: 0xffffff, transparent: true,}),
         guiCancelButtonMaterial: new THREE.MeshPhongMaterial({color: 0xffffff, transparent: true,}),
         guiEditButtonMaterial: new THREE.MeshPhongMaterial({color: 0xffffff, transparent: true,}),
+        guiAddEquipVariantMaterial: new THREE.MeshPhongMaterial({color: 0xffffff, transparent: true,}),
 
     };
 
@@ -78,6 +79,7 @@ GAME.ModelsLibrary = function (gameMetadata, anisotropy, loadGauge, loadProgress
     this.loadMethodsList.push(this.__loadGuiOkButtonTexture__);
     this.loadMethodsList.push(this.__loadGuiCancelButtonTexture__);
     this.loadMethodsList.push(this.__loadGuiEditButtonTexture__);
+    this.loadMethodsList.push(this.__loadGuiAddEquipButtonTexture__);
 
     // images DOM
     this.loadMethodsList.push(this.__loadGuiStone_0__);
@@ -415,6 +417,14 @@ GAME.ModelsLibrary.prototype = {
         this.__LoadTexture__("models/textures/gui/buttons/editButton.png", function (texture) {
             texture.center.set(0.5, 0.5);
             this.materials.guiEditButtonMaterial.map = texture;
+        }.bind(this));
+
+    },
+
+    __loadGuiAddEquipButtonTexture__: function () {
+        this.__LoadTexture__("models/textures/gui/buttons/plus.png", function (texture) {
+            texture.center.set(0.5, 0.5);
+            this.materials.guiAddEquipVariantMaterial.map = texture;
         }.bind(this));
 
     },

@@ -222,7 +222,7 @@ GAME.GuiFormManager.prototype = {
         form.labelTitle = form.createText(150, 55, 300, 70, "ЗАГОЛОВОК ОКНА", 45, "#ffffff" );
 
         form.labelMessage = form.createText(50, 100, 700, 150, "СООБЩЕНИЕ", 35, "#ffff00");
-        form.labelMessage.wrapText = true;
+        form.labelMessage.wordWrap = true;
 
         form.inputDom = document.createElement("input");
         form.inputDom.setAttribute("type", "text");

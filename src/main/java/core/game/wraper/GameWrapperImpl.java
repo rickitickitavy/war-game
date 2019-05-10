@@ -63,6 +63,7 @@ public class GameWrapperImpl implements GameWrapper {
 
     core.registerWeaponClass(SmallShield.CLASS_NAME, SmallShield.class);
     core.registerWeaponClass(KiteShield.CLASS_NAME, KiteShield.class);
+    core.registerWeaponClass(OldIronArmor.CLASS_NAME, OldIronArmor.class);
 
 //    core.registerArtifactForWarriorClass(TestArtifactRainbowArrowForWarrior.CLASS_NAME, TestArtifactRainbowArrowForWarrior.class);
 //

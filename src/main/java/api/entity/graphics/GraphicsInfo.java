@@ -5,6 +5,8 @@ package api.entity.graphics;
  */
 public class GraphicsInfo {
   private ModelInfo baseViewModel;
+  private String largeIcon;
+  private String smallIcon;
   private int countOnForm = 1;
 
   /**
@@ -31,6 +33,32 @@ public class GraphicsInfo {
 
   public GraphicsInfo setCountOnForm(int countOnForm) {
     this.countOnForm = countOnForm;
+    return this;
+  }
+
+  /**
+   * Изображение для кнопок
+   * @return
+   */
+  public String getLargeIcon() {
+    return largeIcon;
+  }
+
+  public GraphicsInfo setLargeIcon(String largeIcon) {
+    this.largeIcon = largeIcon;
+    return this;
+  }
+
+  /**
+   * Маленькая иконка
+   * @return
+   */
+  public String getSmallIcon() {
+    return smallIcon;
+  }
+
+  public GraphicsInfo setSmallIcon(String smallIcon) {
+    this.smallIcon = smallIcon;
     return this;
   }
 }

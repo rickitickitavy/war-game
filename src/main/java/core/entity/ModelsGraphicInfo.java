@@ -1,4 +1,4 @@
-package core.entity.weapon;
+package core.entity;
 
 import api.entity.graphics.GraphicsInfo;
 import api.entity.graphics.ModelInfo;
@@ -6,7 +6,28 @@ import api.entity.graphics.Vector3;
 
 import static api.entity.graphics.ModelType.OBJ;
 
-public class WeaponsGraphicInfos {
+public class ModelsGraphicInfo {
+
+  public static final GraphicsInfo SKELETON_CLASS = new GraphicsInfo()
+          .setBaseViewModel(
+                  new ModelInfo()
+                          .setMaterialsFile("models/mercenaries/skeleton2/baseview/skeleton2.mtl")
+                          .setModelFile("models/mercenaries/skeleton2/baseview/skeleton2.obj")
+                          .setModelType(OBJ)
+                          .setScale(4F)
+                          .setFloorLevel(0.F))
+          .setLargeIcon("models/textures/gui/icons/skeleton/skeletonLarge.png");
+
+  public static final GraphicsInfo VIKING_CLASS = new GraphicsInfo()
+          .setBaseViewModel(
+                  new ModelInfo()
+                          .setMaterialsFile("models/mercenaries/don-flip/baseview/don-flip.mtl")
+                          .setModelFile("models/mercenaries/don-flip/baseview/don-flip.obj")
+                          .setModelType(OBJ)
+                          .setScale(0.27F)
+                          .setFloorLevel(0F))
+          .setLargeIcon("models/textures/gui/icons/viking/vikingLarge.png");
+
 
   public static final GraphicsInfo CLAYMORE = new GraphicsInfo()
           .setBaseViewModel(

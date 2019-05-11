@@ -3,8 +3,6 @@ package core.entity.warrior;
 import api.core.Result;
 import api.entity.ability.Influencer;
 import api.entity.ability.Modifier;
-import api.entity.graphics.GraphicsInfo;
-import api.entity.graphics.ModelInfo;
 import api.entity.warrior.WarriorBaseClassInfo;
 import api.enums.ArmorClassEnum;
 import api.enums.WeaponClassEnum;
@@ -23,7 +21,7 @@ import java.util.Collections;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import static api.entity.graphics.ModelType.OBJ;
+import static core.entity.ModelsGraphicInfo.SKELETON_CLASS;
 
 @Component
 @Scope(value = ConfigurableBeanFactory.SCOPE_PROTOTYPE)
@@ -35,14 +33,7 @@ public class Skeleton extends AbstractWarriorBaseClass {
           , Skeleton.class
           , Collections.EMPTY_LIST
           , Collections.EMPTY_LIST
-          , new GraphicsInfo()
-          .setBaseViewModel(
-                  new ModelInfo()
-                          .setMaterialsFile("models/mercenaries/skeleton2/baseview/skeleton2.mtl")
-                          .setModelFile("models/mercenaries/skeleton2/baseview/skeleton2.obj")
-                          .setModelType(OBJ)
-                          .setScale(4F)
-                          .setFloorLevel(0.F)));
+          , SKELETON_CLASS  );
 
   public Skeleton() {
     super(classInfo.getName(), classInfo.getDescription());

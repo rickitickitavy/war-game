@@ -1,8 +1,6 @@
 package core.entity.warrior;
 
 import api.core.Result;
-import api.entity.graphics.GraphicsInfo;
-import api.entity.graphics.ModelInfo;
 import api.entity.warrior.WarriorBaseClassInfo;
 import api.enums.ArmorClassEnum;
 import api.game.action.InfluenceResult;
@@ -20,7 +18,7 @@ import java.util.Collections;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import static api.entity.graphics.ModelType.OBJ;
+import static core.entity.ModelsGraphicInfo.VIKING_CLASS;
 
 @Component
 @Scope(value = ConfigurableBeanFactory.SCOPE_PROTOTYPE)
@@ -32,14 +30,7 @@ public class Viking extends AbstractWarriorBaseClass {
           , Viking.class
           , Collections.EMPTY_LIST
           , Collections.EMPTY_LIST
-          , new GraphicsInfo()
-          .setBaseViewModel(
-                  new ModelInfo()
-                          .setMaterialsFile("models/mercenaries/don-flip/baseview/don-flip.mtl")
-                          .setModelFile("models/mercenaries/don-flip/baseview/don-flip.obj")
-                          .setModelType(OBJ)
-                          .setScale(0.27F)
-                          .setFloorLevel(0F)));
+          , VIKING_CLASS);
 
   public Viking() {
     super(classInfo.getName(), classInfo.getDescription());

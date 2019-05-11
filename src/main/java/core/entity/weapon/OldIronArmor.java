@@ -7,7 +7,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.UUID;
 
-import static core.entity.weapon.WeaponsGraphicInfos.OLD_IRON_ARMOR;
+import static core.entity.ModelsGraphicInfo.OLD_IRON_ARMOR;
 
 /**
  *

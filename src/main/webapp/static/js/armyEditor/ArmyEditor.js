@@ -71,7 +71,7 @@ GAME.ArmyEditor.prototype = {
         }
 
         this.loadGauge = new GAME.LoadGauge(this.scene);
-        this.loadGauge.total = 60;
+        this.loadGauge.total = 23;
 
         this.render();
     },

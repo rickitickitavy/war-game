@@ -115,6 +115,8 @@ GAME.EquipWarriorForm = function () {
     this.equipVariantsCount = 5;
     this.equipVariantButtons = [];
     this.__createEquipVariantButtons__();
+    this.equipChanged = false;
+    this.currentEditingEquipmentIndex = -1;
 
 };
 
@@ -129,26 +131,66 @@ GAME.EquipWarriorForm.prototype = {
     //=========================================================================
 
     /**
+     * Загрузить новцю экипировку
+     * @param newIndex
+     * @private
+     */
+    __openEquip__: function(newIndex){
+        this.equipChanged = false;
+        this.currentEditingEquipmentIndex = newIndex;
+
+
+    },
+    //=========================================================================
+
+    /**
+     * Сохраниеть текущую экипировку
+     * @param callbackAfterSave
+     * @private
+     */
+    __saveEquip__: function(index, callbackAfterSave){
+       if (this.currentEditingEquipmentIndex >= 0){
+           // сохранять надо.
+       }
+
+       if (callbackAfterSave){
+           callbackAfterSave(index);
+       }
+    },
+    //=========================================================================
+
+    /**
      * реакция на нажатие кнопки добавления варианта экипировки в этом слоте
      * @param index - индекс слота
      * @private
      */
     __createEquipVariant__: function (index) {
         this.form.prompt("Создание новой экипировки", "Введите название"
-            , this.warriorMetadata.equipments[index].name, null, null);
+            , "", null, null);
     },
     //=========================================================================
 
-    __renameEquipment__: function(index){
+    __renameEquipment__: function (index) {
         this.form.prompt("Переименование экипировки", "Новое название"
             , this.warriorMetadata.equipments[index].name, null, null);
     },
     //=========================================================================
 
-    __removeEquipment__: function(index){
+    __removeEquipment__: function (index) {
         this.form.showQuestion("Удаление варианта экипировки"
-        , "Удалить экипировку \"" + this.warriorMetadata.equipments[index].name + "\""
-        , null, null);
+            , "Удалить экипировку \"" + this.warriorMetadata.equipments[index].name + "\""
+            , null, null);
+    },
+    //=========================================================================
+
+    __selectEquipVariant__: function (index) {
+        if (this.equipChanged){
+            this.form.showQuestion("Выбор новой экипировки", "Экипировка \""
+                + this.warriorMetadata.equipments[index].name
+                + "\" изменена. Сохранить?"
+                , this.__openEquip__.bind(this, index)
+            , this.__saveEquip__.bind(this, index, this.__openEquip__.bind(this)));
+        }
     },
     //=========================================================================
 
@@ -204,6 +246,13 @@ GAME.EquipWarriorForm.prototype = {
                 , GAME.modelsLibrary.materials.guiCancelButtonMaterial
                 , this.__removeEquipment__.bind(this, index));
 
+            // кнопка выбора экипировки
+            const buttonSelectEquip = this.form.createButton(addEquipButtonsStartX + (addEquipButtonWidth + addEquipButtonMargin) * index
+                , addEquipButtonsY
+                , addEquipButtonWidth, addEquipButtonWidth
+                , GAME.modelsLibrary.materials.guiAnonymousIconLargeMaterial,
+                this.__selectEquipVariant__.bind(this, index));
+
             // СОбираем все в единый объект
             this.equipVariantButtons.push({
                 addEquipButton: btn,
@@ -211,9 +260,24 @@ GAME.EquipWarriorForm.prototype = {
                 labelName: labelConfigName,
                 buttonEquipName: buttonChangeEquipName,
                 buttonRemoveEquipment: buttonRemoveEquipment,
-
-            })
+                buttonSelectEquip: buttonSelectEquip,
+            });
         }
+    },
+    //=========================================================================
+
+    /**
+     * установить видимость элементов кнопки варианта экипировки в соответствие с ее статусом
+     * @param index
+     * @private
+     */
+    __applyEquipButtonStatus__: function (index) {
+        const buttonEmpty = index >= this.warriorMetadata.equipments.length;
+        this.equipVariantButtons[index].addEquipButton.visible = buttonEmpty;
+        this.equipVariantButtons[index].labelName.text = buttonEmpty ? "Свободен" : this.warriorMetadata.equipments[index].name;
+        this.equipVariantButtons[index].buttonRemoveEquipment.visible = !buttonEmpty;
+        this.equipVariantButtons[index].buttonSelectEquip.visible = !buttonEmpty;
+
     },
     //=========================================================================
 
@@ -223,6 +287,17 @@ GAME.EquipWarriorForm.prototype = {
      */
     __fillForm__: function () {
         this.labelWarriorName.text = this.warriorMetadata.title;
+
+        const classMetadata = GAME.gameMetadata.findByName(this.warriorMetadata.baseClassName);
+
+        this.equipVariantButtons.forEach(function (button) {
+            // Смена иконки вида воина на кнопке выбора варианта экипировки
+                button.buttonSelectEquip.material = classMetadata.graphicsInfo.largeIcon
+                    ? classMetadata.icons.largeIcon
+                : GAME.modelsLibrary.materials.guiAnonymousIconLargeMaterial;
+            // статус, зависящий от наличия сохраненной экипировки
+            this.__applyEquipButtonStatus__(button.index);
+        }.bind(this));
     },
     //=========================================================================
 
@@ -616,22 +691,16 @@ GAME.EquipWarriorForm.prototype = {
             this.rayCaster.setFromCamera(GAME.flowCamera.mousePosition, GAME.flowCamera.camera);
             var droppedOnWarrior = this.rayCaster.intersectObjects([GAME.campaignCamp.presentPano], true).length > 0;
 
-            // если предмет принадлежал форме и отпущен не над панелью воина, то просто вернуть его на место
-            if (this.items.modelObjects[this.takenStuffIndex].ownerType === GAME.STUFF_OWNER.BAG) {
-                // было в багажнике
-
-                if (droppedOnWarrior) {
-                    // отпустили на герое
-                    this.__moveStuffToWarrior__(this.items.modelObjects[this.takenStuffIndex]);
-                    this.__reArrangeItemsOfWarrior__();
-                    this.__reArrangeItemsOnForm__();
-                } else {
-                    // бросили предмет не на герое еще. перестроим предметы формы
-                    this.__reArrangeItemsOnForm__();
-                }
+            if (droppedOnWarrior) {
+                // отпустили на герое
+                this.__moveStuffToWarrior__(this.items.modelObjects[this.takenStuffIndex]);
+                this.__reArrangeItemsOfWarrior__();
+                this.__reArrangeItemsOnForm__();
             } else {
-                this.guiFormManager.showMessage("Сбой логики", "объект не может принадлежать воину")
+                // бросили предмет не на герое еще. перестроим предметы формы
+                this.__reArrangeItemsOnForm__();
             }
+            this.equipChanged = true;
             this.takenStuffIndex = -1;
         }
     },

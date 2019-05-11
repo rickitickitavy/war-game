@@ -7,7 +7,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.UUID;
 
-import static core.entity.weapon.WeaponsGraphicInfos.SMALL_AXE;
+import static core.entity.ModelsGraphicInfo.SMALL_AXE;
 
 /**
  * топор

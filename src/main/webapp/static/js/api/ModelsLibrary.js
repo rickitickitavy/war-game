@@ -58,6 +58,7 @@ GAME.ModelsLibrary = function (gameMetadata, anisotropy, loadGauge, loadProgress
         guiCancelButtonMaterial: new THREE.MeshPhongMaterial({color: 0xffffff, transparent: true,}),
         guiEditButtonMaterial: new THREE.MeshPhongMaterial({color: 0xffffff, transparent: true,}),
         guiAddEquipVariantMaterial: new THREE.MeshPhongMaterial({color: 0xffffff, transparent: true,}),
+        guiAnonymousIconLargeMaterial: new THREE.MeshPhongMaterial({color: 0xffffff, transparent: true,}),
 
     };
 
@@ -80,6 +81,7 @@ GAME.ModelsLibrary = function (gameMetadata, anisotropy, loadGauge, loadProgress
     this.loadMethodsList.push(this.__loadGuiCancelButtonTexture__);
     this.loadMethodsList.push(this.__loadGuiEditButtonTexture__);
     this.loadMethodsList.push(this.__loadGuiAddEquipButtonTexture__);
+    this.loadMethodsList.push(this.__loadGuiAnonymousIconLarge__);
 
     // images DOM
     this.loadMethodsList.push(this.__loadGuiStone_0__);
@@ -107,12 +109,17 @@ GAME.ModelsLibrary = function (gameMetadata, anisotropy, loadGauge, loadProgress
 
     this.gameMetadata.warriorsBaseClasses.forEach(function (warriorsBaseClass) {
         this.loadMethodsList.push(this.__loadAnyBaseClassModel__.bind(this, warriorsBaseClass));
+        if (warriorsBaseClass.graphicsInfo.largeIcon){
+            this.loadMethodsList.push(this.__loadLargeIconForModel__.bind(this, warriorsBaseClass))
+        }
     }.bind(this));
 
     // вооружения
     this.gameMetadata.weaponClasses.forEach(function (weaponClass) {
         this.loadMethodsList.push(this.__loadAnyBaseClassModel__.bind(this, weaponClass));
     }.bind(this));
+
+    this.loadGauge.total += this.getObjectsCount();
 };
 
 GAME.ModelsLibrary.prototype = {
@@ -429,6 +436,14 @@ GAME.ModelsLibrary.prototype = {
 
     },
 
+    __loadGuiAnonymousIconLarge__: function () {
+        this.__LoadTexture__("models/textures/gui/icons/anonymous/anonymousLarge.png", function (texture) {
+            texture.center.set(0.5, 0.5);
+            this.materials.guiAnonymousIconLargeMaterial.map = texture;
+        }.bind(this));
+
+    },
+
     __loadEffectsPortal_0__: function () {
         this.__LoadTexture__(this.effectsModelFilesPath + "portal.png", function (texture) {
             texture.center.set(0.5, 0.5);
@@ -451,6 +466,24 @@ GAME.ModelsLibrary.prototype = {
             this.images.stones.push(image);
         }.bind(this));
 
+    },
+    //================================================================================================
+
+    /**
+     * Загрузка иконок для модельки
+     * @param anyBaseClassMetadata
+     * @private
+     */
+    __loadLargeIconForModel__: function(anyBaseClassMetadata){
+        const iconLoaded = function(metadata, texture){
+            if (!metadata.icons) {
+                metadata.icons = {};
+            }
+            metadata.icons.largeIcon = new THREE.MeshPhongMaterial({color: 0xffffff, transparent: true,});
+            metadata.icons.largeIcon.map = texture;
+        }.bind(this, anyBaseClassMetadata);
+
+        this.__LoadTexture__(anyBaseClassMetadata.graphicsInfo.largeIcon, iconLoaded);
     },
     //================================================================================================
 

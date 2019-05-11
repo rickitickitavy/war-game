@@ -7,7 +7,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.UUID;
 
-import static core.entity.weapon.WeaponsGraphicInfos.SWORD;
+import static core.entity.ModelsGraphicInfo.SWORD;
 
 /**
  * Обычный меч

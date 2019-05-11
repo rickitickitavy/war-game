@@ -29,6 +29,10 @@ GAME.GuiButton.prototype = {
         return this.geometry.visible;
     },
 
+    set material(value){
+        this.geometry.material = value;
+    },
+
 
 
 };

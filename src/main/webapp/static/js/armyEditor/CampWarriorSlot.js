@@ -181,7 +181,7 @@ GAME.CampWarriorSlot.prototype = {
     __createWarriorObject3D__: function(){
 
         // Найдем базовую модель воина
-        this.warriorsBaseClassMetadata = GAME.gameMetadata.findWarriorBaseClassByName(this.thisWarriorMetadata.baseClassName);
+        this.warriorsBaseClassMetadata = GAME.gameMetadata.findWarriorBaseClassIndexByName(this.thisWarriorMetadata.baseClassName);
 
         this.object3D = this.warriorsBaseClassMetadata.models.baseView.clone();
         this.object3D.traverse(function (child) {

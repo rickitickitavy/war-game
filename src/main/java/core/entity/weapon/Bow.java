@@ -7,7 +7,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.UUID;
 
-import static core.entity.weapon.WeaponsGraphicInfos.SHORT_BOW;
+import static core.entity.ModelsGraphicInfo.SHORT_BOW;
 
 /**
  * Обычный меч

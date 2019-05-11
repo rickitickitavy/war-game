@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.UUID;
 
-import static core.entity.weapon.WeaponsGraphicInfos.KITE_SHIELD;
+import static core.entity.ModelsGraphicInfo.KITE_SHIELD;
 
 /**
  * маленький щит

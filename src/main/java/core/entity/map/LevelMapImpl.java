@@ -661,5 +661,19 @@ public class LevelMapImpl implements LevelMap {
   }
   //===================================================================================================
 
+  @Override
+  public Result<String> getPlayerWarriorAsJson(String ownerUserName) {
+    Map<String, Player> players = new HashMap<>();
+    if (StringUtils.isEmpty(ownerUserName)){
+      players.putAll(this.players);
+    } else {
+      players.put(ownerUserName, this.players.get(ownerUserName));
+    }
+
+
+    players.values().stream();
+  }
+  //===================================================================================================
+
 
 }

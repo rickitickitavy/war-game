@@ -355,4 +355,11 @@ public interface LevelMap {
    */
   Integer getRoundsCount();
 
+  /**
+   * Получить список ID всех воинов игрока
+   * @param ownerUserName  - Игрок, чьих воинов нужно получить. Если пусто, то будут возвращены воины всех игроков карты
+   * @return
+   */
+  Result<String> getPlayerWarriorAsJson(String ownerUserName);
+
 }

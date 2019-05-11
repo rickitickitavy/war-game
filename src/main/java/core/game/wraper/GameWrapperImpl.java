@@ -376,7 +376,14 @@ public class GameWrapperImpl implements GameWrapper {
             )
             .logIfError(logger);
   }
+  //===================================================================================================
 
+  @Override
+  public Result<String> getPlayerWarriorAsJson(String contextId, String userName, String ownerUserName) {
+    return core.findGameContextByUID(contextId)
+            .mapSafe(context -> context.getPlayerWarriorAsJson(userName, ownerUserName))
+            .logIfError(logger);
+  }
   //===================================================================================================
 
   @Override

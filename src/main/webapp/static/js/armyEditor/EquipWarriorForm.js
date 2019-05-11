@@ -139,22 +139,26 @@ GAME.EquipWarriorForm.prototype = {
         this.equipChanged = false;
         this.currentEditingEquipmentIndex = newIndex;
 
+        // Отправим на сервер команду удаления воина, потом создания, потом покидем ему весь шмот
+
 
     },
     //=========================================================================
 
     /**
      * Сохраниеть текущую экипировку
+     * @param newIndex
      * @param callbackAfterSave
      * @private
      */
-    __saveEquip__: function(index, callbackAfterSave){
+    __saveEquip__: function(newIndex, callbackAfterSave){
        if (this.currentEditingEquipmentIndex >= 0){
            // сохранять надо.
+           this.equipChanged = false;
        }
 
        if (callbackAfterSave){
-           callbackAfterSave(index);
+           callbackAfterSave(newIndex);
        }
     },
     //=========================================================================

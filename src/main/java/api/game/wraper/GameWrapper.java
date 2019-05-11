@@ -345,4 +345,12 @@ public interface GameWrapper {
   Result<String> getPlayerArtifactsAsJson(String contextId);
 
 
+  /**
+   * Получить список ID всех воинов игрока
+   * @param contextId
+   * @param userName       - Пользоватьель
+   * @param ownerUserName  - Игрок, чьих воинов нужно получить. Если пусто, то будут возвращены воины всех игроков карты
+   * @return
+   */
+  Result<String> getPlayerWarriorAsJson(String contextId, String userName, String ownerUserName);
 }

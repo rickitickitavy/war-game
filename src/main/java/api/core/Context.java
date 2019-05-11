@@ -421,5 +421,12 @@ public interface Context {
    */
   Result<List<PlayerWarrior>> getPlayerHeroes(String userName);
 
+  /**
+   * Получить список ID всех воинов игрока
+   * @param userName       - Пользоватьель
+   * @param ownerUserName  - Игрок, чьих воинов нужно получить. Если пусто, то будут возвращены воины всех игроков карты
+   * @return
+   */
+  Result<String> getPlayerWarriorAsJson(String userName, String ownerUserName);
 
 }

@@ -134,12 +134,16 @@ GAME.RecruitHeroForm.prototype = {
                         // в отряде еще нет воина с таким именем. отправим запрос на создание
                         GAME.apiRestClient.createWarrior(this.warriorsBaseClassMetadata.title, heroName, 1, 1
                             , function(heroName, result){
+                                this.currentWarriorId = result.result;
                                 // теперь сохраним в БД этого воина, чтобы он стал героем )))
                                 GAME.apiRestClient.saveWarriorAmmunition(result.result, "Пустой", function(heroName, result){
                                     // Зачитаем структуры данных по созданному только что герою
                                     GAME.apiRestClient.findPlayerHero(heroName, function(heroName, result) {
-                                        GAME.campaignCamp.reserveWarriorSlot(JSON.parse(result.result));
-                                        this.form.showMessage("Пополнение отряда", "В вашем отряде появился новый герой " + this.warriorsBaseClassMetadata.title + " " + heroName);
+                                        // и удалим его с карты, чтобы не мешал
+                                        GAME.apiRestClient.removeWarrior(this.currentWarriorId, function(heroName, metadata, result){
+                                            GAME.campaignCamp.reserveWarriorSlot(JSON.parse(metadata));
+                                            this.form.showMessage("Пополнение отряда", "В вашем отряде появился новый герой " + this.warriorsBaseClassMetadata.title + " " + heroName);
+                                        }.bind(this, heroName, result.result));
                                     }.bind(this, heroName))
                                 }.bind(this, heroName));
                             }.bind(this, heroName));

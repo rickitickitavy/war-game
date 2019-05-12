@@ -36,6 +36,7 @@ public class GameApiRestController extends AbstractRestService {
   public static final String GET_WARRIOR_ARTIFACTS_METHOD = "getWarriorArtifacts";
 
   public static final String CREATE_WARRIOR_METHOD = "createWarrior";
+  public static final String REMOVE_WARRIOR_METHOD = "removeWarrior";
   public static final String GIVE_WEAPON_TO_WARRIOR_METHOD = "giveWeaponToWarrior";
   public static final String SAVE_WARRIOR_AMMUNITION_METHOD = "saveWarriorAmmunition";
 
@@ -212,6 +213,25 @@ public class GameApiRestController extends AbstractRestService {
     return createWarriorResult.isFail()
             ? ResultResponse.failedAsJson(CREATE_WARRIOR_METHOD, createWarriorResult.getError())
             : ResultResponse.succeedAsJson(CREATE_WARRIOR_METHOD, createWarriorResult.getResult().getId());
+  }
+  //============================================================================================================
+
+  /**
+   * Удаление воина с карте
+   * @param contextId
+   * @param warriorId
+   * @return
+   */
+  @RequestMapping(method = GET, path = {"/" + REMOVE_WARRIOR_METHOD}, produces = "application/json; charset=utf-8")
+  @ResponseBody
+  public String removeWarrior(@RequestParam(value = "contextId") String contextId
+          , @RequestParam(value = "warriorId") String warriorId) {
+    Result<Warrior> removeWarriorResult = getLoggedinUserName()
+            .map(userName -> gameWrapper.removeWarrior(contextId, userName, warriorId));
+
+    return removeWarriorResult.isFail()
+            ? ResultResponse.failedAsJson(REMOVE_WARRIOR_METHOD, removeWarriorResult.getError())
+            : ResultResponse.succeedAsJson(REMOVE_WARRIOR_METHOD, removeWarriorResult.getResult().getId());
   }
   //============================================================================================================
 

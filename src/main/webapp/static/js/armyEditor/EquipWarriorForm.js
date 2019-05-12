@@ -117,6 +117,7 @@ GAME.EquipWarriorForm = function () {
     this.__createEquipVariantButtons__();
     this.equipChanged = false;
     this.currentEditingEquipmentIndex = -1;
+    this.currentWarriorId = null;
 
 };
 
@@ -135,12 +136,71 @@ GAME.EquipWarriorForm.prototype = {
      * @param newIndex
      * @private
      */
-    __openEquip__: function(newIndex){
+    __openEquip__: function (newIndex) {
         this.equipChanged = false;
         this.currentEditingEquipmentIndex = newIndex;
 
-        // Отправим на сервер команду удаления воина, потом создания, потом покидем ему весь шмот
+        const weaponsToLoad = [];
 
+        // очистить ID у всех предметов и переместить их все на форму
+        this.__moveAllStuffsToForm__();
+
+        const doLoadStuff = function (result) {
+            if (result){
+                var found = false;
+                // это ответ на предыдущую команду. Найдем первый не распределенный предмет, кинем его воину и присвоим полученный ID
+                for (var weponIndex = 0; weponIndex < this.items.modelObjects.length; weponIndex++){
+                    if (this.items.modelObjects[weponIndex].metadata.title === weaponsToLoad[0]
+                    && this.items.modelObjects[weponIndex].itemId == null){
+                        // нашли такой предмет
+                        this.__moveStuffToWarrior__(this.items.modelObjects[weponIndex]);
+                        this.items.modelObjects[weponIndex].itemId = resul.result;
+                        found = true;
+                        break;
+                    }
+                }
+
+                // проверим, что нашли
+                if (!found) {
+                    this.form.showMessage("Ошибка прменения экипировки", "Среди вооружения не найден элемент экипировки " + weaponsToLoad[0]);
+                }
+
+                // Уберем из массива добавленный воину элемент
+                weaponsToLoad.shift();
+
+            }
+
+            if (weaponsToLoad.length > 0) {
+                // загрузим очередное оружие воину
+                GAME.apiRestClient.giveWeaponToWarrior(this.currentWarriorId, weaponsToLoad[0], doLoadStuff);
+            } else {
+                // загрузка выполнена
+                if (true) {
+
+                }
+            }
+        }.bind(this);
+
+        const doLoadWarrior = function () {
+            // создадим на карте воина
+            GAME.apiRestClient.createWarrior(this.warriorMetadata.baseClassName, this.warriorMetadata.title, 1, 1, function (result) {
+                // воин создан
+                this.currentWarriorId = result.result;
+
+                // теперь выдадим ему все оружие, что записано за ним по конфигурации
+                this.warriorMetadata.equipments[this.currentEditingEquipmentIndex].stuff.weapons.forEach(function (weapon) {
+                    weaponsToLoad.push(weapon);
+
+                }.bind(this));
+            }.bind(this));
+        }.bind(this);
+
+        // Отправим на сервер команду удаления воина, потом создания, потом покидем ему весь шмот
+        if (this.currentWarriorId) {
+            GAME.apiRestClient.removeWarrior(this.currentWarriorId, doLoadWarrior);
+        } else {
+            doLoadWarrior();
+        }
 
     },
     //=========================================================================
@@ -151,15 +211,15 @@ GAME.EquipWarriorForm.prototype = {
      * @param callbackAfterSave
      * @private
      */
-    __saveEquip__: function(newIndex, callbackAfterSave){
-       if (this.currentEditingEquipmentIndex >= 0){
-           // сохранять надо.
-           this.equipChanged = false;
-       }
+    __saveEquip__: function (newIndex, callbackAfterSave) {
+        if (this.currentEditingEquipmentIndex >= 0) {
+            // сохранять надо.
+            this.equipChanged = false;
+        }
 
-       if (callbackAfterSave){
-           callbackAfterSave(newIndex);
-       }
+        if (callbackAfterSave) {
+            callbackAfterSave(newIndex);
+        }
     },
     //=========================================================================
 
@@ -188,12 +248,14 @@ GAME.EquipWarriorForm.prototype = {
     //=========================================================================
 
     __selectEquipVariant__: function (index) {
-        if (this.equipChanged){
+        if (this.equipChanged) {
             this.form.showQuestion("Выбор новой экипировки", "Экипировка \""
                 + this.warriorMetadata.equipments[index].name
                 + "\" изменена. Сохранить?"
                 , this.__openEquip__.bind(this, index)
-            , this.__saveEquip__.bind(this, index, this.__openEquip__.bind(this)));
+                , this.__saveEquip__.bind(this, index, this.__openEquip__.bind(this)));
+        } else {
+            this.__openEquip__(index);
         }
     },
     //=========================================================================
@@ -296,8 +358,8 @@ GAME.EquipWarriorForm.prototype = {
 
         this.equipVariantButtons.forEach(function (button) {
             // Смена иконки вида воина на кнопке выбора варианта экипировки
-                button.buttonSelectEquip.material = classMetadata.graphicsInfo.largeIcon
-                    ? classMetadata.icons.largeIcon
+            button.buttonSelectEquip.material = classMetadata.graphicsInfo.largeIcon
+                ? classMetadata.icons.largeIcon
                 : GAME.modelsLibrary.materials.guiAnonymousIconLargeMaterial;
             // статус, зависящий от наличия сохраненной экипировки
             this.__applyEquipButtonStatus__(button.index);
@@ -311,6 +373,7 @@ GAME.EquipWarriorForm.prototype = {
      */
     __moveAllStuffsToForm__: function () {
         this.items.modelObjects.forEach(function (stuff) {
+            stuff.itemId = null;
             if (stuff.ownerType === GAME.STUFF_OWNER.WARRIOR) {
                 this.__moveStuffToForm__(stuff, true);
             }

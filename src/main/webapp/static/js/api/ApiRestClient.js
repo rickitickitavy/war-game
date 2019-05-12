@@ -63,7 +63,10 @@ GAME.ApiRestClient.prototype = {
 
     /**
      * добавить воина на карту
+     * @param warriorBaseClassName
      * @param heroName
+     * @param x
+     * @param y
      * @param callback
      */
     createWarrior: function (warriorBaseClassName, heroName, x, y, callback) {
@@ -75,6 +78,43 @@ GAME.ApiRestClient.prototype = {
              + "&heroName=" + heroName
              + "&x=" + x
              + "&y=" + y,
+            success: this.__parseSuccessResponse__.bind(this, callback),
+            error: this.__responseFailed__.bind(this),
+            dataType: "json"
+        });
+    },
+    //=============================================================================================
+
+    /**
+     * Удалить воина с карты
+     * @param warriorId
+     * @param callback
+     */
+    removeWarrior: function (warriorId, callback) {
+        this.lockCursor.show();
+        $.ajax({
+            url: this.gameApiUrl + "removeWarrior",
+            data: "contextId=" + this.gameContextUUID
+             + "&warriorId=" + warriorId,
+            success: this.__parseSuccessResponse__.bind(this, callback),
+            error: this.__responseFailed__.bind(this),
+            dataType: "json"
+        });
+    },
+    //=============================================================================================
+
+    /**
+     * Выдать воину оружие
+     * @param warriorId
+     * @param callback
+     */
+    giveWeaponToWarrior: function (warriorId, weaponName, callback) {
+        this.lockCursor.show();
+        $.ajax({
+            url: this.gameApiUrl + "giveWeaponToWarrior",
+            data: "contextId=" + this.gameContextUUID
+             + "&warriorId=" + warriorId
+             + "&weaponName=" + weaponName,
             success: this.__parseSuccessResponse__.bind(this, callback),
             error: this.__responseFailed__.bind(this),
             dataType: "json"

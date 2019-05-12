@@ -36,6 +36,7 @@ GAME.ItemsGroup.prototype = {
             enabled: true,
             stuffType: stuffType,
             ownerType: GAME.STUFF_OWNER.BAG,
+            itemId: null,   // id предмета у воина.
         };
         this.modelObjects.push(mObj);
         return mObj;

@@ -1,7 +1,8 @@
 package core.dto.warrior;
 
-import java.util.List;
-import java.util.Map;
+import core.dto.artifact.ArtifactDto;
+import core.dto.weapon.WeaponShortDto;
+
 import java.util.Set;
 
 /**
@@ -11,7 +12,7 @@ public class WarriorShortDto {
   /**
    * оружие. мэп - названия оружия ## номер   + список названий артефактов в оружии
    */
-  public Map<String, List<String>> weapons;
+  public Set<WeaponShortDto> weapons;
 
   /**
    * базовый класс
@@ -26,14 +27,14 @@ public class WarriorShortDto {
   /**
    * Артефакты
    */
-  public Set<String> artifacts;
+  public Set<ArtifactDto> artifacts;
 
   /**
    * Имя воина
    */
   public String title;
 
-  public WarriorShortDto setWeapons(Map<String, List<String>> weapons) {
+  public WarriorShortDto setWeapons(Set<WeaponShortDto> weapons) {
     this.weapons = weapons;
     return this;
   }
@@ -48,7 +49,7 @@ public class WarriorShortDto {
     return this;
   }
 
-  public WarriorShortDto setArtifacts(Set<String> artifacts) {
+  public WarriorShortDto setArtifacts(Set<ArtifactDto> artifacts) {
     this.artifacts = artifacts;
     return this;
   }

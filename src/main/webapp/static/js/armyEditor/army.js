@@ -33,7 +33,7 @@ GAME.Army.prototype = {
      * @param errorMessage
      */
     showError: function (errorMessage) {
-        allert(errorMessage);
+        alert(errorMessage);
     },
 
 

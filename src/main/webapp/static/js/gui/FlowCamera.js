@@ -75,7 +75,7 @@ THREE.FlowCamera = function (camera, position, target, sceneSize) {
     this.minMoveSpeed = 0.001;
 
     this.heightRestrictions = {
-        top: 20,
+        top: 10,
         bottom: 1
     };
 

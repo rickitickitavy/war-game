@@ -1,4 +1,4 @@
-package web.controller.game.structures;
+package core.dto.spell;
 
 import api.entity.magic.SpellInfo;
 
@@ -8,7 +8,7 @@ import java.util.stream.Collectors;
 /**
  * Класс-обертка для сериализации в JSON описания заклинания
  */
-public class SpellJsonWrapper {
+public class SpellDto {
   private String title;
   private String description;
   private int magicCost;
@@ -26,7 +26,7 @@ public class SpellJsonWrapper {
     return title;
   }
 
-  public SpellJsonWrapper setTitle(String title) {
+  public SpellDto setTitle(String title) {
     this.title = title;
     return this;
   }
@@ -40,7 +40,7 @@ public class SpellJsonWrapper {
     return description;
   }
 
-  public SpellJsonWrapper setDescription(String description) {
+  public SpellDto setDescription(String description) {
     this.description = description;
     return this;
   }
@@ -54,7 +54,7 @@ public class SpellJsonWrapper {
     return magicCost;
   }
 
-  public SpellJsonWrapper setMagicCost(int magicCost) {
+  public SpellDto setMagicCost(int magicCost) {
     this.magicCost = magicCost;
     return this;
   }
@@ -68,15 +68,15 @@ public class SpellJsonWrapper {
     return actionPoints;
   }
 
-  public SpellJsonWrapper setActionPoints(int actionPoints) {
+  public SpellDto setActionPoints(int actionPoints) {
     this.actionPoints = actionPoints;
     return this;
   }
   //===============================================================================
   //===============================================================================
 
-  public static SpellJsonWrapper fromInfo(SpellInfo spell){
-    return new SpellJsonWrapper()
+  public static SpellDto fromInfo(SpellInfo spell){
+    return new SpellDto()
             .setTitle(spell.getName())
             .setDescription(spell.getDescription())
             .setActionPoints(spell.getActionPointsCost())
@@ -84,9 +84,9 @@ public class SpellJsonWrapper {
   }
   //===============================================================================
 
-  public static List<SpellJsonWrapper> listFromInfos(List<SpellInfo> spells){
+  public static List<SpellDto> listFromInfos(List<SpellInfo> spells){
     return spells.stream()
-            .map(spell -> SpellJsonWrapper.fromInfo(spell))
+            .map(spell -> SpellDto.fromInfo(spell))
             .collect(Collectors.toList());
   }
   //===============================================================================

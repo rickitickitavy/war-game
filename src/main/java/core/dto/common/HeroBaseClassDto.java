@@ -1,7 +1,9 @@
-package web.controller.game.structures;
+package core.dto.common;
 
 import api.entity.graphics.GraphicsInfo;
 import api.entity.warrior.WarriorBaseClassInfo;
+import core.dto.ability.AbilityDto;
+import core.dto.spell.SpellDto;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -9,11 +11,11 @@ import java.util.stream.Collectors;
 /**
  * Класс - обертка для сериализации базовых классов воинов в JSON
  */
-public class HeroBaseClassJsonWrapper {
+public class HeroBaseClassDto {
   private String title;
   private String description;
-  private List<AbilityJsonWrapper> abilities;
-  private List<SpellJsonWrapper> spells;
+  private List<AbilityDto> abilities;
+  private List<SpellDto> spells;
   private GraphicsInfo graphicsInfo;
 
   //===============================================================================
@@ -28,7 +30,7 @@ public class HeroBaseClassJsonWrapper {
     return title;
   }
 
-  public HeroBaseClassJsonWrapper setTitle(String title) {
+  public HeroBaseClassDto setTitle(String title) {
     this.title = title;
     return this;
   }
@@ -43,7 +45,7 @@ public class HeroBaseClassJsonWrapper {
     return description;
   }
 
-  public HeroBaseClassJsonWrapper setDescription(String description) {
+  public HeroBaseClassDto setDescription(String description) {
     this.description = description;
     return this;
   }
@@ -54,11 +56,11 @@ public class HeroBaseClassJsonWrapper {
    *
    * @return
    */
-  public List<AbilityJsonWrapper> getAbilities() {
+  public List<AbilityDto> getAbilities() {
     return abilities;
   }
 
-  public HeroBaseClassJsonWrapper setAbilities(List<AbilityJsonWrapper> abilities) {
+  public HeroBaseClassDto setAbilities(List<AbilityDto> abilities) {
     this.abilities = abilities;
     return this;
   }
@@ -69,11 +71,11 @@ public class HeroBaseClassJsonWrapper {
    *
    * @return
    */
-  public List<SpellJsonWrapper> getSpells() {
+  public List<SpellDto> getSpells() {
     return spells;
   }
 
-  public HeroBaseClassJsonWrapper setSpells(List<SpellJsonWrapper> spells) {
+  public HeroBaseClassDto setSpells(List<SpellDto> spells) {
     this.spells = spells;
     return this;
   }
@@ -84,16 +86,16 @@ public class HeroBaseClassJsonWrapper {
   }
   //===============================================================================
 
-  public HeroBaseClassJsonWrapper setGraphicsInfo(GraphicsInfo graphicsInfo) {
+  public HeroBaseClassDto setGraphicsInfo(GraphicsInfo graphicsInfo) {
     this.graphicsInfo = graphicsInfo;
     return this;
   }
   //===============================================================================
 
-  public static HeroBaseClassJsonWrapper fromInfo(WarriorBaseClassInfo warriorBaseClass) {
-    return new HeroBaseClassJsonWrapper()
-            .setAbilities(AbilityJsonWrapper.listFromInfos(warriorBaseClass.getAbilitiesInfo()))
-            .setSpells(SpellJsonWrapper.listFromInfos(warriorBaseClass.getSpellsInfo()))
+  public static HeroBaseClassDto fromInfo(WarriorBaseClassInfo warriorBaseClass) {
+    return new HeroBaseClassDto()
+            .setAbilities(AbilityDto.listFromInfos(warriorBaseClass.getAbilitiesInfo()))
+            .setSpells(SpellDto.listFromInfos(warriorBaseClass.getSpellsInfo()))
             .setTitle(warriorBaseClass.getName())
             .setDescription(warriorBaseClass.getDescription())
             .setGraphicsInfo(warriorBaseClass.getGraphicsInfo());
@@ -102,9 +104,9 @@ public class HeroBaseClassJsonWrapper {
   }
   //===============================================================================
 
-  public static List<HeroBaseClassJsonWrapper> listFromInfos(List<WarriorBaseClassInfo> warriorBaseClasses) {
+  public static List<HeroBaseClassDto> listFromInfos(List<WarriorBaseClassInfo> warriorBaseClasses) {
     return warriorBaseClasses.stream()
-            .map(warriorBaseClass -> HeroBaseClassJsonWrapper.fromInfo(warriorBaseClass))
+            .map(warriorBaseClass -> HeroBaseClassDto.fromInfo(warriorBaseClass))
             .collect(Collectors.toList());
   }
   //===============================================================================

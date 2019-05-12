@@ -117,6 +117,10 @@ GAME.ArmyEditorDecorator.prototype = {
         object.position.set(17, 0, -19);
         this.scene.add(object);
 
+        object = this.modelsLibrary.trees[2].clone();
+        object.position.set(7  , 0, -5);
+        this.scene.add(object);
+
 
         object = this.modelsLibrary.trees[1].clone();
         object.position.set(-23, 0, -10);

@@ -1,4 +1,4 @@
-package web.controller.game.structures;
+package core.dto.ability;
 
 import api.entity.ability.Ability;
 import api.entity.ability.AbilityInfo;
@@ -10,7 +10,7 @@ import java.util.stream.Collectors;
 /**
  * Класс-обертка для сериализации в JSON описания способности
  */
-public class AbilityJsonWrapper {
+public class AbilityDto {
   private String title;
   private String description;
 
@@ -26,7 +26,7 @@ public class AbilityJsonWrapper {
     return title;
   }
 
-  public AbilityJsonWrapper setTitle(String title) {
+  public AbilityDto setTitle(String title) {
     this.title = title;
     return this;
   }
@@ -41,29 +41,29 @@ public class AbilityJsonWrapper {
     return description;
   }
 
-  public AbilityJsonWrapper setDescription(String description) {
+  public AbilityDto setDescription(String description) {
     this.description = description;
     return this;
   }
   //===============================================================================
 
-  public static AbilityJsonWrapper fromInfo(AbilityInfo ability) {
-    return new AbilityJsonWrapper()
+  public static AbilityDto fromInfo(AbilityInfo ability) {
+    return new AbilityDto()
             .setTitle(ability.getName())
             .setDescription(ability.getDescription());
   }
   //===============================================================================
 
-  public static List<AbilityJsonWrapper> listFromInfos(Collection<AbilityInfo> abilityInfos) {
+  public static List<AbilityDto> listFromInfos(Collection<AbilityInfo> abilityInfos) {
     return abilityInfos.stream()
-            .map(ability -> AbilityJsonWrapper.fromInfo(ability))
+            .map(ability -> AbilityDto.fromInfo(ability))
             .collect(Collectors.toList());
   }
   //===============================================================================
 
-  public static List<AbilityJsonWrapper> listFromEntities(Collection<Ability> abilities) {
+  public static List<AbilityDto> listFromEntities(Collection<Ability> abilities) {
     return abilities.stream()
-            .map(ability -> new AbilityJsonWrapper()
+            .map(ability -> new AbilityDto()
                     .setTitle(ability.getTitle())
                     .setDescription(ability.getDescription()))
             .collect(Collectors.toList());

@@ -46,6 +46,7 @@ GAME.ModelsLibrary = function (gameMetadata, anisotropy, loadGauge, loadProgress
 
     this.materials = {
         skyMaterial: new THREE.MeshBasicMaterial({
+            // color: 0xffffff,
             color: 0x666666,
             // emissive: 0x555555,
             // emissiveIntensity: 1,

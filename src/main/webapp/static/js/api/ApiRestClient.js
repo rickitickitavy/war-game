@@ -102,6 +102,24 @@ GAME.ApiRestClient.prototype = {
     //=============================================================================================
 
     /**
+     * Запросить всех воинов на карте по одному или всем игрокам
+     * @param heroName
+     * @param callback
+     */
+    getPlayerWarriors: function (ownedByPlayerName, callback) {
+        this.lockCursor.show();
+        $.ajax({
+            url: this.gameApiUrl + "getPlayerWarriors",
+            data: "contextId=" + this.gameContextUUID
+             + "&ownedByPlayerName=" + warriorId,
+            success: this.__parseSuccessResponse__.bind(this, callback),
+            error: this.__responseFailed__.bind(this),
+            dataType: "json"
+        });
+    },
+    //=============================================================================================
+
+    /**
      * Разбор нормального ответа от вызванного сервиса. В нем может быть ошибка
      */
     __parseSuccessResponse__: function (callback, response) {

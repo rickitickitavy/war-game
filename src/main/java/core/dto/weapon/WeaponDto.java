@@ -1,7 +1,8 @@
-package web.controller.game.structures;
+package core.dto.weapon;
 
 import api.entity.graphics.GraphicsInfo;
 import api.entity.weapon.Weapon;
+import core.dto.ability.AbilityDto;
 
 import java.util.Collection;
 import java.util.List;
@@ -10,7 +11,7 @@ import java.util.stream.Collectors;
 /**
  * Класс-обертка для сериализации в JSON описания вооружения и предметов
  */
-public class WeaponJsonWrapper {
+public class WeaponDto {
   private String title;
   private String description;
   private boolean hasRangeAttack;
@@ -35,7 +36,7 @@ public class WeaponJsonWrapper {
 
   private GraphicsInfo graphicsInfo;
 
-  private List<AbilityJsonWrapper> abilities;
+  private List<AbilityDto> abilities;
 
   //===============================================================================
   //===============================================================================
@@ -48,7 +49,7 @@ public class WeaponJsonWrapper {
     return title;
   }
 
-  public WeaponJsonWrapper setTitle(String title) {
+  public WeaponDto setTitle(String title) {
     this.title = title;
     return this;
   }
@@ -62,7 +63,7 @@ public class WeaponJsonWrapper {
     return description;
   }
 
-  public WeaponJsonWrapper setDescription(String description) {
+  public WeaponDto setDescription(String description) {
     this.description = description;
     return this;
   }
@@ -77,7 +78,7 @@ public class WeaponJsonWrapper {
     return hasRangeAttack;
   }
 
-  public WeaponJsonWrapper setHasRangeAttack(boolean hasRangeAttack) {
+  public WeaponDto setHasRangeAttack(boolean hasRangeAttack) {
     this.hasRangeAttack = hasRangeAttack;
     return this;
   }
@@ -91,7 +92,7 @@ public class WeaponJsonWrapper {
     return minRangeDamage;
   }
 
-  public WeaponJsonWrapper setMinRangeDamage(int minRangeDamage) {
+  public WeaponDto setMinRangeDamage(int minRangeDamage) {
     this.minRangeDamage = minRangeDamage;
     return this;
   }
@@ -105,7 +106,7 @@ public class WeaponJsonWrapper {
     return maxRangeDamage;
   }
 
-  public WeaponJsonWrapper setMaxRangeDamage(int maxRangeDamage) {
+  public WeaponDto setMaxRangeDamage(int maxRangeDamage) {
     this.maxRangeDamage = maxRangeDamage;
     return this;
   }
@@ -119,7 +120,7 @@ public class WeaponJsonWrapper {
     return maxRangeDistance;
   }
 
-  public WeaponJsonWrapper setMaxRangeDistance(int maxRangeDistance) {
+  public WeaponDto setMaxRangeDistance(int maxRangeDistance) {
     this.maxRangeDistance = maxRangeDistance;
     return this;
   }
@@ -133,7 +134,7 @@ public class WeaponJsonWrapper {
     return minRangeDistance;
   }
 
-  public WeaponJsonWrapper setMinRangeDistance(int minRangeDistance) {
+  public WeaponDto setMinRangeDistance(int minRangeDistance) {
     this.minRangeDistance = minRangeDistance;
     return this;
   }
@@ -147,7 +148,7 @@ public class WeaponJsonWrapper {
     return chargesCount;
   }
 
-  public WeaponJsonWrapper setChargesCount(int chargesCount) {
+  public WeaponDto setChargesCount(int chargesCount) {
     this.chargesCount = chargesCount;
     return this;
   }
@@ -161,7 +162,7 @@ public class WeaponJsonWrapper {
     return hasMeleeAttack;
   }
 
-  public WeaponJsonWrapper setHasMeleeAttack(boolean hasMeleeAttack) {
+  public WeaponDto setHasMeleeAttack(boolean hasMeleeAttack) {
     this.hasMeleeAttack = hasMeleeAttack;
     return this;
   }
@@ -175,7 +176,7 @@ public class WeaponJsonWrapper {
     return minMeleeDamage;
   }
 
-  public WeaponJsonWrapper setMinMeleeDamage(int minMeleeDamage) {
+  public WeaponDto setMinMeleeDamage(int minMeleeDamage) {
     this.minMeleeDamage = minMeleeDamage;
     return this;
   }
@@ -189,7 +190,7 @@ public class WeaponJsonWrapper {
     return maxMeleeDamage;
   }
 
-  public WeaponJsonWrapper setMaxMeleeDamage(int maxMeleeDamage) {
+  public WeaponDto setMaxMeleeDamage(int maxMeleeDamage) {
     this.maxMeleeDamage = maxMeleeDamage;
     return this;
   }
@@ -203,7 +204,7 @@ public class WeaponJsonWrapper {
     return maxMeleeRange;
   }
 
-  public WeaponJsonWrapper setMaxMeleeRange(int maxMeleeRange) {
+  public WeaponDto setMaxMeleeRange(int maxMeleeRange) {
     this.maxMeleeRange = maxMeleeRange;
     return this;
   }
@@ -217,7 +218,7 @@ public class WeaponJsonWrapper {
     return handsCount;
   }
 
-  public WeaponJsonWrapper setHandsCount(int handsCount) {
+  public WeaponDto setHandsCount(int handsCount) {
     this.handsCount = handsCount;
     return this;
   }
@@ -231,7 +232,7 @@ public class WeaponJsonWrapper {
     return attackCost;
   }
 
-  public WeaponJsonWrapper setAttackCost(int attackCost) {
+  public WeaponDto setAttackCost(int attackCost) {
     this.attackCost = attackCost;
     return this;
   }
@@ -245,7 +246,7 @@ public class WeaponJsonWrapper {
     return baseCost;
   }
 
-  public WeaponJsonWrapper setBaseCost(int baseCost) {
+  public WeaponDto setBaseCost(int baseCost) {
     this.baseCost = baseCost;
     return this;
   }
@@ -259,7 +260,7 @@ public class WeaponJsonWrapper {
     return weaponClass;
   }
 
-  public WeaponJsonWrapper setWeaponClass(String weaponClass) {
+  public WeaponDto setWeaponClass(String weaponClass) {
     this.weaponClass = weaponClass;
     return this;
   }
@@ -273,7 +274,7 @@ public class WeaponJsonWrapper {
     return armor;
   }
 
-  public WeaponJsonWrapper setArmor(String armor) {
+  public WeaponDto setArmor(String armor) {
     this.armor = armor;
     return this;
   }
@@ -283,11 +284,11 @@ public class WeaponJsonWrapper {
    * Способности предмета
    * @return
    */
-  public List<AbilityJsonWrapper> getAbilities() {
+  public List<AbilityDto> getAbilities() {
     return abilities;
   }
 
-  public WeaponJsonWrapper setAbilities(List<AbilityJsonWrapper> abilities) {
+  public WeaponDto setAbilities(List<AbilityDto> abilities) {
     this.abilities = abilities;
     return this;
   }
@@ -301,15 +302,15 @@ public class WeaponJsonWrapper {
     return graphicsInfo;
   }
 
-  public WeaponJsonWrapper setGraphicsInfo(GraphicsInfo graphicsInfo) {
+  public WeaponDto setGraphicsInfo(GraphicsInfo graphicsInfo) {
     this.graphicsInfo = graphicsInfo;
     return this;
   }
   //===============================================================================
   //===============================================================================
 
-  public static WeaponJsonWrapper fromEntity(Weapon weapon){
-    return new WeaponJsonWrapper()
+  public static WeaponDto fromEntity(Weapon weapon){
+    return new WeaponDto()
             .setTitle(weapon.getTitle())
             .setDescription(weapon.getDescription())
             .setWeaponClass(weapon.getWeaponClass().getTitle())
@@ -324,14 +325,14 @@ public class WeaponJsonWrapper {
             .setMaxMeleeDamage(weapon.getMeleeMaxDamage())
             .setMaxMeleeRange(weapon.getMeleeAttackRange())
             .setArmor(weapon.getArmorClass() == null ? "" : weapon.getArmorClass().getTitle())
-            .setAbilities(AbilityJsonWrapper.listFromEntities(weapon.getAbilities()))
+            .setAbilities(AbilityDto.listFromEntities(weapon.getAbilities()))
             .setGraphicsInfo(weapon.getGraphicsInfo());
   }
   //===============================================================================
 
-  public static List<WeaponJsonWrapper> listFromEntities(Collection<Weapon> weapons){
+  public static List<WeaponDto> listFromEntities(Collection<Weapon> weapons){
     return weapons.stream()
-            .map(ability -> WeaponJsonWrapper.fromEntity(ability))
+            .map(ability -> WeaponDto.fromEntity(ability))
             .collect(Collectors.toList());
   }
   //===============================================================================

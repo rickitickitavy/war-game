@@ -16,6 +16,11 @@ import api.game.map.metadata.GameRules;
 import api.game.wraper.GameWrapper;
 import api.geo.Coords;
 import com.google.gson.GsonBuilder;
+import core.dto.artifact.ArtifactDto;
+import core.dto.common.HeroBaseClassDto;
+import core.dto.common.PlayerHeroDto;
+import core.dto.spell.SpellDto;
+import core.dto.weapon.WeaponDto;
 import core.entity.map.GameRulesImpl;
 import core.entity.warrior.Skeleton;
 import core.entity.warrior.Viking;
@@ -27,7 +32,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.BeanFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
-import web.controller.game.structures.*;
 
 import javax.annotation.PostConstruct;
 import java.util.List;
@@ -358,7 +362,7 @@ public class GameWrapperImpl implements GameWrapper {
     return core.findGameContextByUID(contextId)
             .mapSafe(context -> context.getPlayerHeroes(userName)
                     .map(playerWarriors -> (Result<String>) success(new GsonBuilder().create().toJson(
-                            PlayerHeroJsonWrapper.listFromEntity(playerWarriors))
+                            PlayerHeroDto.listFromEntity(playerWarriors))
                     ))
             )
             .logIfError(logger);
@@ -371,7 +375,7 @@ public class GameWrapperImpl implements GameWrapper {
             .mapSafe(context -> context.findPlayerHero(userName, heroName)
                     .map(playerWarrior -> playerWarrior == null ? success("")
                             : (Result<String>) success(new GsonBuilder().create().toJson(
-                            PlayerHeroJsonWrapper.fromEntity(playerWarrior))
+                            PlayerHeroDto.fromEntity(playerWarrior))
                     ))
             )
             .logIfError(logger);
@@ -379,9 +383,9 @@ public class GameWrapperImpl implements GameWrapper {
   //===================================================================================================
 
   @Override
-  public Result<String> getPlayerWarriorAsJson(String contextId, String userName, String ownerUserName) {
+  public Result<String> getPlayerWarriorsAsJson(String contextId, String userName, String ownerUserName) {
     return core.findGameContextByUID(contextId)
-            .mapSafe(context -> context.getPlayerWarriorAsJson(userName, ownerUserName))
+            .mapSafe(context -> context.getPlayerWarriorsAsJson(userName, ownerUserName))
             .logIfError(logger);
   }
   //===================================================================================================
@@ -393,7 +397,7 @@ public class GameWrapperImpl implements GameWrapper {
                     core.getBaseWarriorClasses()
                             .map(baseClassNames -> success(
                                     baseClassNames.stream()
-                                            .map(baseClassName -> HeroBaseClassJsonWrapper.fromInfo(
+                                            .map(baseClassName -> HeroBaseClassDto.fromInfo(
                                                     core.findWarriorBaseClassByName(baseClassName).getResult()))
                                             .collect(Collectors.toList())
                                     )
@@ -410,7 +414,7 @@ public class GameWrapperImpl implements GameWrapper {
             .mapSafe(context ->
                     core.getWeaponClasses()
                             .map(weaponClasses -> success(weaponClasses.stream()
-                                            .map(weaponClassName -> WeaponJsonWrapper.fromEntity(
+                                            .map(weaponClassName -> WeaponDto.fromEntity(
                                                     beanFactory.getBean(
                                                             core.findWeaponByName(weaponClassName).getResult())))
                                             .collect(Collectors.toList())
@@ -427,7 +431,7 @@ public class GameWrapperImpl implements GameWrapper {
     return core.findGameContextByUID(contextId)
             .mapSafe(context ->
                     core.getSpellsForPlayer()
-                            .map(spellInfos -> success(SpellJsonWrapper.listFromInfos(spellInfos)))
+                            .map(spellInfos -> success(SpellDto.listFromInfos(spellInfos)))
                             .map(o -> (Result<String>) success(new GsonBuilder().create().toJson(o))))
             .logIfError(logger);
   }
@@ -438,7 +442,7 @@ public class GameWrapperImpl implements GameWrapper {
     return core.findGameContextByUID(contextId)
             .mapSafe(context ->
                     core.getWarriorArtifacts()
-                            .map(artifacts -> success(ArtifactJsonWrapper.listFromEntities(artifacts)))
+                            .map(artifacts -> success(ArtifactDto.listFromEntities(artifacts)))
                             .map(o -> (Result<String>) success(new GsonBuilder().create().toJson(o))))
             .logIfError(logger);
   }
@@ -449,7 +453,7 @@ public class GameWrapperImpl implements GameWrapper {
     return core.findGameContextByUID(contextId)
             .mapSafe(context ->
                     core.getPlayerArtifacts()
-                            .map(artifacts -> success(ArtifactJsonWrapper.listFromEntities(artifacts)))
+                            .map(artifacts -> success(ArtifactDto.listFromEntities(artifacts)))
                             .map(o -> (Result<String>) success(new GsonBuilder().create().toJson(o))))
             .logIfError(logger);
   }

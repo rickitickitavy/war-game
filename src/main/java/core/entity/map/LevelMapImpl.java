@@ -18,6 +18,8 @@ import api.game.map.Player;
 import api.game.map.metadata.xml.LevelMapMetaDataXml;
 import api.geo.Coords;
 import api.geo.Rectangle;
+import com.google.gson.GsonBuilder;
+import core.dto.warrior.WarriorDto;
 import core.game.GameProcessData;
 import core.system.ResultImpl;
 import core.system.error.GameErrors;
@@ -35,10 +37,12 @@ import java.math.RoundingMode;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static api.enums.EventType.*;
 import static api.enums.TargetTypeEnum.ANY;
+import static core.system.ResultImpl.success;
 import static core.system.error.GameErrors.*;
 
 /**
@@ -191,13 +195,13 @@ public class LevelMapImpl implements LevelMap {
     Result result = null;
     if (players.containsKey(player.getId())) {
       // игрок есть.
-      result = ResultImpl.success(player);
+      result = success(player);
       // проверим, что он подключился к тому же контексту, что и ранее, если ранее уже было подключение к контексту
       player.findContext()
               // контексты не совпали
               .map(oldContext -> oldContext != context
                       ? player.replaceContext(context)
-                      : ResultImpl.success(context));
+                      : success(context));
       context.fireGameEvent(null, PLAYER_RECONNECTED, new EventDataContainer(player, result), null);
     } else {
       if (maxPlayersCount >= players.size()) {
@@ -205,7 +209,7 @@ public class LevelMapImpl implements LevelMap {
         if ((result = player.replaceContext(context)).isSuccess()) {
           players.put(player.getId(), player);
           player.setStartZone(playerStartZones.get(players.size() - 1));
-          result = ResultImpl.success(player);
+          result = success(player);
         }
       } else {
         result = ResultImpl.fail(USER_CONNECT_TO_CONTEXT_TOO_MANY_USERS.getError());
@@ -228,7 +232,7 @@ public class LevelMapImpl implements LevelMap {
     if (players.containsKey(player.getId())) {
       players.remove(player.getId());
       player.replaceContextSilent(null);
-      result = ResultImpl.success(player);
+      result = success(player);
       context.fireGameEvent(null, PLAYER_DISCONNECTED, new EventDataContainer(player, result), null);
 
       // если это создатель игры, и контекст УЖЕ не в режиме удаления, то
@@ -301,7 +305,7 @@ public class LevelMapImpl implements LevelMap {
             ? ResultImpl.fail(WARRIOR_NOT_FOUND_ON_THE_MAP.getError(context.getGameName()
             , context.getContextId()
             , warriorId))
-            : ResultImpl.success(warriorOptional.get().get());
+            : success(warriorOptional.get().get());
   }
   //===================================================================================================
 
@@ -417,8 +421,8 @@ public class LevelMapImpl implements LevelMap {
   public Result<Coords> getWarriorSOriginCoords(Warrior warrior) {
     // ищем в списке юнитов, задействованных ы этом ходу наш юнит
     return !warrior.isTouchedAtThisTurn() || warrior.isMoveLocked() || !warrior.isRollbackAvailable()
-            ? ResultImpl.success(new Coords(warrior.getCoords()))
-            : ResultImpl.success(warrior.getOriginalCoords());
+            ? success(new Coords(warrior.getCoords()))
+            : success(warrior.getOriginalCoords());
   }
   //===================================================================================================
 
@@ -444,7 +448,7 @@ public class LevelMapImpl implements LevelMap {
 
 
   public Result<Player> getPlayerOwnsThisTurn() {
-    return ResultImpl.success(gameProcessData.frozenListOfPlayers.get(gameProcessData.indexOfPlayerOwnsTheTurn.get()));
+    return success(gameProcessData.frozenListOfPlayers.get(gameProcessData.indexOfPlayerOwnsTheTurn.get()));
   }//===================================================================================================
 
   /**
@@ -581,7 +585,7 @@ public class LevelMapImpl implements LevelMap {
       newY = perimeter.getBottomRightConner().getY();
     }
 
-    return ResultImpl.success(new Coords(newX, newY));
+    return success(new Coords(newX, newY));
   }
   //===================================================================================================
 
@@ -617,7 +621,7 @@ public class LevelMapImpl implements LevelMap {
                     , warrior.getOwner().getId()
                     , to_.toString()
             )))
-            .orElse(ResultImpl.success(copyOfTo));
+            .orElse(success(copyOfTo));
   }
   //===================================================================================================
 
@@ -638,7 +642,7 @@ public class LevelMapImpl implements LevelMap {
   // TODO not implemented. !!!!!!!   correct it
   @Override
   public Result<Context> ifNewWarriorSCoordinatesAreAvailable(Warrior warrior, Coords newCoords) {
-    return ResultImpl.success(this);
+    return success(this);
   }
   //===================================================================================================
 
@@ -646,7 +650,7 @@ public class LevelMapImpl implements LevelMap {
   public Result<Player> ifPlayerOwnsThisTurn(Player player, String... args) {
     return getPlayerOwnsThisTurn()
             .map(player1 -> player1 == player
-                    ? ResultImpl.success(player)
+                    ? success(player)
                     : ResultImpl.fail(PLAYER_IS_NOT_OWENER_OF_THIS_ROUND.getError(
                     player.findContext().getResult().getGameName()
                     , player.findContext().getResult().getContextId()
@@ -662,18 +666,21 @@ public class LevelMapImpl implements LevelMap {
   //===================================================================================================
 
   @Override
-  public Result<String> getPlayerWarriorAsJson(String ownerUserName) {
+  public Result<String> getPlayerWarriorsAsJson(String ownerUserName) {
     Map<String, Player> players = new HashMap<>();
-    if (StringUtils.isEmpty(ownerUserName)){
+    if (StringUtils.isEmpty(ownerUserName)) {
       players.putAll(this.players);
     } else {
       players.put(ownerUserName, this.players.get(ownerUserName));
     }
 
 
-    players.values().stream();
+    Set<WarriorDto> warriorDtos = players.values().stream()
+            .flatMap(player -> player.getWarriors().stream())
+            .map(warrior -> WarriorDto.fromEntity(warrior))
+            .collect(Collectors.toSet());
+
+    return success(new GsonBuilder().create().toJson(warriorDtos));
   }
   //===================================================================================================
-
-
 }

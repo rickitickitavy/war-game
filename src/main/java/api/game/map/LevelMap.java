@@ -360,6 +360,6 @@ public interface LevelMap {
    * @param ownerUserName  - Игрок, чьих воинов нужно получить. Если пусто, то будут возвращены воины всех игроков карты
    * @return
    */
-  Result<String> getPlayerWarriorAsJson(String ownerUserName);
+  Result<String> getPlayerWarriorsAsJson(String ownerUserName);
 
 }

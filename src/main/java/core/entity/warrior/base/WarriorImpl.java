@@ -19,6 +19,7 @@ import api.game.action.InfluenceResult;
 import api.game.map.Player;
 import api.geo.Coords;
 import com.google.gson.GsonBuilder;
+import core.dto.warrior.WarriorShortDto;
 import core.entity.abstracts.AbstractOwnerImpl;
 import core.game.action.InfluenceResultImpl;
 import core.system.error.GameError;
@@ -964,7 +965,7 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
   @Override
   public String serializeEquipmentToJson() {
     AtomicInteger weaponCounter= new AtomicInteger(-1);
-    WarriorDto dto = new WarriorDto()
+    WarriorShortDto dto = new WarriorShortDto()
             .setTitle(title)
             .setDatabaseId(databaseId)
             .setWarriorBaseClass(warriorBaseClass.getTitle())

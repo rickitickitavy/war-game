@@ -6,7 +6,7 @@ import api.entity.warrior.Warrior;
 import api.game.map.Player;
 import core.database.entity.warrior.PlayerWarrior;
 import core.database.entity.warrior.WarriorEquipment;
-import core.entity.warrior.base.WarriorDto;
+import core.dto.warrior.WarriorShortDto;
 
 import java.util.List;
 
@@ -30,7 +30,7 @@ public class PlayerWarriorServiceMock implements PlayerWarriorService {
   }
 
   @Override
-  public Result<WarriorDto> loadWarriorEquipment(Player player, String warriorName, String warriorEquipmentName) {
+  public Result<WarriorShortDto> loadWarriorEquipment(Player player, String warriorName, String warriorEquipmentName) {
     return null;
   }
 

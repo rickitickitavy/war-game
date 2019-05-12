@@ -39,6 +39,8 @@ public class GameApiRestController extends AbstractRestService {
   public static final String GIVE_WEAPON_TO_WARRIOR_METHOD = "giveWeaponToWarrior";
   public static final String SAVE_WARRIOR_AMMUNITION_METHOD = "saveWarriorAmmunition";
 
+  public static final String GET_PLAYER_WARRIORS_METHOD = "getPlayerWarriors";
+
 
   @Autowired
   GameWrapper gameWrapper;
@@ -231,6 +233,25 @@ public class GameApiRestController extends AbstractRestService {
     return createWarriorResult.isFail()
             ? ResultResponse.failedAsJson(GIVE_WEAPON_TO_WARRIOR_METHOD, createWarriorResult.getError())
             : ResultResponse.succeedAsJson(GIVE_WEAPON_TO_WARRIOR_METHOD, createWarriorResult.getResult().getId());
+  }
+  //============================================================================================================
+
+  /**
+   * запросить подробную информацию о воинах одного игрока или всех сразу
+   * @param contextId
+   * @param ownedByPlayerName
+   * @return
+   */
+  @RequestMapping(method = GET, path = {"/" + GET_PLAYER_WARRIORS_METHOD}, produces = "application/json; charset=utf-8")
+  @ResponseBody
+  public String getPlayerWarriors(@RequestParam(value = "contextId") String contextId
+          , @RequestParam(value = "ownedByPlayerName") String ownedByPlayerName) {
+    Result<String> getPlayerWarriorsResult = getLoggedinUserName()
+            .map(userName -> gameWrapper.getPlayerWarriorsAsJson(contextId, userName, ownedByPlayerName));
+
+    return getPlayerWarriorsResult.isFail()
+            ? ResultResponse.failedAsJson(GET_PLAYER_WARRIORS_METHOD, getPlayerWarriorsResult.getError())
+            : ResultResponse.succeedAsJson(GET_PLAYER_WARRIORS_METHOD, getPlayerWarriorsResult.getResult());
   }
   //============================================================================================================
 

@@ -577,13 +577,13 @@ public class ContextImpl implements Context {
   //===================================================================================================
 
   @Override
-  public Result<String> getPlayerWarriorAsJson(String userName, String ownerUserName) {
+  public Result<String> getPlayerWarriorsAsJson(String userName, String ownerUserName) {
     return ifGameDeleting(false)
             .map(fineContext -> fineContext.findUserByName(userName)
                     // найдем у игрока воина
                     .map(player ->
                             // игрок есть, контекст тоже. Теперь соберем либо воинов одного игрока, либо всех воинов
-                            fineContext.getLevelMap().getPlayerWarriorAsJson(ownerUserName)
+                            fineContext.getLevelMap().getPlayerWarriorsAsJson(ownerUserName)
                     ));
   }
   //===================================================================================================

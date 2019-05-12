@@ -427,6 +427,6 @@ public interface Context {
    * @param ownerUserName  - Игрок, чьих воинов нужно получить. Если пусто, то будут возвращены воины всех игроков карты
    * @return
    */
-  Result<String> getPlayerWarriorAsJson(String userName, String ownerUserName);
+  Result<String> getPlayerWarriorsAsJson(String userName, String ownerUserName);
 
 }

@@ -1,23 +1,22 @@
-package web.controller.game.structures;
+package core.dto.warrior;
 
 import com.google.gson.GsonBuilder;
 import core.database.entity.warrior.WarriorEquipment;
-import core.entity.warrior.base.WarriorDto;
 
 /**
  * Клас для обертывания экипировок воина
  */
-public class WarriorEquipmentJsonWrapper {
+public class WarriorEquipmentDto {
   private Long id;
   private String name;
   private int cost;
-  private WarriorDto stuff;
+  private WarriorShortDto stuff;
 
   public Long getId() {
     return id;
   }
 
-  public WarriorEquipmentJsonWrapper setId(Long id) {
+  public WarriorEquipmentDto setId(Long id) {
     this.id = id;
     return this;
   }
@@ -26,7 +25,7 @@ public class WarriorEquipmentJsonWrapper {
     return name;
   }
 
-  public WarriorEquipmentJsonWrapper setName(String name) {
+  public WarriorEquipmentDto setName(String name) {
     this.name = name;
     return this;
   }
@@ -35,27 +34,27 @@ public class WarriorEquipmentJsonWrapper {
     return cost;
   }
 
-  public WarriorEquipmentJsonWrapper setCost(int cost) {
+  public WarriorEquipmentDto setCost(int cost) {
     this.cost = cost;
     return this;
   }
 
-  public WarriorDto getSerializedJson() {
+  public WarriorShortDto getSerializedJson() {
     return stuff;
   }
 
-  public WarriorEquipmentJsonWrapper setSerializedJson(WarriorDto warriorDto) {
+  public WarriorEquipmentDto setSerializedJson(WarriorShortDto warriorDto) {
     this.stuff = warriorDto;
     return this;
   }
 
-  private WarriorEquipmentJsonWrapper setSerializedJson(String json){
-    stuff = new GsonBuilder().create().fromJson(json, WarriorDto.class);
+  private WarriorEquipmentDto setSerializedJson(String json){
+    stuff = new GsonBuilder().create().fromJson(json, WarriorShortDto.class);
     return this;
   }
 
-  public static WarriorEquipmentJsonWrapper fromEntity(WarriorEquipment source){
-    return new WarriorEquipmentJsonWrapper()
+  public static WarriorEquipmentDto fromEntity(WarriorEquipment source){
+    return new WarriorEquipmentDto()
             .setCost(source.getCost())
             .setId(source.getId())
             .setName(source.getName())

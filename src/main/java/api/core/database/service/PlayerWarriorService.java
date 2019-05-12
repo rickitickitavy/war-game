@@ -5,7 +5,7 @@ import api.entity.warrior.Warrior;
 import api.game.map.Player;
 import core.database.entity.warrior.PlayerWarrior;
 import core.database.entity.warrior.WarriorEquipment;
-import core.entity.warrior.base.WarriorDto;
+import core.dto.warrior.WarriorShortDto;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
@@ -50,7 +50,7 @@ public interface PlayerWarriorService {
    * @param warriorEquipmentName
    * @return
    */
-  Result<WarriorDto> loadWarriorEquipment(Player player, String warriorName, String warriorEquipmentName);
+  Result<WarriorShortDto> loadWarriorEquipment(Player player, String warriorName, String warriorEquipmentName);
 
 
 }

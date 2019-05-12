@@ -1,6 +1,7 @@
-package web.controller.game.structures;
+package core.dto.artifact;
 
 import api.entity.stuff.Artifact;
+import core.dto.ability.AbilityDto;
 
 import java.util.Collection;
 import java.util.List;
@@ -9,10 +10,11 @@ import java.util.stream.Collectors;
 /**
  * Класс-обертка для сериализации в JSON описания артефакта
  */
-public class ArtifactJsonWrapper {
+public class ArtifactDto {
+  private String id;
   private String title;
   private String description;
-  private List<AbilityJsonWrapper> abilities;
+  private List<AbilityDto> abilities;
 
   //===============================================================================
   //===============================================================================
@@ -26,7 +28,7 @@ public class ArtifactJsonWrapper {
     return title;
   }
 
-  public ArtifactJsonWrapper setTitle(String title) {
+  public ArtifactDto setTitle(String title) {
     this.title = title;
     return this;
   }
@@ -41,7 +43,7 @@ public class ArtifactJsonWrapper {
     return description;
   }
 
-  public ArtifactJsonWrapper setDescription(String description) {
+  public ArtifactDto setDescription(String description) {
     this.description = description;
     return this;
   }
@@ -52,34 +54,45 @@ public class ArtifactJsonWrapper {
    *
    * @return
    */
-  public List<AbilityJsonWrapper> getAbilities() {
+  public List<AbilityDto> getAbilities() {
     return abilities;
   }
 
-  public ArtifactJsonWrapper setAbilities(List<AbilityJsonWrapper> abilities) {
+  public ArtifactDto setAbilities(List<AbilityDto> abilities) {
     this.abilities = abilities;
     return this;
   }
   //===============================================================================
 
-  public static ArtifactJsonWrapper fromEntity(Artifact artifact) {
-    return new ArtifactJsonWrapper()
-            .setTitle(artifact.getTitle())
-            .setDescription(artifact.getDescription())
-            .setAbilities(AbilityJsonWrapper.listFromEntities(artifact.getAbilities()));
+  public String getId() {
+    return id;
+  }
+
+  public ArtifactDto setId(String id) {
+    this.id = id;
+    return this;
   }
   //===============================================================================
 
-  public static List<ArtifactJsonWrapper> listFromInfos(Collection<Artifact> artifacts) {
+  public static ArtifactDto fromEntity(Artifact artifact) {
+    return new ArtifactDto()
+            .setId(artifact.getId())
+            .setTitle(artifact.getTitle())
+            .setDescription(artifact.getDescription())
+            .setAbilities(AbilityDto.listFromEntities(artifact.getAbilities()));
+  }
+  //===============================================================================
+
+  public static List<ArtifactDto> listFromInfos(Collection<Artifact> artifacts) {
     return artifacts.stream()
-            .map(artifact -> ArtifactJsonWrapper.fromEntity(artifact))
+            .map(artifact -> ArtifactDto.fromEntity(artifact))
             .collect(Collectors.toList());
   }
   //===============================================================================
 
-  public static List<ArtifactJsonWrapper> listFromEntities(Collection<Artifact> artifacts) {
+  public static List<ArtifactDto> listFromEntities(Collection<Artifact> artifacts) {
     return artifacts.stream()
-            .map(artifact -> ArtifactJsonWrapper.fromEntity(artifact))
+            .map(artifact -> ArtifactDto.fromEntity(artifact))
             .collect(Collectors.toList());
   }
   //===============================================================================

@@ -6,6 +6,11 @@ import boot.config.DatabaseConfiguration;
 import boot.config.security.SecurityConfig;
 import com.google.gson.GsonBuilder;
 import config.TestContextConfiguration;
+import core.dto.artifact.ArtifactDto;
+import core.dto.common.PlayerHeroDto;
+import core.dto.spell.SpellDto;
+import core.dto.warrior.WarriorDto;
+import core.dto.weapon.WeaponDto;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,10 +27,6 @@ import org.springframework.util.Assert;
 import tests.Consts;
 import web.controller.base.ResultResponse;
 import web.controller.game.GameApiRestController;
-import web.controller.game.structures.ArtifactJsonWrapper;
-import web.controller.game.structures.PlayerHeroJsonWrapper;
-import web.controller.game.structures.SpellJsonWrapper;
-import web.controller.game.structures.WeaponJsonWrapper;
 
 import java.util.List;
 
@@ -207,33 +208,39 @@ public class RestLoadArmyTest extends AbstractRegistratorTest {
     rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
     Assert.isTrue(rr != null, "Ответ на запрос сохраненного героя игрока не является объектом");
     Assert.isTrue(!rr.isFailed(), rr.getErrorMessage());
-    PlayerHeroJsonWrapper playerWarrior = new GsonBuilder().create().fromJson(rr.getResult(), PlayerHeroJsonWrapper.class);
+    PlayerHeroDto playerWarrior = new GsonBuilder().create().fromJson(rr.getResult(), PlayerHeroDto.class);
     Assert.isTrue(playerWarrior.getEquipments() != null
             && playerWarrior.getEquipments().stream().anyMatch(warriorEquipment -> warriorEquipment.getName().equals(WARRIOR_SAVE_NAME)), "аммуниция не сохранилась");
 
+    restResult = gameApiRest.getPlayerWarriors(contextId, "");
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    Assert.isTrue(rr != null, "Ответ на запрос всех воинов всех героев не является объектом");
+    Assert.isTrue(!rr.isFailed(), rr.getErrorMessage());
+    WarriorDto warriorDtos[] = new GsonBuilder().create().fromJson(rr.getResult(), WarriorDto[].class);
+    Assert.isTrue(warriorDtos.length == 1, "Не верный состав ответа всех воинов всех героев");
 
     doLogout();
     return this;
   }
 
   public class HeroesList {
-    public List<PlayerHeroJsonWrapper> heroesList;
+    public List<PlayerHeroDto> heroesList;
   }
 
   public class ClassesList {
-    public List<PlayerHeroJsonWrapper> classesList;
+    public List<PlayerHeroDto> classesList;
   }
 
   public class WeaponsList {
-    public List<WeaponJsonWrapper> weaponsList;
+    public List<WeaponDto> weaponsList;
   }
 
   public class PlayerSpellsList {
-    public List<SpellJsonWrapper> spellsList;
+    public List<SpellDto> spellsList;
   }
 
   public class ArtifactsList {
-    public List<ArtifactJsonWrapper> artifactsList;
+    public List<ArtifactDto> artifactsList;
   }
 
   @Test

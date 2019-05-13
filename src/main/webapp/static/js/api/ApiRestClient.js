@@ -38,7 +38,7 @@ GAME.ApiRestClient.prototype = {
                 this.lockCursor.hide();
                 callback(response)
             }.bind(this),
-            error: this.__responseFailed__.bind(this),
+            error: this.__responseFailed__.bind(this, null),
             dataType: "json"
         });
     },
@@ -74,10 +74,10 @@ GAME.ApiRestClient.prototype = {
         $.ajax({
             url: this.gameApiUrl + "createWarrior",
             data: "contextId=" + this.gameContextUUID
-             + "&warriorBaseClassName=" + warriorBaseClassName
-             + "&heroName=" + heroName
-             + "&x=" + x
-             + "&y=" + y,
+            + "&warriorBaseClassName=" + warriorBaseClassName
+            + "&heroName=" + heroName
+            + "&x=" + x
+            + "&y=" + y,
             success: this.__parseSuccessResponse__.bind(this, callback, errorCallback),
             error: this.__responseFailed__.bind(this, errorCallback),
             dataType: "json"
@@ -95,7 +95,7 @@ GAME.ApiRestClient.prototype = {
         $.ajax({
             url: this.gameApiUrl + "removeWarrior",
             data: "contextId=" + this.gameContextUUID
-             + "&warriorId=" + warriorId,
+            + "&warriorId=" + warriorId,
             success: this.__parseSuccessResponse__.bind(this, callback, errorCallback),
             error: this.__responseFailed__.bind(this, errorCallback),
             dataType: "json"
@@ -115,10 +115,10 @@ GAME.ApiRestClient.prototype = {
         $.ajax({
             url: this.gameApiUrl + "giveWeaponToWarrior",
             data: "contextId=" + this.gameContextUUID
-             + "&warriorId=" + warriorId
-             + "&weaponName=" + weaponName,
+            + "&warriorId=" + warriorId
+            + "&weaponName=" + weaponName,
             success: this.__parseSuccessResponse__.bind(this, callback, errorCallback),
-            error: this.__responseFailed__.bind(this, errorCallback, errorCallback),
+            error: this.__responseFailed__.bind(this, errorCallback),
             dataType: "json"
         });
     },
@@ -136,8 +136,8 @@ GAME.ApiRestClient.prototype = {
         $.ajax({
             url: this.gameApiUrl + "dropWeaponByWarrior",
             data: "contextId=" + this.gameContextUUID
-             + "&warriorId=" + warriorId
-             + "&weaponId=" + weaponId,
+            + "&warriorId=" + warriorId
+            + "&weaponId=" + weaponId,
             success: this.__parseSuccessResponse__.bind(this, callback, errorCallback),
             error: this.__responseFailed__.bind(this, errorCallback),
             dataType: "json"
@@ -155,8 +155,8 @@ GAME.ApiRestClient.prototype = {
         $.ajax({
             url: this.gameApiUrl + "saveWarriorAmmunition",
             data: "contextId=" + this.gameContextUUID
-             + "&warriorId=" + warriorId
-             + "&ammunitionName=" + ammunitionName,
+            + "&warriorId=" + warriorId
+            + "&ammunitionName=" + ammunitionName,
             success: this.__parseSuccessResponse__.bind(this, callback, errorCallback),
             error: this.__responseFailed__.bind(this, errorCallback),
             dataType: "json"
@@ -174,7 +174,7 @@ GAME.ApiRestClient.prototype = {
         $.ajax({
             url: this.gameApiUrl + "getPlayerWarriors",
             data: "contextId=" + this.gameContextUUID
-             + "&ownedByPlayerName=" + warriorId,
+            + "&ownedByPlayerName=" + warriorId,
             success: this.__parseSuccessResponse__.bind(this, callback, errorCallback),
             error: this.__responseFailed__.bind(this, errorCallback),
             dataType: "json"
@@ -197,11 +197,18 @@ GAME.ApiRestClient.prototype = {
 
     __responseFailed__: function (callback, result) {
         this.lockCursor.hide();
-        if (result.responseJSON.message) {
+        if (result.responseText && result.responseText.startsWith("<!DOCTYPE html>")) {
+            // это страница логина. Бесполезно париться: переходим на странницу логина
+            redirect = function () {
+                window.document.location.reload();
+            };
+            this.externalShowErrorMethod("Сессия потеряна. Необходима повторная авторизация", redirect);
+        } else if (result.responseJSON.message) {
             this.externalShowErrorMethod(result.responseJSON.message, callback);
         } else {
             this.externalShowErrorMethod(result.responseJSON.error, callback);
         }
+
     },
     //=============================================================================================
 

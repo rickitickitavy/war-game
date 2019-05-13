@@ -358,6 +358,20 @@ public class GameWrapperImpl implements GameWrapper {
   //===================================================================================================
 
   @Override
+  public Result<Warrior> renameWarriorEquipment(String contextId, String userName, String warriorId, String oldEquipmentName, String newEquipmentName) {
+    return core.findGameContextByUID(contextId)
+            .mapSafe(context -> context.renameWarriorEquipment(userName, warriorId, oldEquipmentName, newEquipmentName))
+            .logIfError(logger);
+  }
+  //===================================================================================================
+
+  @Override
+  public Result<Warrior> removeWarriorEquipment(String contextId, String userName, String equipmentN0ame) {
+    return null;
+  }
+  //===================================================================================================
+
+  @Override
   public Result<String> getPayerHeroesAsJson(String contextId, String userName) {
     return core.findGameContextByUID(contextId)
             .mapSafe(context -> context.getPlayerHeroes(userName)

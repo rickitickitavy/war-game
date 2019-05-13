@@ -127,7 +127,7 @@ GAME.EquipWarriorForm.prototype = {
     show: function (warriorMetadata) {
         this.warriorMetadata = warriorMetadata;
         this.equipChanged = false;
-        this.__fillForm__(function(){
+        this.__fillForm__(function () {
             this.form.show();
         }.bind(this));
     },
@@ -178,7 +178,7 @@ GAME.EquipWarriorForm.prototype = {
             } else {
                 // загрузка выполнена
                 if (true) {
-                    if (callback){
+                    if (callback) {
                         callback();
                     }
                 }
@@ -242,7 +242,19 @@ GAME.EquipWarriorForm.prototype = {
 
     __renameEquipment__: function (index) {
         this.form.prompt("Переименование экипировки", "Новое название"
-            , this.warriorMetadata.equipments[index].name, null, null);
+            , this.warriorMetadata.equipments[index].name, null, function (form, newName) {
+                if (newName != this.warriorMetadata.equipments[index].name)
+                // переименовываем
+                    GAME.apiRestClient.renameWarriorAmmunition(this.currentWarriorId
+                        , this.warriorMetadata.equipments[index].name
+                        , newName
+                        , function (index, newName, result) {
+                            // успешное переименование
+                            this.warriorMetadata.equipments[index].name = newName;
+                            this.equipVariantButtons[index].labelName.text = newName;
+                            this.form.update(true);
+                        }.bind(this, index, newName));
+            }.bind(this));
     },
     //=========================================================================
 
@@ -418,7 +430,7 @@ GAME.EquipWarriorForm.prototype = {
     //=========================================================================
 
     /**
-     * Нажатие на кнопку НАНЯТЬ
+     * Нажатие на кнопку закрыть
      * @private
      */
     __createButtonClose__: function () {
@@ -803,7 +815,7 @@ GAME.EquipWarriorForm.prototype = {
                     // предмет был у воина
                     GAME.apiRestClient.dropWeaponByWarrior(this.currentWarriorId
                         , this.items.modelObjects[droppedStufIndex].itemId
-                        , function (result){
+                        , function (result) {
                             this.items.modelObjects[droppedStufIndex].itemId = null;
                             this.__reArrangeItemsOnForm__();
                         }.bind(this)

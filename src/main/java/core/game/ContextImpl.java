@@ -566,6 +566,24 @@ public class ContextImpl implements Context {
   //===================================================================================================
 
   @Override
+  public Result<Warrior> renameWarriorEquipment(String userName, String warriorId, String oldEquipmentName, String newEquipmentName) {
+    return ifGameDeleting(false)
+            .map(contextX -> ifTechnicalStatusIs(true))
+            .map(fineContext -> ifGameRan(false))
+            .map(context -> context.findUserByName(userName)
+                    // найдем у игрока воина
+                    .map(player -> player.findWarriorById(warriorId)
+                            .map(warrior ->
+                                    // теперь все есть. Сохраним
+                                    playerWarriorService.renameWarriorEquipment(player, warrior, oldEquipmentName, newEquipmentName)
+                                            .map(entityWarriorEquipment -> success(warrior))
+                            )
+                    )
+            );
+  }
+  //===================================================================================================
+
+  @Override
   public Result<List<PlayerWarrior>> getPlayerHeroes(String userName) {
     return ifGameDeleting(false)
             .map(contextX -> ifTechnicalStatusIs(true))

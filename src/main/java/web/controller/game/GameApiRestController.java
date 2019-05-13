@@ -41,6 +41,7 @@ public class GameApiRestController extends AbstractRestService {
   public static final String GIVE_WEAPON_TO_WARRIOR_METHOD = "giveWeaponToWarrior";
   public static final String DROP_WEAPON_BY_WARRIOR_METHOD = "dropWeaponByWarrior";
   public static final String SAVE_WARRIOR_AMMUNITION_METHOD = "saveWarriorAmmunition";
+  public static final String RENAME_WARRIOR_AMMUNITION_METHOD = "renameWarriorAmmunition";
 
   public static final String GET_PLAYER_WARRIORS_METHOD = "getPlayerWarriors";
 
@@ -316,6 +317,29 @@ public class GameApiRestController extends AbstractRestService {
     return createWarriorResult.isFail()
             ? ResultResponse.failedAsJson(SAVE_WARRIOR_AMMUNITION_METHOD, createWarriorResult.getError())
             : ResultResponse.succeedAsJson(SAVE_WARRIOR_AMMUNITION_METHOD, createWarriorResult.getResult().getId());
+  }
+  //============================================================================================================
+
+  /**
+   * Сохранить конфигурацию воина
+   * @param contextId
+   * @param warriorId
+   * @param oldAmmunitionName
+   * @param newAmmunitionName
+   * @return
+   */
+  @RequestMapping(method = GET, path = {"/" + RENAME_WARRIOR_AMMUNITION_METHOD}, produces = "application/json; charset=utf-8")
+  @ResponseBody
+  public String renameWarriorAmmunition(@RequestParam(value = "contextId") String contextId
+          , @RequestParam(value = "warriorId") String warriorId
+          , @RequestParam(value = "oldAmmunitionName") String oldAmmunitionName
+          , @RequestParam(value = "newAmmunitionName") String newAmmunitionName) {
+    Result<Warrior> renameAmmunitionResult = getLoggedinUserName()
+            .map(userName -> gameWrapper.renameWarriorEquipment(contextId, userName, warriorId, oldAmmunitionName, newAmmunitionName));
+
+    return renameAmmunitionResult.isFail()
+            ? ResultResponse.failedAsJson(RENAME_WARRIOR_AMMUNITION_METHOD, renameAmmunitionResult.getError())
+            : ResultResponse.succeedAsJson(RENAME_WARRIOR_AMMUNITION_METHOD, renameAmmunitionResult.getResult().getId());
   }
   //============================================================================================================
 

@@ -34,4 +34,8 @@ public class PlayerWarriorServiceMock implements PlayerWarriorService {
     return null;
   }
 
+  @Override
+  public Result<WarriorEquipment> renameWarriorEquipment(Player player, Warrior warrior, String oldEquipmentName, String newEquipmentName) {
+    return null;
+  }
 }

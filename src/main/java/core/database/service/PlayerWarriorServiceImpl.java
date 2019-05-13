@@ -44,6 +44,12 @@ public class PlayerWarriorServiceImpl implements PlayerWarriorService {
     return playerWarriorDao.saveWarriorEquipment(player, warrior, warriorEquipmentName);
   }
 
+
+  @Override
+  public Result<WarriorEquipment> renameWarriorEquipment(Player player, Warrior warrior, String oldEquipmentName, String newEquipmentName) {
+    return playerWarriorDao.renameWarriorEquipment(player, warrior, oldEquipmentName, newEquipmentName);
+  }
+
   @Override
   public Result<WarriorShortDto> loadWarriorEquipment(Player player, String warriorName, String warriorEquipmentName) {
     return null;

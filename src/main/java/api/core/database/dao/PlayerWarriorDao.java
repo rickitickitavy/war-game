@@ -35,4 +35,14 @@ public interface PlayerWarriorDao {
    */
   Result<WarriorEquipment> saveWarriorEquipment(Player player, Warrior warrior, String warriorEquipmentName);
 
+  /**
+   * переименовать аммуницию воина
+   * @param player
+   * @param warrior
+   * @param oldEquipmentName
+   * @param newEquipmentName
+   * @return
+   */
+  Result<WarriorEquipment> renameWarriorEquipment(Player player, Warrior warrior, String oldEquipmentName, String newEquipmentName);
+
 }

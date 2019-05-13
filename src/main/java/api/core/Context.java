@@ -406,6 +406,17 @@ public interface Context {
   Result<Warrior> saveWarriorAmmunition(String userName, String warriorId, String ammunitionName);
 
   /**
+   *  Переименовать вариант экипировки воина
+   * @param userName                - Пользователь
+   * @param warriorId                - код воина
+   * @param oldEquipmentName        - Старое название
+   * @param newEquipmentName        - Новое название
+   * @return
+   */
+  Result<Warrior> renameWarriorEquipment(String userName, String warriorId, String oldEquipmentName, String newEquipmentName);
+
+
+  /**
    * Загрузить из БД экипировки воина пользователя
    * @param userName
    * @param heroName

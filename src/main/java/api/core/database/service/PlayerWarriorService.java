@@ -44,6 +44,16 @@ public interface PlayerWarriorService {
   Result<WarriorEquipment> saveWarriorEquipment(Player player, Warrior warrior, String warriorEquipmentName);
 
   /**
+   *  Переименовать вариант экипировки воина
+   * @param player                - Пользователь
+   * @param warrior               - код воина
+   * @param oldEquipmentName      - Старое название
+   * @param newEquipmentName      - Новое название
+   * @return
+   */
+  Result<WarriorEquipment> renameWarriorEquipment(Player player, Warrior warrior, String oldEquipmentName, String newEquipmentName);
+
+  /**
    * Загрузить аммуницию воина
    * @param player
    * @param warriorName

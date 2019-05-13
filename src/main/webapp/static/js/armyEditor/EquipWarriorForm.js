@@ -126,8 +126,10 @@ GAME.EquipWarriorForm.prototype = {
 
     show: function (warriorMetadata) {
         this.warriorMetadata = warriorMetadata;
-        this.__fillForm__();
-        this.form.show();
+        this.equipChanged = false;
+        this.__fillForm__(function(){
+            this.form.show();
+        }.bind(this));
     },
     //=========================================================================
 
@@ -136,7 +138,7 @@ GAME.EquipWarriorForm.prototype = {
      * @param newIndex
      * @private
      */
-    __openEquip__: function (newIndex) {
+    __openEquip__: function (newIndex, callback) {
         this.equipChanged = false;
         this.currentEditingEquipmentIndex = newIndex;
 
@@ -176,7 +178,9 @@ GAME.EquipWarriorForm.prototype = {
             } else {
                 // загрузка выполнена
                 if (true) {
-
+                    if (callback){
+                        callback();
+                    }
                 }
             }
         }.bind(this);
@@ -192,6 +196,8 @@ GAME.EquipWarriorForm.prototype = {
                     weaponsToLoad.push(weapon);
 
                 }.bind(this));
+                doLoadStuff();
+
             }.bind(this));
         }.bind(this);
 
@@ -247,7 +253,7 @@ GAME.EquipWarriorForm.prototype = {
     },
     //=========================================================================
 
-    __selectEquipVariant__: function (index) {
+    __selectEquipVariant__: function (index, callback) {
         if (this.equipChanged) {
             this.form.showQuestion("Выбор новой экипировки", "Экипировка \""
                 + this.warriorMetadata.equipments[index].name
@@ -255,7 +261,7 @@ GAME.EquipWarriorForm.prototype = {
                 , this.__openEquip__.bind(this, index)
                 , this.__saveEquip__.bind(this, index, this.__openEquip__.bind(this)));
         } else {
-            this.__openEquip__(index);
+            this.__openEquip__(index, callback);
         }
     },
     //=========================================================================
@@ -351,7 +357,7 @@ GAME.EquipWarriorForm.prototype = {
      * Заполняет форму данными экипировки воина
      * @private
      */
-    __fillForm__: function () {
+    __fillForm__: function (continueFillCallback) {
         this.labelWarriorName.text = this.warriorMetadata.title;
 
         const classMetadata = GAME.gameMetadata.findByName(this.warriorMetadata.baseClassName);
@@ -364,6 +370,9 @@ GAME.EquipWarriorForm.prototype = {
             // статус, зависящий от наличия сохраненной экипировки
             this.__applyEquipButtonStatus__(button.index);
         }.bind(this));
+
+        // сразу грузим первый вариант экипировки
+        this.__selectEquipVariant__(0, continueFillCallback);
     },
     //=========================================================================
 

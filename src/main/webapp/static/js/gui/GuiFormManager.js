@@ -69,12 +69,12 @@ GAME.GuiFormManager.prototype = {
      * @param title
      * @param text
      */
-    showMessage: function(title, text){
+    showMessage: function(title, text, callback){
         this.messageBoxForm.labelTitle.text = title;
         this.messageBoxForm.labelMessage.text = text;
         this.messageBoxForm.buttonOk.visible = false;
         this.messageBoxForm.okCallback = undefined;
-        this.messageBoxForm.cancelCallback = undefined;
+        this.messageBoxForm.cancelCallback = callback;
         if (this.forms[this.forms.length - 1] !== this.messageBoxForm){
             this.messageBoxForm.show();
         } else {

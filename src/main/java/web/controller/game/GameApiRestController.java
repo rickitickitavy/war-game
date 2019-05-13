@@ -1,5 +1,6 @@
 package web.controller.game;
-
+// TODO
+// Тесты на dropWeaponByWarrior
 import api.core.Context;
 import api.core.Result;
 import api.entity.warrior.Warrior;
@@ -38,6 +39,7 @@ public class GameApiRestController extends AbstractRestService {
   public static final String CREATE_WARRIOR_METHOD = "createWarrior";
   public static final String REMOVE_WARRIOR_METHOD = "removeWarrior";
   public static final String GIVE_WEAPON_TO_WARRIOR_METHOD = "giveWeaponToWarrior";
+  public static final String DROP_WEAPON_BY_WARRIOR_METHOD = "dropWeaponByWarrior";
   public static final String SAVE_WARRIOR_AMMUNITION_METHOD = "saveWarriorAmmunition";
 
   public static final String GET_PLAYER_WARRIORS_METHOD = "getPlayerWarriors";
@@ -247,12 +249,33 @@ public class GameApiRestController extends AbstractRestService {
   public String giveWeaponToWarrior(@RequestParam(value = "contextId") String contextId
           , @RequestParam(value = "warriorId") String warriorId
           , @RequestParam(value = "weaponName") String weaponName) {
-    Result<Weapon> createWarriorResult = getLoggedinUserName()
+    Result<Weapon> giveWeaponToWarriorResult = getLoggedinUserName()
             .map(userName -> gameWrapper.giveWeaponToWarrior(contextId, userName, warriorId, weaponName));
 
-    return createWarriorResult.isFail()
-            ? ResultResponse.failedAsJson(GIVE_WEAPON_TO_WARRIOR_METHOD, createWarriorResult.getError())
-            : ResultResponse.succeedAsJson(GIVE_WEAPON_TO_WARRIOR_METHOD, createWarriorResult.getResult().getId());
+    return giveWeaponToWarriorResult.isFail()
+            ? ResultResponse.failedAsJson(GIVE_WEAPON_TO_WARRIOR_METHOD, giveWeaponToWarriorResult.getError())
+            : ResultResponse.succeedAsJson(GIVE_WEAPON_TO_WARRIOR_METHOD, giveWeaponToWarriorResult.getResult().getId());
+  }
+  //============================================================================================================
+
+  /**
+   * Выдать воину оружие
+   * @param contextId
+   * @param warriorId
+   * @param weaponId
+   * @return
+   */
+  @RequestMapping(method = GET, path = {"/" + DROP_WEAPON_BY_WARRIOR_METHOD}, produces = "application/json; charset=utf-8")
+  @ResponseBody
+  public String dropWeaponByWarrior(@RequestParam(value = "contextId") String contextId
+          , @RequestParam(value = "warriorId") String warriorId
+          , @RequestParam(value = "weaponId") String weaponId) {
+    Result<Weapon> dropWeaponByWarriorResult = getLoggedinUserName()
+            .map(userName -> gameWrapper.dropWeaponByWarrior(contextId, userName, warriorId, weaponId));
+
+    return dropWeaponByWarriorResult.isFail()
+            ? ResultResponse.failedAsJson(DROP_WEAPON_BY_WARRIOR_METHOD, dropWeaponByWarriorResult.getError())
+            : ResultResponse.succeedAsJson(DROP_WEAPON_BY_WARRIOR_METHOD, dropWeaponByWarriorResult.getResult().getId());
   }
   //============================================================================================================
 

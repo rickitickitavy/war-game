@@ -146,12 +146,12 @@ GAME.EquipWarriorForm.prototype = {
         this.__moveAllStuffsToForm__();
 
         const doLoadStuff = function (result) {
-            if (result){
+            if (result) {
                 var found = false;
                 // это ответ на предыдущую команду. Найдем первый не распределенный предмет, кинем его воину и присвоим полученный ID
-                for (var weponIndex = 0; weponIndex < this.items.modelObjects.length; weponIndex++){
+                for (var weponIndex = 0; weponIndex < this.items.modelObjects.length; weponIndex++) {
                     if (this.items.modelObjects[weponIndex].metadata.title === weaponsToLoad[0]
-                    && this.items.modelObjects[weponIndex].itemId == null){
+                        && this.items.modelObjects[weponIndex].itemId == null) {
                         // нашли такой предмет
                         this.__moveStuffToWarrior__(this.items.modelObjects[weponIndex]);
                         this.items.modelObjects[weponIndex].itemId = resul.result;
@@ -758,14 +758,51 @@ GAME.EquipWarriorForm.prototype = {
             this.rayCaster.setFromCamera(GAME.flowCamera.mousePosition, GAME.flowCamera.camera);
             var droppedOnWarrior = this.rayCaster.intersectObjects([GAME.campaignCamp.presentPano], true).length > 0;
 
-            if (droppedOnWarrior) {
-                // отпустили на герое
-                this.__moveStuffToWarrior__(this.items.modelObjects[this.takenStuffIndex]);
+            const droppedStufIndex = this.takenStuffIndex;
+
+            const giveWeaponToWarrior = function () {
+                this.__moveStuffToWarrior__(this.items.modelObjects[droppedStufIndex]);
                 this.__reArrangeItemsOfWarrior__();
                 this.__reArrangeItemsOnForm__();
-            } else {
-                // бросили предмет не на герое еще. перестроим предметы формы
+            }.bind(this);
+
+            const justRearrangeItems = function () {
+                this.__reArrangeItemsOfWarrior__();
                 this.__reArrangeItemsOnForm__();
+            }.bind(this);
+
+            if (droppedOnWarrior) {
+                // отпустили на герое
+                // проверим был ли предмет взят у героя или взт с формы. Если взят с формы, то выполним запрос на выдачу герою предмета
+                if (!this.items.modelObjects[droppedStufIndex].itemId) {
+                    // был взят с формы
+                    GAME.apiRestClient.giveWeaponToWarrior(this.currentWarriorId
+                        , this.items.modelObjects[droppedStufIndex].metadata.title
+                        , function (result) {
+                            this.items.modelObjects[droppedStufIndex].itemId = result.result;
+                            giveWeaponToWarrior();
+                        }.bind(this)
+                        , justRearrangeItems);
+                } else {
+                    // и так был у героя
+                    giveWeaponToWarrior();
+                }
+            } else {
+                // бросили предмет не на герое. перестроим предметы формы
+                // проверим был ли предмет у героя. Если был, то заберем предмет и зачистим в нем код
+                if (this.items.modelObjects[droppedStufIndex].itemId) {
+                    // предмет был у воина
+                    GAME.apiRestClient.dropWeaponByWarrior(this.currentWarriorId
+                        , this.items.modelObjects[droppedStufIndex].itemId
+                        , function (result){
+                            this.items.modelObjects[droppedStufIndex].itemId = null;
+                            this.__reArrangeItemsOnForm__();
+                        }.bind(this)
+                        , giveWeaponToWarrior);
+                } else {
+                    // предмет был с формы
+                    this.__reArrangeItemsOnForm__();
+                }
             }
             this.equipChanged = true;
             this.takenStuffIndex = -1;

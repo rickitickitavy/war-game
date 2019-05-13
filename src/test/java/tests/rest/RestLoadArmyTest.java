@@ -181,6 +181,7 @@ public class RestLoadArmyTest extends AbstractRegistratorTest {
     Assert.isTrue(!rr.isFailed(), rr.getErrorMessage());
     String warriorId = rr.getResult();
 
+    // выдадим оружие воину
     restResult = gameApiRest.giveWeaponToWarrior(contextId, warriorId, weaponsList.weaponsList.get(0).getTitle());
     rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
     Assert.isTrue(rr != null, "Ответ на запрос выдачи воину оружия не является объектом");
@@ -219,6 +220,17 @@ public class RestLoadArmyTest extends AbstractRegistratorTest {
     Assert.isTrue(!rr.isFailed(), rr.getErrorMessage());
     WarriorDto warriorDtos[] = new GsonBuilder().create().fromJson(rr.getResult(), WarriorDto[].class);
     Assert.isTrue(warriorDtos.length == 1, "Не верный состав ответа всех воинов всех героев");
+
+    // Удаление оружия у воина
+    restResult = gameApiRest.dropWeaponByWarrior(contextId, warriorId, weaponId);
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    Assert.isTrue(rr != null, "Ответ на запрос всех воинов всех героев не является объектом");
+    Assert.isTrue(!rr.isFailed(), rr.getErrorMessage());
+    restResult = gameApiRest.getPlayerWarriors(contextId, "");
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    warriorDtos = new GsonBuilder().create().fromJson(rr.getResult(), WarriorDto[].class);
+    Assert.isTrue(warriorDtos[0].getWeapons().size() == 0, "Оружие не удалилось");
+
 
     // Удаление воина
     restResult = gameApiRest.removeWarrior(contextId, warriorId);

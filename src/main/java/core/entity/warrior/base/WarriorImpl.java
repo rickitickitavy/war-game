@@ -35,6 +35,7 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
 import static api.enums.EventType.*;
@@ -313,13 +314,15 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
 
   @Override
   public Result<Weapon> dropWeapon(String weaponInstanceId) {
-    Result result = hands.values().stream().filter(hand -> hand.hasWeapon(weaponInstanceId)).findFirst()
-            .map(warriorSHand -> {
-              Result<Weapon> res = success(warriorSHand.removeWeapon(weaponInstanceId));
+    AtomicReference<Result<Weapon>> foundWeapon = new AtomicReference<>(null);
+    hands.values().stream().filter(hand -> hand.hasWeapon(weaponInstanceId))
+            .forEach(warriorSHand -> {
+              foundWeapon.set(success(warriorSHand.removeWeapon(weaponInstanceId)));
               // применить удаление оружия
               restoreAttributesAvailableForRestoration(warriorPhase);
-              return res;
-            })
+            });
+
+    Result result = Optional.ofNullable(foundWeapon.get())
             .orElse(fail(generateWeapoNotFoundError(weaponInstanceId)));
 
     getContext().fireGameEvent(null

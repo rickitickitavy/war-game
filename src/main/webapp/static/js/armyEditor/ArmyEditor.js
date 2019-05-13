@@ -148,8 +148,8 @@ GAME.ArmyEditor.prototype = {
         this.armyEditorDecorator.decorate();
         this.loadGauge.incProgress();
 
-        this.apiRestClient = new GAME.ApiRestClient(this.gameContextUUID, this.guiFormManager.modalCursor, function (message) {
-            this.guiFormManager.showMessage("Ошибка обращения к серверу", message)
+        this.apiRestClient = new GAME.ApiRestClient(this.gameContextUUID, this.guiFormManager.modalCursor, function (message, callback) {
+            this.guiFormManager.showMessage("Ошибка обращения к серверу", message, callback)
         }.bind(this));
 
         this.campaignCamp = new GAME.CampaignCamp();

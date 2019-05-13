@@ -49,13 +49,13 @@ GAME.ApiRestClient.prototype = {
      * @param heroName
      * @param callback
      */
-    findPlayerHero: function (heroName, callback) {
+    findPlayerHero: function (heroName, callback, errorCallback) {
         this.lockCursor.show();
         $.ajax({
             url: this.gameApiUrl + "findPlayerHero",
             data: "contextId=" + this.gameContextUUID + "&heroName=" + heroName,
-            success: this.__parseSuccessResponse__.bind(this, callback),
-            error: this.__responseFailed__.bind(this),
+            success: this.__parseSuccessResponse__.bind(this, callback, errorCallback),
+            error: this.__responseFailed__.bind(this, errorCallback),
             dataType: "json"
         });
     },
@@ -69,7 +69,7 @@ GAME.ApiRestClient.prototype = {
      * @param y
      * @param callback
      */
-    createWarrior: function (warriorBaseClassName, heroName, x, y, callback) {
+    createWarrior: function (warriorBaseClassName, heroName, x, y, callback, errorCallback) {
         this.lockCursor.show();
         $.ajax({
             url: this.gameApiUrl + "createWarrior",
@@ -78,8 +78,8 @@ GAME.ApiRestClient.prototype = {
              + "&heroName=" + heroName
              + "&x=" + x
              + "&y=" + y,
-            success: this.__parseSuccessResponse__.bind(this, callback),
-            error: this.__responseFailed__.bind(this),
+            success: this.__parseSuccessResponse__.bind(this, callback, errorCallback),
+            error: this.__responseFailed__.bind(this, errorCallback),
             dataType: "json"
         });
     },
@@ -90,14 +90,14 @@ GAME.ApiRestClient.prototype = {
      * @param warriorId
      * @param callback
      */
-    removeWarrior: function (warriorId, callback) {
+    removeWarrior: function (warriorId, callback, errorCallback) {
         this.lockCursor.show();
         $.ajax({
             url: this.gameApiUrl + "removeWarrior",
             data: "contextId=" + this.gameContextUUID
              + "&warriorId=" + warriorId,
-            success: this.__parseSuccessResponse__.bind(this, callback),
-            error: this.__responseFailed__.bind(this),
+            success: this.__parseSuccessResponse__.bind(this, callback, errorCallback),
+            error: this.__responseFailed__.bind(this, errorCallback),
             dataType: "json"
         });
     },
@@ -106,17 +106,40 @@ GAME.ApiRestClient.prototype = {
     /**
      * Выдать воину оружие
      * @param warriorId
+     * @param weaponName
      * @param callback
+     * @param errorCallback
      */
-    giveWeaponToWarrior: function (warriorId, weaponName, callback) {
+    giveWeaponToWarrior: function (warriorId, weaponName, callback, errorCallback) {
         this.lockCursor.show();
         $.ajax({
             url: this.gameApiUrl + "giveWeaponToWarrior",
             data: "contextId=" + this.gameContextUUID
              + "&warriorId=" + warriorId
              + "&weaponName=" + weaponName,
-            success: this.__parseSuccessResponse__.bind(this, callback),
-            error: this.__responseFailed__.bind(this),
+            success: this.__parseSuccessResponse__.bind(this, callback, errorCallback),
+            error: this.__responseFailed__.bind(this, errorCallback, errorCallback),
+            dataType: "json"
+        });
+    },
+    //=============================================================================================
+
+    /**
+     * Выдать воину оружие
+     * @param warriorId
+     * @param weaponId
+     * @param callback
+     * @param errorCallback
+     */
+    dropWeaponByWarrior: function (warriorId, weaponId, callback, errorCallback) {
+        this.lockCursor.show();
+        $.ajax({
+            url: this.gameApiUrl + "dropWeaponByWarrior",
+            data: "contextId=" + this.gameContextUUID
+             + "&warriorId=" + warriorId
+             + "&weaponId=" + weaponId,
+            success: this.__parseSuccessResponse__.bind(this, callback, errorCallback),
+            error: this.__responseFailed__.bind(this, errorCallback),
             dataType: "json"
         });
     },
@@ -127,15 +150,15 @@ GAME.ApiRestClient.prototype = {
      * @param heroName
      * @param callback
      */
-    saveWarriorAmmunition: function (warriorId, ammunitionName, callback) {
+    saveWarriorAmmunition: function (warriorId, ammunitionName, callback, errorCallback) {
         this.lockCursor.show();
         $.ajax({
             url: this.gameApiUrl + "saveWarriorAmmunition",
             data: "contextId=" + this.gameContextUUID
              + "&warriorId=" + warriorId
              + "&ammunitionName=" + ammunitionName,
-            success: this.__parseSuccessResponse__.bind(this, callback),
-            error: this.__responseFailed__.bind(this),
+            success: this.__parseSuccessResponse__.bind(this, callback, errorCallback),
+            error: this.__responseFailed__.bind(this, errorCallback),
             dataType: "json"
         });
     },
@@ -146,14 +169,14 @@ GAME.ApiRestClient.prototype = {
      * @param heroName
      * @param callback
      */
-    getPlayerWarriors: function (ownedByPlayerName, callback) {
+    getPlayerWarriors: function (ownedByPlayerName, callback, errorCallback) {
         this.lockCursor.show();
         $.ajax({
             url: this.gameApiUrl + "getPlayerWarriors",
             data: "contextId=" + this.gameContextUUID
              + "&ownedByPlayerName=" + warriorId,
-            success: this.__parseSuccessResponse__.bind(this, callback),
-            error: this.__responseFailed__.bind(this),
+            success: this.__parseSuccessResponse__.bind(this, callback, errorCallback),
+            error: this.__responseFailed__.bind(this, errorCallback),
             dataType: "json"
         });
     },
@@ -162,22 +185,22 @@ GAME.ApiRestClient.prototype = {
     /**
      * Разбор нормального ответа от вызванного сервиса. В нем может быть ошибка
      */
-    __parseSuccessResponse__: function (callback, response) {
+    __parseSuccessResponse__: function (callback, errorCallback, response) {
         this.lockCursor.hide();
         if (response.failed) {
-            this.externalShowErrorMethod(response.errorCode + ": " + response.errorMessage);
+            this.externalShowErrorMethod(response.errorCode + ": " + response.errorMessage, errorCallback);
         } else {
             callback(response);
         }
     },
     //=============================================================================================
 
-    __responseFailed__: function (result) {
+    __responseFailed__: function (callback, result) {
         this.lockCursor.hide();
         if (result.responseJSON.message) {
-            this.externalShowErrorMethod(result.responseJSON.message);
+            this.externalShowErrorMethod(result.responseJSON.message, callback);
         } else {
-            this.externalShowErrorMethod(result.responseJSON.error);
+            this.externalShowErrorMethod(result.responseJSON.error, callback);
         }
     },
     //=============================================================================================

@@ -28,6 +28,12 @@ THREE.FlowCamera = function (camera, position, target, sceneSize) {
     this.mouseDownEventListeners = [];
 
     /**
+     * слушатели нажатия кнопки мыши
+     * @type {Array}
+     */
+    this.mouseUpEventListeners = [];
+
+    /**
      * слушатели движения мыши
      * @type {Array}
      */
@@ -69,7 +75,7 @@ THREE.FlowCamera = function (camera, position, target, sceneSize) {
     this.minMoveSpeed = 0.001;
 
     this.heightRestrictions = {
-        top: 20,
+        top: 10,
         bottom: 1
     };
 
@@ -82,6 +88,7 @@ THREE.FlowCamera = function (camera, position, target, sceneSize) {
 
     document.addEventListener('mousemove', this.__flowCameraMouseMove__.bind(this), false);
     document.addEventListener('mousedown', this.__flowCameraMouseDown__.bind(this), false);
+    document.addEventListener('mouseup', this.__flowCameraMouseUp__.bind(this), false);
     document.addEventListener('touchmove', this.__flowCameraMouseMove__.bind(this), false);
     document.getElementsByTagName("canvas").item(0).addEventListener('wheel', this.__flowCameraWheel__.bind(this), true);
 
@@ -92,7 +99,14 @@ THREE.FlowCamera.prototype = {
 
     constructor: THREE.FlowCamera,
 
+    /**
+     * Соытие по нажатию кнопки мыши
+     * @param event
+     * @private
+     */
     __flowCameraMouseDown__: function (event) {
+        this.mousePosition.x = ( event.clientX / window.innerWidth ) * 2 - 1;
+        this.mousePosition.y = -( event.clientY / window.innerHeight ) * 2 + 1;
         for (var listenerEventIndex = 0; listenerEventIndex < this.mouseDownEventListeners.length; listenerEventIndex++) {
             var stopChain = this.mouseDownEventListeners[listenerEventIndex](event);
             if (stopChain) {
@@ -103,7 +117,25 @@ THREE.FlowCamera.prototype = {
     },
     //============================================================================
 
-    _calcSpeed: function (sourceCoord, destCoord, timeMs) {
+    /**
+     * Событие по отпусканию кнопки мыши
+     * @param event
+     * @private
+     */
+    __flowCameraMouseUp__: function (event) {
+        this.mousePosition.x = ( event.clientX / window.innerWidth ) * 2 - 1;
+        this.mousePosition.y = -( event.clientY / window.innerHeight ) * 2 + 1;
+        for (var listenerEventIndex = 0; listenerEventIndex < this.mouseUpEventListeners.length; listenerEventIndex++) {
+            var stopChain = this.mouseUpEventListeners[listenerEventIndex](event);
+            if (stopChain) {
+                break;
+            }
+
+        }
+    },
+    //============================================================================
+
+    __calcSpeed__: function (sourceCoord, destCoord, timeMs) {
         // Чтобы не было рывков при слабых видюхах. сглаженное время между обсчетами смещения карты
         timeMs = this.avgIntervalMs;
 
@@ -177,13 +209,13 @@ THREE.FlowCamera.prototype = {
 
         if ((Math.abs(deltaX) > 0.0001 || Math.abs(deltaZ) > 0.0001 || Math.abs(deltaY) > 0.0001)) {
             // надо двигать
-            var movementX = this._calcSpeed(this.cameraPosition.x - this.delta.x
+            var movementX = this.__calcSpeed__(this.cameraPosition.x - this.delta.x
                 , this.destination.x);
 
-            var movementZ = this._calcSpeed(this.cameraPosition.z - this.delta.z
+            var movementZ = this.__calcSpeed__(this.cameraPosition.z - this.delta.z
                 , this.destination.z);
 
-            var movementY = this._calcSpeed(this.cameraPosition.y
+            var movementY = this.__calcSpeed__(this.cameraPosition.y
                 , this.destination.y);
 
             var newX = this.cameraPosition.x - this.delta.x + movementX;
@@ -209,7 +241,7 @@ THREE.FlowCamera.prototype = {
 
         this.lastTime = operDate;
     },
-//============================================================================
+    //============================================================================
 
     __flowCameraMouseMove__: function (event) {
         event.preventDefault();

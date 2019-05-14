@@ -69,12 +69,12 @@ GAME.GuiFormManager.prototype = {
      * @param title
      * @param text
      */
-    showMessage: function(title, text){
+    showMessage: function(title, text, callback){
         this.messageBoxForm.labelTitle.text = title;
         this.messageBoxForm.labelMessage.text = text;
         this.messageBoxForm.buttonOk.visible = false;
         this.messageBoxForm.okCallback = undefined;
-        this.messageBoxForm.cancelCallback = undefined;
+        this.messageBoxForm.cancelCallback = callback;
         if (this.forms[this.forms.length - 1] !== this.messageBoxForm){
             this.messageBoxForm.show();
         } else {
@@ -222,7 +222,7 @@ GAME.GuiFormManager.prototype = {
         form.labelTitle = form.createText(150, 55, 300, 70, "ЗАГОЛОВОК ОКНА", 45, "#ffffff" );
 
         form.labelMessage = form.createText(50, 100, 700, 150, "СООБЩЕНИЕ", 35, "#ffff00");
-        form.labelMessage.wrapText = true;
+        form.labelMessage.wordWrap = true;
 
         form.inputDom = document.createElement("input");
         form.inputDom.setAttribute("type", "text");

@@ -143,7 +143,7 @@ public class StartGameWith2PlayersAndMovesTest extends AbstractMapTest {
 
     // двигаем юнит 1 игрока 2 игроком 1.Должен быть отказ
     warriorResult = gameWrapper.moveWarriorTo(gameContext, player1, warrior1p2, new Coords(220, 610));
-    Assert.isTrue(warriorResult.isFail(WARRIOR_NOT_FOUND_AT_PLAYER_BY_NAME), "Перемещение не мвоего юнита игроком 1 удалось");
+    Assert.isTrue(warriorResult.isFail(WARRIOR_NOT_FOUND_AT_PLAYER_BY_NAME), "Перемещение не своего юнита игроком 1 удалось");
 
     Result<Integer> integerResult = gameWrapper.getRoundsCount(gameContext);
     assertSuccess(integerResult);

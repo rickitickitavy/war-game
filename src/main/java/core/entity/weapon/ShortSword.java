@@ -7,6 +7,8 @@ import org.springframework.stereotype.Component;
 
 import java.util.UUID;
 
+import static core.entity.ModelsGraphicInfo.SHORT_SWORD;
+
 /**
  * Короткий меч
  */
@@ -17,7 +19,7 @@ public class ShortSword extends AbstractWeaponImpl {
   public static final String CLASS_NAME = "Короткий меч";
   private final String OUID = "WepShSwd_" + UUID.randomUUID().toString();
 
-  public ShortSword(){
+  public ShortSword() {
     super();
     this.id = OUID;
     this.title = CLASS_NAME;
@@ -32,6 +34,8 @@ public class ShortSword extends AbstractWeaponImpl {
     this.dealsMeleeDamage = true;
     this.meleeAttackRange = 2;
     this.neededHandsCountToTakeWeapon = 1;
+    this.graphicsInfo = SHORT_SWORD;
+
   }
 
   @Override

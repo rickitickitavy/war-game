@@ -1,5 +1,6 @@
 package web.controller.game;
-
+// TODO
+// Тесты на dropWeaponByWarrior
 import api.core.Context;
 import api.core.Result;
 import api.entity.warrior.Warrior;
@@ -36,8 +37,14 @@ public class GameApiRestController extends AbstractRestService {
   public static final String GET_WARRIOR_ARTIFACTS_METHOD = "getWarriorArtifacts";
 
   public static final String CREATE_WARRIOR_METHOD = "createWarrior";
+  public static final String REMOVE_WARRIOR_METHOD = "removeWarrior";
   public static final String GIVE_WEAPON_TO_WARRIOR_METHOD = "giveWeaponToWarrior";
+  public static final String DROP_WEAPON_BY_WARRIOR_METHOD = "dropWeaponByWarrior";
   public static final String SAVE_WARRIOR_AMMUNITION_METHOD = "saveWarriorAmmunition";
+  public static final String RENAME_WARRIOR_AMMUNITION_METHOD = "renameWarriorAmmunition";
+  public static final String REMOVE_WARRIOR_AMMUNITION_METHOD = "removeWarriorAmmunition";
+
+  public static final String GET_PLAYER_WARRIORS_METHOD = "getPlayerWarriors";
 
 
   @Autowired
@@ -214,6 +221,25 @@ public class GameApiRestController extends AbstractRestService {
   //============================================================================================================
 
   /**
+   * Удаление воина с карте
+   * @param contextId
+   * @param warriorId
+   * @return
+   */
+  @RequestMapping(method = GET, path = {"/" + REMOVE_WARRIOR_METHOD}, produces = "application/json; charset=utf-8")
+  @ResponseBody
+  public String removeWarrior(@RequestParam(value = "contextId") String contextId
+          , @RequestParam(value = "warriorId") String warriorId) {
+    Result<Warrior> removeWarriorResult = getLoggedinUserName()
+            .map(userName -> gameWrapper.removeWarrior(contextId, userName, warriorId));
+
+    return removeWarriorResult.isFail()
+            ? ResultResponse.failedAsJson(REMOVE_WARRIOR_METHOD, removeWarriorResult.getError())
+            : ResultResponse.succeedAsJson(REMOVE_WARRIOR_METHOD, removeWarriorResult.getResult().getId());
+  }
+  //============================================================================================================
+
+  /**
    * Выдать воину оружие
    * @param contextId
    * @param warriorId
@@ -225,12 +251,52 @@ public class GameApiRestController extends AbstractRestService {
   public String giveWeaponToWarrior(@RequestParam(value = "contextId") String contextId
           , @RequestParam(value = "warriorId") String warriorId
           , @RequestParam(value = "weaponName") String weaponName) {
-    Result<Weapon> createWarriorResult = getLoggedinUserName()
+    Result<Weapon> giveWeaponToWarriorResult = getLoggedinUserName()
             .map(userName -> gameWrapper.giveWeaponToWarrior(contextId, userName, warriorId, weaponName));
 
-    return createWarriorResult.isFail()
-            ? ResultResponse.failedAsJson(GIVE_WEAPON_TO_WARRIOR_METHOD, createWarriorResult.getError())
-            : ResultResponse.succeedAsJson(GIVE_WEAPON_TO_WARRIOR_METHOD, createWarriorResult.getResult().getId());
+    return giveWeaponToWarriorResult.isFail()
+            ? ResultResponse.failedAsJson(GIVE_WEAPON_TO_WARRIOR_METHOD, giveWeaponToWarriorResult.getError())
+            : ResultResponse.succeedAsJson(GIVE_WEAPON_TO_WARRIOR_METHOD, giveWeaponToWarriorResult.getResult().getId());
+  }
+  //============================================================================================================
+
+  /**
+   * Выдать воину оружие
+   * @param contextId
+   * @param warriorId
+   * @param weaponId
+   * @return
+   */
+  @RequestMapping(method = GET, path = {"/" + DROP_WEAPON_BY_WARRIOR_METHOD}, produces = "application/json; charset=utf-8")
+  @ResponseBody
+  public String dropWeaponByWarrior(@RequestParam(value = "contextId") String contextId
+          , @RequestParam(value = "warriorId") String warriorId
+          , @RequestParam(value = "weaponId") String weaponId) {
+    Result<Weapon> dropWeaponByWarriorResult = getLoggedinUserName()
+            .map(userName -> gameWrapper.dropWeaponByWarrior(contextId, userName, warriorId, weaponId));
+
+    return dropWeaponByWarriorResult.isFail()
+            ? ResultResponse.failedAsJson(DROP_WEAPON_BY_WARRIOR_METHOD, dropWeaponByWarriorResult.getError())
+            : ResultResponse.succeedAsJson(DROP_WEAPON_BY_WARRIOR_METHOD, dropWeaponByWarriorResult.getResult().getId());
+  }
+  //============================================================================================================
+
+  /**
+   * запросить подробную информацию о воинах одного игрока или всех сразу
+   * @param contextId
+   * @param ownedByPlayerName
+   * @return
+   */
+  @RequestMapping(method = GET, path = {"/" + GET_PLAYER_WARRIORS_METHOD}, produces = "application/json; charset=utf-8")
+  @ResponseBody
+  public String getPlayerWarriors(@RequestParam(value = "contextId") String contextId
+          , @RequestParam(value = "ownedByPlayerName") String ownedByPlayerName) {
+    Result<String> getPlayerWarriorsResult = getLoggedinUserName()
+            .map(userName -> gameWrapper.getPlayerWarriorsAsJson(contextId, userName, ownedByPlayerName));
+
+    return getPlayerWarriorsResult.isFail()
+            ? ResultResponse.failedAsJson(GET_PLAYER_WARRIORS_METHOD, getPlayerWarriorsResult.getError())
+            : ResultResponse.succeedAsJson(GET_PLAYER_WARRIORS_METHOD, getPlayerWarriorsResult.getResult());
   }
   //============================================================================================================
 
@@ -252,6 +318,50 @@ public class GameApiRestController extends AbstractRestService {
     return createWarriorResult.isFail()
             ? ResultResponse.failedAsJson(SAVE_WARRIOR_AMMUNITION_METHOD, createWarriorResult.getError())
             : ResultResponse.succeedAsJson(SAVE_WARRIOR_AMMUNITION_METHOD, createWarriorResult.getResult().getId());
+  }
+  //============================================================================================================
+
+  /**
+   * Сохранить конфигурацию воина
+   * @param contextId
+   * @param warriorId
+   * @param oldAmmunitionName
+   * @param newAmmunitionName
+   * @return
+   */
+  @RequestMapping(method = GET, path = {"/" + RENAME_WARRIOR_AMMUNITION_METHOD}, produces = "application/json; charset=utf-8")
+  @ResponseBody
+  public String renameWarriorAmmunition(@RequestParam(value = "contextId") String contextId
+          , @RequestParam(value = "warriorId") String warriorId
+          , @RequestParam(value = "oldAmmunitionName") String oldAmmunitionName
+          , @RequestParam(value = "newAmmunitionName") String newAmmunitionName) {
+    Result<Warrior> renameAmmunitionResult = getLoggedinUserName()
+            .map(userName -> gameWrapper.renameWarriorEquipment(contextId, userName, warriorId, oldAmmunitionName, newAmmunitionName));
+
+    return renameAmmunitionResult.isFail()
+            ? ResultResponse.failedAsJson(RENAME_WARRIOR_AMMUNITION_METHOD, renameAmmunitionResult.getError())
+            : ResultResponse.succeedAsJson(RENAME_WARRIOR_AMMUNITION_METHOD, renameAmmunitionResult.getResult().getId());
+  }
+  //============================================================================================================
+
+  /**
+   * Удалить экипировку воина. Если аммуниций у воина не остается, то он тоже удаляется
+   * @param contextId
+   * @param warriorId
+   * @param ammunitionName
+   * @return
+   */
+  @RequestMapping(method = GET, path = {"/" + REMOVE_WARRIOR_AMMUNITION_METHOD}, produces = "application/json; charset=utf-8")
+  @ResponseBody
+  public String removeWarriorAmmunition(@RequestParam(value = "contextId") String contextId
+          , @RequestParam(value = "warriorId") String warriorId
+          , @RequestParam(value = "ammunitionName") String ammunitionName) {
+    Result<Warrior> renameAmmunitionResult = getLoggedinUserName()
+            .map(userName -> gameWrapper.removeWarriorEquipment(contextId, userName, warriorId, ammunitionName));
+
+    return renameAmmunitionResult.isFail()
+            ? ResultResponse.failedAsJson(REMOVE_WARRIOR_AMMUNITION_METHOD, renameAmmunitionResult.getError())
+            : ResultResponse.succeedAsJson(REMOVE_WARRIOR_AMMUNITION_METHOD, renameAmmunitionResult.getResult().getId());
   }
   //============================================================================================================
 

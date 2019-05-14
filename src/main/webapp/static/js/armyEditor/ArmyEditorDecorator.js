@@ -117,6 +117,10 @@ GAME.ArmyEditorDecorator.prototype = {
         object.position.set(17, 0, -19);
         this.scene.add(object);
 
+        object = this.modelsLibrary.trees[2].clone();
+        object.position.set(7  , 0, -5);
+        this.scene.add(object);
+
 
         object = this.modelsLibrary.trees[1].clone();
         object.position.set(-23, 0, -10);
@@ -155,7 +159,7 @@ GAME.ArmyEditorDecorator.prototype = {
     },
 
     __setLight__: function setLight() {
-        this.moonLight = new THREE.DirectionalLight(0x7777ff, 0.7);
+        this.moonLight = new THREE.DirectionalLight(0x7777ff, 0.5);
         this.moonLight.position.set(40, 30, -10);
         this.moonLight.shadow.mapSize.width = 1024;
         this.moonLight.shadow.mapSize.height = 1024;
@@ -187,7 +191,7 @@ GAME.ArmyEditorDecorator.prototype = {
 
         // this.scene.add(this.sunLight);
 
-        this.ambientLight = new THREE.AmbientLight(0xffffff, 0.35);
+        this.ambientLight = new THREE.AmbientLight(0xffffff, 0.25);
         // this.ambientLight = new THREE.AmbientLight(0xffffff, 1.1);
         this.scene.add(this.ambientLight);
 

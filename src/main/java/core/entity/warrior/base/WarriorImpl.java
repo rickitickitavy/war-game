@@ -19,6 +19,9 @@ import api.game.action.InfluenceResult;
 import api.game.map.Player;
 import api.geo.Coords;
 import com.google.gson.GsonBuilder;
+import core.dto.artifact.ArtifactDto;
+import core.dto.warrior.WarriorShortDto;
+import core.dto.weapon.WeaponShortDto;
 import core.entity.abstracts.AbstractOwnerImpl;
 import core.game.action.InfluenceResultImpl;
 import core.system.error.GameError;
@@ -32,6 +35,7 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
 import static api.enums.EventType.*;
@@ -310,13 +314,15 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
 
   @Override
   public Result<Weapon> dropWeapon(String weaponInstanceId) {
-    Result result = hands.values().stream().filter(hand -> hand.hasWeapon(weaponInstanceId)).findFirst()
-            .map(warriorSHand -> {
-              Result<Weapon> res = success(warriorSHand.removeWeapon(weaponInstanceId));
+    AtomicReference<Result<Weapon>> foundWeapon = new AtomicReference<>(null);
+    hands.values().stream().filter(hand -> hand.hasWeapon(weaponInstanceId))
+            .forEach(warriorSHand -> {
+              foundWeapon.set(success(warriorSHand.removeWeapon(weaponInstanceId)));
               // применить удаление оружия
               restoreAttributesAvailableForRestoration(warriorPhase);
-              return res;
-            })
+            });
+
+    Result result = Optional.ofNullable(foundWeapon.get())
             .orElse(fail(generateWeapoNotFoundError(weaponInstanceId)));
 
     getContext().fireGameEvent(null
@@ -964,14 +970,14 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
   @Override
   public String serializeEquipmentToJson() {
     AtomicInteger weaponCounter= new AtomicInteger(-1);
-    WarriorDto dto = new WarriorDto()
+
+    WarriorShortDto dto = new WarriorShortDto()
             .setTitle(title)
             .setDatabaseId(databaseId)
             .setWarriorBaseClass(warriorBaseClass.getTitle())
-            .setArtifacts(artifacts.keySet())
-            .setWeapons(getWeapons().stream()
-            .collect(Collectors.toMap(weapon -> weapon.getTitle() + "##" + weaponCounter.incrementAndGet()
-                    , weapon -> Collections.EMPTY_LIST)));
+            .setArtifacts(artifacts.values().stream().map(artifact -> ArtifactDto.fromEntity(artifact)).collect(Collectors.toSet()))
+            .setWeapons(getWeapons().stream().map(weapon -> WeaponShortDto.fromEntity(weapon)).collect(Collectors.toSet()));
+
     return new GsonBuilder().create().toJson(dto);
   }
   //===================================================================================================

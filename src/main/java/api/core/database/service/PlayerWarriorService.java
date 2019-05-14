@@ -5,7 +5,6 @@ import api.entity.warrior.Warrior;
 import api.game.map.Player;
 import core.database.entity.warrior.PlayerWarrior;
 import core.database.entity.warrior.WarriorEquipment;
-import core.entity.warrior.base.WarriorDto;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
@@ -44,13 +43,22 @@ public interface PlayerWarriorService {
   Result<WarriorEquipment> saveWarriorEquipment(Player player, Warrior warrior, String warriorEquipmentName);
 
   /**
-   * Загрузить аммуницию воина
-   * @param player
-   * @param warriorName
-   * @param warriorEquipmentName
+   *  Переименовать вариант экипировки воина
+   * @param player                - Пользователь
+   * @param warrior               - код воина
+   * @param oldEquipmentName      - Старое название
+   * @param newEquipmentName      - Новое название
    * @return
    */
-  Result<WarriorDto> loadWarriorEquipment(Player player, String warriorName, String warriorEquipmentName);
+  Result<WarriorEquipment> renameWarriorEquipment(Player player, Warrior warrior, String oldEquipmentName, String newEquipmentName);
 
+  /**
+   *  Удалить вариант экипировки воина. Если аммуниций у воина не остается, то он тоже удаляется
+   * @param player          - Пользователь
+   * @param warrior         - Пользователь
+   * @param equipmentName   - название эеипировки
+   * @return
+   */
+  Result<WarriorEquipment> removeWarriorEquipment(Player player, Warrior warrior, String equipmentName);
 
 }

@@ -38,7 +38,7 @@ GAME.ApiRestClient.prototype = {
                 this.lockCursor.hide();
                 callback(response)
             }.bind(this),
-            error: this.__responseFailed__.bind(this),
+            error: this.__responseFailed__.bind(this, null),
             dataType: "json"
         });
     },
@@ -49,13 +49,13 @@ GAME.ApiRestClient.prototype = {
      * @param heroName
      * @param callback
      */
-    findPlayerHero: function (heroName, callback) {
+    findPlayerHero: function (heroName, callback, errorCallback) {
         this.lockCursor.show();
         $.ajax({
             url: this.gameApiUrl + "findPlayerHero",
             data: "contextId=" + this.gameContextUUID + "&heroName=" + heroName,
-            success: this.__parseSuccessResponse__.bind(this, callback),
-            error: this.__responseFailed__.bind(this),
+            success: this.__parseSuccessResponse__.bind(this, callback, errorCallback),
+            error: this.__responseFailed__.bind(this, errorCallback),
             dataType: "json"
         });
     },
@@ -63,39 +63,166 @@ GAME.ApiRestClient.prototype = {
 
     /**
      * добавить воина на карту
+     * @param warriorBaseClassName
      * @param heroName
+     * @param x
+     * @param y
      * @param callback
      */
-    createWarrior: function (warriorBaseClassName, heroName, x, y, callback) {
+    createWarrior: function (warriorBaseClassName, heroName, x, y, callback, errorCallback) {
         this.lockCursor.show();
         $.ajax({
             url: this.gameApiUrl + "createWarrior",
             data: "contextId=" + this.gameContextUUID
-             + "&warriorBaseClassName=" + warriorBaseClassName
-             + "&heroName=" + heroName
-             + "&x=" + x
-             + "&y=" + y,
-            success: this.__parseSuccessResponse__.bind(this, callback),
-            error: this.__responseFailed__.bind(this),
+            + "&warriorBaseClassName=" + warriorBaseClassName
+            + "&heroName=" + heroName
+            + "&x=" + x
+            + "&y=" + y,
+            success: this.__parseSuccessResponse__.bind(this, callback, errorCallback),
+            error: this.__responseFailed__.bind(this, errorCallback),
             dataType: "json"
         });
     },
     //=============================================================================================
 
     /**
-     * добавить воина на карту
-     * @param heroName
+     * Удалить воина с карты
+     * @param warriorId
      * @param callback
      */
-    saveWarriorAmmunition: function (warriorId, ammunitionName, callback) {
+    removeWarrior: function (warriorId, callback, errorCallback) {
+        this.lockCursor.show();
+        $.ajax({
+            url: this.gameApiUrl + "removeWarrior",
+            data: "contextId=" + this.gameContextUUID
+            + "&warriorId=" + warriorId,
+            success: this.__parseSuccessResponse__.bind(this, callback, errorCallback),
+            error: this.__responseFailed__.bind(this, errorCallback),
+            dataType: "json"
+        });
+    },
+    //=============================================================================================
+
+    /**
+     * Выдать воину оружие
+     * @param warriorId
+     * @param weaponName
+     * @param callback
+     * @param errorCallback
+     */
+    giveWeaponToWarrior: function (warriorId, weaponName, callback, errorCallback) {
+        this.lockCursor.show();
+        $.ajax({
+            url: this.gameApiUrl + "giveWeaponToWarrior",
+            data: "contextId=" + this.gameContextUUID
+            + "&warriorId=" + warriorId
+            + "&weaponName=" + weaponName,
+            success: this.__parseSuccessResponse__.bind(this, callback, errorCallback),
+            error: this.__responseFailed__.bind(this, errorCallback),
+            dataType: "json"
+        });
+    },
+    //=============================================================================================
+
+    /**
+     * Выдать воину оружие
+     * @param warriorId
+     * @param weaponId
+     * @param callback
+     * @param errorCallback
+     */
+    dropWeaponByWarrior: function (warriorId, weaponId, callback, errorCallback) {
+        this.lockCursor.show();
+        $.ajax({
+            url: this.gameApiUrl + "dropWeaponByWarrior",
+            data: "contextId=" + this.gameContextUUID
+            + "&warriorId=" + warriorId
+            + "&weaponId=" + weaponId,
+            success: this.__parseSuccessResponse__.bind(this, callback, errorCallback),
+            error: this.__responseFailed__.bind(this, errorCallback),
+            dataType: "json"
+        });
+    },
+    //=============================================================================================
+
+    /**
+     * сохранить вариант экипировки воина
+     * @param warriorId
+     * @param ammunitionName
+     * @param callback
+     * @param errorCallback
+     */
+    saveWarriorAmmunition: function (warriorId, ammunitionName, callback, errorCallback) {
         this.lockCursor.show();
         $.ajax({
             url: this.gameApiUrl + "saveWarriorAmmunition",
             data: "contextId=" + this.gameContextUUID
-             + "&warriorId=" + warriorId
-             + "&ammunitionName=" + ammunitionName,
-            success: this.__parseSuccessResponse__.bind(this, callback),
-            error: this.__responseFailed__.bind(this),
+            + "&warriorId=" + warriorId
+            + "&ammunitionName=" + ammunitionName,
+            success: this.__parseSuccessResponse__.bind(this, callback, errorCallback),
+            error: this.__responseFailed__.bind(this, errorCallback),
+            dataType: "json"
+        });
+    },
+    //=============================================================================================
+
+    /**
+     * переименовать вариант экипировки воина
+     * @param warriorId
+     * @param oldAmmunitionName
+     * @param newAmmunitionName
+     * @param callback
+     * @param errorCallback
+     */
+    renameWarriorAmmunition: function (warriorId, oldAmmunitionName, newAmmunitionName, callback, errorCallback) {
+        this.lockCursor.show();
+        $.ajax({
+            url: this.gameApiUrl + "renameWarriorAmmunition",
+            data: "contextId=" + this.gameContextUUID
+            + "&warriorId=" + warriorId
+            + "&oldAmmunitionName=" + oldAmmunitionName
+            + "&newAmmunitionName=" + newAmmunitionName,
+            success: this.__parseSuccessResponse__.bind(this, callback, errorCallback),
+            error: this.__responseFailed__.bind(this, errorCallback),
+            dataType: "json"
+        });
+    },
+    //=============================================================================================
+
+    /**
+     * удалить вариант экипировки воина
+     * @param warriorId
+     * @param ammunitionName
+     * @param callback
+     * @param errorCallback
+     */
+    removeWarriorAmmunition: function (warriorId, ammunitionName, callback, errorCallback) {
+        this.lockCursor.show();
+        $.ajax({
+            url: this.gameApiUrl + "removeWarriorAmmunition",
+            data: "contextId=" + this.gameContextUUID
+            + "&warriorId=" + warriorId
+            + "&ammunitionName=" + ammunitionName,
+            success: this.__parseSuccessResponse__.bind(this, callback, errorCallback),
+            error: this.__responseFailed__.bind(this, errorCallback),
+            dataType: "json"
+        });
+    },
+    //=============================================================================================
+
+    /**
+     * Запросить всех воинов на карте по одному или всем игрокам
+     * @param heroName
+     * @param callback
+     */
+    getPlayerWarriors: function (ownedByPlayerName, callback, errorCallback) {
+        this.lockCursor.show();
+        $.ajax({
+            url: this.gameApiUrl + "getPlayerWarriors",
+            data: "contextId=" + this.gameContextUUID
+            + "&ownedByPlayerName=" + warriorId,
+            success: this.__parseSuccessResponse__.bind(this, callback, errorCallback),
+            error: this.__responseFailed__.bind(this, errorCallback),
             dataType: "json"
         });
     },
@@ -104,23 +231,30 @@ GAME.ApiRestClient.prototype = {
     /**
      * Разбор нормального ответа от вызванного сервиса. В нем может быть ошибка
      */
-    __parseSuccessResponse__: function (callback, response) {
+    __parseSuccessResponse__: function (callback, errorCallback, response) {
         this.lockCursor.hide();
         if (response.failed) {
-            this.externalShowErrorMethod(response.errorCode + ": " + response.errorMessage);
+            this.externalShowErrorMethod(response.errorCode + ": " + response.errorMessage, errorCallback);
         } else {
             callback(response);
         }
     },
     //=============================================================================================
 
-    __responseFailed__: function (result) {
+    __responseFailed__: function (callback, result) {
         this.lockCursor.hide();
-        if (result.responseJSON.message) {
-            this.externalShowErrorMethod(result.responseJSON.message);
+        if (result.responseText && result.responseText.startsWith("<!DOCTYPE html>")) {
+            // это страница логина. Бесполезно париться: переходим на странницу логина
+            redirect = function () {
+                window.document.location.reload();
+            };
+            this.externalShowErrorMethod("Сессия потеряна. Необходима повторная авторизация", redirect);
+        } else if (result.responseJSON.message) {
+            this.externalShowErrorMethod(result.responseJSON.message, callback);
         } else {
-            this.externalShowErrorMethod(result.responseJSON.error);
+            this.externalShowErrorMethod(result.responseJSON.error, callback);
         }
+
     },
     //=============================================================================================
 

@@ -175,6 +175,13 @@ public class CreateWarriorsWeaponsUsersTest {
     Assert.isTrue(resultW2.isFail(), "Ошибка добавления меча (третьего оружия). Оружие не должно быть добавлено ");
     Assert.isTrue(warrior.getWeapons().size() == 1, "У воина присутствует не добавленное оружие");
 
+    // удалим лук. Должно остаться 2 свободных руки
+    resultDropWeapon3 = gameWrapper.dropWeaponByWarrior(context1.getContextId(), player.getId(), warrior.getId(), weapon3.getId());
+    Assert.isTrue(resultDropWeapon3.isSuccess(), "Ошибка удаления лука");
+    Assert.isTrue(warrior.getWeapons().size() == 0, "У воина присутствует лук");
+    Assert.isTrue(warrior.getHands().stream().allMatch(warriorSHand -> warriorSHand.isFree()), "У воина освободилист не все руки");
+
+
     logger.info("step " + step++);
     Result<Player> playerConnectResult2 = gameWrapper.connectToGame(player2.getId(), context1.getContextId());
     Assert.isTrue(playerConnectResult2.isSuccess(), "Игрок не создан подключен");

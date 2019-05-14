@@ -6,6 +6,12 @@ import boot.config.DatabaseConfiguration;
 import boot.config.security.SecurityConfig;
 import com.google.gson.GsonBuilder;
 import config.TestContextConfiguration;
+import core.dto.artifact.ArtifactDto;
+import core.dto.common.PlayerHeroDto;
+import core.dto.spell.SpellDto;
+import core.dto.warrior.WarriorDto;
+import core.dto.weapon.WeaponDto;
+import core.system.error.GameErrors;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,14 +25,12 @@ import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.junit4.SpringRunner;
 import org.springframework.test.context.support.AnnotationConfigContextLoader;
 import org.springframework.util.Assert;
+import org.springframework.util.StringUtils;
 import tests.Consts;
 import web.controller.base.ResultResponse;
 import web.controller.game.GameApiRestController;
-import web.controller.game.structures.ArtifactJsonWrapper;
-import web.controller.game.structures.PlayerHeroJsonWrapper;
-import web.controller.game.structures.SpellJsonWrapper;
-import web.controller.game.structures.WeaponJsonWrapper;
 
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -40,7 +44,10 @@ import java.util.List;
 public class RestLoadArmyTest extends AbstractRegistratorTest {
 
   public static final String WARRIOR_NAME = "Каша";
+  public static final String WARRIOR2_NAME = "Каша 2";
   public static final String WARRIOR_SAVE_NAME = WARRIOR_NAME + " вооружен";
+  public static final String WARRIOR_SAVE_NAME_2 = WARRIOR_NAME + " вооружен 2";
+  public static final String WARRIOR_NEW_SAVE_NAME = WARRIOR_SAVE_NAME + ". Новый";
 
   @Autowired
   AuthenticationProvider authenticationProvider;
@@ -180,17 +187,34 @@ public class RestLoadArmyTest extends AbstractRegistratorTest {
     Assert.isTrue(!rr.isFailed(), rr.getErrorMessage());
     String warriorId = rr.getResult();
 
+    //запросим создание воина 2.
+    restResult = gameApiRest.createWarrior(contextId, classesList.classesList.get(0).getTitle(), WARRIOR2_NAME, 1, 1);
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    Assert.isTrue(rr != null, "Ответ на запрос создания воина не является объектом");
+    Assert.isTrue(!rr.isFailed(), rr.getErrorMessage());
+    String warrior2Id = rr.getResult();
+
+    // выдадим оружие воину
     restResult = gameApiRest.giveWeaponToWarrior(contextId, warriorId, weaponsList.weaponsList.get(0).getTitle());
     rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
     Assert.isTrue(rr != null, "Ответ на запрос выдачи воину оружия не является объектом");
     Assert.isTrue(!rr.isFailed(), rr.getErrorMessage());
     String weaponId = rr.getResult();
 
+    // сохраним вариант экипировки
     restResult = gameApiRest.saveWarriorAmmunition(contextId, warriorId, WARRIOR_SAVE_NAME);
     rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
     Assert.isTrue(rr != null, "Ответ на запрос сохранения конфигурации воина не является объектом");
     Assert.isTrue(!rr.isFailed(), rr.getErrorMessage());
     String warriorId2 = rr.getResult();
+    Assert.isTrue(warriorId.equals(warriorId2), "При сохранении конфигурации воина различаются оригинальный и сохраненный ID");
+
+    // сохраним вариант экипировки, но с другим именем
+    restResult = gameApiRest.saveWarriorAmmunition(contextId, warriorId, WARRIOR_SAVE_NAME_2);
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    Assert.isTrue(rr != null, "Ответ на запрос сохранения конфигурации воина не является объектом");
+    Assert.isTrue(!rr.isFailed(), rr.getErrorMessage());
+    warriorId2 = rr.getResult();
     Assert.isTrue(warriorId.equals(warriorId2), "При сохранении конфигурации воина различаются оригинальный и сохраненный ID");
 
     // Проверим, что сохранилась наша конфигурация
@@ -207,9 +231,107 @@ public class RestLoadArmyTest extends AbstractRegistratorTest {
     rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
     Assert.isTrue(rr != null, "Ответ на запрос сохраненного героя игрока не является объектом");
     Assert.isTrue(!rr.isFailed(), rr.getErrorMessage());
-    PlayerHeroJsonWrapper playerWarrior = new GsonBuilder().create().fromJson(rr.getResult(), PlayerHeroJsonWrapper.class);
+    PlayerHeroDto playerWarrior = new GsonBuilder().create().fromJson(rr.getResult(), PlayerHeroDto.class);
     Assert.isTrue(playerWarrior.getEquipments() != null
-            && playerWarrior.getEquipments().get(WARRIOR_SAVE_NAME) != null, "аммуниция не сохранилась");
+            && playerWarrior.getEquipments().stream().anyMatch(warriorEquipment -> warriorEquipment.getName().equals(WARRIOR_SAVE_NAME)), "аммуниция не сохранилась");
+
+    // переименуем конфигурацию, с неверным именем
+    restResult = gameApiRest.renameWarriorAmmunition(contextId, warriorId, WARRIOR_SAVE_NAME + "0", WARRIOR_NEW_SAVE_NAME);
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    Assert.isTrue(rr != null, "Ответ на запрос сохраненного героя игрока не является объектом");
+    Assert.isTrue(rr.isFailed(), "Произошло переименование экипировки с неверным старым именем");
+
+    // переименуем конфигурацию, с неверным кодом воина
+    restResult = gameApiRest.renameWarriorAmmunition(contextId, warrior2Id, WARRIOR_SAVE_NAME, WARRIOR_NEW_SAVE_NAME);
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    Assert.isTrue(rr != null, "Ответ на запрос сохраненного героя игрока не является объектом");
+    Assert.isTrue(rr.isFailed(), "Произошло переименование экипировки с кодом другого воина");
+
+    // переименуем конфигурацию, с новым именем, которое уже есть
+    restResult = gameApiRest.renameWarriorAmmunition(contextId, warriorId, WARRIOR_SAVE_NAME, WARRIOR_SAVE_NAME_2);
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    Assert.isTrue(rr != null, "Ответ на запрос сохраненного героя игрока не является объектом");
+    Assert.isTrue(rr.isFailed(), "Произошло переименование экипировки с дублирующим названием");
+
+    // переименуем конфигурацию, но все уже правильно
+    restResult = gameApiRest.renameWarriorAmmunition(contextId, warriorId, WARRIOR_SAVE_NAME, WARRIOR_NEW_SAVE_NAME);
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    Assert.isTrue(rr != null, "Ответ на запрос сохраненного героя игрока не является объектом");
+    Assert.isTrue(!rr.isFailed(), rr.getErrorMessage());
+    restResult = gameApiRest.findHero(contextId, WARRIOR_NAME);
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    playerWarrior = new GsonBuilder().create().fromJson(rr.getResult(), PlayerHeroDto.class);
+    Assert.isTrue(playerWarrior.getEquipments() != null
+            && playerWarrior.getEquipments().stream().anyMatch(warriorEquipment -> warriorEquipment.getName().equals(WARRIOR_NEW_SAVE_NAME)), "аммуниция не переименовалась");
+    Assert.isTrue(playerWarrior.getEquipments() != null
+            && !playerWarrior.getEquipments().stream().anyMatch(warriorEquipment -> warriorEquipment.getName().equals(WARRIOR_SAVE_NAME)), "аммуниция со старым именем тоже осталась");
+
+    // запрос списка воинов на карте
+    restResult = gameApiRest.getPlayerWarriors(contextId, "");
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    Assert.isTrue(rr != null, "Ответ на запрос всех воинов всех героев не является объектом");
+    Assert.isTrue(!rr.isFailed(), rr.getErrorMessage());
+    WarriorDto warriorDtos[] = new GsonBuilder().create().fromJson(rr.getResult(), WarriorDto[].class);
+    Assert.isTrue(warriorDtos.length == 2, "Не верный состав ответа всех воинов всех героев");
+
+    // Удаление оружия у воина
+    restResult = gameApiRest.dropWeaponByWarrior(contextId, warriorId, weaponId);
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    Assert.isTrue(rr != null, "Ответ на запрос всех воинов всех героев не является объектом");
+    Assert.isTrue(!rr.isFailed(), rr.getErrorMessage());
+    restResult = gameApiRest.getPlayerWarriors(contextId, "");
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    warriorDtos = new GsonBuilder().create().fromJson(rr.getResult(), WarriorDto[].class);
+    Assert.isTrue(Arrays.stream(warriorDtos).anyMatch(warriorDto -> warriorDto.getTitle().equals(WARRIOR_NAME) && warriorDto.getWeapons().size() == 0)
+            , "Оружие не удалилось");
+
+    // удаление экипировки с неверным названием
+    restResult = gameApiRest.removeWarriorAmmunition(contextId, warriorId, WARRIOR_SAVE_NAME);
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    Assert.isTrue(rr != null, "Ответ на запрос удадления экипировки с неверным названием не является объектом");
+    Assert.isTrue(rr.isFailed(), "Экипировка с неверным названием удалилась");
+    Assert.isTrue(rr.getErrorCode().equals(GameErrors.WARRIOR_HERO_EQUIPMENT_NOT_FOUND_BY_NAME.getErrorCode())
+            , "неверный код ошибки на запрос удадления экипировки с неверным названием");
+
+    // удаление экипировки с неверным воином
+    restResult = gameApiRest.removeWarriorAmmunition(contextId, warriorId + "0", WARRIOR_NEW_SAVE_NAME);
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    Assert.isTrue(rr != null, "Ответ на запрос удадления экипировки с неверным воином не является объектом");
+    Assert.isTrue(rr.isFailed(), "Экипировка с неверным воином удалилась");
+    Assert.isTrue(rr.getErrorCode().equals(GameErrors.WARRIOR_NOT_FOUND_AT_PLAYER_BY_NAME.getErrorCode())
+            , "неверный код ошибки на запрос удадления экипировки с неверным воином");
+
+    // удаление экипировки правильное
+    restResult = gameApiRest.removeWarriorAmmunition(contextId, warriorId, WARRIOR_NEW_SAVE_NAME);
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    Assert.isTrue(rr != null, "Ответ на запрос удадления экипировки не является объектом");
+    Assert.isTrue(!rr.isFailed(), rr.getErrorMessage());
+    restResult = gameApiRest.findHero(contextId, WARRIOR_NAME);
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    playerWarrior = new GsonBuilder().create().fromJson(rr.getResult(), PlayerHeroDto.class);
+    Assert.isTrue(playerWarrior.getEquipments().size() == 1
+            && !playerWarrior.getEquipments().stream().anyMatch(warriorEquipment -> warriorEquipment.getName().equals(WARRIOR_NEW_SAVE_NAME))
+            , "аммуниция не удалилась");
+
+    // удалим последнюю экипировку. Вместе с ней должен удалиться и герой
+    restResult = gameApiRest.removeWarriorAmmunition(contextId, warriorId, WARRIOR_SAVE_NAME_2);
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    Assert.isTrue(rr != null, "Ответ на запрос удадления экипировки не является объектом");
+    Assert.isTrue(!rr.isFailed(), rr.getErrorMessage());
+    restResult = gameApiRest.findHero(contextId, WARRIOR_NAME);
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    Assert.isTrue(StringUtils.isEmpty(rr.getResult()), "воин после удаления последней экипировки  не удалился");
+
+
+    // Удаление воина
+    restResult = gameApiRest.removeWarrior(contextId, warriorId);
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    Assert.isTrue(rr != null, "Ответ на запрос удаления воина не является объектом");
+    Assert.isTrue(!rr.isFailed(), rr.getErrorMessage());
+    restResult = gameApiRest.getPlayerWarriors(contextId, "");
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    warriorDtos = new GsonBuilder().create().fromJson(rr.getResult(), WarriorDto[].class);
+    Assert.isTrue(warriorDtos.length == 1, "Воин не удалился");
 
 
     doLogout();
@@ -217,23 +339,23 @@ public class RestLoadArmyTest extends AbstractRegistratorTest {
   }
 
   public class HeroesList {
-    public List<PlayerHeroJsonWrapper> heroesList;
+    public List<PlayerHeroDto> heroesList;
   }
 
   public class ClassesList {
-    public List<PlayerHeroJsonWrapper> classesList;
+    public List<PlayerHeroDto> classesList;
   }
 
   public class WeaponsList {
-    public List<WeaponJsonWrapper> weaponsList;
+    public List<WeaponDto> weaponsList;
   }
 
   public class PlayerSpellsList {
-    public List<SpellJsonWrapper> spellsList;
+    public List<SpellDto> spellsList;
   }
 
   public class ArtifactsList {
-    public List<ArtifactJsonWrapper> artifactsList;
+    public List<ArtifactDto> artifactsList;
   }
 
   @Test

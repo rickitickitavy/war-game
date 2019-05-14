@@ -21,7 +21,6 @@ GAME.MercenaryArbor = function (mercenaryArborObject) {
     this.highLightSpotIntencity = 9;
 
     this.recruitWarriorForm = this.__createRecruitForm__();
-    this.testForm = this.__createTestForm__();
 
     this.recruitingMode = false;
 
@@ -84,28 +83,14 @@ GAME.MercenaryArbor.prototype = {
         }
 
         if (stone.heroObject) {
-            stone.heroObject.traverse(function (child) {
-                if (child.material) {
-                    child.material.emissive.b = emissive;
-                    child.material.emissive.g = emissive;
-                    child.material.emissive.r = emissive;
-                    child.material.emissiveIntensity = emissiveIntensity;
-                }
-            }.bind(this));
+            GAME.Utils.highLightObject(stone.heroObject, emissive, emissive, emissive, emissiveIntensity);
         }
 
     },
     //===================================================================================
 
-    __createRecruitForm__: function(){
+    __createRecruitForm__: function () {
         var form = new GAME.RecruitHeroForm(this.campaignCamp);
-        return form;
-    },
-    //===================================================================================
-
-    __createTestForm__: function(){
-        var form = GAME.guiFormManager.createForm(0.1, 0, 3, 2, true);
-        var button = form.createButton(0.05, -0.1, 0.2, 0.15, GAME.modelsLibrary.materials.guiOkButtonMaterial, function(){form.hide()}.bind(this));
         return form;
     },
     //===================================================================================
@@ -188,7 +173,7 @@ GAME.MercenaryArbor.prototype = {
      */
     __setStones__: function () {
         this.stoneCoordinates.forEach(function (position) {
-            var stone = new GAME.HeroStone(position.x, position.y, position.z, GAME.modelsLibrary);
+            var stone = new GAME.HeroStone(position.x, position.y, position.z);
             this.stones.push(stone);
             this.mercenaryArborObject.add(stone.object3D);
         }.bind(this))
@@ -226,10 +211,7 @@ GAME.MercenaryArbor.prototype = {
                 this.stones[stoneIndex].warriorsBaseClass = warriorBaseClass;
                 this.stones[stoneIndex].heroObject = object;
                 this.stones[stoneIndex].object3D.add(object);
-                object.position.y = warriorBaseClass.graphicsInfo.baseViewModel.floorLevel;
-                object.scale.x = warriorBaseClass.graphicsInfo.baseViewModel.scale;
-                object.scale.y = warriorBaseClass.graphicsInfo.baseViewModel.scale;
-                object.scale.z = warriorBaseClass.graphicsInfo.baseViewModel.scale;
+                object.position.y = 0;
                 stoneIndex++;
             }
         }.bind(this))

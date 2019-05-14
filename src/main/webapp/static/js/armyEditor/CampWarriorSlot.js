@@ -58,7 +58,7 @@ GAME.CampWarriorSlot = function (position, angle, warriorId) {
      * Координата представления воина игроку
      * @type {Vector4}
      */
-    this.presentToPlayerPoints = [new THREE.Vector4(-1, 0, 3, 0), new THREE.Vector4(-1, 0, 4, 0)];
+    this.presentToPlayerPoints = [new THREE.Vector4(-1, 0, 3, 0), new THREE.Vector4(-1, 0, 3.7, 0)];
     // this.presentToPlayerPoints = [new THREE.Vector4(-2.2, 0, 3, 0), new THREE.Vector4(-2.2, 3, 11, 0)];
 
     /**
@@ -88,7 +88,7 @@ GAME.CampWarriorSlot.prototype = {
 
         // Поставим в исходную точку
         this.object3D.position.set(this.arriveFromPoint.x
-            , this.arriveFromPoint.y + this.warriorsBaseClassMetadata.graphicsInfo.baseViewModel.floorLevel
+            , this.arriveFromPoint.y
             , this.arriveFromPoint.z);
 
 
@@ -159,7 +159,7 @@ GAME.CampWarriorSlot.prototype = {
 
     set warriorMetadata(heroMetadata) {
         this.thisWarriorMetadata = heroMetadata;
-        if (heroMetadata === null || !heroMetadata) {
+        if (heroMetadata == null || !heroMetadata) {
             // удалить героя со слота
             this.warriorsBaseClassMetadata = null;
             this.__disposeHeroObject__();
@@ -181,7 +181,7 @@ GAME.CampWarriorSlot.prototype = {
     __createWarriorObject3D__: function(){
 
         // Найдем базовую модель воина
-        this.warriorsBaseClassMetadata = GAME.gameMetadata.findWarriorBaseClassByName(this.thisWarriorMetadata.baseClassName);
+        this.warriorsBaseClassMetadata = GAME.gameMetadata.findWarriorBaseClassIndexByName(this.thisWarriorMetadata.baseClassName);
 
         this.object3D = this.warriorsBaseClassMetadata.models.baseView.clone();
         this.object3D.traverse(function (child) {
@@ -189,10 +189,6 @@ GAME.CampWarriorSlot.prototype = {
                 child.material = child.material.clone();
             }
         }.bind(this));
-
-        this.object3D.scale.x = this.warriorsBaseClassMetadata.graphicsInfo.baseViewModel.scale;
-        this.object3D.scale.y = this.warriorsBaseClassMetadata.graphicsInfo.baseViewModel.scale;
-        this.object3D.scale.z = this.warriorsBaseClassMetadata.graphicsInfo.baseViewModel.scale;
 
         this.object3D.rotation.y = this.angle;
 
@@ -263,17 +259,21 @@ GAME.CampWarriorSlot.prototype = {
     //============================================================================
 
     /**
-     * Удалить со сцены объект, резервирующий место нанятого героя
+     * Удалить со сцены героя
      * @private
      */
     __disposeHeroObject__: function(){
-        if (this.isReserved){
+        if (this.isBusy){
             this.isReserved = false;
             GAME.campaignCamp.object3D.remove(this.object3D);
-            this.object3D.material.emissiveMap.dispose();
-            this.object3D.geometry.dispose();
-            this.object3D.material.dispose();
-            this.object3D.dispose();
+            this.object3D.traverse(function(child){
+               if (child.material){
+                   child.material.dispose();
+               }
+               if (child.geometry){
+                   child.geometry.dispose();
+               }
+            });
         }
     },
     //============================================================================

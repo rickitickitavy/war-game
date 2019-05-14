@@ -292,6 +292,26 @@ public interface GameWrapper {
    */
   Result<Warrior> saveWarriorAmmunition(String contextId, String userName, String warriorId, String ammunitionName);
 
+  /**
+   *  Переименовать вариант экипировки воина
+   * @param contextId
+   * @param userName                 - Пользователь
+   * @param warriorId                - код воина
+   * @param oldEquipmentName        - Старое название
+   * @param newEquipmentName        - Новое название
+   * @return
+   */
+  Result<Warrior> renameWarriorEquipment(String contextId, String userName, String warriorId, String oldEquipmentName, String newEquipmentName);
+
+  /**
+   *  Удалить вариант экипировки воина. Если аммуниций у воина не остается, то он тоже удаляется
+   * @param contextId
+   * @param userName       - Пользователь
+   * @param warriorId       - Пользователь
+   * @param equipmentName - название эеипировки
+   * @return
+   */
+  Result<Warrior> removeWarriorEquipment(String contextId, String userName, String warriorId, String equipmentName);
 
   /**
    * Получить список героев пользователя
@@ -343,6 +363,17 @@ public interface GameWrapper {
    * @return
    */
   Result<String> getPlayerArtifactsAsJson(String contextId);
+
+
+  /**
+   * Получить Подробную информацию о всех воинов игрока или всех игроков
+   * @param contextId
+   * @param userName       - Пользоватьель
+   * @param ownerUserName  - Игрок, чьих воинов нужно получить. Если пусто, то будут возвращены воины всех игроков карты
+   * @return
+   */
+  Result<String> getPlayerWarriorsAsJson(String contextId, String userName, String ownerUserName);
+
 
 
 }

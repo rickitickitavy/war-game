@@ -5,6 +5,7 @@ import api.core.Result;
 import api.entity.ability.Ability;
 import api.entity.ability.Influencer;
 import api.entity.ability.Modifier;
+import api.entity.graphics.GraphicsInfo;
 import api.entity.warrior.Warrior;
 import api.entity.weapon.Weapon;
 import api.enums.*;
@@ -30,6 +31,8 @@ import static core.system.error.GameErrors.*;
  * Абстрактное оружие. Общие методы
  */
 public abstract class AbstractWeaponImpl extends AbstractOwnerImpl<Warrior> implements Weapon {
+
+  protected GraphicsInfo graphicsInfo;
 
   protected int meleeMinDamage;
   protected int rangedMinDamage;
@@ -182,6 +185,14 @@ public abstract class AbstractWeaponImpl extends AbstractOwnerImpl<Warrior> impl
   public int getDefenceCost() {
     return defenceCost;
   }
+  //===================================================================================================
+
+  @Override
+  public GraphicsInfo getGraphicsInfo() {
+    return graphicsInfo;
+  }
+
+
   //===================================================================================================
 
   @Override

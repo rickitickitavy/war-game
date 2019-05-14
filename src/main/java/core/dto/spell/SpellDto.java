@@ -1,0 +1,93 @@
+package core.dto.spell;
+
+import api.entity.magic.SpellInfo;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+/**
+ * Класс-обертка для сериализации в JSON описания заклинания
+ */
+public class SpellDto {
+  private String title;
+  private String description;
+  private int magicCost;
+  private int actionPoints;
+
+  //===============================================================================
+  //===============================================================================
+
+
+  /**
+   * Название
+   * @return
+   */
+  public String getTitle() {
+    return title;
+  }
+
+  public SpellDto setTitle(String title) {
+    this.title = title;
+    return this;
+  }
+  //===============================================================================
+
+  /**
+   * Описание
+   * @return
+   */
+  public String getDescription() {
+    return description;
+  }
+
+  public SpellDto setDescription(String description) {
+    this.description = description;
+    return this;
+  }
+  //===============================================================================
+
+  /**
+   * Стоимость в единицах магии
+   * @return
+   */
+  public int getMagicCost() {
+    return magicCost;
+  }
+
+  public SpellDto setMagicCost(int magicCost) {
+    this.magicCost = magicCost;
+    return this;
+  }
+  //===============================================================================
+
+  /**
+   * стоимость в единицах действия
+   * @return
+   */
+  public int getActionPoints() {
+    return actionPoints;
+  }
+
+  public SpellDto setActionPoints(int actionPoints) {
+    this.actionPoints = actionPoints;
+    return this;
+  }
+  //===============================================================================
+  //===============================================================================
+
+  public static SpellDto fromInfo(SpellInfo spell){
+    return new SpellDto()
+            .setTitle(spell.getName())
+            .setDescription(spell.getDescription())
+            .setActionPoints(spell.getActionPointsCost())
+            .setMagicCost(spell.getMannaCost());
+  }
+  //===============================================================================
+
+  public static List<SpellDto> listFromInfos(List<SpellInfo> spells){
+    return spells.stream()
+            .map(spell -> SpellDto.fromInfo(spell))
+            .collect(Collectors.toList());
+  }
+  //===============================================================================
+}

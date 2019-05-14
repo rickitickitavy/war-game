@@ -73,6 +73,31 @@ GAME.GameMetadata.prototype = {
     //=========================================================================================
 
     /**
+     * Поиск индекса в метаданных базового класса по его названию
+     * @param name
+     * @returns {*}
+     */
+    findWarriorBaseClassIndexByName: function(name){
+        for (var index = 0; index < this.warriorsBaseClasses.length; index++){
+            if (this.warriorsBaseClasses[index].title == name) {
+                return this.warriorsBaseClasses[index];
+            }
+        }
+        return null;
+    },
+    //=========================================================================================
+
+    /**
+     * Поиск индекса в метаданных базового класса по его названию
+     * @param name
+     * @returns {*}
+     */
+    findByName: function(name){
+        return this.warriorsBaseClasses.find(warriorsBaseClass => {return warriorsBaseClass.title == name});
+    },
+    //=========================================================================================
+
+    /**
      * Загрузка базовых классов воинов
      */
     __loadWarriorBaseClasses__: function(callback){
@@ -182,7 +207,7 @@ GAME.GameMetadata.prototype = {
                 switch (response.doneMethod) {
                     case "getBaseWarriorClasses" : {
                         this.warriorsBaseClasses = JSON.parse(response.result);
-                        this.warriorsBaseClasses.findByName = this.findWarriorBaseClassByName.bind(this);
+                        this.warriorsBaseClasses.findByName = this.findByName.bind(this);
                         break;
                     }
                     case "getWeaponClasses" : {
@@ -214,16 +239,6 @@ GAME.GameMetadata.prototype = {
                 loadMethod();
             }
         }
-    },
-    //=========================================================================================
-
-    findWarriorBaseClassByName: function(name){
-        for (var index = 0; index < this.warriorsBaseClasses.length; index++){
-            if (this.warriorsBaseClasses[index].title == name) {
-                return this.warriorsBaseClasses[index];
-            }
-        }
-        return null;
     },
     //=========================================================================================
 

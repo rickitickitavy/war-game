@@ -3,9 +3,7 @@
  * @param position
  * @constructor
  */
-GAME.HeroStone = function(x, y, z, modelsLibrary){
-
-    this.modelsLibrary = modelsLibrary;
+GAME.HeroStone = function(x, y, z){
 
     /**
      * составной объект постамента и света
@@ -46,7 +44,7 @@ GAME.HeroStone.prototype = {
     constructor: GAME.HeroStone,
 
     __createStone__: function(){
-        var object = new THREE.Mesh(new THREE.CylinderBufferGeometry(0.4, 0.5, 0.1, 32, 2), this.modelsLibrary.materials.stoneMaterial);
+        var object = new THREE.Mesh(new THREE.CylinderBufferGeometry(0.4, 0.5, 0.1, 32, 2), GAME.modelsLibrary.materials.stoneMaterial);
         object.rotation.y = Math.PI / 1.8;
         // object.castShadow = true;
         object.receiveShadow = true;

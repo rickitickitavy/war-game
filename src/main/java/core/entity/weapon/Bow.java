@@ -7,6 +7,8 @@ import org.springframework.stereotype.Component;
 
 import java.util.UUID;
 
+import static core.entity.ModelsGraphicInfo.SHORT_BOW;
+
 /**
  * Обычный меч
  */
@@ -41,6 +43,7 @@ public class Bow extends AbstractWeaponImpl {
     this.fadeDamagePercentPerLength = 3;
     this.neededHandsCountToTakeWeapon = 2;
     this.secondWeaponName = SECOND_WEAPON_NAME;
+    this.graphicsInfo = SHORT_BOW;
   }
 
   @Override

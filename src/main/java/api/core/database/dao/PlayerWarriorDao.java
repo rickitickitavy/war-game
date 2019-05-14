@@ -19,7 +19,7 @@ public interface PlayerWarriorDao {
   Result<List<PlayerWarrior>> findAllWarriors(String userName);
 
     /**
-     * Получить по имени воина и все варианты его аммуниции
+     * Получить по имени воина все варианты его аммуниции
      * @param userName
      * @param heroName
      * @return
@@ -34,5 +34,24 @@ public interface PlayerWarriorDao {
    * @return
    */
   Result<WarriorEquipment> saveWarriorEquipment(Player player, Warrior warrior, String warriorEquipmentName);
+
+  /**
+   * переименовать аммуницию воина
+   * @param player
+   * @param warrior
+   * @param oldEquipmentName
+   * @param newEquipmentName
+   * @return
+   */
+  Result<WarriorEquipment> renameWarriorEquipment(Player player, Warrior warrior, String oldEquipmentName, String newEquipmentName);
+
+  /**
+   * переименовать аммуницию воина. Если аммуниций у воина не остается, то он тоже удаляется
+   * @param player
+   * @param warrior
+   * @param equipmentName
+   * @return
+   */
+  Result<WarriorEquipment> removeWarriorEquipment(Player player, Warrior warrior, String equipmentName);
 
 }

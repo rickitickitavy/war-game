@@ -406,6 +406,25 @@ public interface Context {
   Result<Warrior> saveWarriorAmmunition(String userName, String warriorId, String ammunitionName);
 
   /**
+   *  Переименовать вариант экипировки воина
+   * @param userName                - Пользователь
+   * @param warriorId                - код воина
+   * @param oldEquipmentName        - Старое название
+   * @param newEquipmentName        - Новое название
+   * @return
+   */
+  Result<Warrior> renameWarriorEquipment(String userName, String warriorId, String oldEquipmentName, String newEquipmentName);
+
+  /**
+   *  Удалить вариант экипировки воина. Если аммуниций у воина не остается, то он тоже удаляется
+   * @param userName       - Пользователь
+   * @param warriorId       - Пользователь
+   * @param equipmentName - название эеипировки
+   * @return
+   */
+  Result<Warrior> removeWarriorEquipment(String userName, String warriorId, String equipmentName);
+
+  /**
    * Загрузить из БД экипировки воина пользователя
    * @param userName
    * @param heroName
@@ -421,5 +440,12 @@ public interface Context {
    */
   Result<List<PlayerWarrior>> getPlayerHeroes(String userName);
 
+  /**
+   * Получить список ID всех воинов игрока
+   * @param userName       - Пользоватьель
+   * @param ownerUserName  - Игрок, чьих воинов нужно получить. Если пусто, то будут возвращены воины всех игроков карты
+   * @return
+   */
+  Result<String> getPlayerWarriorsAsJson(String userName, String ownerUserName);
 
 }

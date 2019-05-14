@@ -7,6 +7,8 @@ import org.springframework.stereotype.Component;
 
 import java.util.UUID;
 
+import static core.entity.ModelsGraphicInfo.SWORD;
+
 /**
  * Обычный меч
  */
@@ -32,7 +34,10 @@ public class Sword extends AbstractWeaponImpl {
     this.dealsMeleeDamage = true;
     this.meleeAttackRange = 2;
     this.neededHandsCountToTakeWeapon = 1;
+    this.graphicsInfo = SWORD;
+
   }
+
   @Override
   public WeaponClassEnum getWeaponClass() {
     return WeaponClassEnum.MELEE;

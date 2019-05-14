@@ -20,6 +20,9 @@ public enum GameErrors {
   , WARRIOR_CAN_T_MOVE_TO_THIS_POINT("WR-8", "В игре %s (id %s)  воин '%s %s' (id %s) игрока %s не может переместиться на %s так как эти координаты заняты")
   , WARRIOR_CAN_T_ROLLBACK_MOVE("WR-9", "В игре %s (id %s) игрок %s не может откатить перемещение воина '%s %s' (id %s) так как откат заблокирован последующими действиями")
   , WARRIOR_EQUIPMENT_NOT_FOUND("WR-10", "В игре %s не найден герой %s игрока %s")
+  , WARRIOR_HERO_NOT_FOUND_AT_PLAYER_BY_NAME("WR-11", "Игра %s (id %s) игрок %s не имеет воина \"%s\"")
+  , WARRIOR_HERO_EQUIPMENT_NOT_FOUND_BY_NAME("WR-12", "Игра %s (id %s) игрок %s не имеет экипировки \"%s\" у воина \"%s\"")
+  , WARRIOR_HERO_EQUIPMENT_DUPLICATE_BY_NAME("WR-13", "Игра %s (id %s) игрок %s уже имеет экипировку \"%s\" у воина \"%s\"")
 
   , WARRIOR_ATTACK_TARGET_IS_OUT_OF_RANGE("WR-30", "В игре %s (id %s)  воин '%s %s' (id %s) игрока %s не может атаковать воина '%s %s' (id %s) игрока %s так как дистанция для атаки велика")
   , WARRIOR_ATTACK_WEAPON_IS_OUT_OF_CHARGES("WR-31", "В игре %s (id %s)  воин '%s %s' (id %s) игрока %s не может атаковать воина '%s %s' (id %s) игрока %s так как не осталось зарядов")
@@ -122,6 +125,10 @@ public enum GameErrors {
   public boolean isMatchedTo(GameError error){
     return error.getCode().equals(errorCode);
 
+  }
+
+  public String getErrorCode() {
+    return errorCode;
   }
 
   public GameError getError(String... args){

@@ -12,7 +12,7 @@ GAME.GuiText = function (x, y, width, height, text, fontSize, color, textPaper) 
 
     this.visible = true;
 
-    this.wrapText = false;
+    this.wordWrap = false;
     this.isGeometry = false;
 };
 
@@ -24,7 +24,7 @@ GAME.GuiText.prototype = {
             this.textPaper.color = this.color;
             this.textPaper.fontSize = this.fontSize;
             this.textPaper.opacity = this.opacity;
-            this.textPaper.fillText(this.text, this.x, this.y, this.width, this.height, withClean, this.wrapText);
+            this.textPaper.fillText(this.text, this.x, this.y, this.width, this.height, withClean, this.wordWrap);
         } else {
             if (withClean || false){
                 this.textPaper.clear(this.x, this.y - this.height, this.width, this.height);

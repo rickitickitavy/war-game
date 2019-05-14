@@ -225,10 +225,18 @@ GAME.EquipWarriorForm.prototype = {
                 , function () {
                     this.equipChanged = false;
 
-                    // вызов дальнейших действий, после сохранения
-                    if (callbackAfterSave) {
-                        callbackAfterSave(newIndex);
-                    }
+                    // подгрузить сохраненныю экипировку с сервера
+                    GAME.apiRestClient.findPlayerHero(this.warriorMetadata.title
+                        , function (result) {
+                            this.warriorMetadata.equipments[this.currentEditingEquipmentIndex] =
+                                JSON.parse(result.result).equipments
+                                    .find(equipment => equipment.name == this.warriorMetadata.equipments[this.currentEditingEquipmentIndex].name);
+                            // вызов дальнейших действий, после сохранения
+                            if (callbackAfterSave) {
+                                callbackAfterSave(newIndex);
+                            }
+                        }.bind(this)
+                        , null);
                 }.bind(this)
                 , null);
         } else {

@@ -60,6 +60,7 @@ GAME.ModelsLibrary = function (gameMetadata, anisotropy, loadGauge, loadProgress
         guiEditButtonMaterial: new THREE.MeshPhongMaterial({color: 0xffffff, transparent: true,}),
         guiAddEquipVariantMaterial: new THREE.MeshPhongMaterial({color: 0xffffff, transparent: true,}),
         guiAnonymousIconLargeMaterial: new THREE.MeshPhongMaterial({color: 0xffffff, transparent: true,}),
+        guiLightCircleMaterial: new THREE.MeshPhongMaterial({color: 0xffffff, transparent: true, emissive: 0xffffff, }),
 
     };
 
@@ -77,6 +78,7 @@ GAME.ModelsLibrary = function (gameMetadata, anisotropy, loadGauge, loadProgress
     this.loadMethodsList.push(this.__loadGuiFormTexture__);
     this.loadMethodsList.push(this.__loadEffectsPortal_0__);
     this.loadMethodsList.push(this.__loadEffectsPortal_1__);
+    this.loadMethodsList.push(this.__loadEffectsLightCircle__);
 
     this.loadMethodsList.push(this.__loadGuiOkButtonTexture__);
     this.loadMethodsList.push(this.__loadGuiCancelButtonTexture__);
@@ -457,6 +459,16 @@ GAME.ModelsLibrary.prototype = {
         this.__LoadTexture__(this.effectsModelFilesPath + "portal2.png", function (texture) {
             texture.center.set(0.5, 0.5);
             this.textures.portals.push(texture);
+        }.bind(this));
+
+    },
+    //================================================================================================
+
+    __loadEffectsLightCircle__: function () {
+        this.__LoadTexture__(this.effectsModelFilesPath + "lightCircle.png", function (texture) {
+            texture.center.set(0.5, 0.5);
+            this.materials.guiLightCircleMaterial.map = texture;
+            this.materials.guiLightCircleMaterial.emissiveMap = texture.clone();
         }.bind(this));
 
     },

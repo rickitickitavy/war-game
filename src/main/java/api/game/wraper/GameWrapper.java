@@ -304,14 +304,14 @@ public interface GameWrapper {
   Result<Warrior> renameWarriorEquipment(String contextId, String userName, String warriorId, String oldEquipmentName, String newEquipmentName);
 
   /**
-   *  Удалить вариант экипировки воина
+   *  Удалить вариант экипировки воина. Если аммуниций у воина не остается, то он тоже удаляется
    * @param contextId
    * @param userName       - Пользователь
-   * @param equipmentN0ame - название эеипировки
+   * @param warriorId       - Пользователь
+   * @param equipmentName - название эеипировки
    * @return
    */
-  Result<Warrior> removeWarriorEquipment(String contextId, String userName, String equipmentN0ame);
-
+  Result<Warrior> removeWarriorEquipment(String contextId, String userName, String warriorId, String equipmentName);
 
   /**
    * Получить список героев пользователя

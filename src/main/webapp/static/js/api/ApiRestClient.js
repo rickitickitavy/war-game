@@ -190,6 +190,27 @@ GAME.ApiRestClient.prototype = {
     //=============================================================================================
 
     /**
+     * удалить вариант экипировки воина
+     * @param warriorId
+     * @param ammunitionName
+     * @param callback
+     * @param errorCallback
+     */
+    removeWarriorAmmunition: function (warriorId, ammunitionName, callback, errorCallback) {
+        this.lockCursor.show();
+        $.ajax({
+            url: this.gameApiUrl + "removeWarriorAmmunition",
+            data: "contextId=" + this.gameContextUUID
+            + "&warriorId=" + warriorId
+            + "&ammunitionName=" + ammunitionName,
+            success: this.__parseSuccessResponse__.bind(this, callback, errorCallback),
+            error: this.__responseFailed__.bind(this, errorCallback),
+            dataType: "json"
+        });
+    },
+    //=============================================================================================
+
+    /**
      * Запросить всех воинов на карте по одному или всем игрокам
      * @param heroName
      * @param callback

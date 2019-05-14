@@ -159,7 +159,7 @@ GAME.CampWarriorSlot.prototype = {
 
     set warriorMetadata(heroMetadata) {
         this.thisWarriorMetadata = heroMetadata;
-        if (heroMetadata === null || !heroMetadata) {
+        if (heroMetadata == null || !heroMetadata) {
             // удалить героя со слота
             this.warriorsBaseClassMetadata = null;
             this.__disposeHeroObject__();
@@ -259,17 +259,21 @@ GAME.CampWarriorSlot.prototype = {
     //============================================================================
 
     /**
-     * Удалить со сцены объект, резервирующий место нанятого героя
+     * Удалить со сцены героя
      * @private
      */
     __disposeHeroObject__: function(){
-        if (this.isReserved){
+        if (this.isBusy){
             this.isReserved = false;
             GAME.campaignCamp.object3D.remove(this.object3D);
-            this.object3D.material.emissiveMap.dispose();
-            this.object3D.geometry.dispose();
-            this.object3D.material.dispose();
-            this.object3D.dispose();
+            this.object3D.traverse(function(child){
+               if (child.material){
+                   child.material.dispose();
+               }
+               if (child.geometry){
+                   child.geometry.dispose();
+               }
+            });
         }
     },
     //============================================================================

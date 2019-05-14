@@ -7,7 +7,6 @@ import api.entity.warrior.Warrior;
 import api.game.map.Player;
 import core.database.entity.warrior.PlayerWarrior;
 import core.database.entity.warrior.WarriorEquipment;
-import core.dto.warrior.WarriorShortDto;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Profile;
@@ -44,14 +43,13 @@ public class PlayerWarriorServiceImpl implements PlayerWarriorService {
     return playerWarriorDao.saveWarriorEquipment(player, warrior, warriorEquipmentName);
   }
 
-
   @Override
   public Result<WarriorEquipment> renameWarriorEquipment(Player player, Warrior warrior, String oldEquipmentName, String newEquipmentName) {
     return playerWarriorDao.renameWarriorEquipment(player, warrior, oldEquipmentName, newEquipmentName);
   }
 
   @Override
-  public Result<WarriorShortDto> loadWarriorEquipment(Player player, String warriorName, String warriorEquipmentName) {
-    return null;
+  public Result<WarriorEquipment> removeWarriorEquipment(Player player, Warrior warrior, String equipmentName) {
+    return playerWarriorDao.removeWarriorEquipment(player, warrior, equipmentName);
   }
 }

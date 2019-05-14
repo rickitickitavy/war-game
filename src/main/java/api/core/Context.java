@@ -415,6 +415,14 @@ public interface Context {
    */
   Result<Warrior> renameWarriorEquipment(String userName, String warriorId, String oldEquipmentName, String newEquipmentName);
 
+  /**
+   *  Удалить вариант экипировки воина. Если аммуниций у воина не остается, то он тоже удаляется
+   * @param userName       - Пользователь
+   * @param warriorId       - Пользователь
+   * @param equipmentName - название эеипировки
+   * @return
+   */
+  Result<Warrior> removeWarriorEquipment(String userName, String warriorId, String equipmentName);
 
   /**
    * Загрузить из БД экипировки воина пользователя

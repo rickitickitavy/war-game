@@ -11,6 +11,7 @@ import core.dto.common.PlayerHeroDto;
 import core.dto.spell.SpellDto;
 import core.dto.warrior.WarriorDto;
 import core.dto.weapon.WeaponDto;
+import core.system.error.GameErrors;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,6 +25,7 @@ import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.junit4.SpringRunner;
 import org.springframework.test.context.support.AnnotationConfigContextLoader;
 import org.springframework.util.Assert;
+import org.springframework.util.StringUtils;
 import tests.Consts;
 import web.controller.base.ResultResponse;
 import web.controller.game.GameApiRestController;
@@ -282,6 +284,43 @@ public class RestLoadArmyTest extends AbstractRegistratorTest {
     warriorDtos = new GsonBuilder().create().fromJson(rr.getResult(), WarriorDto[].class);
     Assert.isTrue(Arrays.stream(warriorDtos).anyMatch(warriorDto -> warriorDto.getTitle().equals(WARRIOR_NAME) && warriorDto.getWeapons().size() == 0)
             , "Оружие не удалилось");
+
+    // удаление экипировки с неверным названием
+    restResult = gameApiRest.removeWarriorAmmunition(contextId, warriorId, WARRIOR_SAVE_NAME);
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    Assert.isTrue(rr != null, "Ответ на запрос удадления экипировки с неверным названием не является объектом");
+    Assert.isTrue(rr.isFailed(), "Экипировка с неверным названием удалилась");
+    Assert.isTrue(rr.getErrorCode().equals(GameErrors.WARRIOR_HERO_EQUIPMENT_NOT_FOUND_BY_NAME.getErrorCode())
+            , "неверный код ошибки на запрос удадления экипировки с неверным названием");
+
+    // удаление экипировки с неверным воином
+    restResult = gameApiRest.removeWarriorAmmunition(contextId, warriorId + "0", WARRIOR_NEW_SAVE_NAME);
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    Assert.isTrue(rr != null, "Ответ на запрос удадления экипировки с неверным воином не является объектом");
+    Assert.isTrue(rr.isFailed(), "Экипировка с неверным воином удалилась");
+    Assert.isTrue(rr.getErrorCode().equals(GameErrors.WARRIOR_NOT_FOUND_AT_PLAYER_BY_NAME.getErrorCode())
+            , "неверный код ошибки на запрос удадления экипировки с неверным воином");
+
+    // удаление экипировки правильное
+    restResult = gameApiRest.removeWarriorAmmunition(contextId, warriorId, WARRIOR_NEW_SAVE_NAME);
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    Assert.isTrue(rr != null, "Ответ на запрос удадления экипировки не является объектом");
+    Assert.isTrue(!rr.isFailed(), rr.getErrorMessage());
+    restResult = gameApiRest.findHero(contextId, WARRIOR_NAME);
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    playerWarrior = new GsonBuilder().create().fromJson(rr.getResult(), PlayerHeroDto.class);
+    Assert.isTrue(playerWarrior.getEquipments().size() == 1
+            && !playerWarrior.getEquipments().stream().anyMatch(warriorEquipment -> warriorEquipment.getName().equals(WARRIOR_NEW_SAVE_NAME))
+            , "аммуниция не удалилась");
+
+    // удалим последнюю экипировку. Вместе с ней должен удалиться и герой
+    restResult = gameApiRest.removeWarriorAmmunition(contextId, warriorId, WARRIOR_SAVE_NAME_2);
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    Assert.isTrue(rr != null, "Ответ на запрос удадления экипировки не является объектом");
+    Assert.isTrue(!rr.isFailed(), rr.getErrorMessage());
+    restResult = gameApiRest.findHero(contextId, WARRIOR_NAME);
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    Assert.isTrue(StringUtils.isEmpty(rr.getResult()), "воин после удаления последней экипировки  не удалился");
 
 
     // Удаление воина

@@ -45,4 +45,13 @@ public interface PlayerWarriorDao {
    */
   Result<WarriorEquipment> renameWarriorEquipment(Player player, Warrior warrior, String oldEquipmentName, String newEquipmentName);
 
+  /**
+   * переименовать аммуницию воина. Если аммуниций у воина не остается, то он тоже удаляется
+   * @param player
+   * @param warrior
+   * @param equipmentName
+   * @return
+   */
+  Result<WarriorEquipment> removeWarriorEquipment(Player player, Warrior warrior, String equipmentName);
+
 }

@@ -194,71 +194,11 @@ GAME.ArmyEditor.prototype = {
 
     doSomeThing: function () {
 
-        // GAME.testWeapons = [];
-        // var weaponX = 8;
-        // for (var i = 0; i < GAME.gameMetadata.weaponClasses.length; i++){
-        //     if (GAME.gameMetadata.weaponClasses[i].models.baseView){
-        //         var obj = GAME.gameMetadata.weaponClasses[i].models.baseView.clone();
-        //         obj.position.set(weaponX++, 1.5, 3.6);
-        //         GAME.testWeapons.push(obj);
-        //         GAME.scene.add(obj);
-        //     }
-        // }
 
-        // this.wayPath = new GAME.WayPath();
-        // this.wayPath.addWayPoints([new THREE.Vector4(0,0,0,0)
-        //     // , new THREE.Vector4(0,0,0,2)
-        //     , new THREE.Vector4(-10,0,6,0)
-        //     , new THREE.Vector4(-10,0,10,0)
-        //     , new THREE.Vector4(3,0,3,0)
-        //     , new THREE.Vector4(3,5,3,0)
-        //     , new THREE.Vector4(-2,0,0,0)
-        //     , ]);
-        //
-        // var geo = new THREE.BoxBufferGeometry(1, 1, 2, 1, 1, 1);
-        // var mat = new THREE.MeshPhongMaterial({color: 0xffff00});
-        // var mesh = new THREE.Mesh(geo, mat);
-        //
-        // var geo2 = new THREE.SphereBufferGeometry(0.4, 16, 15);
-        // var mat2 = new THREE.MeshPhongMaterial({color: 0xff0000});
-        // var mesh2 = new THREE.Mesh(geo2, mat2);
-        //
-        // mesh2.position.z = 0.5;
-        // mesh2.position.y = 0.5;
-        //
-        // var obj = new THREE.Group();
-        //
-        // obj.add(mesh);
-        // obj.add(mesh2);
-        //
-        //
-        // GAME.scene.add(obj);
-        //
-        // GAME.armyEditor.__mesh = obj;
-        //
-        // this.wayPath.moveTo(-1, obj, function (obj) {
-        //     this.wayPath.moveTo(0, obj, null);
-        // }.bind(this, obj));
-        //
-        //This will add a starfield to the background of a scene
-
-        // var paper = new GAME.GuiTextPaper(1024, 1024);
-
-        // var text1 = new GAME.GuiText(0, 400, 1024, 120, "Проба текста перенос слова должен быть где-то тут, но где именно не известно ", 110, "#ffffff", paper);
-        // text1.wordWrap = true;
-        //
-        //
-        // text1.draw();
-        // scene.add(mesh);
-        // mesh.position.set(0, 2, 6);
-
-        // fn = function(){
-        //     text1.text = Date.now() +"";
-        //     text1.draw();
-        //     window.setTimeout(fn.bind(this), 500);
-        // }
-        //
-        // window.setTimeout(fn.bind(this), 500);
+        // const geo = new THREE.PlaneBufferGeometry(2, 2, 1, 1);
+        // const mesh = new THREE.Mesh(geo, GAME.modelsLibrary.materials.guiLightCircleMaterial);
+        // GAME.scene.add(mesh);
+        // mesh.position.set(0, 1, 0);
 
     },
 

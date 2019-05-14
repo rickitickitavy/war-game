@@ -179,6 +179,8 @@ GAME.EquipWarriorForm.prototype = {
                 // загрузка выполнена
                 this.__reArrangeItemsOnForm__();
                 this.__reArrangeItemsOfWarrior__();
+                const newCirclePos = this.equipVariantButtons[newIndex].buttonSelectEquip.geometry.position;
+                this.lightCircle.position.set(newCirclePos.x, newCirclePos.y, newCirclePos.z);
                 if (callback) {
                     callback();
                 }
@@ -328,6 +330,11 @@ GAME.EquipWarriorForm.prototype = {
     },
     //=========================================================================
 
+    /**
+     * Переименование экипировки
+     * @param index
+     * @private
+     */
     __renameEquipment__: function (index) {
         this.form.prompt("Переименование экипировки", "Новое название"
             , this.warriorMetadata.equipments[index].name, null, function (form, newName) {
@@ -347,12 +354,55 @@ GAME.EquipWarriorForm.prototype = {
     //=========================================================================
 
     __removeEquipment__: function (index) {
-        this.form.showQuestion("Удаление варианта экипировки"
-            , "Удалить экипировку \"" + this.warriorMetadata.equipments[index].name + "\""
-            , null, null);
+        const msgTitle = this.warriorMetadata.equipments.length == 1
+            ? "УВОЛЬНЕНИЕ воина из отряда"
+            : "Удаление экипировки";
+
+        const msgText = this.warriorMetadata.equipments.length == 1
+            ? "Это последняя экипировка. ее удаление повлечет за собой увольнение воина из отряда. УВОЛИТЬ воина ?"
+            : "Удалить экипировку \"" + this.warriorMetadata.equipments[index].name + "\"";
+
+        this.form.showQuestion(msgTitle
+            , msgText
+            , null
+            , function () {
+                GAME.apiRestClient.removeWarriorAmmunition(this.currentWarriorId
+                    , this.warriorMetadata.equipments[index].name
+                    // если экипировка удалена и / или воин уволен
+                    , function (result) {
+                        this.warriorMetadata.equipments.splice(index, 1);
+                        if (this.warriorMetadata.equipments.length > 0) {
+                            // обновим кнопки
+                            for (var ebIndex = 0; ebIndex < this.equipVariantsCount; ebIndex++) {
+                                this.__applyEquipButtonStatus__(ebIndex);
+                            }
+                            this.form.update(true);
+
+                            // это была удалена не последняя экипировка
+                            if (this.currentEditingEquipmentIndex > index) {
+                                // удалена экипировка ДО текущей. Сдвинем текущую
+                                this.currentEditingEquipmentIndex--;
+                            } else if (this.currentEditingEquipmentIndex == index) {
+                                // удалена была текущая. Загузим самую первую
+                                this.equipChanged = false;
+                                this.__openEquip__(0, null);
+                            }
+                        } else {
+                            // это была последняя экипировка. воина более нет у игрока. Можно закрыть форму, а слот с воином освободить
+                            GAME.campaignCamp.__removeHero__(-1);
+                           this.__closeForm__();
+                        }
+                    }.bind(this));
+            }.bind(this));
     },
     //=========================================================================
 
+    /**
+     * Действие по нажатию кнопки выбора экипировки
+     * @param index
+     * @param callback
+     * @private
+     */
     __selectEquipVariant__: function (index, callback) {
         if (this.equipChanged) {
             this.form.showQuestion("Выбор новой экипировки", "Экипировка \""
@@ -392,6 +442,11 @@ GAME.EquipWarriorForm.prototype = {
 
         const alphaMaterial = new THREE.MeshBasicMaterial({color: 0x0000ff, transparent: true, opacity: 0});
 
+        const geo = new THREE.PlaneBufferGeometry(0.13, 0.13, 1, 1);
+        this.lightCircle = new THREE.Mesh(geo, GAME.modelsLibrary.materials.guiLightCircleMaterial);
+        this.form.object3D.add(this.lightCircle);
+        this.lightCircle.position.set(0, 0, -1);
+
         for (var index = 0; index < this.equipVariantsCount; index++) {
             // Кнопка добавления варианта экипировки
             const btn = this.form.createButton(addEquipButtonsStartX + (addEquipButtonWidth + addEquipButtonMargin) * index, addEquipButtonsY, addEquipButtonWidth
@@ -430,7 +485,7 @@ GAME.EquipWarriorForm.prototype = {
                 addEquipButton: btn,
                 index: index,
                 labelName: labelConfigName,
-                buttonEquipName: buttonChangeEquipName,
+                buttonChangeEquipName: buttonChangeEquipName,
                 buttonRemoveEquipment: buttonRemoveEquipment,
                 buttonSelectEquip: buttonSelectEquip,
             });
@@ -447,10 +502,11 @@ GAME.EquipWarriorForm.prototype = {
         const buttonEmpty = index >= this.warriorMetadata.equipments.length;
         const priorButtonEmpty = index - 1 >= this.warriorMetadata.equipments.length;
         this.equipVariantButtons[index].addEquipButton.visible = buttonEmpty && !priorButtonEmpty;
-        this.equipVariantButtons[index].labelName.text = buttonEmpty ? "Свободен" : this.warriorMetadata.equipments[index].name;
+        this.equipVariantButtons[index].labelName.text = buttonEmpty ? "" : this.warriorMetadata.equipments[index].name;
         this.equipVariantButtons[index].labelName.visible = !buttonEmpty && !priorButtonEmpty;
         this.equipVariantButtons[index].buttonRemoveEquipment.visible = !buttonEmpty;
         this.equipVariantButtons[index].buttonSelectEquip.visible = !buttonEmpty;
+        this.equipVariantButtons[index].buttonChangeEquipName.visible = !buttonEmpty;
     },
     //=========================================================================
 

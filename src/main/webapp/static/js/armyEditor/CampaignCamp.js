@@ -48,6 +48,7 @@ GAME.CampaignCamp = function () {
     this.equipWarriorForm.closeListener = function () {
         this.highLightSpot.intensity = 0.0001;
         this.highLightSpot.distance = 3;
+        this.highLightSpot.angle = Math.PI / 6;
         this.backPresentedWarrior();
         this.enableDetectSelection();
         GAME.flowCamera.destination.copy(this.savedCamDestination);
@@ -107,6 +108,22 @@ GAME.CampaignCamp.prototype = {
     },
     //====================================================================================
 
+    /**
+     * Освобождает слот от героя
+     * @param index
+     * @private
+     */
+    __removeHero__: function(index){
+        if (index < 0){
+            index = this.currentHoveredHeroIndex;
+        }
+        this.warriorSlots[index].warriorMetadata = null;
+        if (this.currentHoveredHeroIndex == index){
+            this.currentHoveredHeroIndex = -1;
+        }
+    },
+    //====================================================================================
+
     __createPresentPano__: function(){
       var mat = new THREE.MeshPhongMaterial({color: 0, transparent: true, opacity: 0});
       var geo = new THREE.PlaneBufferGeometry(6.4, 3, 1, 1);
@@ -138,7 +155,7 @@ GAME.CampaignCamp.prototype = {
                 this.highLightSpot.target = this.presentPano;
                 this.highLightSpot.intensity = this.highLightSpotIntencity;
                 this.highLightSpot.distance = 5.5;
-                // this.highLightSpot.color = 5.5;
+                this.highLightSpot.angle = 0.7;
             }.bind(this));
 
             this.__highLightHero__(this.currentHoveredHeroIndex, false);

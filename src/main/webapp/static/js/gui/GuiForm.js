@@ -127,6 +127,7 @@ GAME.GuiForm.prototype = {
         }.bind(this));
 
         this.textPage.position.z = -1 + this.elementsZShift;
+        this.papirus.position.z = -1;
     },
 
     /**

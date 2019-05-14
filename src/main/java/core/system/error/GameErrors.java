@@ -127,6 +127,10 @@ public enum GameErrors {
 
   }
 
+  public String getErrorCode() {
+    return errorCode;
+  }
+
   public GameError getError(String... args){
     return new GameError(errorCode, String.format(String.format("%s - %s", errorCode, message), args));
   }

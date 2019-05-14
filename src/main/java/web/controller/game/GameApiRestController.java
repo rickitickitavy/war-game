@@ -42,6 +42,7 @@ public class GameApiRestController extends AbstractRestService {
   public static final String DROP_WEAPON_BY_WARRIOR_METHOD = "dropWeaponByWarrior";
   public static final String SAVE_WARRIOR_AMMUNITION_METHOD = "saveWarriorAmmunition";
   public static final String RENAME_WARRIOR_AMMUNITION_METHOD = "renameWarriorAmmunition";
+  public static final String REMOVE_WARRIOR_AMMUNITION_METHOD = "removeWarriorAmmunition";
 
   public static final String GET_PLAYER_WARRIORS_METHOD = "getPlayerWarriors";
 
@@ -340,6 +341,27 @@ public class GameApiRestController extends AbstractRestService {
     return renameAmmunitionResult.isFail()
             ? ResultResponse.failedAsJson(RENAME_WARRIOR_AMMUNITION_METHOD, renameAmmunitionResult.getError())
             : ResultResponse.succeedAsJson(RENAME_WARRIOR_AMMUNITION_METHOD, renameAmmunitionResult.getResult().getId());
+  }
+  //============================================================================================================
+
+  /**
+   * Удалить экипировку воина. Если аммуниций у воина не остается, то он тоже удаляется
+   * @param contextId
+   * @param warriorId
+   * @param ammunitionName
+   * @return
+   */
+  @RequestMapping(method = GET, path = {"/" + REMOVE_WARRIOR_AMMUNITION_METHOD}, produces = "application/json; charset=utf-8")
+  @ResponseBody
+  public String removeWarriorAmmunition(@RequestParam(value = "contextId") String contextId
+          , @RequestParam(value = "warriorId") String warriorId
+          , @RequestParam(value = "ammunitionName") String ammunitionName) {
+    Result<Warrior> renameAmmunitionResult = getLoggedinUserName()
+            .map(userName -> gameWrapper.removeWarriorEquipment(contextId, userName, warriorId, ammunitionName));
+
+    return renameAmmunitionResult.isFail()
+            ? ResultResponse.failedAsJson(REMOVE_WARRIOR_AMMUNITION_METHOD, renameAmmunitionResult.getError())
+            : ResultResponse.succeedAsJson(REMOVE_WARRIOR_AMMUNITION_METHOD, renameAmmunitionResult.getResult().getId());
   }
   //============================================================================================================
 

@@ -366,8 +366,10 @@ public class GameWrapperImpl implements GameWrapper {
   //===================================================================================================
 
   @Override
-  public Result<Warrior> removeWarriorEquipment(String contextId, String userName, String equipmentN0ame) {
-    return null;
+  public Result<Warrior> removeWarriorEquipment(String contextId, String userName, String warriorId, String equipmentName) {
+    return core.findGameContextByUID(contextId)
+            .mapSafe(context -> context.removeWarriorEquipment(userName, warriorId, equipmentName))
+            .logIfError(logger);
   }
   //===================================================================================================
 

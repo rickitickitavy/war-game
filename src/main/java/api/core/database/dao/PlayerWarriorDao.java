@@ -19,7 +19,7 @@ public interface PlayerWarriorDao {
   Result<List<PlayerWarrior>> findAllWarriors(String userName);
 
     /**
-     * Получить по имени воина и все варианты его аммуниции
+     * Получить по имени воина все варианты его аммуниции
      * @param userName
      * @param heroName
      * @return

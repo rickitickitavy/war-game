@@ -3,8 +3,7 @@ package core.dto.common;
 import core.database.entity.warrior.PlayerWarrior;
 import core.dto.warrior.WarriorEquipmentDto;
 
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -92,7 +91,14 @@ public class PlayerHeroDto {
   }
 
   public PlayerHeroDto setEquipments(Set<WarriorEquipmentDto> equipments) {
-    this.equipments = equipments;
+    List<WarriorEquipmentDto> equips = new ArrayList<>(equipments);
+    Collections.sort(equips, new Comparator<WarriorEquipmentDto>(){
+      public int compare(WarriorEquipmentDto o2, WarriorEquipmentDto o1){
+        return o1.getId().compareTo(o2.getId());
+      }
+    });
+
+    this.equipments = new TreeSet(equips);
     return this;
   }
   //===============================================================================

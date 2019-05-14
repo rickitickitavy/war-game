@@ -28,9 +28,9 @@ import static core.system.ResultImpl.success;
 @Scope(value = ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 public class PlayerWarriorDaoImpl extends AbstractDao implements PlayerWarriorDao {
 
-  private static final String GET_ALL_WARRIORS_QUERY = "from PlayerWarrior ew where ew.player.name = :userName";
-  private static final String GET_WARRIOR_FOR_USER_ID_AND_NAME_QUERY = "from PlayerWarrior ew where ew.player.id = :userId and ew.name = :warriorName";
-  private static final String GET_WARRIOR_FOR_USER_NAME_AND_NAME_QUERY = "from PlayerWarrior ew where ew.player.name = :userName and ew.name = :warriorName";
+  private static final String GET_ALL_WARRIORS_QUERY = "from PlayerWarrior ew where ew.player.name = :userName order by ew.id";
+  private static final String GET_WARRIOR_FOR_USER_ID_AND_NAME_QUERY = "from PlayerWarrior ew where ew.player.id = :userId and ew.name = :warriorName order by ew.id";
+  private static final String GET_WARRIOR_FOR_USER_NAME_AND_NAME_QUERY = "from PlayerWarrior ew where ew.player.name = :userName and ew.name = :warriorName  order by ew.id";
 
   @Autowired
   SecurityDao securityDao;

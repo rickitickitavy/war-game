@@ -6,7 +6,7 @@ import core.database.entity.warrior.WarriorEquipment;
 /**
  * Клас для обертывания экипировок воина
  */
-public class WarriorEquipmentDto {
+public class WarriorEquipmentDto implements Comparable<WarriorEquipmentDto>{
   private Long id;
   private String name;
   private int cost;
@@ -59,5 +59,10 @@ public class WarriorEquipmentDto {
             .setId(source.getId())
             .setName(source.getName())
             .setSerializedJson(source.getSerializedJson());
+  }
+
+  @Override
+  public int compareTo(WarriorEquipmentDto o) {
+    return this.id.compareTo(o.getId());
   }
 }

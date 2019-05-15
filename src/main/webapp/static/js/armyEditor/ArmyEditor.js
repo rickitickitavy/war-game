@@ -178,7 +178,9 @@ GAME.ArmyEditor.prototype = {
         var width = window.innerWidth;
         var height = window.innerHeight;
         this.camera.aspect = width / height;
-        this.camera.fov = 1900 / window.innerWidth * 30
+        var fov = 1920 / window.innerWidth * 30;
+        fov *=  height / 984;
+        this.camera.fov = fov;
         this.camera.updateProjectionMatrix();
         this.renderer.setSize(width, height);
         if (this.useSSAO) {
@@ -194,7 +196,7 @@ GAME.ArmyEditor.prototype = {
 
     doSomeThing: function () {
 
-
+        //
         // const geo = new THREE.PlaneBufferGeometry(2, 2, 1, 1);
         // const mesh = new THREE.Mesh(geo, GAME.modelsLibrary.materials.guiLightCircleMaterial);
         // GAME.scene.add(mesh);

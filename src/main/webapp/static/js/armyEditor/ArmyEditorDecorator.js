@@ -32,15 +32,15 @@ GAME.ArmyEditorDecorator.prototype = {
     },
 
     animate: function(){
-        // if (Math.random()<= 0.01){
-        //     this.moonLight.intensity = 6;
-        //     // this.ambientLight.color = 0x4488ff;
-        // }  else
-        //     if (this.moonLight.intensity == 6){
-        //     this.moonLight.intensity = 0.7;
-        //     // this.ambientLight.color = 0xffffff;
-        //
-        // }
+        if (Math.random()<= 0.01){
+            this.moonLight.intensity = 6;
+            // this.ambientLight.color = 0x4488ff;
+        }  else
+            if (this.moonLight.intensity == 6){
+            this.moonLight.intensity = 0.7;
+            // this.ambientLight.color = 0xffffff;
+
+        }
     },
 
     __setArbor__: function () {

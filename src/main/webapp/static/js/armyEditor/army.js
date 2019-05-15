@@ -3,7 +3,7 @@ GAME.Army = function () {
     this.apiUrl = "game/api/";
 
     this.gameMetadata;
-    this.armyEditor = new GAME.ArmyEditor(3, false);
+    this.armyEditor = new GAME.ArmyEditor(3, true);
     this.armyEditor.scene_setup();
 
     /**

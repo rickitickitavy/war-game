@@ -1,13 +1,11 @@
 GAME.WebSock = function () {
     GAME.webSock = this;
 
-    this.WS_INIT_URL = "wsInit";
+    this.WS_INIT_URL = "/wsInit";
     this.stompClient = null;
     this.connected = false;
 
     this.subscribes = [];
-
-    this.connect();
 };
 
 
@@ -15,16 +13,30 @@ GAME.WebSock.prototype = {
     constructor: GAME.WebSock,
 
     subscribeToTopic: function (topicName, callback) {
+        var subscription = null;
+        const currentSubscription = this.subscribes.find(subscription => subscription.topicName == topicName);
         if (this.connected) {
-            this.stompClient.subscribe(topicName, callback);
+            if (currentSubscription) {
+                currentSubscription.subscription.unsubscribe();
+            }
+            subscription = this.stompClient.subscribe(topicName, callback);
         }
-        this.subscribes.push({
-            callback: callback,
-            topicName: topicName,
-        });
+
+        if (currentSubscription) {
+            currentSubscription.callback = callback;
+            currentSubscription.callback = callback;
+            currentSubscription.subscription = subscription;
+        } else {
+            this.subscribes.push({
+                callback: callback,
+                topicName: topicName,
+                subscription: subscription,
+            });
+        }
     },
     //==============================================================================
-    connect: function () {
+
+    connect: function (greetingEndPoint, greetingObject) {
         var socket = new SockJS(this.WS_INIT_URL);
         this.stompClient = Stomp.over(socket);
         this.stompClient.connect({}, function (frame) {
@@ -32,7 +44,9 @@ GAME.WebSock.prototype = {
             console.log('Connected: ' + frame);
             this.connected = true;
             this.__reSubscribe__();
-            this.stompClient.send("/wargame/hello", {}, JSON.stringify({'name': "hello", message: "hello"}));
+            if (greetingObject && greetingEndPoint) {
+                this.stompClient.send(greetingEndPoint, {}, JSON.stringify(greetingObject));
+            }
         }.bind(this));
     },
     //==============================================================================
@@ -50,30 +64,20 @@ GAME.WebSock.prototype = {
      * Переподписаться на все, что было ранее
      * @private
      */
-    __reSubscribe__: function(subscribes){
+    __reSubscribe__: function (subscribes) {
         if (this.connected) {
             const subscr = subscribes == null ? this.subscribes : subscribes;
-            subscr.forEach(function (subsribtion) {
-                this.stompClient.subscribe(subsribtion.topicName, subsribtion.callback);
+            subscr.forEach(function (subscription) {
+                subscription.subscription = this.stompClient.subscribe(subscription.topicName, subscription.callback);
             }.bind(this));
         }
         return this.connected;
-    }
+    },
+    //==============================================================================
+
+    send: function (endPoint, messageObject) {
+        this.stompClient.send(endPoint, {}, JSON.stringify(messageObject))
+    },
+    //==============================================================================
     //==============================================================================
 };
-
-
-// $(function () {
-//     $("form").on('submit', function (e) {
-//         e.preventDefault();
-//     });
-//     $("#connect").click(function () {
-//         connect();
-//     });
-//     $("#disconnect").click(function () {
-//         disconnect();
-//     });
-//     $("#send").click(function () {
-//         sendName();
-//     });
-// });

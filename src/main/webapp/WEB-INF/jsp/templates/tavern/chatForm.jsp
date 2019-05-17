@@ -1,0 +1,65 @@
+<%@ page contentType="text/html; charset=UTF-8" %>
+<style>
+    .fullSize {
+        width: 100%;
+        height: 100%;
+    }
+
+    .topRow {
+        height: 40px;
+    }
+
+    .userListCell {
+        width: 200px;
+    }
+
+    .sendMessageRow {
+        height: 20px;
+    }
+
+    .sendButtonCell {
+        width: 100px;
+    }
+
+    .messagesList {
+        width: 100%;
+        height: 100%;
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+</style>
+<table class="fullSize">
+    <tr class="topRow">
+        <td id="statContainer" colspan="2">
+
+        </td>
+    </tr>
+    <tr>
+        <td class="userListCell">
+
+        </td>
+        <td>
+            <div id="messagesListContainer" class="messagesList">
+                <table id="messagesList" style="width: 100%; height: 10px">
+
+                </table>
+            </div>
+        </td>
+    </tr>
+    <tr class="sendMessageRow">
+        <td colspan="2">
+            <form class="fullSize" id="sendMessageForm">
+                <table class="fullSize">
+                    <tr>
+                        <td>
+                            <input class="fullSize" id="inputMessage" type="text">
+                        </td>
+                        <td class="sendButtonCell">
+                            <input type="submit" value="Отправить" id="buttonSendMessage">
+                        </td>
+                    </tr>
+                </table>
+            </form>
+        </td>
+    </tr>
+</table>

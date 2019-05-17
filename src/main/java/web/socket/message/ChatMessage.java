@@ -4,7 +4,7 @@ import java.util.Date;
 
 public class ChatMessage {
   private String name;
-  private Date dateTime = new Date();
+  private Long dateTime = new Date().getTime();
   private String message;
 
   public ChatMessage() {
@@ -23,11 +23,11 @@ public class ChatMessage {
     this.name = name;
   }
 
-  public Date getDateTime() {
+  public Long getDateTime() {
     return dateTime;
   }
 
-  public void setDateTime(Date dateTime) {
+  public void setDateTime(Long dateTime) {
     this.dateTime = dateTime;
   }
 

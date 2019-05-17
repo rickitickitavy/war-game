@@ -5,28 +5,21 @@
  * @constructor
  */
 GAME.Tavern = function (parentDom, height) {
-    this.domElement = document.createElement("div");
-    this.domElement.setAttribute("style", "left: 0px; width: 100%; height: " + height + "; background-color: black; opacity: 0.2");
-    parentDom.appendChild(this.domElement);
-
-    this.chatDiv = document.createElement("div");
-    this.chatDiv.setAttribute("style", "width: 900px; height: 400px; background-color: green; color: yellow;");
-    this.domElement.appendChild(this.chatDiv);
 
     this.lockScreenCursor = new GAME.HtmlLockScreenCursor();
     new GAME.ApiRestClient("", this.lockScreenCursor, this.__showMessage__.bind(this));
+    this.chatForm = null;
+
 
     GAME.apiRestClient.createTechnicalContext(function (result){
         GAME.apiRestClient.gameContextUUID = result.result;
         this.__chainInit__();
     }.bind(this));
-
-    new GAME.WebSock();
-    GAME.webSock.subscribeToTopic("/topic/tavernChat", this.__incomeChatMessage__.bind(this));
 };
 
 GAME.Tavern.prototype = {
     constructor: GAME.MainMenu,
+    //=========================================================================================
 
     /**
      * запуск работы таверны
@@ -34,6 +27,7 @@ GAME.Tavern.prototype = {
     start: function(){
 
     },
+    //=========================================================================================
 
     /**
      * Метод вывода сообщения
@@ -54,16 +48,15 @@ GAME.Tavern.prototype = {
      * @private
      */
     __chainInit__: function(){
-        GAME.webSock.connect();
+        new GAME.WebSock();
+
+        // Подключимся к чатовой форме
+        this.chatForm = new GAME.ChatForm("tavernChat", "tavern-hello", "no");
+
+        // Подключим WebSocket
+        GAME.webSock.connect("/wargame/tavern-hello", {name: "hello", message: "hello", date: "123456"});
     },
     //=========================================================================================
-
-    __incomeChatMessage__: function(messageText){
-        const message = JSON.parse(messageText.body);
-        this.chatDiv.innerHTML += "</br>" + message.message;
-    },
-    //=========================================================================================
-
 
 };
 

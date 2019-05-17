@@ -21,6 +21,7 @@ import org.springframework.stereotype.Component;
  */
 @Component
 public class EventLogger {
+
   public Event logGameEvent(Event event) {
     switch (event.getEventType()) {
       case ROUND_FULL: {

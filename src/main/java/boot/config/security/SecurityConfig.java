@@ -33,9 +33,13 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                     , "/forum/**"
                     , "/static/js/**"
                     , "/index.*"
+//                    , "/tavern.*"
+                    , "/mainMenu/**"
+                    , "/topic/**"
                     , "/security/**").permitAll()
             .antMatchers("/game/**").authenticated()//hasRole("PLAYER")
             .antMatchers("/army").authenticated()//hasRole("PLAYER")
+            .antMatchers("/tavern").authenticated()//hasRole("PLAYER")
             .and()
             .formLogin()
             .loginPage("/login").loginProcessingUrl("/signin")

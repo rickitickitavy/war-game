@@ -8,7 +8,7 @@ GAME.LightBugsHolder = function (scene, sceneTopLeft, sceneBottomRight, amount) 
 
     this.lightBugs = [];
 
-    this.changeDestenationProbability = 0.02
+    this.changeDestenationProbability = 0.01;
 
     this.lastFlyTime = undefined;
     this.avgSMAFlyInterval = 0;

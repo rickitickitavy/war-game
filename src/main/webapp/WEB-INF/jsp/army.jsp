@@ -21,6 +21,7 @@
     <script src="js/three/inflate.min.js"></script>
     <script src="js/three/three.js"></script>
     <script src="js/core/defineGameGlobal.js"></script>
+    <%@ include file="common/wsImport.jsp" %>
     <script src="js/core/Utils.js"></script>
     <script src="js/core/ItemsGroup.js"></script>
 

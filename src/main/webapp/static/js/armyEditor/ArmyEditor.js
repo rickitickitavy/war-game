@@ -11,8 +11,8 @@ GAME.ArmyEditor = function (anisotropy, useSSAO) {
 
     this.gameMetadata;
 
-    var useSSAO = useSSAO;
-    var anisotropy = anisotropy;
+    this.useSSAO = useSSAO;
+    this.anisotropy = anisotropy;
 
     this.modelsLibrary;
     this.armyEditorDecorator;

@@ -9,8 +9,13 @@ import java.util.Map;
 public class GamePageController {
 
   @RequestMapping({"/army"})
-  public String home(Map<String, Object> model) {
+  public String army(Map<String, Object> model) {
     return "army";
+  }
+
+  @RequestMapping({"/tavern"})
+  public String tavern(Map<String, Object> model) {
+    return "tavern";
   }
 
 }

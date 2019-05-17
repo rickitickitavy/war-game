@@ -31,13 +31,18 @@ GAME.ArmyEditorDecorator.prototype = {
         // this.__setStaticSnow__();
     },
 
-    animate: function(){
-        if (Math.random()<= 0.01){
+    animate: function () {
+        if (Math.random() <= 0.01) {
             this.moonLight.intensity = 6;
+            this.modelsLibrary.materials.skyMaterial.color.r = 1;
+            this.modelsLibrary.materials.skyMaterial.color.g = 1;
+            this.modelsLibrary.materials.skyMaterial.color.b = 1;
             // this.ambientLight.color = 0x4488ff;
-        }  else
-            if (this.moonLight.intensity == 6){
+        } else if (this.moonLight.intensity == 6) {
             this.moonLight.intensity = 0.7;
+            this.modelsLibrary.materials.skyMaterial.color.r = 66 / 256;
+            this.modelsLibrary.materials.skyMaterial.color.g = 66 / 256;
+            this.modelsLibrary.materials.skyMaterial.color.b = 66 / 256;
             // this.ambientLight.color = 0xffffff;
 
         }
@@ -118,7 +123,7 @@ GAME.ArmyEditorDecorator.prototype = {
         this.scene.add(object);
 
         object = this.modelsLibrary.trees[2].clone();
-        object.position.set(7  , 0, -5);
+        object.position.set(7, 0, -5);
         this.scene.add(object);
 
 
@@ -206,22 +211,22 @@ GAME.ArmyEditorDecorator.prototype = {
     __setStaticSnow__: function () {
         var starsGeometry = new THREE.Geometry();
 
-        for ( var i = 0; i < 100000; i ++ ) {
+        for (var i = 0; i < 100000; i++) {
 
             var star = new THREE.Vector3();
-            star.x = THREE.Math.randFloatSpread( 40 );
-            star.y = 5 + THREE.Math.randFloatSpread( 10 );
-            star.z = THREE.Math.randFloatSpread( 40 );
+            star.x = THREE.Math.randFloatSpread(40);
+            star.y = 5 + THREE.Math.randFloatSpread(10);
+            star.z = THREE.Math.randFloatSpread(40);
 
-            starsGeometry.vertices.push( star );
+            starsGeometry.vertices.push(star);
 
         }
 
-        var starsMaterial = new THREE.PointsMaterial( { color: 0x888888, size: 0.05 } );
+        var starsMaterial = new THREE.PointsMaterial({color: 0x888888, size: 0.05});
 
-        var starField = new THREE.Points( starsGeometry, starsMaterial );
+        var starField = new THREE.Points(starsGeometry, starsMaterial);
 
-        this.scene.add( starField );
+        this.scene.add(starField);
 
     }
 //======================================================================================

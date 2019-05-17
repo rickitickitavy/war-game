@@ -32,7 +32,7 @@ GAME.ApiRestClient.prototype = {
         this.lockCursor.show();
         // контекст технический
         $.ajax({
-            url: Game.gameApiUrl + "createTechnicalContext",
+            url: this.gameApiUrl + "createTechnicalContext",
             data: "",
             success: function (response) {
                 this.lockCursor.hide();

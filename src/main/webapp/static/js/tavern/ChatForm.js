@@ -17,7 +17,6 @@ GAME.ChatForm = function (topicName, sayToAllTopic, user) {
     GAME.webSock.subscribeToTopic("/topic/" + topicName + "-wisper-" + user.toLowerCase(), this.__incomeChatMessage__.bind(this));
 
     this.userPlates = [];
-//    GAME.webSock.subscribe("")
 };
 
 GAME.ChatForm.prototype = {
@@ -52,9 +51,21 @@ GAME.ChatForm.prototype = {
         row.appendChild(cell);
         const color = message.wisp ? "gray" : "white";
 
-        cell.innerHTML = "<span style='color: yellow; cursor: pointer'>" + message.name + (message.wisp ? " лично Вам " : "")
-            + ": </span> &nbsp<span style='color: " + color + "'>"
-            + message.message + "</span>";
+        var diF = document.createElement("div");
+        diF.setAttribute("class", "userNameLabel");
+        diF.innerHTML = message.name + (message.wisp ? " лично Вам " : "") + ": ";
+        diF.onclick = this.__addRemoveUserOnWhisperList__.bind(this, message.name);
+        cell.appendChild(diF);
+
+        span = document.createElement("span");
+        span.setAttribute("style", "float: left; color: " + color);
+        span.innerHTML = message.message;
+        cell.appendChild(span);
+
+        // cell.innerHTML = "<span style='color: yellow; cursor: pointer' onclick='this.__addOrRemoveUserFromList__(\"" + message.name + "\").bind(this)'>" + message.name + (message.wisp ? " лично Вам " : "")
+        //     + ": </span> &nbsp<span style='color: " + color + "'>"
+        //     + message.message + "</span>";
+
         this.messagesList.appendChild(row);
 
         if (mustScrollDown) {
@@ -78,18 +89,23 @@ GAME.ChatForm.prototype = {
             if (!plateObj) {
                 const plate = document.createElement("tr");
                 plate.setAttribute("class", "userPlate");
+                plate.onclick = this.__addRemoveUserOnWhisperList__.bind(this, messageObject.name);
 
                 const cell = document.createElement("td");
                 cell.setAttribute("class", "fullWidth userPlateCell");
+                // cell.onclick = this.__addRemoveUserOnWhisperList__.bind(this, messageObject.name);
                 plate.appendChild(cell);
 
                 const diF = document.createElement("div");
                 diF.setAttribute("class", "userPlateDiv");
                 diF.innerHTML = messageObject.name;
+                // diF.onclick = this.__addRemoveUserOnWhisperList__.bind(this, messageObject.name);
                 cell.appendChild(diF);
+
                 plateObj = {
                     dom: plate,
                 };
+
                 this.userPlates[messageObject.name] = plateObj;
             }
             this.userList.appendChild(plateObj.dom);
@@ -102,5 +118,54 @@ GAME.ChatForm.prototype = {
             }
 
         }
+    },
+    //=========================================================================================
+
+    /**
+     *
+     * @param object
+     * @private
+     */
+    __addRemoveUserOnWhisperList__: function (userName) {
+        var messageText = this.inputMessage.value.trim();
+
+        var users = [];
+
+        if (messageText.startsWith("[") && messageText.indexOf("]:") > 0){
+            // есть уже
+            users = messageText.substring(1, messageText.indexOf("]:") - 1).trim().split(",");
+
+            // отделим само сообщение от списка пользователей
+            messageText = messageText.substring(messageText.indexOf("]:") + 2);
+
+            // проверим есть ли там этот пользователь
+            var foundIndex = -1;
+            for (var index = 0; index < users.length; index++ ){
+                if (users[index].trim() == userName){
+                    foundIndex = index;
+                    break;
+                }
+            }
+
+            if (foundIndex >= 0) {
+                // пользователь есть. Надо его удалить из списка
+                users.splice(foundIndex, 1);
+            } else {
+                users.push(userName);
+            }
+        }  else {
+            users.push(userName);
+        }
+
+        // теперь соберем сначала пользователей, а потом прилепим сообщение
+        if (users.length > 0){
+            var prefix = "[";
+            users.forEach(user => {prefix += user + ","});
+            prefix += "]:";
+            messageText = prefix + " " + messageText;
+        }
+
+        this.inputMessage.value = messageText;
+        this.inputMessage.focus();
     }
 };

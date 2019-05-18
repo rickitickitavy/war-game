@@ -58,6 +58,13 @@
         padding: 3px 30px;
         cursor: pointer;
     }
+
+    .userNameLabel{
+        color: yellow;
+        cursor: pointer;
+        float: left;
+        margin-right: 13px;
+    }
 </style>
 <table class="fullSize">
     <tr class="topRow">

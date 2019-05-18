@@ -26,7 +26,8 @@ GAME.ChatForm.prototype = {
      */
     __sendMessage__: function(e){
         e.preventDefault();
-        GAME.webSock.send("/topic/" + this.sayToAllTopic, {name: "", message: this.inputMessage.value});
+        GAME.webSock.send("/wargame/" + this.sayToAllTopic, {name: "", message: this.inputMessage.value});
+        this.inputMessage.value = "";
     },
     //===========================================================
 

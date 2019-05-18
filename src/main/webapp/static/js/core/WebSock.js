@@ -45,7 +45,7 @@ GAME.WebSock.prototype = {
             this.connected = true;
             this.__reSubscribe__();
             if (greetingObject && greetingEndPoint) {
-                this.stompClient.send(greetingEndPoint, {}, JSON.stringify(greetingObject));
+                this.send(greetingEndPoint, greetingObject);
             }
         }.bind(this));
     },

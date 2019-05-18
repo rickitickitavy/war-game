@@ -51,7 +51,7 @@ GAME.Tavern.prototype = {
         new GAME.WebSock();
 
         // Подключимся к чатовой форме
-        this.chatForm = new GAME.ChatForm("tavernChat", "tavern-hello", "no");
+        this.chatForm = new GAME.ChatForm("tavernChat", "tavern-sayToAll", "no");
 
         // Подключим WebSocket
         GAME.webSock.connect("/wargame/tavern-hello", {name: "hello", message: "hello", date: "123456"});

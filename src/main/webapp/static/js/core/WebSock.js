@@ -42,6 +42,7 @@ GAME.WebSock.prototype = {
         this.stompClient.connect({}, function (frame) {
             // this.setConnected(true);
             console.log('Connected: ' + frame);
+            this.stompClient.debug = null;
             this.connected = true;
             this.__reSubscribe__();
             if (greetingObject && greetingEndPoint) {

@@ -4,7 +4,9 @@
  * @param height    - высота в px, % и прочее. строковый параметр
  * @constructor
  */
-GAME.Tavern = function (parentDom, height) {
+GAME.Tavern = function (user) {
+
+    this.user = user;
 
     this.lockScreenCursor = new GAME.HtmlLockScreenCursor();
     new GAME.ApiRestClient("", this.lockScreenCursor, this.__showMessage__.bind(this));
@@ -51,7 +53,7 @@ GAME.Tavern.prototype = {
         new GAME.WebSock();
 
         // Подключимся к чатовой форме
-        this.chatForm = new GAME.ChatForm("tavernChat", "tavern-sayToAll", "no");
+        this.chatForm = new GAME.ChatForm("tavernChat", "tavern-sayToAll", this.user);
 
         // Подключим WebSocket
         GAME.webSock.connect("/wargame/tavern-hello", {name: "hello", message: "hello", date: "123456"});

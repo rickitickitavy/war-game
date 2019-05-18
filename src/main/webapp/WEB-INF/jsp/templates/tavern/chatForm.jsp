@@ -27,6 +27,14 @@
         overflow-x: hidden;
         overflow-y: auto;
     }
+
+    .inputText{
+        background-color: black;
+        border-style: solid;
+        border-color: yellow;
+        border-width: 1px;
+        color: white;
+    }
 </style>
 <table class="fullSize">
     <tr class="topRow">
@@ -52,7 +60,7 @@
                 <table class="fullSize">
                     <tr>
                         <td>
-                            <input class="fullSize" id="inputMessage" type="text">
+                            <input autocomplete="off" class="fullSize inputText" id="inputMessage" type="text">
                         </td>
                         <td class="sendButtonCell">
                             <input type="submit" value="Отправить" id="buttonSendMessage">

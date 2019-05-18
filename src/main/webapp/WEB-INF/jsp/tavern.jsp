@@ -17,7 +17,7 @@
         }
     </style>
 </head>
-<body onload="new GAME.Tavern(document.getElementById('containerForTavern'), '100%').start();">
+<body onload="new GAME.Tavern('<%=SecurityContextHolder.getContext().getAuthentication().getName()%>').start();">
 <div class="mainContainer">
     <table class="mainContainer">
         <tr style="height: 30px">

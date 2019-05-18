@@ -28,7 +28,7 @@ import static core.system.error.GameErrors.WARRIOR_NOT_FOUND_AT_PLAYER_BY_NAME;
 @RunWith(SpringRunner.class)
 @SpringBootTest(classes = {WeaponsWithLongEnfluencersTest.class})
 @ContextConfiguration(loader = AnnotationConfigContextLoader.class, classes = TestContextConfiguration.class)
-@ActiveProfiles("mockDb")
+@ActiveProfiles({"mockDb", "test"})
 public class WeaponsWithLongEnfluencersTest extends AbstractMapTest {
 
   @Autowired

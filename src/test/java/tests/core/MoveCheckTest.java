@@ -18,7 +18,7 @@ import org.springframework.util.Assert;
 @RunWith(SpringRunner.class)
 @SpringBootTest(classes = {MoveCheckTest.class})
 @ContextConfiguration(loader = AnnotationConfigContextLoader.class, classes = TestContextConfiguration.class)
-@ActiveProfiles("mockDb")
+@ActiveProfiles({"mockDb", "test"})
 public class MoveCheckTest {
 
   @Autowired

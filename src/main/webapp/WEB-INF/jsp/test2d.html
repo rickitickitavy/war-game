@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
     <link href="https://fonts.googleapis.com/css?family=Caveat|Marck+Script" rel="stylesheet">
 </head>
-<body onload="go();" style="background-color: #3e8f3e">
+<input onload="go();" style="background-color: #3e8f3e">
 <script src="https://localhost:8443/js/three/three.js"></script>
 <script language="JavaScript">
     var domCanvas2;
@@ -40,7 +40,7 @@
 //        canvas2D.drawImage()
     }
 
-    function go(){
+    function go() {
         scene = new THREE.Scene();
         camera = new THREE.PerspectiveCamera(30, 1024 / 768, 0.1, 1000);
         renderer = new THREE.WebGLRenderer();
@@ -52,20 +52,20 @@
         document.body.appendChild(renderer.domElement);
 
         var img = document.createElement("img");
-        img.onload =__continue.bind(this);
+        img.onload = __continue.bind(this);
         img.setAttribute("src", "img/portal2.png");
 
     }
 
-    function __continue(texturePortal){
+    function __continue(texturePortal) {
         var light = new THREE.PointLight(0xffffff, 10, 100, 0.1);
         scene.add(light);
         light.position.set(10, 4, 8);
 
-        camera.position.set(0,0,0);
+        camera.position.set(0, 0, 0);
 
 
-        domCanvas2  = document.createElement("canvas");
+        domCanvas2 = document.createElement("canvas");
         domCanvas2.setAttribute("width", "2048");
         domCanvas2.setAttribute("height", "1024");
         canvas2D2 = domCanvas2.getContext("2d");
@@ -75,7 +75,7 @@
 
         texture = new THREE.CanvasTexture(domCanvas2);
 
-        var mat = new THREE.MeshPhongMaterial({color: 0x4488cc, map:texture});
+        var mat = new THREE.MeshPhongMaterial({color: 0x4488cc, map: texture});
         var geo = new THREE.SphereBufferGeometry(2, 64, 64);
         var mesh = new THREE.Mesh(geo, mat);
 
@@ -94,5 +94,9 @@
     }
 
 </script>
+<form style="width: 100%">
+    <input type="text" style="float: inherit; width: inherit">
+    <input type="submit" value="отправить" style="float: inherit">
+</form>
 </body>
 </html>

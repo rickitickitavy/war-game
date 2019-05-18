@@ -39,7 +39,7 @@ import static org.mockito.Mockito.when;
 @ContextConfiguration(loader = AnnotationConfigContextLoader.class, classes = {TestContextConfiguration.class, DatabaseConfiguration.class, SecurityConfig.class})
 @TestPropertySource(locations = { "classpath:application.yml" })
 @WebMvcTest(controllers = UserAccountRestController.class, secure = true)
-@ActiveProfiles("mockMail")
+@ActiveProfiles({"mockMail", "test"})
 public class RegisterUserTest extends AbstractMapTest {
   public static final String USER_DUP_NAME_1 = "admin";
   public static final String USER_NAME_1 = "player1";

@@ -33,7 +33,7 @@ import static core.system.error.GameErrors.WARRIOR_ATTACK_TARGET_IS_OUT_OF_RANGE
 @RunWith(SpringRunner.class)
 @SpringBootTest(classes = {DefenceTest.class})
 @ContextConfiguration(loader = AnnotationConfigContextLoader.class, classes = TestContextConfiguration.class)
-@ActiveProfiles("mockDb")
+@ActiveProfiles({"mockDb", "test"})
 public class DefenceTest extends AbstractMapTest {
 
   @Autowired

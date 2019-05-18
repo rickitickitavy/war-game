@@ -8,12 +8,15 @@ GAME.ChatForm = function (topicName, sayToAllTopic, user) {
     document.getElementById("sendMessageForm").onsubmit = this.__sendMessage__.bind(this);
     this.messagesList = document.getElementById("messagesList");
     this.messagesListContainer = document.getElementById("messagesListContainer");
+    this.userList = document.getElementById("userList");
 
     this.topicName = topicName;
     this.sayToAllTopic = sayToAllTopic;
 
     GAME.webSock.subscribeToTopic("/topic/" + topicName, this.__incomeChatMessage__.bind(this));
     GAME.webSock.subscribeToTopic("/topic/" + topicName + "-wisper-" + user.toLowerCase(), this.__incomeChatMessage__.bind(this));
+
+    this.userPlates = [];
 //    GAME.webSock.subscribe("")
 };
 
@@ -57,8 +60,47 @@ GAME.ChatForm.prototype = {
         if (mustScrollDown) {
             this.messagesListContainer.scrollTop = this.messagesListContainer.scrollHeight - this.messagesListContainer.clientHeight;
         }
-        // this.chatDiv.innerHTML += "</br>" + message.message;
+
+        this.__addOrRemoveUserFromList__(message);
     },
     //=========================================================================================
 
+    /**
+     * Добавляет или удаляет пользователя из списка, если в сообщении пришлы события входа или выхода
+     * @param messageObject
+     * @private
+     */
+    __addOrRemoveUserFromList__: function(messageObject){
+        if (messageObject.connected){
+
+            // Посмотрим нет ли уже готовой плашки
+            var plateObj = this.userPlates[messageObject.name];
+            if (!plateObj) {
+                const plate = document.createElement("tr");
+                plate.setAttribute("class", "userPlate");
+
+                const cell = document.createElement("td");
+                cell.setAttribute("class", "fullWidth userPlateCell");
+                plate.appendChild(cell);
+
+                const diF = document.createElement("div");
+                diF.setAttribute("class", "userPlateDiv");
+                diF.innerHTML = messageObject.name;
+                cell.appendChild(diF);
+                plateObj = {
+                    dom: plate,
+                };
+                this.userPlates[messageObject.name] = plateObj;
+            }
+            this.userList.appendChild(plateObj.dom);
+        } else if (messageObject.disconnected){
+            var plateObj = this.userPlates[messageObject.name];
+            if (plateObj) {
+                this.userList.removeChild(plateObj.dom);
+            } else {
+                console.error("Удаление из списка пользователя \"" + messageObject.name + "\" которого там не было.");
+            }
+
+        }
+    }
 };

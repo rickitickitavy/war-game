@@ -26,6 +26,7 @@
         height: 100%;
         overflow-x: hidden;
         overflow-y: auto;
+        margin-left: 15px;
     }
 
     .inputText{
@@ -34,6 +35,28 @@
         border-color: yellow;
         border-width: 1px;
         color: white;
+    }
+
+    .fullWidth{
+        width: 100%;
+    }
+
+    .userPlate{
+        width: 100%;
+        cursor: pointer;
+    }
+
+    .userPlateCell{
+        padding-bottom: 5px;
+    }
+
+    .userPlateDiv{
+        height: 26px;
+        background-color: #737373;
+        color: white;
+        border-radius: 12px;
+        padding: 3px 30px;
+        cursor: pointer;
     }
 </style>
 <table class="fullSize">
@@ -45,7 +68,7 @@
     <tr>
         <td class="userListCell">
             <div class="fullSize">
-                <table id="userList" class="fullSize">
+                <table id="userList" class="fullWidth">
 
                 </table>
             </div>

@@ -1,6 +1,7 @@
 package web.socket.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Profile;
 import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.handler.annotation.Payload;
 import org.springframework.messaging.handler.annotation.SendTo;
@@ -12,6 +13,7 @@ import java.security.Principal;
 import java.util.Arrays;
 
 @Controller
+@Profile("!test")
 public class WebSocketsController {
 
   @Autowired

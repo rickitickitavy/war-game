@@ -37,7 +37,7 @@ import static core.system.ResultImpl.success;
 @RunWith(SpringRunner.class)
 @SpringBootTest(classes = {SpellTest.class})
 @ContextConfiguration(loader = AnnotationConfigContextLoader.class, classes = TestContextConfiguration.class)
-@ActiveProfiles("mockDb")
+@ActiveProfiles({"mockDb", "test"})
 public class SpellTest extends AbstractMapTest {
 
   @Autowired

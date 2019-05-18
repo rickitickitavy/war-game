@@ -14,7 +14,7 @@ import org.springframework.util.Assert;
 @RunWith(SpringRunner.class)
 @SpringBootTest(classes = {UtilsTest.class})
 @ContextConfiguration(loader = AnnotationConfigContextLoader.class, classes = TestContextConfiguration.class)
-@ActiveProfiles("mockDb")
+@ActiveProfiles({"mockDb", "test"})
 public class UtilsTest {
 
   @Test

@@ -34,7 +34,7 @@ import java.util.List;
 @RunWith(SpringRunner.class)
 @SpringBootTest(classes = {CreateWarriorsWeaponsUsersTest.class})
 @ContextConfiguration(loader = AnnotationConfigContextLoader.class, classes = TestContextConfiguration.class)
-@ActiveProfiles("mockDb")
+@ActiveProfiles({"mockDb", "test"})
 public class CreateWarriorsWeaponsUsersTest {
   private static final Logger logger = LoggerFactory.getLogger(CreateWarriorsWeaponsUsersTest.class);
 

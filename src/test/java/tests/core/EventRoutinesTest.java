@@ -24,7 +24,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 @RunWith(SpringRunner.class)
 @SpringBootTest(classes = {EventRoutinesTest.class})
 @ContextConfiguration(loader = AnnotationConfigContextLoader.class, classes = TestContextConfiguration.class)
-@ActiveProfiles("mockDb")
+@ActiveProfiles({"mockDb", "test"})
 public class EventRoutinesTest extends AbstractMapTest {
 
   @Autowired

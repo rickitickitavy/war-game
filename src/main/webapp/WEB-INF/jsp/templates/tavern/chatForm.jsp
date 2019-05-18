@@ -44,7 +44,11 @@
     </tr>
     <tr>
         <td class="userListCell">
+            <div class="fullSize">
+                <table id="userList" class="fullSize">
 
+                </table>
+            </div>
         </td>
         <td>
             <div id="messagesListContainer" class="messagesList">

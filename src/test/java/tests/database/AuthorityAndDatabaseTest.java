@@ -42,7 +42,7 @@ import static tests.Consts.USER_PASSWORD;
 @SpringBootTest(classes = {AuthorityAndDatabaseTest.class})
 @ContextConfiguration(loader = AnnotationConfigContextLoader.class, classes = {TestContextConfiguration.class, DatabaseConfiguration.class, SecurityConfig.class})
 @TestPropertySource(locations = {"classpath:application.yml"})
-@ActiveProfiles("mockMail")
+@ActiveProfiles({"mockMail", "test"})
 public class AuthorityAndDatabaseTest extends AbstractMapTest {
   public static final String USER_BAD_NAME = "admin12";
   public static final String USER_BAD_PASSWORD = "121212";

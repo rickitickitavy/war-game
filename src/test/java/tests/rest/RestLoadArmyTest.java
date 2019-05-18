@@ -40,7 +40,7 @@ import java.util.List;
 @ContextConfiguration(loader = AnnotationConfigContextLoader.class, classes = {TestContextConfiguration.class, DatabaseConfiguration.class, SecurityConfig.class})
 @TestPropertySource(locations = {"classpath:application.yml"})
 @WebMvcTest(controllers = GameApiRestController.class, secure = true)
-@ActiveProfiles("mockMail")
+@ActiveProfiles({"mockMail", "test"})
 public class RestLoadArmyTest extends AbstractRegistratorTest {
 
   public static final String WARRIOR_NAME = "Каша";

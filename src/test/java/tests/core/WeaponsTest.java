@@ -33,7 +33,7 @@ import static core.system.error.GameErrors.*;
 @RunWith(SpringRunner.class)
 @SpringBootTest(classes = {WeaponsTest.class})
 @ContextConfiguration(loader = AnnotationConfigContextLoader.class, classes = TestContextConfiguration.class)
-@ActiveProfiles("mockDb")
+@ActiveProfiles({"mockDb", "test"})
 public class WeaponsTest extends AbstractMapTest {
 
   @Autowired

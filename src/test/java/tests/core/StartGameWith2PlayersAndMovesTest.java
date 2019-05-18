@@ -30,7 +30,7 @@ import static core.system.error.GameErrors.*;
 @RunWith(SpringRunner.class)
 @SpringBootTest(classes = {StartGameWith2PlayersAndMovesTest.class})
 @ContextConfiguration(loader = AnnotationConfigContextLoader.class, classes = TestContextConfiguration.class)
-@ActiveProfiles("mockDb")
+@ActiveProfiles({"mockDb", "test"})
 public class StartGameWith2PlayersAndMovesTest extends AbstractMapTest {
   private static final Logger logger = LoggerFactory.getLogger(StartGameWith2PlayersAndMovesTest.class);
 

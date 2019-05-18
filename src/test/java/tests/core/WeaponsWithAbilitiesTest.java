@@ -29,7 +29,7 @@ import tests.core.entity.weapons.TestFixedSword;
 @RunWith(SpringRunner.class)
 @SpringBootTest(classes = {WeaponsWithAbilitiesTest.class})
 @ContextConfiguration(loader = AnnotationConfigContextLoader.class, classes = TestContextConfiguration.class)
-@ActiveProfiles("mockDb")
+@ActiveProfiles({"mockDb", "test"})
 public class WeaponsWithAbilitiesTest extends AbstractMapTest {
 
   @Autowired

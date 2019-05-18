@@ -3,6 +3,7 @@ package boot.config;
 import org.springframework.beans.factory.BeanFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
 import org.springframework.context.event.EventListener;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.messaging.simp.config.MessageBrokerRegistry;
@@ -18,6 +19,7 @@ import java.security.Principal;
 
 @Configuration
 @EnableWebSocketMessageBroker
+@Profile("!test")
 public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
   @Autowired

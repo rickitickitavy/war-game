@@ -19,12 +19,16 @@ public class WarriorBaseClassInfoImpl implements WarriorBaseClassInfo {
   private final List<AbilityInfo> abilityInfos;
   private final Class<? extends WarriorBaseClass> baseClass;
   private final GraphicsInfo graphicsInfo;
+  protected int goldCost = 0;
+  protected int owningGoldCost = 0;
 
   public WarriorBaseClassInfoImpl(String name
           , String description
           , Class<? extends WarriorBaseClass> baseClass
           , List<SpellInfo> spellInfos
           , List<AbilityInfo> abilityInfos
+          , int goldCost
+          , int owningGoldCost
           , GraphicsInfo graphicsInfo) {
     this.name = name;
     this.description = description;
@@ -32,6 +36,8 @@ public class WarriorBaseClassInfoImpl implements WarriorBaseClassInfo {
     this.spellInfos = Collections.unmodifiableList(spellInfos);
     this.abilityInfos = Collections.unmodifiableList(abilityInfos);
     this.graphicsInfo = graphicsInfo;
+    this.goldCost = goldCost;
+    this.owningGoldCost = owningGoldCost;
   }
 
   @Override
@@ -62,5 +68,15 @@ public class WarriorBaseClassInfoImpl implements WarriorBaseClassInfo {
   @Override
   public GraphicsInfo getGraphicsInfo() {
     return graphicsInfo;
+  }
+
+  @Override
+  public int getGoldCost() {
+    return goldCost;
+  }
+
+  @Override
+  public int getOwningGoldCost() {
+    return owningGoldCost;
   }
 }

@@ -5,10 +5,6 @@
         height: 100%;
     }
 
-    .topRow {
-        height: 40px;
-    }
-
     .userListCell {
         width: 200px;
     }
@@ -67,11 +63,6 @@
     }
 </style>
 <table class="fullSize">
-    <tr class="topRow">
-        <td id="statContainer" colspan="2">
-
-        </td>
-    </tr>
     <tr>
         <td class="userListCell">
             <div class="fullSize">

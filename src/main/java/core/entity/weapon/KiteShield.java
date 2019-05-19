@@ -1,7 +1,9 @@
 package core.entity.weapon;
 
+import api.entity.weapon.WeaponClassInfo;
 import api.enums.ArmorClassEnum;
 import api.enums.WeaponClassEnum;
+import core.entity.weapon.base.WeaponClassInfoImpl;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
@@ -17,14 +19,20 @@ import static core.entity.ModelsGraphicInfo.KITE_SHIELD;
 @Scope(value = ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 public class KiteShield extends AbstractWeaponImpl {
 
-  public static final String CLASS_NAME = "Большой рыцарский щит";
+  public static final WeaponClassInfo classInfo = new WeaponClassInfoImpl("Большой рыцарский щит"
+          , null
+          , "защита:</br>ближний бой"
+          , KiteShield.class
+          , 15
+          , 0);
+
   private final String OUID = "WepShield_" + UUID.randomUUID().toString();
 
   public KiteShield() {
     super();
     this.id = OUID;
-    this.title = CLASS_NAME;
-    this.description = "защита:</br>ближний бой";
+    this.title = classInfo.getName();
+    this.description = classInfo.getDescription();
     this.unrejectable = false;
     this.useCountPerRound = -1;
     this.totalRangedUseCount = -1;
@@ -60,4 +68,10 @@ public class KiteShield extends AbstractWeaponImpl {
         return 0;
     }
   }
+
+  @Override
+  public WeaponClassInfo getWeaponClassInfo() {
+    return classInfo;
+  }
+
 }

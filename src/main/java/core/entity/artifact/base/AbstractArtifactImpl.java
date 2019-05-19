@@ -25,6 +25,8 @@ import static core.system.error.GameErrors.ARTIFACT_WRONG_ABILITY;
 public abstract class AbstractArtifactImpl<T extends Owner> extends AbstractOwnerImpl<T> implements Artifact {
   protected final Map<String, Ability> abilities = new ConcurrentHashMap<>(10);
   protected OwnerTypeEnum ownerTypeForArtifact;
+  protected int goldCost = 0;
+  protected int owningGoldCost = 0;
 
   /**
    * @param owner                - владелец артифакта
@@ -97,4 +99,28 @@ public abstract class AbstractArtifactImpl<T extends Owner> extends AbstractOwne
   }
   //===================================================================================================
 
+
+  @Override
+  public int getGoldCost() {
+    return goldCost;
+  }
+  //===================================================================================================
+
+  public Artifact<T> setGoldCost(int goldCost) {
+    this.goldCost = goldCost;
+    return this;
+  }
+  //===================================================================================================
+
+  @Override
+  public int getOwningGoldCost() {
+    return owningGoldCost;
+  }
+  //===================================================================================================
+
+  public Artifact<T> setOwningGoldCost(int owningGoldCost) {
+    this.owningGoldCost = owningGoldCost;
+    return this;
+  }
+  //===================================================================================================
 }

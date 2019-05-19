@@ -1,6 +1,8 @@
 package core.entity.weapon;
 
+import api.entity.weapon.WeaponClassInfo;
 import api.enums.WeaponClassEnum;
+import core.entity.weapon.base.WeaponClassInfoImpl;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
@@ -16,15 +18,20 @@ import static core.entity.ModelsGraphicInfo.SHORT_BOW;
 @Scope(value = ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 public class Bow extends AbstractWeaponImpl {
 
-  public static final String CLASS_NAME = "Простой лук";
-  public static final String SECOND_WEAPON_NAME = "острие лука";
+  public static final WeaponClassInfo classInfo = new WeaponClassInfoImpl("Простой лук"
+          , "острие лука"
+          , "Простой лук. Двуручное оружие. При ближнем бое работает как кинжал"
+          , Bow.class
+          , 15
+          , 0);
+
   private final String OUID = "WepBow_" + UUID.randomUUID().toString();
 
   public Bow() {
     super();
     this.id = OUID;
-    this.title = CLASS_NAME;
-    this.description = "Простой лук. Двуручное оружие. При ближнем бое работает как кинжал";
+    this.title = classInfo.getName();
+    this.description = classInfo.getDescription();
     this.meleeMinDamage = 100;
     this.meleeMaxDamage = 300;
     this.rangedMinDamage = 100;
@@ -42,7 +49,7 @@ public class Bow extends AbstractWeaponImpl {
     this.fadeRangeStart = 20;
     this.fadeDamagePercentPerLength = 3;
     this.neededHandsCountToTakeWeapon = 2;
-    this.secondWeaponName = SECOND_WEAPON_NAME;
+    this.secondWeaponName = classInfo.getSecondName();
     this.graphicsInfo = SHORT_BOW;
   }
 
@@ -50,4 +57,10 @@ public class Bow extends AbstractWeaponImpl {
   public WeaponClassEnum getWeaponClass() {
     return WeaponClassEnum.SMALL_RANGED;
   }
+
+  @Override
+  public WeaponClassInfo getWeaponClassInfo() {
+    return classInfo;
+  }
+
 }

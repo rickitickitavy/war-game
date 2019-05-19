@@ -8,6 +8,8 @@ GAME.Tavern = function (user) {
 
     this.user = user;
 
+    this.challengesToFight = document.getElementById("challengesToFight");
+
     this.lockScreenCursor = new GAME.HtmlLockScreenCursor();
     new GAME.ApiRestClient("", this.lockScreenCursor, this.__showMessage__.bind(this));
     this.chatForm = null;

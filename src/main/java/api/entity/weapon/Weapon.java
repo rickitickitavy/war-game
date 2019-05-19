@@ -171,4 +171,10 @@ public interface Weapon extends Owner{
    */
   int getDefenceProbability(WeaponClassEnum weaponClass);
 
+  /**
+   * Вернуть базовый дескриптор оружия
+   * @return
+   */
+  WeaponClassInfo getWeaponClassInfo();
+
 }

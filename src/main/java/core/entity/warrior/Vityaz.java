@@ -21,6 +21,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static api.entity.graphics.ModelType.OBJ;
+import static core.entity.ModelsGraphicInfo.VITYAZ_CLASS;
 
 @Component
 @Scope(value = ConfigurableBeanFactory.SCOPE_PROTOTYPE)
@@ -32,14 +33,9 @@ public class Vityaz extends AbstractWarriorBaseClass {
           , Vityaz.class
           , Collections.EMPTY_LIST
           , Collections.EMPTY_LIST
-          , new GraphicsInfo()
-          .setBaseViewModel(
-                  new ModelInfo()
-                          .setMaterialsFile("models/mercenaries/skeleton/baseview/skeleton.mtl")
-                          .setModelFile("models/mercenaries/skeleton/baseview/skeleton.obj")
-                          .setModelType(OBJ)
-                          .setScale(0.9F)
-                          .setFloorLevel(0.65F)));
+          , 30
+          , 0
+          , VITYAZ_CLASS);
 
   public Vityaz() {
     super(classInfo.getName(), classInfo.getDescription());
@@ -73,4 +69,10 @@ public class Vityaz extends AbstractWarriorBaseClass {
   }
   //===================================================================================================
 
+
+  @Override
+  public WarriorBaseClassInfo getWarriorBaseClassInfo() {
+    return classInfo;
+  }
+  //===================================================================================================
 }

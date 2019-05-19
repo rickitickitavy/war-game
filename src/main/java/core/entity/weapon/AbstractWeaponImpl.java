@@ -233,6 +233,8 @@ public abstract class AbstractWeaponImpl extends AbstractOwnerImpl<Warrior> impl
     return this;
   }
   //===================================================================================================
+  //===================================================================================================
+  //===================================================================================================
 
   @Override
   public Result<InfluenceResult> attack(Warrior targetWarrior, InfluenceResult parentAttack) {

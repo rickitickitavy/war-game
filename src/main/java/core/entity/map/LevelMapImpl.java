@@ -21,6 +21,7 @@ import api.geo.Rectangle;
 import com.google.gson.GsonBuilder;
 import core.dto.warrior.WarriorDto;
 import core.game.GameProcessData;
+import core.game.GlobalSettings;
 import core.system.ResultImpl;
 import core.system.error.GameErrors;
 import org.slf4j.Logger;
@@ -74,6 +75,9 @@ public class LevelMapImpl implements LevelMap {
 
   @Autowired
   BeanFactory beanFactory;
+
+  @Autowired
+  GlobalSettings globalSettings;
 
   //===================================================================================================
   //===================================================================================================
@@ -681,6 +685,32 @@ public class LevelMapImpl implements LevelMap {
             .collect(Collectors.toSet());
 
     return success(new GsonBuilder().create().toJson(warriorDtos));
+  }
+  //===================================================================================================
+
+  @Override
+  public Result<Integer> calculatePrice(Weapon weapon) {
+    return success(weapon.getWeaponClassInfo().getGoldCost());
+  }
+  //===================================================================================================
+
+  @Override
+  public Result<Integer> calculatePrice(Warrior warrior) {
+    int totalCost = warrior.getWeapons().stream()
+            .map(weapon -> calculatePrice(weapon).getResult())
+            .reduce(0, (acc, cost) -> acc += cost);
+
+    return success(warrior.getWarriorBaseClassInfo().getGoldCost() + totalCost * Math.pow(globalSettings.getWeaponGoldCostGain(), warrior.getWeapons().size()));
+  }
+  //===================================================================================================
+
+  @Override
+  public Result<Integer> calculatePrice(Player player) {
+    int totalCost = player.getWarriors().stream()
+            .map(warrior -> calculatePrice(warrior).getResult())
+            .reduce(0, (acc, cost) -> acc += cost);
+
+    return success(totalCost * Math.pow(globalSettings.getWarriorGoldCostGain(), player.getWarriors().size()));
   }
   //===================================================================================================
 }

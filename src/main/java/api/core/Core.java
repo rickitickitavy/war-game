@@ -6,6 +6,7 @@ import api.entity.warrior.Warrior;
 import api.entity.warrior.WarriorBaseClass;
 import api.entity.warrior.WarriorBaseClassInfo;
 import api.entity.weapon.Weapon;
+import api.entity.weapon.WeaponClassInfo;
 import api.enums.EventType;
 import api.game.map.Player;
 import api.game.map.metadata.GameRules;
@@ -192,10 +193,9 @@ public interface Core {
   /**
    * Зарегистрировать базовый класс оружия
    *
-   * @param className
-   * @param weaponClass
+   * @param weaponClassInfo
    */
-  void registerWeaponClass(String className, Class<? extends Weapon> weaponClass);
+  void registerWeaponClass(WeaponClassInfo weaponClassInfo);
 
   /**
    * Зарегистрировать базовый класс артефакта для юнита (воина)

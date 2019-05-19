@@ -9,25 +9,73 @@
     <link rel="stylesheet" type="text/css" href="css/game.css"/>
 
     <style>
-        .chatFormContainer{
+        .chatFormContainer {
             left: 0px;
             width: 100%;
             height: 100%;
             background-color: black;
         }
+
+        .blackStyle {
+            background-color: black;
+            color: white;
+        }
+
+        .challengeToFightContainer {
+            width: 100%;
+            height: 100%;
+            background-color: black;
+        }
+
+        .challengeToFight {
+            width: 100%;
+            background-color: black;
+        }
+
+
     </style>
 </head>
 <body onload="new GAME.Tavern('<%=SecurityContextHolder.getContext().getAuthentication().getName()%>').start();">
 <div class="mainContainer">
     <table class="mainContainer">
         <tr style="height: 30px">
-            <td>
+            <td colspan="2">
                 <%@ include file="mainMenu/menu.jsp" %>
+            </td>
+        </tr>
+        <tr style="height: 25px" class="blackStyle">
+            <td>
+                <div style="padding: 3px 60px">
+                    Чат
+                </div>
+            </td>
+            <td>
+                <div style="padding: 3px 60px">
+                    Вызовы на бой
+                </div>
             </td>
         </tr>
         <tr>
             <td id="containerForTavern" class="chatFormContainer">
                 <%@ include file="templates/tavern/chatForm.jsp" %>
+            </td>
+            <td style="width: 200px">
+                <table class="challengeToFightContainer">
+                    <tr>
+                        <td>
+                            <table class="challengeToFight" id="challengesToFight">
+
+                            </table>
+                        </td>
+                    </tr>
+                    <tr style="height: 30px">
+                        <td>
+                            <div class="">
+
+                            </div>
+                        </td>
+                    </tr>
+                </table>
             </td>
         </tr>
     </table>

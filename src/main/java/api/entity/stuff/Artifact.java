@@ -46,4 +46,16 @@ public interface Artifact<T extends Owner> extends Owner<T> {
    * @return
    */
   Artifact<T> applyToOwner(PlayerPhaseType phase);
+
+  /**
+   * Цена предмета за применение. в золоте
+   * @return
+   */
+  int getGoldCost();
+
+  /**
+   * Цена предмета за Возможность его применения в дальнейшем. в золоте
+   * @return
+   */
+  int getOwningGoldCost();
 }

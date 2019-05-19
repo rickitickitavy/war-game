@@ -1,10 +1,12 @@
 package tests.core.entity.weapons;
 
 import api.entity.ability.Ability;
+import api.entity.weapon.WeaponClassInfo;
 import api.enums.WeaponClassEnum;
 import core.entity.ability.fire.AbilityFireArrowForWeapon;
 import core.entity.ability.healing.AbilityWarriorsHealthRejuvenationForWeapon;
 import core.entity.weapon.AbstractWeaponImpl;
+import core.entity.weapon.base.WeaponClassInfoImpl;
 import org.springframework.beans.factory.BeanFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
@@ -21,15 +23,20 @@ import java.util.UUID;
 @Scope(value = ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 public class TestFireBowOfRejuvenation extends AbstractWeaponImpl {
 
+  public static final WeaponClassInfo classInfo = new WeaponClassInfoImpl("Тестовый Огненный лук"
+          , "Тестовое острие огненного лука"
+          , "Огненный лук. Двуручное оружие. При ближнем бое работает как кинжал"
+          , TestFireBowOfRejuvenation.class
+          , 30
+          , 10);
+
   @Autowired
   BeanFactory beanFactory;
 
-  public static final String CLASS_NAME = "Тестовый Огненный лук";
-  public static final String SECOND_WEAPON_NAME = "Тестовое острие огненного лука";
   private final String OUID = "WepFireBow_" + UUID.randomUUID().toString();
 
   @PostConstruct
-  private void initAbilities(){
+  private void initAbilities() {
     Ability fireArrowAbility = beanFactory.getBean(AbilityFireArrowForWeapon.class, this, 1, -1, -1);
     this.abilities.put("Огненная стрела", fireArrowAbility);
     Ability rejuvenationAbility = beanFactory.getBean(AbilityWarriorsHealthRejuvenationForWeapon.class, this, 1, -1, -1);
@@ -39,8 +46,8 @@ public class TestFireBowOfRejuvenation extends AbstractWeaponImpl {
   public TestFireBowOfRejuvenation() {
     super();
     this.id = OUID;
-    this.title = CLASS_NAME;
-    this.description = "Огненный лук. Двуручное оружие. При ближнем бое работает как кинжал";
+    this.title = classInfo.getName();
+    this.description = classInfo.getDescription();
     this.meleeMinDamage = 100;
     this.meleeMaxDamage = 300;
     this.rangedMinDamage = 100;
@@ -58,13 +65,18 @@ public class TestFireBowOfRejuvenation extends AbstractWeaponImpl {
     this.fadeRangeStart = 20;
     this.fadeDamagePercentPerLength = 3;
     this.neededHandsCountToTakeWeapon = 2;
-    this.secondWeaponName = SECOND_WEAPON_NAME;
+    this.secondWeaponName = classInfo.getSecondName();
 
   }
 
   @Override
   public WeaponClassEnum getWeaponClass() {
     return WeaponClassEnum.SMALL_RANGED;
+  }
+
+  @Override
+  public WeaponClassInfo getWeaponClassInfo() {
+    return classInfo;
   }
 
 }

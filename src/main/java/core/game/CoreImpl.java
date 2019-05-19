@@ -7,6 +7,7 @@ import api.entity.warrior.Warrior;
 import api.entity.warrior.WarriorBaseClass;
 import api.entity.warrior.WarriorBaseClassInfo;
 import api.entity.weapon.Weapon;
+import api.entity.weapon.WeaponClassInfo;
 import api.enums.EventType;
 import api.game.map.Player;
 import api.game.map.metadata.GameRules;
@@ -49,7 +50,7 @@ public class CoreImpl implements Core {
   private static final Logger logger = LoggerFactory.getLogger(CoreImpl.class);
 
   private final Map<String, WarriorBaseClassInfo> registeredWarriorBaseClasses = new ConcurrentHashMap<>(100);
-  private final Map<String, Class<? extends Weapon>> registeredWeaponClasses = new ConcurrentHashMap<>(100);
+  private final Map<String, WeaponClassInfo> registeredWeaponClasses = new ConcurrentHashMap<>(100);
   private final Map<String, Class<? extends Artifact>> registeredArtifactForWarriorClasses = new ConcurrentHashMap<>(100);
   private final Map<String, Class<? extends Artifact>> registeredArtifactForPlayerClasses = new ConcurrentHashMap<>(100);
   private final Map<String, SpellInfo> registeredSpellForPlayerClasses = new ConcurrentHashMap<>(100);
@@ -86,8 +87,8 @@ public class CoreImpl implements Core {
   //===================================================================================================
 
   @Override
-  public void registerWeaponClass(String className, Class<? extends Weapon> weaponClass) {
-    registeredWeaponClasses.put(className, weaponClass);
+  public void registerWeaponClass(WeaponClassInfo weaponClassInfo) {
+    registeredWeaponClasses.put(weaponClassInfo.getName(), weaponClassInfo);
   }
   //===================================================================================================
 
@@ -336,7 +337,7 @@ public class CoreImpl implements Core {
   @Override
   public Result<Class<? extends Weapon>> findWeaponByName(String weaponName) {
     return Optional.ofNullable(registeredWeaponClasses.get(weaponName))
-            .map(clazz -> success(clazz))
+            .map(weaponClassInfo -> success(weaponClassInfo.getWeaponClass()))
             .orElse(fail(WEAPON_BASE_CLASS_NOT_FOUND_BY_NAME.getError(weaponName)));
   }
   //===================================================================================================

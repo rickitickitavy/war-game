@@ -16,6 +16,7 @@ public class PlayerHeroDto {
   private Set<WarriorEquipmentDto> equipments;
   private int expirience;
   private int deathCount;
+  private int goldPrice;
 
   //===============================================================================
   //===============================================================================
@@ -81,6 +82,17 @@ public class PlayerHeroDto {
   //===============================================================================
 
 
+  public int getGoldPrice() {
+    return goldPrice;
+  }
+  //===============================================================================
+
+  public PlayerHeroDto setGoldPrice(int goldPrice) {
+    this.goldPrice = goldPrice;
+    return this;
+  }
+  //===============================================================================
+
   /**
    * пары название экипировки - сериализованные данные экипировки
    *
@@ -109,6 +121,7 @@ public class PlayerHeroDto {
             .setDeathCount(playerWarrior.getDeathCount())
             .setExpirience(playerWarrior.getExpirience().intValue())
             .setTitle(playerWarrior.getName())
+            .setGoldPrice(0)
             .setEquipments(playerWarrior.getWarriorEquipments()
                     .stream()
                     .map(warriorEquipment -> WarriorEquipmentDto.fromEntity(warriorEquipment))

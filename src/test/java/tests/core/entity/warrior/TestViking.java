@@ -28,6 +28,8 @@ public class TestViking extends AbstractWarriorBaseClass {
           , TestViking.class
           , Collections.EMPTY_LIST
           , Collections.EMPTY_LIST
+          , 30
+          , 0
           , null);
 
   public TestViking() {
@@ -58,6 +60,12 @@ public class TestViking extends AbstractWarriorBaseClass {
 
   @Override
   protected WarriorBaseClassInfo getInfo() {
+    return classInfo;
+  }
+  //===================================================================================================
+
+  @Override
+  public WarriorBaseClassInfo getWarriorBaseClassInfo() {
     return classInfo;
   }
   //===================================================================================================

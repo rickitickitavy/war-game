@@ -360,5 +360,10 @@ public interface Warrior extends Owner, HasCoordinates {
    */
   String serializeEquipmentToJson();
 
+  /**
+   * Вернуть статический описатель
+   * @return
+   */
+  WarriorBaseClassInfo getWarriorBaseClassInfo();
 
 }

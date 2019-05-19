@@ -60,14 +60,14 @@ public class GameWrapperImpl implements GameWrapper {
     core.registerWarriorBaseClass(Viking.class);
     core.registerWarriorBaseClass(Vityaz.class);
 
-    core.registerWeaponClass(Bow.CLASS_NAME, Bow.class);
-    core.registerWeaponClass(ShortSword.CLASS_NAME, ShortSword.class);
-    core.registerWeaponClass(Sword.CLASS_NAME, Sword.class);
-    core.registerWeaponClass(Axe.CLASS_NAME, Axe.class);
+    core.registerWeaponClass(Bow.classInfo);
+    core.registerWeaponClass(ShortSword.classInfo);
+    core.registerWeaponClass(Sword.classInfo);
+    core.registerWeaponClass(Axe.classInfo);
 
-    core.registerWeaponClass(SmallShield.CLASS_NAME, SmallShield.class);
-    core.registerWeaponClass(KiteShield.CLASS_NAME, KiteShield.class);
-    core.registerWeaponClass(OldIronArmor.CLASS_NAME, OldIronArmor.class);
+    core.registerWeaponClass(SmallShield.classInfo);
+    core.registerWeaponClass(KiteShield.classInfo);
+//    core.registerWeaponClass(OldIronArmor.CLASS_NAME, OldIronArmor.class);
 
 //    core.registerArtifactForWarriorClass(TestArtifactRainbowArrowForWarrior.CLASS_NAME, TestArtifactRainbowArrowForWarrior.class);
 //

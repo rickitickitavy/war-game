@@ -306,6 +306,20 @@ public class RestLoadArmyTest extends AbstractRegistratorTest {
     Assert.isTrue(Arrays.stream(warriorDtos).anyMatch(warriorDto -> warriorDto.getTitle().equals(WARRIOR_NAME) && warriorDto.getWeapons().size() == 1)
             , "Оружие не удалилось");
 
+    // сохраним вариант экипировки, но с другим именем
+    restResult = gameApiRest.saveWarriorAmmunition(contextId, warriorId, WARRIOR_NEW_SAVE_NAME);
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    Assert.isTrue(rr != null, "Ответ на запрос сохранения 2 конфигурации воина не является объектом");
+    Assert.isTrue(!rr.isFailed(), rr.getErrorMessage());
+
+    // Проверим что теперь в разных Экипировках разное кол-во оружия
+    restResult = gameApiRest.findHero(contextId, WARRIOR_NAME);
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    playerWarrior = new GsonBuilder().create().fromJson(rr.getResult(), PlayerHeroDto.class);
+    Assert.isTrue(playerWarrior.getEquipments().stream()
+            .map(warriorEquipmentDto -> warriorEquipmentDto.getSerializedJson().getWeapons().size())
+            .reduce(0, (acc, cnt) -> acc += cnt) == 3, "Неверное суммарое кол-во оружия во всех экипировках");
+
     // удаление экипировки с неверным названием
     restResult = gameApiRest.removeWarriorAmmunition(contextId, warriorId, WARRIOR_SAVE_NAME);
     rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);

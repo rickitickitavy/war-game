@@ -31,6 +31,8 @@ public class TestFullSkeleton extends AbstractWarriorBaseClass {
           , TestFullSkeleton.class
           , Collections.EMPTY_LIST
           , Collections.EMPTY_LIST
+          , 30
+          , 0
           , null);
 
   public TestFullSkeleton() {
@@ -99,6 +101,12 @@ public class TestFullSkeleton extends AbstractWarriorBaseClass {
 
   @Override
   protected WarriorBaseClassInfo getInfo() {
+    return classInfo;
+  }
+  //===================================================================================================
+
+  @Override
+  public WarriorBaseClassInfo getWarriorBaseClassInfo() {
     return classInfo;
   }
   //===================================================================================================

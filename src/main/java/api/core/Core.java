@@ -6,9 +6,13 @@ import api.entity.warrior.Warrior;
 import api.entity.warrior.WarriorBaseClass;
 import api.entity.warrior.WarriorBaseClassInfo;
 import api.entity.weapon.Weapon;
+import api.entity.weapon.WeaponClassInfo;
 import api.enums.EventType;
 import api.game.map.Player;
 import api.game.map.metadata.GameRules;
+import core.database.entity.warrior.PlayerWarrior;
+import core.database.entity.warrior.WarriorEquipment;
+import core.dto.warrior.WarriorShortDto;
 
 import java.io.InputStream;
 import java.util.List;
@@ -134,7 +138,14 @@ public interface Core {
    * @param weaponName
    * @return
    */
-  Result<Class<? extends Weapon>> findWeaponByName(String weaponName);
+  Result<Class<? extends Weapon>> findWeaponClassByName(String weaponName);
+
+  /**
+   * Ищет базовый класс воина по его названию
+   * @param weaponName
+   * @return
+   */
+  Result<WeaponClassInfo> findWeaponByName(String weaponName);
 
   /**
    * Ищет базовый класс артефакта для воина по его названию
@@ -192,10 +203,9 @@ public interface Core {
   /**
    * Зарегистрировать базовый класс оружия
    *
-   * @param className
-   * @param weaponClass
+   * @param weaponClassInfo
    */
-  void registerWeaponClass(String className, Class<? extends Weapon> weaponClass);
+  void registerWeaponClass(WeaponClassInfo weaponClassInfo);
 
   /**
    * Зарегистрировать базовый класс артефакта для юнита (воина)
@@ -228,5 +238,30 @@ public interface Core {
    * @param artifactClass
    */
   void registerArtifactForPlayerClass(String className, Class<? extends Artifact> artifactClass);
+
+
+  /**
+   * Рассчитать стоимость оружия с учетом всех его артефактов
+   * @return
+   */
+  Result<Integer> calculatePrice(Weapon weapon);
+
+  /**
+   * Рассчитать стоимость воина с учетом всех его артефактов и оружия
+   * @return
+   */
+  Result<Integer> calculatePrice(Warrior warrior);
+
+  /**
+   * Рассчитать стоимость воина с учетом всех его артефактов и оружия
+   * @return
+   */
+  Result<Integer> calculatePrice(WarriorShortDto warriorShortDto);
+
+  /**
+   * Рассчитать стоимость всех воина с учетом всех их артефактов и оружия
+   * @return
+   */
+  Result<Integer> calculatePrice(Player player);
 
 }

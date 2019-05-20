@@ -15,6 +15,8 @@ import api.game.action.InfluenceResult;
 import api.game.map.metadata.xml.LevelMapMetaDataXml;
 import api.geo.Coords;
 import api.geo.Rectangle;
+import core.database.entity.warrior.PlayerWarrior;
+import core.database.entity.warrior.WarriorEquipment;
 import core.game.GameProcessData;
 
 import java.util.List;

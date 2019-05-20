@@ -30,6 +30,8 @@ public class Viking extends AbstractWarriorBaseClass {
           , Viking.class
           , Collections.EMPTY_LIST
           , Collections.EMPTY_LIST
+          , 30
+          , 0
           , VIKING_CLASS);
 
   public Viking() {
@@ -64,4 +66,10 @@ public class Viking extends AbstractWarriorBaseClass {
   }
   //===================================================================================================
 
+
+  @Override
+  public WarriorBaseClassInfo getWarriorBaseClassInfo() {
+    return classInfo;
+  }
+  //===================================================================================================
 }

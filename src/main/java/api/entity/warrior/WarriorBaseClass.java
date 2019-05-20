@@ -143,4 +143,10 @@ public interface WarriorBaseClass extends Owner {
    */
   Result<SpellInfo> findSpell(String spellName);
 
+
+  /**
+   * Вернуть статический описатель
+   * @return
+   */
+  WarriorBaseClassInfo getWarriorBaseClassInfo();
 }

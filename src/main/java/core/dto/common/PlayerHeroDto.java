@@ -1,5 +1,6 @@
 package core.dto.common;
 
+import api.core.Core;
 import core.database.entity.warrior.PlayerWarrior;
 import core.dto.warrior.WarriorEquipmentDto;
 
@@ -16,6 +17,7 @@ public class PlayerHeroDto {
   private Set<WarriorEquipmentDto> equipments;
   private int expirience;
   private int deathCount;
+  private int goldPrice;
 
   //===============================================================================
   //===============================================================================
@@ -81,6 +83,17 @@ public class PlayerHeroDto {
   //===============================================================================
 
 
+  public int getGoldPrice() {
+    return goldPrice;
+  }
+  //===============================================================================
+
+  public PlayerHeroDto setGoldPrice(int goldPrice) {
+    this.goldPrice = goldPrice;
+    return this;
+  }
+  //===============================================================================
+
   /**
    * пары название экипировки - сериализованные данные экипировки
    *
@@ -103,22 +116,23 @@ public class PlayerHeroDto {
   }
   //===============================================================================
 
-  public static PlayerHeroDto fromEntity(PlayerWarrior playerWarrior) {
+  public static PlayerHeroDto fromEntity(PlayerWarrior playerWarrior, Core core) {
     return new PlayerHeroDto()
             .setBaseClassName(playerWarrior.getWarriorBaseClassName())
             .setDeathCount(playerWarrior.getDeathCount())
             .setExpirience(playerWarrior.getExpirience().intValue())
             .setTitle(playerWarrior.getName())
+            .setGoldPrice(0)
             .setEquipments(playerWarrior.getWarriorEquipments()
                     .stream()
-                    .map(warriorEquipment -> WarriorEquipmentDto.fromEntity(warriorEquipment))
+                    .map(warriorEquipment -> WarriorEquipmentDto.fromEntity(warriorEquipment, core))
                     .collect(Collectors.toSet()));
   }
   //===============================================================================
 
-  public static List<PlayerHeroDto> listFromEntity(List<PlayerWarrior> playerWarriors) {
+  public static List<PlayerHeroDto> listFromEntity(List<PlayerWarrior> playerWarriors, Core core) {
     return playerWarriors.stream()
-            .map(playerWarrior -> fromEntity(playerWarrior))
+            .map(playerWarrior -> fromEntity(playerWarrior, core))
             .collect(Collectors.toList());
   }
   //===============================================================================

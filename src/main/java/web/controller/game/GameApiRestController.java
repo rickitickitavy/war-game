@@ -46,7 +46,6 @@ public class GameApiRestController extends AbstractRestService {
 
   public static final String GET_PLAYER_WARRIORS_METHOD = "getPlayerWarriors";
 
-
   @Autowired
   GameWrapper gameWrapper;
 

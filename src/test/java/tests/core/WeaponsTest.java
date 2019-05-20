@@ -50,17 +50,17 @@ public class WeaponsTest extends AbstractMapTest {
 
 
     // Дадим воину 1 игрока 1 лук
-    Result<Weapon> weaponResult = gameWrapper.giveWeaponToWarrior(gameContext, player1, warrior1p1, TestBow.CLASS_NAME);
+    Result<Weapon> weaponResult = gameWrapper.giveWeaponToWarrior(gameContext, player1, warrior1p1, TestBow.classInfo.getName());
     assertSuccess(weaponResult);
     String bowWarrior1p1 = weaponResult.getResult().getId();
 
     // Дадим воину 2 игрока 1 лук
-    weaponResult = gameWrapper.giveWeaponToWarrior(gameContext, player1, warrior2p1, TestBow.CLASS_NAME);
+    weaponResult = gameWrapper.giveWeaponToWarrior(gameContext, player1, warrior2p1, TestBow.classInfo.getName());
     assertSuccess(weaponResult);
     String bowWarrior2p1 = weaponResult.getResult().getId();
 
     // Дадим воину 1 игрока 2 меч
-    weaponResult = gameWrapper.giveWeaponToWarrior(gameContext, player2, warrior1p2, TestFixedSword.CLASS_NAME);
+    weaponResult = gameWrapper.giveWeaponToWarrior(gameContext, player2, warrior1p2, TestFixedSword.classInfo.getName());
     assertSuccess(weaponResult);
     String swordWarrior1p2 = weaponResult.getResult().getId();
 
@@ -133,7 +133,7 @@ public class WeaponsTest extends AbstractMapTest {
     // близко стоит цель
     attackResult = gameWrapper.attackWarrior(gameContext, player1, warrior2p1, warrior1p2, bowWarrior2p1);
     assertSuccess(attackResult);
-    Assert.isTrue(attackResult.getResult().getInfluencers().get(0).getModifier().getTitle().equals(TestBow.SECOND_WEAPON_NAME), "Дистанционная атака должна была быть изменена на рукопашную");
+    Assert.isTrue(attackResult.getResult().getInfluencers().get(0).getModifier().getTitle().equals(TestBow.classInfo.getSecondName()), "Дистанционная атака должна была быть изменена на рукопашную");
 
     // Пробуем атаковать воином 1 игрока 1 воина 1 игрока 2 оружием воина 2 игрока 1. Это не должно выйти
     attackResult = gameWrapper.attackWarrior(gameContext, player1, warrior1p1, warrior1p2, bowWarrior2p1);

@@ -45,7 +45,7 @@ public class WeaponsWithLongEnfluencersTest extends AbstractMapTest {
 
 
     // Дадим воину 1 игрока 1 лук с ядом
-    Result<Weapon> weaponResult = gameWrapper.giveWeaponToWarrior(gameContext, player1, warrior1p1, TestFixedBowOfPoison.CLASS_NAME);
+    Result<Weapon> weaponResult = gameWrapper.giveWeaponToWarrior(gameContext, player1, warrior1p1, TestFixedBowOfPoison.classInfo.getName());
     assertSuccess(weaponResult);
     String bowWarrior1p1 = weaponResult.getResult().getId();
 

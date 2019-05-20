@@ -60,14 +60,14 @@ public class GameWrapperImpl implements GameWrapper {
     core.registerWarriorBaseClass(Viking.class);
     core.registerWarriorBaseClass(Vityaz.class);
 
-    core.registerWeaponClass(Bow.CLASS_NAME, Bow.class);
-    core.registerWeaponClass(ShortSword.CLASS_NAME, ShortSword.class);
-    core.registerWeaponClass(Sword.CLASS_NAME, Sword.class);
-    core.registerWeaponClass(Axe.CLASS_NAME, Axe.class);
+    core.registerWeaponClass(Bow.classInfo);
+    core.registerWeaponClass(ShortSword.classInfo);
+    core.registerWeaponClass(Sword.classInfo);
+    core.registerWeaponClass(Axe.classInfo);
 
-    core.registerWeaponClass(SmallShield.CLASS_NAME, SmallShield.class);
-    core.registerWeaponClass(KiteShield.CLASS_NAME, KiteShield.class);
-    core.registerWeaponClass(OldIronArmor.CLASS_NAME, OldIronArmor.class);
+    core.registerWeaponClass(SmallShield.classInfo);
+    core.registerWeaponClass(KiteShield.classInfo);
+//    core.registerWeaponClass(OldIronArmor.CLASS_NAME, OldIronArmor.class);
 
 //    core.registerArtifactForWarriorClass(TestArtifactRainbowArrowForWarrior.CLASS_NAME, TestArtifactRainbowArrowForWarrior.class);
 //
@@ -189,7 +189,7 @@ public class GameWrapperImpl implements GameWrapper {
   @Override
   public Result<Weapon> giveWeaponToWarrior(String contextId, String userName, String warriorId, String weaponClassName) {
     return core.findGameContextByUID(contextId)
-            .mapSafe(fineContext -> core.findWeaponByName(weaponClassName)
+            .mapSafe(fineContext -> core.findWeaponClassByName(weaponClassName)
                     .map(weponClass -> fineContext.giveWeaponToWarrior(userName, warriorId, weponClass)))
             .logIfError(logger);
   }
@@ -378,7 +378,7 @@ public class GameWrapperImpl implements GameWrapper {
     return core.findGameContextByUID(contextId)
             .mapSafe(context -> context.getPlayerHeroes(userName)
                     .map(playerWarriors -> (Result<String>) success(new GsonBuilder().create().toJson(
-                            PlayerHeroDto.listFromEntity(playerWarriors))
+                            PlayerHeroDto.listFromEntity(playerWarriors, core))
                     ))
             )
             .logIfError(logger);
@@ -391,7 +391,7 @@ public class GameWrapperImpl implements GameWrapper {
             .mapSafe(context -> context.findPlayerHero(userName, heroName)
                     .map(playerWarrior -> playerWarrior == null ? success("")
                             : (Result<String>) success(new GsonBuilder().create().toJson(
-                            PlayerHeroDto.fromEntity(playerWarrior))
+                            PlayerHeroDto.fromEntity(playerWarrior, core))
                     ))
             )
             .logIfError(logger);
@@ -432,7 +432,7 @@ public class GameWrapperImpl implements GameWrapper {
                             .map(weaponClasses -> success(weaponClasses.stream()
                                             .map(weaponClassName -> WeaponDto.fromEntity(
                                                     beanFactory.getBean(
-                                                            core.findWeaponByName(weaponClassName).getResult())))
+                                                            core.findWeaponClassByName(weaponClassName).getResult())))
                                             .collect(Collectors.toList())
                                     )
                             )

@@ -54,22 +54,22 @@ public class DefenceTest extends AbstractMapTest {
 
 
     // Дадим воину 1 игрока 1 фиксированный лук
-    Result<Weapon> weaponResult = gameWrapper.giveWeaponToWarrior(gameContext, player1, warrior1p1, TestFixedBow.CLASS_NAME);
+    Result<Weapon> weaponResult = gameWrapper.giveWeaponToWarrior(gameContext, player1, warrior1p1, TestFixedBow.classInfo.getName());
     assertSuccess(weaponResult);
     String bowWarrior1p1 = weaponResult.getResult().getId();
 
     // Дадим воину 1 игрока 2 щит и меч на 500 фиксированных HP
-    assertSuccess(gameWrapper.giveWeaponToWarrior(gameContext, player2, warrior1p2, TestGreatSmallShield.CLASS_NAME));
-    weaponResult = gameWrapper.giveWeaponToWarrior(gameContext, player2, warrior1p2, TestFixedSword.CLASS_NAME);
+    assertSuccess(gameWrapper.giveWeaponToWarrior(gameContext, player2, warrior1p2, TestGreatSmallShield.classInfo.getName()));
+    weaponResult = gameWrapper.giveWeaponToWarrior(gameContext, player2, warrior1p2, TestFixedSword.classInfo.getName());
     assertSuccess(weaponResult);
     String weaponFixedSword_w1p2 = weaponResult.getResult().getId();
 
     // Дадим воину 2 игрока 2 щит
-    assertSuccess(gameWrapper.giveWeaponToWarrior(gameContext, player2, warrior2p2, TestGreatSmallShield.CLASS_NAME));
+    assertSuccess(gameWrapper.giveWeaponToWarrior(gameContext, player2, warrior2p2, TestGreatSmallShield.classInfo.getName()));
 
     // Дадим воину 2 игрока 1 щит и меч
 //    assertSuccess(gameWrapper.giveWeaponToWarrior(gameContext, player1, warrior2p1, TestSmallShield.CLASS_NAME));
-    weaponResult = gameWrapper.giveWeaponToWarrior(gameContext, player1, warrior2p1, TestFixedSword.CLASS_NAME);
+    weaponResult = gameWrapper.giveWeaponToWarrior(gameContext, player1, warrior2p1, TestFixedSword.classInfo.getName());
     assertSuccess(weaponResult);
     String weaponFixedSword = weaponResult.getResult().getId();
 

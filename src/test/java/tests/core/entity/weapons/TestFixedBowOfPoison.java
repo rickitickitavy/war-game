@@ -1,9 +1,11 @@
 package tests.core.entity.weapons;
 
 import api.entity.ability.Ability;
+import api.entity.weapon.WeaponClassInfo;
 import api.enums.WeaponClassEnum;
 import core.entity.ability.poison.AbilityPoisonArrowForWeapon;
 import core.entity.weapon.AbstractWeaponImpl;
+import core.entity.weapon.base.WeaponClassInfoImpl;
 import org.springframework.beans.factory.BeanFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
@@ -21,8 +23,13 @@ import java.util.UUID;
 @Scope(value = ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 public class TestFixedBowOfPoison extends AbstractWeaponImpl {
 
-  public static final String CLASS_NAME = "Простой фиксированный лук с ядом";
-  public static final String SECOND_WEAPON_NAME = "Острие простого фиксированного ядовитого лука";
+  public static final WeaponClassInfo classInfo = new WeaponClassInfoImpl("Простой фиксированный лук с ядом"
+          , "Острие простого фиксированного ядовитого лука"
+          , "Простой фиксированный лук с ядом. Двуручное оружие. При ближнем бое работает как кинжал"
+          , TestFixedBowOfPoison.class
+          , 30
+          , 10);
+
   private final String OUID = "WepFixPoisBow_" + UUID.randomUUID().toString();
 
   @Autowired
@@ -37,8 +44,8 @@ public class TestFixedBowOfPoison extends AbstractWeaponImpl {
   public TestFixedBowOfPoison() {
     super();
     this.id = OUID;
-    this.title = CLASS_NAME;
-    this.description = "Простой фиксированный лук с ядом. Двуручное оружие. При ближнем бое работает как кинжал";
+    this.title = classInfo.getName();
+    this.description = classInfo.getDescription();
     this.meleeMinDamage = 600;
     this.meleeMaxDamage = 600;
     this.rangedMinDamage = 900;
@@ -56,7 +63,7 @@ public class TestFixedBowOfPoison extends AbstractWeaponImpl {
     this.fadeRangeStart = 49;
     this.fadeDamagePercentPerLength = 0;
     this.neededHandsCountToTakeWeapon = 2;
-    this.secondWeaponName = SECOND_WEAPON_NAME;
+    this.secondWeaponName = classInfo.getSecondName();
   }
 
   @Override
@@ -64,5 +71,9 @@ public class TestFixedBowOfPoison extends AbstractWeaponImpl {
     return WeaponClassEnum.RANGED;
   }
 
+  @Override
+  public WeaponClassInfo getWeaponClassInfo() {
+    return classInfo;
+  }
 
 }

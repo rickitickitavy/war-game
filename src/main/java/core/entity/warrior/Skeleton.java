@@ -33,7 +33,9 @@ public class Skeleton extends AbstractWarriorBaseClass {
           , Skeleton.class
           , Collections.EMPTY_LIST
           , Collections.EMPTY_LIST
-          , SKELETON_CLASS  );
+          , 30
+          , 0
+          , SKELETON_CLASS);
 
   public Skeleton() {
     super(classInfo.getName(), classInfo.getDescription());
@@ -104,5 +106,11 @@ public class Skeleton extends AbstractWarriorBaseClass {
     return classInfo;
   }
 
+  //===================================================================================================
+
+  @Override
+  public WarriorBaseClassInfo getWarriorBaseClassInfo() {
+    return classInfo;
+  }
   //===================================================================================================
 }

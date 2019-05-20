@@ -38,6 +38,11 @@ public class WarriorDto {
   private String ownedByUser;
 
   /**
+   * Стоимость воина со всеми его предметами
+   */
+  private int goldCost = 0;
+
+  /**
    * Координаты воина
    */
   private Coords coords;
@@ -278,6 +283,15 @@ public class WarriorDto {
     return this;
   }
 
+  public int getGoldCost() {
+    return goldCost;
+  }
+
+  public WarriorDto setGoldCost(int goldCost) {
+    this.goldCost = goldCost;
+    return this;
+  }
+
   public static WarriorDto fromEntity(Warrior warrior){
     return new WarriorDto()
             .setId(warrior.getId())
@@ -303,4 +317,6 @@ public class WarriorDto {
                             ArtifactDto.fromEntity(artifact))
                             .collect(Collectors.toSet()));
   }
+
+
 }

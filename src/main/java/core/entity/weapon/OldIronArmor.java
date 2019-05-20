@@ -1,6 +1,8 @@
 package core.entity.weapon;
 
+import api.entity.weapon.WeaponClassInfo;
 import api.enums.WeaponClassEnum;
+import core.entity.weapon.base.WeaponClassInfoImpl;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
@@ -15,6 +17,8 @@ import static core.entity.ModelsGraphicInfo.OLD_IRON_ARMOR;
 @Component
 @Scope(value = ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 public class OldIronArmor extends AbstractWeaponImpl {
+
+  public static final WeaponClassInfo classInfo = null;//new WeaponClassInfoImpl();
 
   public static final String CLASS_NAME = "Старая броня";
   private final String OUID = "WepArm_" + UUID.randomUUID().toString();
@@ -41,5 +45,9 @@ public class OldIronArmor extends AbstractWeaponImpl {
     return WeaponClassEnum.MELEE;
   }
 
+  @Override
+  public WeaponClassInfo getWeaponClassInfo() {
+    return classInfo;
+  }
 
 }

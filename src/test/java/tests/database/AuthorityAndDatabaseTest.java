@@ -105,12 +105,12 @@ public class AuthorityAndDatabaseTest extends AbstractMapTest {
     warrior1p1 = warriorResult.getResult().getId();
 
     // Дадим воину 1 игрока 1 меч
-    Result<Weapon> weaponResult = gameWrapper.giveWeaponToWarrior(gameContext.getContextId(), player1, warrior1p1, TestShortSword.CLASS_NAME);
+    Result<Weapon> weaponResult = gameWrapper.giveWeaponToWarrior(gameContext.getContextId(), player1, warrior1p1, TestShortSword.classInfo.getName());
     assertSuccess(weaponResult);
     String sword1Warrior1p1 = weaponResult.getResult().getId();
 
     // Дадим воину 1 игрока 1 второй меч
-    weaponResult = gameWrapper.giveWeaponToWarrior(gameContext.getContextId(), player1, warrior1p1, TestShortSword.CLASS_NAME);
+    weaponResult = gameWrapper.giveWeaponToWarrior(gameContext.getContextId(), player1, warrior1p1, TestShortSword.classInfo.getName());
     assertSuccess(weaponResult);
     String sword2Warrior1p1 = weaponResult.getResult().getId();
     Warrior warrior1p1Impl = (Warrior) weaponResult.getResult().getOwner();

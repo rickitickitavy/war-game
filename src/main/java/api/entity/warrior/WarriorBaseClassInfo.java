@@ -46,4 +46,16 @@ public interface WarriorBaseClassInfo {
    * @return
    */
   GraphicsInfo getGraphicsInfo();
+
+  /**
+   * Цена предмета за применение. в золоте
+   * @return
+   */
+  int getGoldCost();
+
+  /**
+   * Цена предмета за Возможность его применения в дальнейшем. в золоте
+   * @return
+   */
+  int getOwningGoldCost();
 }

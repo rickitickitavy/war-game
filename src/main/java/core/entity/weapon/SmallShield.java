@@ -1,7 +1,9 @@
 package core.entity.weapon;
 
+import api.entity.weapon.WeaponClassInfo;
 import api.enums.ArmorClassEnum;
 import api.enums.WeaponClassEnum;
+import core.entity.weapon.base.WeaponClassInfoImpl;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
@@ -17,14 +19,20 @@ import static core.entity.ModelsGraphicInfo.SMALL_SHIELD;
 @Scope(value = ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 public class SmallShield extends AbstractWeaponImpl {
 
-  public static final String CLASS_NAME = "Маленький круглый щит";
+  public static final WeaponClassInfo classInfo = new WeaponClassInfoImpl("Маленький круглый щит"
+          , null
+          , "Маленький круглый щит"
+          , SmallShield.class
+          , 7
+          , 0);
+
   private final String OUID = "WepShield_" + UUID.randomUUID().toString();
 
   public SmallShield() {
     super();
     this.id = OUID;
-    this.title = CLASS_NAME;
-    this.description = "Маленький круглый щит";
+    this.title = classInfo.getName();
+    this.description = classInfo.getDescription();
     this.unrejectable = false;
     this.useCountPerRound = -1;
     this.totalRangedUseCount = -1;
@@ -60,4 +68,10 @@ public class SmallShield extends AbstractWeaponImpl {
         return 0;
     }
   }
+
+  @Override
+  public WeaponClassInfo getWeaponClassInfo() {
+    return classInfo;
+  }
+
 }

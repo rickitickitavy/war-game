@@ -46,17 +46,17 @@ public class WeaponsWithAbilitiesTest extends AbstractMapTest {
 
 
     // Дадим воину 1 игрока 1 лук
-    Result<Weapon> weaponResult = gameWrapper.giveWeaponToWarrior(gameContext, player1, warrior1p1, TestFireBowOfRejuvenation.CLASS_NAME);
+    Result<Weapon> weaponResult = gameWrapper.giveWeaponToWarrior(gameContext, player1, warrior1p1, TestFireBowOfRejuvenation.classInfo.getName());
     assertSuccess(weaponResult);
     String bowWarrior1p1 = weaponResult.getResult().getId();
 
     // Дадим воину 2 игрока 1 лук
-    weaponResult = gameWrapper.giveWeaponToWarrior(gameContext, player1, warrior2p1, TestBow.CLASS_NAME);
+    weaponResult = gameWrapper.giveWeaponToWarrior(gameContext, player1, warrior2p1, TestBow.classInfo.getName());
     assertSuccess(weaponResult);
     String bowWarrior2p1 = weaponResult.getResult().getId();
 
     // Дадим воину 1 игрока 2 меч
-    weaponResult = gameWrapper.giveWeaponToWarrior(gameContext, player2, warrior1p2, TestFixedSword.CLASS_NAME);
+    weaponResult = gameWrapper.giveWeaponToWarrior(gameContext, player2, warrior1p2, TestFixedSword.classInfo.getName());
     assertSuccess(weaponResult);
     String swordWarrior1p2 = weaponResult.getResult().getId();
 

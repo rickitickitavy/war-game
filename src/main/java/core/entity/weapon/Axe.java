@@ -1,6 +1,8 @@
 package core.entity.weapon;
 
+import api.entity.weapon.WeaponClassInfo;
 import api.enums.WeaponClassEnum;
+import core.entity.weapon.base.WeaponClassInfoImpl;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
@@ -16,14 +18,20 @@ import static core.entity.ModelsGraphicInfo.SMALL_AXE;
 @Scope(value = ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 public class Axe extends AbstractWeaponImpl {
 
-  public static final String CLASS_NAME = "Топор";
+  public static final WeaponClassInfo classInfo = new WeaponClassInfoImpl("Топор"
+          , null
+          , "Топор. Ближний и дальний бой "
+          , Axe.class
+          , 10
+          , 0);
+
   private final String OUID = "WepAxe_" + UUID.randomUUID().toString();
 
   public Axe() {
     super();
     this.id = OUID;
-    this.title = CLASS_NAME;
-    this.description = "Топор. Ближний и дальний бой ";
+    this.title = classInfo.getName();
+    this.description = classInfo.getDescription();
     this.meleeMinDamage = 100;
     this.meleeMaxDamage = 500;
     this.meleeAttackCost = 40;
@@ -43,5 +51,8 @@ public class Axe extends AbstractWeaponImpl {
     return WeaponClassEnum.MELEE;
   }
 
-
+  @Override
+  public WeaponClassInfo getWeaponClassInfo() {
+    return classInfo;
+  }
 }

@@ -30,6 +30,8 @@ public class TestUnluckyVityaz extends AbstractWarriorBaseClass {
           , TestUnluckyVityaz.class
           , Collections.EMPTY_LIST
           , Collections.EMPTY_LIST
+          , 30
+          , 0
           , null);
 
   @Autowired
@@ -64,6 +66,12 @@ public class TestUnluckyVityaz extends AbstractWarriorBaseClass {
 
   @Override
   protected WarriorBaseClassInfo getInfo() {
+    return classInfo;
+  }
+  //===================================================================================================
+
+  @Override
+  public WarriorBaseClassInfo getWarriorBaseClassInfo() {
     return classInfo;
   }
   //===================================================================================================

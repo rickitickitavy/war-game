@@ -674,13 +674,15 @@ public class LevelMapImpl implements LevelMap {
       players.put(ownerUserName, this.players.get(ownerUserName));
     }
 
-
     Set<WarriorDto> warriorDtos = players.values().stream()
             .flatMap(player -> player.getWarriors().stream())
-            .map(warrior -> WarriorDto.fromEntity(warrior))
+            .map(warrior -> WarriorDto.fromEntity(warrior)
+                    // TODO исправить: точка потенциальной ошибки при смене названия предмета
+                    .setGoldCost(context.getCore().calculatePrice(warrior).getResult()))
             .collect(Collectors.toSet());
 
     return success(new GsonBuilder().create().toJson(warriorDtos));
   }
   //===================================================================================================
+
 }

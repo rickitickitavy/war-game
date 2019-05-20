@@ -1,7 +1,9 @@
 package tests.core.entity.weapons;
 
+import api.entity.weapon.WeaponClassInfo;
 import api.enums.WeaponClassEnum;
 import core.entity.weapon.AbstractWeaponImpl;
+import core.entity.weapon.base.WeaponClassInfoImpl;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
@@ -15,15 +17,20 @@ import java.util.UUID;
 @Scope(value = ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 public class TestBow extends AbstractWeaponImpl {
 
-  public static final String CLASS_NAME = "Тестовый простой лук";
-  public static final String SECOND_WEAPON_NAME = "Тестовое острие лука";
+  public static final WeaponClassInfo classInfo = new WeaponClassInfoImpl("Тестовый простой лук"
+          , "Тестовое острие лука"
+          , "Простой лук. Двуручное оружие. При ближнем бое работает как кинжал"
+          , TestBow.class
+          , 10
+          , 0);
+
   private final String OUID = "WepBow_" + UUID.randomUUID().toString();
 
   public TestBow() {
     super();
     this.id = OUID;
-    this.title = CLASS_NAME;
-    this.description = "Простой лук. Двуручное оружие. При ближнем бое работает как кинжал";
+    this.title = classInfo.getName();
+    this.description = classInfo.getDescription();
     this.meleeMinDamage = 100;
     this.meleeMaxDamage = 200;
     this.rangedMinDamage = 100;
@@ -41,7 +48,7 @@ public class TestBow extends AbstractWeaponImpl {
     this.fadeRangeStart = 20;
     this.fadeDamagePercentPerLength = 3;
     this.neededHandsCountToTakeWeapon = 2;
-    this.secondWeaponName = SECOND_WEAPON_NAME;
+    this.secondWeaponName = classInfo.getSecondName();
   }
 
   @Override
@@ -49,5 +56,9 @@ public class TestBow extends AbstractWeaponImpl {
     return WeaponClassEnum.SMALL_RANGED;
   }
 
+  @Override
+  public WeaponClassInfo getWeaponClassInfo() {
+    return classInfo;
+  }
 
 }

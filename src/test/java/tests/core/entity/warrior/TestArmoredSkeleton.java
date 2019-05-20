@@ -28,6 +28,8 @@ public class TestArmoredSkeleton extends AbstractWarriorBaseClass {
           , TestArmoredSkeleton.class
           , Collections.EMPTY_LIST
           , Collections.EMPTY_LIST
+          , 30
+          , 0
           , null);
 
   public TestArmoredSkeleton() {
@@ -57,6 +59,12 @@ public class TestArmoredSkeleton extends AbstractWarriorBaseClass {
 
   @Override
   protected WarriorBaseClassInfo getInfo() {
+    return classInfo;
+  }
+  //===================================================================================================
+
+  @Override
+  public WarriorBaseClassInfo getWarriorBaseClassInfo() {
     return classInfo;
   }
   //===================================================================================================

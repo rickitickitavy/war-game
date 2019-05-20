@@ -28,6 +28,15 @@ public class ModelsGraphicInfo {
                           .setFloorLevel(0F))
           .setLargeIcon("models/textures/gui/icons/viking/vikingLarge.png");
 
+  public static final GraphicsInfo VITYAZ_CLASS = new GraphicsInfo()
+          .setBaseViewModel(
+                  new ModelInfo()
+                          .setMaterialsFile("models/mercenaries/skeleton/baseview/skeleton.mtl")
+                          .setModelFile("models/mercenaries/skeleton/baseview/skeleton.obj")
+                          .setModelType(OBJ)
+                          .setScale(0.9F)
+                          .setFloorLevel(0.65F));
+
 
   public static final GraphicsInfo CLAYMORE = new GraphicsInfo()
           .setBaseViewModel(

@@ -1,6 +1,8 @@
 package core.entity.weapon;
 
+import api.entity.weapon.WeaponClassInfo;
 import api.enums.WeaponClassEnum;
+import core.entity.weapon.base.WeaponClassInfoImpl;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
@@ -16,14 +18,20 @@ import static core.entity.ModelsGraphicInfo.SHORT_SWORD;
 @Scope(value = ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 public class ShortSword extends AbstractWeaponImpl {
 
-  public static final String CLASS_NAME = "Короткий меч";
+  public static final WeaponClassInfo classInfo = new WeaponClassInfoImpl("Короткий меч"
+          , null
+          , "Короткий меч. Ближний бой "
+          , ShortSword.class
+          , 7
+          , 0);
+
   private final String OUID = "WepShSwd_" + UUID.randomUUID().toString();
 
   public ShortSword() {
     super();
     this.id = OUID;
-    this.title = CLASS_NAME;
-    this.description = "Короткий меч. Ближний бой ";
+    this.title = classInfo.getName();
+    this.description = classInfo.getDescription();
     this.meleeMinDamage = 100;
     this.meleeMaxDamage = 400;
     this.meleeAttackCost = 30;
@@ -41,6 +49,11 @@ public class ShortSword extends AbstractWeaponImpl {
   @Override
   public WeaponClassEnum getWeaponClass() {
     return WeaponClassEnum.SHORT_MELEE;
+  }
+
+  @Override
+  public WeaponClassInfo getWeaponClassInfo() {
+    return classInfo;
   }
 
 }

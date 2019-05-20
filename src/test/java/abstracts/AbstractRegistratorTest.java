@@ -25,14 +25,14 @@ public abstract class AbstractRegistratorTest {
     gameWrapper.getCore().registerWarriorBaseClass(TestVerwolfShaman.class);
 
     // регистрируем оружие
-    gameWrapper.getCore().registerWeaponClass(TestBow.CLASS_NAME, TestBow.class);
-    gameWrapper.getCore().registerWeaponClass(TestShortSword.CLASS_NAME, TestShortSword.class);
-    gameWrapper.getCore().registerWeaponClass(TestFireBowOfRejuvenation.CLASS_NAME, TestFireBowOfRejuvenation.class);
-    gameWrapper.getCore().registerWeaponClass(TestFixedSword.CLASS_NAME, TestFixedSword.class);
-    gameWrapper.getCore().registerWeaponClass(TestFixedBow.CLASS_NAME, TestFixedBow.class);
-    gameWrapper.getCore().registerWeaponClass(TestSmallShield.CLASS_NAME, TestSmallShield.class);
-    gameWrapper.getCore().registerWeaponClass(TestGreatSmallShield.CLASS_NAME, TestGreatSmallShield.class);
-    gameWrapper.getCore().registerWeaponClass(TestFixedBowOfPoison.CLASS_NAME, TestFixedBowOfPoison.class);
+    gameWrapper.getCore().registerWeaponClass(TestBow.classInfo);
+    gameWrapper.getCore().registerWeaponClass(TestShortSword.classInfo);
+    gameWrapper.getCore().registerWeaponClass(TestFireBowOfRejuvenation.classInfo);
+    gameWrapper.getCore().registerWeaponClass(TestFixedSword.classInfo);
+    gameWrapper.getCore().registerWeaponClass(TestFixedBow.classInfo);
+    gameWrapper.getCore().registerWeaponClass(TestSmallShield.classInfo);
+    gameWrapper.getCore().registerWeaponClass(TestGreatSmallShield.classInfo);
+    gameWrapper.getCore().registerWeaponClass(TestFixedBowOfPoison.classInfo);
 
     // регистрируем артефакт для воина
     gameWrapper.getCore().registerArtifactForWarriorClass(TestArtifactRainbowArrowForWarrior.CLASS_NAME, TestArtifactRainbowArrowForWarrior.class);

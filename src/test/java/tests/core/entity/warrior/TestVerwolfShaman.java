@@ -40,6 +40,8 @@ public class TestVerwolfShaman extends AbstractWarriorBaseClass {
                   Collectors.toList()
           )
           , Collections.EMPTY_LIST
+          , 30
+          , 0
           , null);
 
   public TestVerwolfShaman() {
@@ -72,6 +74,12 @@ public class TestVerwolfShaman extends AbstractWarriorBaseClass {
 
   @Override
   protected WarriorBaseClassInfo getInfo() {
+    return classInfo;
+  }
+  //===================================================================================================
+
+  @Override
+  public WarriorBaseClassInfo getWarriorBaseClassInfo() {
     return classInfo;
   }
   //===================================================================================================

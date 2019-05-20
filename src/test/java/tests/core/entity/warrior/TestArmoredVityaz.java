@@ -36,6 +36,8 @@ public class TestArmoredVityaz extends AbstractWarriorBaseClass {
           , TestArmoredVityaz.class
           , Collections.EMPTY_LIST
           , Collections.EMPTY_LIST
+          , 30
+          , 0
           , null);
 
   @Autowired
@@ -79,6 +81,12 @@ public class TestArmoredVityaz extends AbstractWarriorBaseClass {
 
   @Override
   protected WarriorBaseClassInfo getInfo() {
+    return classInfo;
+  }
+  //===================================================================================================
+
+  @Override
+  public WarriorBaseClassInfo getWarriorBaseClassInfo() {
     return classInfo;
   }
   //===================================================================================================

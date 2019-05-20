@@ -9,10 +9,7 @@ import api.entity.ability.Modifier;
 import api.entity.magic.Spell;
 import api.entity.magic.SpellInfo;
 import api.entity.stuff.Artifact;
-import api.entity.warrior.Warrior;
-import api.entity.warrior.WarriorBaseClass;
-import api.entity.warrior.WarriorSBaseAttributes;
-import api.entity.warrior.WarriorSHand;
+import api.entity.warrior.*;
 import api.entity.weapon.Weapon;
 import api.enums.*;
 import api.game.action.InfluenceResult;
@@ -982,4 +979,9 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
   }
   //===================================================================================================
 
+  @Override
+  public WarriorBaseClassInfo getWarriorBaseClassInfo() {
+    return warriorBaseClass.getWarriorBaseClassInfo();
+  }
+  //===================================================================================================
 }

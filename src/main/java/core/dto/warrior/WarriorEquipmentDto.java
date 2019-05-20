@@ -1,5 +1,6 @@
 package core.dto.warrior;
 
+import api.core.Core;
 import com.google.gson.GsonBuilder;
 import core.database.entity.warrior.WarriorEquipment;
 
@@ -53,12 +54,14 @@ public class WarriorEquipmentDto implements Comparable<WarriorEquipmentDto>{
     return this;
   }
 
-  public static WarriorEquipmentDto fromEntity(WarriorEquipment source){
-    return new WarriorEquipmentDto()
-            .setCost(source.getCost())
+  public static WarriorEquipmentDto fromEntity(WarriorEquipment source, Core core){
+    WarriorEquipmentDto result = new WarriorEquipmentDto()
             .setId(source.getId())
             .setName(source.getName())
             .setSerializedJson(source.getSerializedJson());
+
+    result.setCost(core.calculatePrice(result.getSerializedJson()).getResult());
+    return result;
   }
 
   @Override

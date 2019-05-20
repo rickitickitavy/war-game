@@ -58,4 +58,24 @@ public class WarriorShortDto {
     this.title = title;
     return this;
   }
+
+  public Set<WeaponShortDto> getWeapons() {
+    return weapons;
+  }
+
+  public String getWarriorBaseClass() {
+    return warriorBaseClass;
+  }
+
+  public Long getDatabaseId() {
+    return databaseId;
+  }
+
+  public Set<ArtifactDto> getArtifacts() {
+    return artifacts;
+  }
+
+  public String getTitle() {
+    return title;
+  }
 }

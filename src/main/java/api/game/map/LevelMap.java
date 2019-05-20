@@ -15,6 +15,8 @@ import api.game.action.InfluenceResult;
 import api.game.map.metadata.xml.LevelMapMetaDataXml;
 import api.geo.Coords;
 import api.geo.Rectangle;
+import core.database.entity.warrior.PlayerWarrior;
+import core.database.entity.warrior.WarriorEquipment;
 import core.game.GameProcessData;
 
 import java.util.List;
@@ -361,23 +363,5 @@ public interface LevelMap {
    * @return
    */
   Result<String> getPlayerWarriorsAsJson(String ownerUserName);
-
-  /**
-   * Рассчитать стоимость оружия с учетом всех его артефактов
-   * @return
-   */
-  Result<Integer> calculatePrice(Weapon weapon);
-
-  /**
-   * Рассчитать стоимость воина с учетом всех его артефактов и оружия
-   * @return
-   */
-  Result<Integer> calculatePrice(Warrior warrior);
-
-  /**
-   * Рассчитать стоимость всех воина с учетом всех их артефактов и оружия
-   * @return
-   */
-  Result<Integer> calculatePrice(Player player);
 
 }

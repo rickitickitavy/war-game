@@ -1,5 +1,6 @@
 package core.dto.common;
 
+import api.core.Core;
 import core.database.entity.warrior.PlayerWarrior;
 import core.dto.warrior.WarriorEquipmentDto;
 
@@ -115,7 +116,7 @@ public class PlayerHeroDto {
   }
   //===============================================================================
 
-  public static PlayerHeroDto fromEntity(PlayerWarrior playerWarrior) {
+  public static PlayerHeroDto fromEntity(PlayerWarrior playerWarrior, Core core) {
     return new PlayerHeroDto()
             .setBaseClassName(playerWarrior.getWarriorBaseClassName())
             .setDeathCount(playerWarrior.getDeathCount())
@@ -124,14 +125,14 @@ public class PlayerHeroDto {
             .setGoldPrice(0)
             .setEquipments(playerWarrior.getWarriorEquipments()
                     .stream()
-                    .map(warriorEquipment -> WarriorEquipmentDto.fromEntity(warriorEquipment))
+                    .map(warriorEquipment -> WarriorEquipmentDto.fromEntity(warriorEquipment, core))
                     .collect(Collectors.toSet()));
   }
   //===============================================================================
 
-  public static List<PlayerHeroDto> listFromEntity(List<PlayerWarrior> playerWarriors) {
+  public static List<PlayerHeroDto> listFromEntity(List<PlayerWarrior> playerWarriors, Core core) {
     return playerWarriors.stream()
-            .map(playerWarrior -> fromEntity(playerWarrior))
+            .map(playerWarrior -> fromEntity(playerWarrior, core))
             .collect(Collectors.toList());
   }
   //===============================================================================

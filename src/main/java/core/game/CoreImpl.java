@@ -11,6 +11,11 @@ import api.entity.weapon.WeaponClassInfo;
 import api.enums.EventType;
 import api.game.map.Player;
 import api.game.map.metadata.GameRules;
+import com.google.gson.GsonBuilder;
+import core.database.entity.warrior.PlayerWarrior;
+import core.database.entity.warrior.WarriorEquipment;
+import core.dto.warrior.WarriorEquipmentDto;
+import core.dto.warrior.WarriorShortDto;
 import core.entity.map.GameRulesImpl;
 import core.entity.warrior.base.AbstractWarriorBaseClass;
 import core.system.error.GameErrors;
@@ -335,9 +340,17 @@ public class CoreImpl implements Core {
   //===================================================================================================
 
   @Override
-  public Result<Class<? extends Weapon>> findWeaponByName(String weaponName) {
+  public Result<Class<? extends Weapon>> findWeaponClassByName(String weaponName) {
     return Optional.ofNullable(registeredWeaponClasses.get(weaponName))
             .map(weaponClassInfo -> success(weaponClassInfo.getWeaponClass()))
+            .orElse(fail(WEAPON_BASE_CLASS_NOT_FOUND_BY_NAME.getError(weaponName)));
+  }
+  //===================================================================================================
+
+  @Override
+  public Result<WeaponClassInfo> findWeaponByName(String weaponName) {
+    return Optional.ofNullable(registeredWeaponClasses.get(weaponName))
+            .map(weaponClassInfo -> success(weaponClassInfo))
             .orElse(fail(WEAPON_BASE_CLASS_NOT_FOUND_BY_NAME.getError(weaponName)));
   }
   //===================================================================================================
@@ -431,4 +444,45 @@ public class CoreImpl implements Core {
 
   //===================================================================================================
 
+  @Override
+  public Result<Integer> calculatePrice(Weapon weapon) {
+    return success(weapon.getWeaponClassInfo().getGoldCost());
+  }
+  //===================================================================================================
+
+  @Override
+  public Result<Integer> calculatePrice(Warrior warrior) {
+    return success((int) Math.round(warrior.getWarriorBaseClassInfo().getGoldCost() + warrior.getWeapons().stream()
+            .map(weapon -> calculatePrice(weapon).getResult())
+            .reduce(0, (acc, cost) -> acc += cost)
+            * (warrior.getWeapons().size() > 1
+            ? Math.pow(gameMetrics.getWeaponGoldCostGain(), warrior.getWeapons().size() - 1)
+            : 1)));
+  }
+  //===================================================================================================
+
+  @Override
+  public Result<Integer> calculatePrice(WarriorShortDto warriorShortDto) {
+    return success((int) Math.round(warriorShortDto.getWeapons().stream()
+            // TODO NPE возможно
+            .map(weaponShortDto -> findWeaponByName(weaponShortDto.getTitle()).getResult().getGoldCost())
+            .reduce(0, (acc, cost) -> acc += cost)
+            * (warriorShortDto.getWeapons().size() > 1
+            ? Math.pow(gameMetrics.getWeaponGoldCostGain(), warriorShortDto.getWeapons().size() - 1)
+            : 1)
+    ));
+  }
+  //===================================================================================================
+
+  @Override
+  public Result<Integer> calculatePrice(Player player) {
+    int totalCost = player.getWarriors().stream()
+            .map(warrior -> calculatePrice(warrior).getResult())
+            .reduce(0, (acc, cost) -> acc += cost);
+
+    return success((int) Math.round(totalCost * (player.getWarriors().size() > 1
+            ? Math.pow(gameMetrics.getWarriorGoldCostGain(), player.getWarriors().size())
+            : 1)));
+  }
+  //===================================================================================================
 }

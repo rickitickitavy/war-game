@@ -77,7 +77,7 @@ public class CreateWarriorsWeaponsUsersTest {
 
     logger.info("step " + step++);
     Result<Class<? extends Weapon>> baseWeaponClassResult = gameWrapper.getCore()
-            .findWeaponByName(TestBow.classInfo.getName());
+            .findWeaponClassByName(TestBow.classInfo.getName());
     Assert.isTrue(baseWeaponClassResult.isSuccess(), "Не найден базовый класс оружия");
 
     logger.info("step " + step++);

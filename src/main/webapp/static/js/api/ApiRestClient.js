@@ -45,6 +45,23 @@ GAME.ApiRestClient.prototype = {
     //=============================================================================================
 
     /**
+     * Загрузить базовые классы воинов
+     * @param heroName
+     * @param callback
+     */
+    getBaseWarriorClasses: function (callback, errorCallback) {
+        this.lockCursor.show();
+        $.ajax({
+            url: this.gameApiUrl + "getBaseWarriorClasses",
+            data: "contextId=" + this.gameContextUUID,
+            success: this.__parseSuccessResponse__.bind(this, callback, errorCallback),
+            error: this.__responseFailed__.bind(this, errorCallback),
+            dataType: "json"
+        });
+    },
+    //=============================================================================================
+
+    /**
      * Загрузить параметры героя и все варианты аммуниции
      * @param heroName
      * @param callback
@@ -54,6 +71,23 @@ GAME.ApiRestClient.prototype = {
         $.ajax({
             url: this.gameApiUrl + "findPlayerHero",
             data: "contextId=" + this.gameContextUUID + "&heroName=" + heroName,
+            success: this.__parseSuccessResponse__.bind(this, callback, errorCallback),
+            error: this.__responseFailed__.bind(this, errorCallback),
+            dataType: "json"
+        });
+    },
+    //=============================================================================================
+
+    /**
+     * Загрузить героев и их вариантов аммуниций для игрока
+     * @param heroName
+     * @param callback
+     */
+    getPlayerHeroes: function (callback, errorCallback) {
+        this.lockCursor.show();
+        $.ajax({
+            url: this.gameApiUrl + "getPlayerHeroes",
+            data: "contextId=" + this.gameContextUUID,
             success: this.__parseSuccessResponse__.bind(this, callback, errorCallback),
             error: this.__responseFailed__.bind(this, errorCallback),
             dataType: "json"

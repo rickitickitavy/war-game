@@ -7,6 +7,7 @@
 
     .userListCell {
         width: 200px;
+        border-right: 2px solid #202020;
     }
 
     .sendMessageRow {

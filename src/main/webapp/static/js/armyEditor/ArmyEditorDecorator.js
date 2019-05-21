@@ -32,6 +32,7 @@ GAME.ArmyEditorDecorator.prototype = {
     },
 
     animate: function () {
+        return;
         if (Math.random() <= 0.01) {
             this.moonLight.intensity = 6;
             this.modelsLibrary.materials.skyMaterial.color.r = 1;

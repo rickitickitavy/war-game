@@ -14,14 +14,17 @@
             width: 100%;
             height: 100%;
             background-color: black;
+            border-right: 2px solid #303030;
         }
 
         .blackStyle {
             background-color: black;
-            color: white;
+            color: orange;
+            font-size: 17px;
+            font-weight: bold;
         }
 
-        .challengeToFightContainer {
+        .challengesToFightTable {
             width: 100%;
             height: 100%;
             background-color: black;
@@ -29,9 +32,23 @@
 
         .challengeToFight {
             width: 100%;
+            height: 100%;
             background-color: black;
         }
 
+        .buttonsChallengesToFightContainer {
+            padding: 3px 30px;
+            width: 100%;
+            color: orange;
+            font-weight: bold;
+            font-size: 18px;
+            padding-left: 50px;
+        }
+
+        .buttonChallengeToFight {
+            cursor: pointer;
+            float: left;
+        }
 
     </style>
 </head>
@@ -39,28 +56,61 @@
 <div class="mainContainer">
     <table class="mainContainer">
         <tr style="height: 30px">
-            <td colspan="2">
+            <td colspan="3">
                 <%@ include file="mainMenu/menu.jsp" %>
             </td>
         </tr>
         <tr style="height: 25px" class="blackStyle">
-            <td>
+            <td style="width: 200px">
                 <div style="padding: 3px 60px">
+                    Пользователи
+                </div>
+            </td>
+            <td style="border-right: 2px solid #303030;">
+                <div style="padding: 3px 90px">
                     Чат
                 </div>
             </td>
-            <td>
+            <td class>
                 <div style="padding: 3px 60px">
                     Вызовы на бой
                 </div>
             </td>
         </tr>
         <tr>
-            <td id="containerForTavern" class="chatFormContainer">
+            <td id="containerForTavern" colspan="2" class="chatFormContainer">
                 <%@ include file="templates/tavern/chatForm.jsp" %>
             </td>
-            <td style="width: 200px">
-                <table class="challengeToFightContainer">
+            <td style="width: 300px" id="challengesToFightContainer">
+                <table id="challengesToFightForm" class="challengeToFight">
+                    <tr>
+                        <td>
+                            <table>
+                                <tr>
+                                    <td>
+
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                    <tr style="height: 45px">
+                        <td>
+                            <div class="buttonsChallengesToFightContainer">
+                                <div class="buttonChallengeToFight" id="buttonChallengeToFightOk">
+                                    <img src="models/textures/gui/buttons/ok.png" width="32" height="32"
+                                         alt="Бросить вызов"/> Бросить вызов
+                                </div>
+                                <div class="buttonChallengeToFight" id="buttonChallengeToFightCancel" style="padding-left: 80px">
+                                    <img src="models/textures/gui/buttons/cancel.png" width="32" height="32"
+                                         alt="Отмена"/> Отмена
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+
+                <table class="challengesToFightTable" id="challengesToFightTable">
                     <tr>
                         <td>
                             <table class="challengeToFight" id="challengesToFight">
@@ -70,8 +120,11 @@
                     </tr>
                     <tr style="height: 30px">
                         <td>
-                            <div class="">
-
+                            <div class="buttonsChallengesToFightContainer">
+                                <div id="buttonChallengeToFight" class="buttonChallengeToFight">
+                                    <img src="models/textures/gui/buttons/crossedOverSwords.png" width="32" height="32"
+                                         alt="Бросить вызов"/> Бросить вызов
+                                </div>
                             </div>
                         </td>
                     </tr>

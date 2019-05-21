@@ -10,12 +10,35 @@ GAME.Tavern = function (user) {
 
     this.challengesToFight = document.getElementById("challengesToFight");
 
+    // Контейнер, содержащий либо плашки открытых вызовов, либо форму формирования вызова на бой
+    this.challengesToFightContainer = document.getElementById("challengesToFightContainer");
+
+    // Форма бросания вызова. На ней набирается отряд
+    this.challengesToFightForm = document.getElementById("challengesToFightForm");
+
+    // кнопка подтверждения вызова на форме вызова на бой
+    this.buttonChallengeToFightOk = document.getElementById("buttonChallengeToFightOk");
+    this.buttonChallengeToFightOk.onclick = this.__chellengeToFightOk__.bind(this);
+
+    // кнопка отмены вызова на форме вызова на бой
+    this.buttonChallengeToFightCancel = document.getElementById("buttonChallengeToFightCancel");
+    this.buttonChallengeToFightCancel.onclick = this.__chellengeToFightCancel__.bind(this);
+
+    // таблица, в которую надо помещать плашки открытых вызовов
+    this.challengesToFightTable = document.getElementById("challengesToFightTable");
+
+    // Кнопка бросить вызов  под плашками с открытими играми
+    this.buttonChallengeToFight = document.getElementById("buttonChallengeToFight");
+    this.buttonChallengeToFight.onclick = this.__openChellengeToFightForm__.bind(this);
+
+    // Объект блокировки экрана при запросах на сервер
     this.lockScreenCursor = new GAME.HtmlLockScreenCursor();
     new GAME.ApiRestClient("", this.lockScreenCursor, this.__showMessage__.bind(this));
     this.chatForm = null;
 
+    this.challengesToFightContainer.removeChild(this.challengesToFightForm);
 
-    GAME.apiRestClient.createTechnicalContext(function (result){
+    GAME.apiRestClient.createTechnicalContext(function (result) {
         GAME.apiRestClient.gameContextUUID = result.result;
         this.__chainInit__();
     }.bind(this));
@@ -28,7 +51,7 @@ GAME.Tavern.prototype = {
     /**
      * запуск работы таверны
      */
-    start: function(){
+    start: function () {
 
     },
     //=========================================================================================
@@ -39,9 +62,9 @@ GAME.Tavern.prototype = {
      * @param callback
      * @private
      */
-    __showMessage__: function(message, callback){
+    __showMessage__: function (message, callback) {
         alert(message);
-        if (callback){
+        if (callback) {
             callback(message);
         }
     },
@@ -51,7 +74,7 @@ GAME.Tavern.prototype = {
      * Продолжение инициализации формы таверны после получения ID технического контекста
      * @private
      */
-    __chainInit__: function(){
+    __chainInit__: function () {
         new GAME.WebSock();
 
         // Подключимся к чатовой форме
@@ -61,6 +84,43 @@ GAME.Tavern.prototype = {
         GAME.webSock.connect("/wargame/tavern-hello", {name: "hello", message: "hello", date: "123456"});
     },
     //=========================================================================================
+
+    /**
+     * Функция вызова на бой при нажатии кнопки вызова на бой
+     * @private
+     */
+    __openChellengeToFightForm__: function () {
+        GAME.apiRestClient.getPlayerHeroes(
+            // Запрос успешен
+            function (result) {
+                this.heroes = JSON.parse(result.result);
+                this.challengesToFightContainer.style.width = "700px";
+                this.challengesToFightContainer.removeChild(this.challengesToFightTable);
+                this.challengesToFightContainer.appendChild(this.challengesToFightForm)
+            }.bind(this));
+
+    },
+    //=========================================================================================
+
+    /**
+     * Функция подтверждения вызова на бой с формы вызова на бой
+     * @private
+     */
+    __chellengeToFightOk__: function () {
+    },
+    //=========================================================================================
+
+    /**
+     * Функция отмены вызова на бой с формы вызова на бой
+     * @private
+     */
+    __chellengeToFightCancel__: function () {
+        this.challengesToFightContainer.style.width = "300px";
+        this.challengesToFightContainer.removeChild(this.challengesToFightForm);
+        this.challengesToFightContainer.appendChild(this.challengesToFightTable)
+    },
+    //=========================================================================================
+
 
 };
 

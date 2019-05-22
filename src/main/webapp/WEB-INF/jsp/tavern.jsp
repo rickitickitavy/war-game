@@ -7,95 +7,9 @@
     <link rel="stylesheet" type="text/css" href="css/menu.css"/>
     <%@ include file="mainMenu/styles.jsp" %>
     <link rel="stylesheet" type="text/css" href="css/game.css"/>
+    <link rel="stylesheet" type="text/css" href="css/tavern.css"/>
 
     <style>
-        .chatFormContainer {
-            left: 0px;
-            width: 100%;
-            height: 100%;
-            background-color: black;
-            border-right: 2px solid #303030;
-        }
-
-        .blackStyle {
-            background-color: black;
-            color: orange;
-            font-size: 17px;
-            font-weight: bold;
-        }
-
-        .challengesToFightTable {
-            width: 100%;
-            height: 100%;
-            background-color: black;
-        }
-
-        .challengeToFight {
-            width: 100%;
-            height: 100%;
-            background-color: black;
-        }
-
-        .buttonsChallengesToFightContainer {
-            padding: 3px 30px;
-            width: 100%;
-            color: orange;
-            font-weight: bold;
-            font-size: 18px;
-            padding-left: 50px;
-        }
-
-        .buttonChallengeToFight {
-            cursor: pointer;
-            float: left;
-        }
-
-        .mapSelector {
-            width: 100%;
-            background-color: black;
-            color: white;
-            font-size: 16px;
-            height: 26px;
-        }
-
-        .separator {
-            background-color: orange;
-            height: 2px;
-            margin-top: 6px;
-            margin-bottom: 6px;
-        }
-
-        .blockHeader {
-            width: 100%;
-            background-color: black;
-            color: orange;
-            font-size: 18px;
-            text-align: center;
-            margin-top: 10px;
-        }
-
-        .paramTitle {
-            color: yellow;
-            padding-left: 10px;
-            width: 270px;
-        }
-
-        .paramValue {
-            padding-right: 10px;
-            color: white;
-        }
-
-        .field {
-            width: 50px;
-            background-color: black;
-            color: white;
-        }
-
-        .challengeToFightFormParamRow{
-            height: 20px;
-        }
-
-
     </style>
 </head>
 <body onload="new GAME.Tavern('<%=SecurityContextHolder.getContext().getAuthentication().getName()%>').start();">

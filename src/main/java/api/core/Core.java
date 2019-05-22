@@ -10,6 +10,7 @@ import api.entity.weapon.WeaponClassInfo;
 import api.enums.EventType;
 import api.game.map.Player;
 import api.game.map.metadata.GameRules;
+import api.game.map.metadata.xml.LevelMapMetaDataXml;
 import core.database.entity.warrior.PlayerWarrior;
 import core.database.entity.warrior.WarriorEquipment;
 import core.dto.warrior.WarriorShortDto;
@@ -25,14 +26,22 @@ public interface Core {
   int getRandom(int min, int max);
 
   /**
+   * Получить список доступных карт
+   * @return
+   */
+  Result<List<LevelMapMetaDataXml>> getLevelMapsList();
+
+  /**
    * Создать  игру
    *
    * @param userGameCreator
    * @param gameRules
-   * @param map
+   * @param mapFileName
+   * @param gameName
+   * @param hidden
    * @return
    */
-  Result<Context> createGameContext(Player userGameCreator, GameRules gameRules, InputStream map, String gameName, boolean hidden);
+  Result<Context> createGameContext(Player userGameCreator, GameRules gameRules, String mapFileName, String gameName, boolean hidden);
 
   /**
    * Создать технический контекст

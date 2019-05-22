@@ -2,6 +2,7 @@
 <map>
     <name>Test2players</name>
     <description>Тестовая карта для 2-х игроков</description>
+    <technical>true</technical>
     <simpleUnitSize>10</simpleUnitSize>
     <width>100</width>
     <height>100</height>

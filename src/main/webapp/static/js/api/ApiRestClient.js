@@ -263,6 +263,23 @@ GAME.ApiRestClient.prototype = {
     //=============================================================================================
 
     /**
+     * Запросить список карт
+     * @param heroName
+     * @param callback
+     */
+    getMapsList: function (callback, errorCallback) {
+        this.lockCursor.show();
+        $.ajax({
+            url: this.gameApiUrl + "getMapsList",
+            data: "",
+            success: this.__parseSuccessResponse__.bind(this, callback, errorCallback),
+            error: this.__responseFailed__.bind(this, errorCallback),
+            dataType: "json"
+        });
+    },
+    //=============================================================================================
+
+    /**
      * Разбор нормального ответа от вызванного сервиса. В нем может быть ошибка
      */
     __parseSuccessResponse__: function (callback, errorCallback, response) {

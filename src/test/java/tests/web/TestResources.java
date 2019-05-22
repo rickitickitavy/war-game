@@ -49,7 +49,7 @@ public class TestResources {
     isResourceAvailable("");
   }
 
-  @Test
+//  @Test
   public void doTest() {
     innerDoTest();
   }

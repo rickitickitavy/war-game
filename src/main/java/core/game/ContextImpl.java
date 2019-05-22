@@ -160,25 +160,17 @@ public class ContextImpl implements Context {
   //===================================================================================================
 
   @Override
-  public Result loadMap(GameRules gameRules, InputStream map, String gameName, boolean hidden) {
+  public Result loadMap(GameRules gameRules, LevelMapMetaDataXml mapMetadata, String gameName, boolean hidden) {
     return ifGameRan(false).map(fineContext -> {
       Result result = null;
-      LevelMapMetaDataXml mapMetadata = null;
-      try {
-        this.gameName = gameName;
-        this.hidden = hidden;
+      this.gameName = gameName;
+      this.hidden = hidden;
 
-        JAXBContext jaxbContext = JAXBContext.newInstance(LevelMapMetaDataXml.class);
-        Unmarshaller jaxbUnmarshaller = jaxbContext.createUnmarshaller();
-        mapMetadata = (LevelMapMetaDataXml) jaxbUnmarshaller.unmarshal(map);
+      levelMap.init(this, mapMetadata);
 
-        levelMap.init(this, mapMetadata);
+      this.gameRules = gameRules;
+      result = success(this);
 
-        this.gameRules = gameRules;
-        result = success(this);
-      } catch (JAXBException e) {
-        result = ResultImpl.fail(MAP_LOAD_ERROR.getError(e.getMessage() == null ? "NPE" : e.getMessage()));
-      }
       fireGameEvent(null, GAME_CONTEXT_LOAD_MAP
               , new EventDataContainer(result, contextCreator, mapMetadata == null ? gameName : mapMetadata.name, hidden)
               , null);

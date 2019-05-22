@@ -10,6 +10,7 @@ import api.game.action.InfluenceResult;
 import api.game.map.LevelMap;
 import api.game.map.Player;
 import api.game.map.metadata.GameRules;
+import api.game.map.metadata.xml.LevelMapMetaDataXml;
 import api.geo.Coords;
 import core.database.entity.warrior.PlayerWarrior;
 
@@ -169,7 +170,7 @@ public interface Context {
    * @param map
    * @return
    */
-  Result<Context> loadMap(GameRules gameRules, InputStream map, String gameName, boolean hidden);
+  Result<Context> loadMap(GameRules gameRules, LevelMapMetaDataXml map, String gameName, boolean hidden);
 
   /**
    * Создать и подключить к игре игрока.

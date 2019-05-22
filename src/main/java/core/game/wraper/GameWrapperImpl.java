@@ -13,6 +13,7 @@ import api.enums.EventType;
 import api.game.action.InfluenceResult;
 import api.game.map.Player;
 import api.game.map.metadata.GameRules;
+import api.game.map.metadata.xml.LevelMapMetaDataXml;
 import api.game.wraper.GameWrapper;
 import api.geo.Coords;
 import com.google.gson.GsonBuilder;
@@ -90,6 +91,13 @@ public class GameWrapperImpl implements GameWrapper {
   //===================================================================================================
 
   @Override
+  public Result<List<LevelMapMetaDataXml>> getLevelMapsList(String userName) {
+    return core.findUserByName(userName).mapSafe(player -> core.getLevelMapsList())
+            .logIfError(logger);
+  }
+  //===================================================================================================
+
+  @Override
   public Result<Context> createGame(String ownerUserName
           , GameRules gameRules
           , String mapName
@@ -106,7 +114,7 @@ public class GameWrapperImpl implements GameWrapper {
                       .logIfError(logger);
             })
             .mapSafe(foundUser -> core.createGameContext(foundUser, new GameRulesImpl(gameRules)
-                    , this.getClass().getClassLoader().getResourceAsStream(mapName)
+                    , mapName
                     , gameName, hidden))
             .logIfError(logger);
   }

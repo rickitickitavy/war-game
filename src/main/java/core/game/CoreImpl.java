@@ -11,6 +11,7 @@ import api.entity.weapon.WeaponClassInfo;
 import api.enums.EventType;
 import api.game.map.Player;
 import api.game.map.metadata.GameRules;
+import api.game.map.metadata.xml.LevelMapMetaDataXml;
 import com.google.gson.GsonBuilder;
 import core.database.entity.warrior.PlayerWarrior;
 import core.database.entity.warrior.WarriorEquipment;
@@ -29,6 +30,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.PostConstruct;
+import javax.xml.bind.JAXBContext;
+import javax.xml.bind.JAXBException;
+import javax.xml.bind.Unmarshaller;
+import java.io.File;
+import java.io.IOException;
 import java.io.InputStream;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -64,6 +70,8 @@ public class CoreImpl implements Core {
   private Map<String, Context> contextMap = new ConcurrentHashMap<>(10);
   private Map<String, Player> players = new ConcurrentHashMap<>(1000);
   private Random random = new Random(new Date().getTime());
+
+  private final Map<String, LevelMapMetaDataXml> maps = new ConcurrentHashMap<>(10);
 
   /**
    * групировка по контекстам, далее внутри групировка по типам событий. Один и тот же потребитель может
@@ -121,21 +129,58 @@ public class CoreImpl implements Core {
   }
   //===================================================================================================
 
+  /**
+   * Предзагрузка всех игровых карт
+   */
+  private void loadMaps() {
+    Arrays.stream(new File(this.getClass().getClassLoader().getResource("maps").getFile()).list())
+            .forEach(fileName -> {
+              try (InputStream is = this.getClass().getClassLoader().getResourceAsStream("maps/" + fileName)) {
+                JAXBContext jaxbContext = JAXBContext.newInstance(LevelMapMetaDataXml.class);
+                Unmarshaller jaxbUnmarshaller = jaxbContext.createUnmarshaller();
+                LevelMapMetaDataXml mapMetadata = (LevelMapMetaDataXml) jaxbUnmarshaller.unmarshal(is);
+                mapMetadata.fileName = fileName;
+                maps.put(fileName, mapMetadata);
+              } catch (IOException ie) {
+
+              } catch (JAXBException je) {
+
+              }
+            });
+  }
+  //===================================================================================================
+
+  @Override
+  public Result<List<LevelMapMetaDataXml>> getLevelMapsList() {
+    return success(maps.values().stream()
+            .filter(levelMapMetaDataXml -> !levelMapMetaDataXml.technical)
+            .collect(Collectors.toList()));
+  }
+  //===================================================================================================
+
   @Override
   public Result<Context> createGameContext(Player gameCreator, GameRules gameRules
-          , InputStream map, String gameName, boolean hidden) {
+          , String mapFileName, String gameName, boolean hidden) {
     // Если у пользователя была привязка к другим контекстам - надо разорвать ее
-    return gameCreator.replaceContext(null).map(nullCtx ->
-            // Создадим контекст новой игры
-            beanFactory.getBean(Context.class, gameCreator, false)
-                    // Загрузим карту
-                    .loadMap(gameRules, map, gameName, hidden).map(createdCtx ->
-                    // сделаем вход пользователем в эту карту
-                    createdCtx.connectPlayer(gameCreator).map(connectedPlayer -> {
-                      contextMap.put(createdCtx.getContextId(), createdCtx);
-                      // подменим в ответе добавленного пользователя на контекст
-                      return success(createdCtx);
-                    })));
+    return ((Result<LevelMapMetaDataXml>) (maps.get(mapFileName) == null
+            ? fail(GameErrors.MAP_IS_NOT_FOUND.getError(mapFileName))
+            : success(maps.get(mapFileName))))
+            .map(levelMapMetaDataXml ->
+                    gameCreator.replaceContext(null).map(nullCtx ->
+                            // Создадим контекст новой игры
+                            beanFactory.getBean(Context.class, gameCreator, false)
+                                    // Загрузим карту
+                                    .loadMap(gameRules, levelMapMetaDataXml, gameName, hidden).map(createdCtx ->
+                                    // сделаем вход пользователем в эту карту
+                                    createdCtx.connectPlayer(gameCreator).map(connectedPlayer -> {
+                                      contextMap.put(createdCtx.getContextId(), createdCtx);
+                                      // подменим в ответе добавленного пользователя на контекст
+                                      return success(createdCtx);
+                                    })
+                            )
+                    )
+            );
+
   }
   //===================================================================================================
 
@@ -147,7 +192,7 @@ public class CoreImpl implements Core {
             beanFactory.getBean(Context.class, ownerUser, true)
                     // Загрузим карту
                     .loadMap(techGameRules
-                            , this.getClass().getClassLoader().getResourceAsStream(TECHNICAL_MAP_NAME)
+                            , maps.get(TECHNICAL_MAP_NAME)
                             , "." + ownerUser.getId()
                             , true)
                     .map(createdCtx ->
@@ -197,6 +242,9 @@ public class CoreImpl implements Core {
   public void init() {
     // подпишем логер на все события. Пусть пишет по ним инфу
     subscribeEvent(null, this::eventLogger, EventType.values());
+
+    // подгрузим инфу по картам
+    loadMaps();
   }
   //===================================================================================================
 

@@ -3,6 +3,7 @@
     <name>technicalLevel</name>
     <description>Техническая карта для экипировки отрядов</description>
     <simpleUnitSize>30</simpleUnitSize>
+    <technical>true</technical>
     <width>200</width>
     <height>200</height>
     <maxPlayersCount>1</maxPlayersCount>

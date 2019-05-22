@@ -31,6 +31,11 @@ GAME.Tavern = function (user) {
     this.buttonChallengeToFight = document.getElementById("buttonChallengeToFight");
     this.buttonChallengeToFight.onclick = this.__openChellengeToFightForm__.bind(this);
 
+    // Выпадающий список с картами
+    this.mapSelectorField = document.getElementById("mapSelector");
+
+
+
     // Объект блокировки экрана при запросах на сервер
     this.lockScreenCursor = new GAME.HtmlLockScreenCursor();
     new GAME.ApiRestClient("", this.lockScreenCursor, this.__showMessage__.bind(this));
@@ -94,9 +99,27 @@ GAME.Tavern.prototype = {
             // Запрос успешен
             function (result) {
                 this.heroes = JSON.parse(result.result);
-                this.challengesToFightContainer.style.width = "700px";
-                this.challengesToFightContainer.removeChild(this.challengesToFightTable);
-                this.challengesToFightContainer.appendChild(this.challengesToFightForm)
+                // Запросим список доступных карт
+                GAME.apiRestClient.getMapsList(
+                    // Карты успешно загружены
+                    function (result) {
+                        this.mapsList = JSON.parse(result.result);
+
+                        this.mapSelectorField.innerHTML = "";
+
+                        // заполним список карт
+                        this.mapsList.forEach(function (mapInfo) {
+                            const mapPlate = document.createElement("option");
+                            mapPlate.setAttribute("value", mapInfo.fileName);
+                            mapPlate.innerHTML = mapInfo.name;
+                            this.mapSelectorField.appendChild(mapPlate);
+                        }.bind(this));
+
+                        // Покажем окно
+                        this.challengesToFightContainer.style.width = "700px";
+                        this.challengesToFightContainer.removeChild(this.challengesToFightTable);
+                        this.challengesToFightContainer.appendChild(this.challengesToFightForm)
+                    }.bind(this));
             }.bind(this));
 
     },

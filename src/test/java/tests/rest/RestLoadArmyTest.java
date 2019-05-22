@@ -1,6 +1,7 @@
 package tests.rest;
 
 import abstracts.AbstractRegistratorTest;
+import api.game.map.metadata.xml.LevelMapMetaDataXml;
 import api.game.wraper.GameWrapper;
 import boot.config.DatabaseConfiguration;
 import boot.config.security.SecurityConfig;
@@ -80,9 +81,19 @@ public class RestLoadArmyTest extends AbstractRegistratorTest {
   public RestLoadArmyTest innerDoTest() {
     doLogin();
 
-    // создадим технический контекст
-    String restResult = gameApiRest.createTechnicalContext();
+    // запросим список карт
+    String restResult = gameApiRest.getMapsList();
     ResultResponse rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
+    Assert.isTrue(rr != null, "Ответ на запрос списка карт не является объектом");
+    Assert.isTrue(!rr.isFailed(), rr.getErrorMessage());
+    LevelMapMetaDataXml maps[] = new GsonBuilder().create().fromJson(rr.getResult(), LevelMapMetaDataXml[].class);
+    Assert.isTrue(maps.length == 1, "Неверное количество карт в доступных картах");
+    Assert.isTrue(maps[0].name.equals("2players") && maps[0].description.equals("Карта для 2-х игроков")
+            , "Не верные данные доступных картах");
+
+    // создадим технический контекст
+    restResult = gameApiRest.createTechnicalContext();
+    rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
     Assert.isTrue(rr != null, "Ответ на запрос временного контекста не является объектом");
     Assert.isTrue(!rr.isFailed(), rr.getErrorMessage());
     String contextId = rr.getResult();

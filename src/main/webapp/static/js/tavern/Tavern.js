@@ -24,6 +24,10 @@ GAME.Tavern = function (user) {
     this.buttonChallengeToFightCancel = document.getElementById("buttonChallengeToFightCancel");
     this.buttonChallengeToFightCancel.onclick = this.__challengeToFightCancel__.bind(this);
 
+    // кнопка перехода в лагерь отряда на форме вызова на бой
+    this.buttonGoToCampaignCamp = document.getElementById("buttonGoToCampaignCamp");
+    this.buttonGoToCampaignCamp.onclick = this.__challengeToFightGoToCampaignCamp__.bind(this);
+
     // таблица, в которую надо помещать плашки открытых вызовов
     this.challengesToFightTable = document.getElementById("challengesToFightTable");
 
@@ -80,6 +84,15 @@ GAME.Tavern.prototype = {
         if (callback) {
             callback(message);
         }
+    },
+    //=========================================================================================
+
+    /**
+     * Переход в лагерь отряда
+     * @private
+     */
+    __challengeToFightGoToCampaignCamp__: function(){
+        window.location="army";
     },
     //=========================================================================================
 

@@ -82,7 +82,33 @@
     border-width: 1px;
 }
 
-.challengeToFightFormParamRow{
-    height:20px;
+.selectWarriorTableHeaders {
+    background-color: black;
+    color: white;
+    border-right: 1px solid #404040;
+    border-top: 1px solid #404040;
+    border-bottom: 1px solid #404040;
+    text-align: center;
+}
+
+.warriorsListTable tbody {
+    display: block;
+    overflow: auto;
+    height: 100%;
+    width: 100%;
+}
+
+.warriorsListTable {
+    background-color: black;
+    width: 100%;
+    height: 100%;
+}
+
+.warriorsListTable thead tr{
+    display:block;
+    width: 100%;
+}
+.challengeToFightFormParamRow {
+    height: 20px;
     margin-top: 20px;
 }

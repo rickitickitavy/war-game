@@ -47,6 +47,9 @@ GAME.Tavern = function (user) {
     this.startArtifactsCountField = document.getElementById("mapInfoArtifactAvailableAtStart");
     this.expandArtifactsAtRoundsField = document.getElementById("mapInfoArtifactExtendsAtRounds");
 
+    // место для расположения плашек воинов
+    this.warriorPlatesContainer = document.getElementById("warriorPlatesContainer");
+
     // Объект блокировки экрана при запросах на сервер
     this.lockScreenCursor = new GAME.HtmlLockScreenCursor();
     new GAME.ApiRestClient("", this.lockScreenCursor, this.__showMessage__.bind(this));
@@ -138,6 +141,10 @@ GAME.Tavern.prototype = {
 
                         // покажем параметры первой карты в списке
                         this.__newMapSelected__();
+
+                        // Заполним список воинов
+                        this.warriorPlatesContainer.innerHTML = "";
+
 
                         // Покажем окно
                         this.challengesToFightContainer.style.width = "700px";

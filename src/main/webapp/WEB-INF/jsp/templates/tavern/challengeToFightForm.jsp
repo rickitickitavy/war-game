@@ -140,7 +140,7 @@
             </select>
         </td>
     </tr>
-    <tr id="addRow2"  class="challengeToFightFormParamRow" style="display: none">
+    <tr id="addRow2" class="challengeToFightFormParamRow" style="display: none">
         <td class="paramTitle">
             Можно призвать воинов
         </td>
@@ -154,7 +154,7 @@
 
         </td>
     </tr>
-    <tr id="addRow3"  class="challengeToFightFormParamRow" style="display: none">
+    <tr id="addRow3" class="challengeToFightFormParamRow" style="display: none">
         <td class="paramTitle">
             Кол-во воинов, перемещаемых за ход
         </td>
@@ -172,7 +172,7 @@
             </select>
         </td>
     </tr>
-    <tr id="addRow4"  class="challengeToFightFormParamRow" style="display: none">
+    <tr id="addRow4" class="challengeToFightFormParamRow" style="display: none">
         <td class="paramTitle">
             Начальное кол-во манны
         </td>
@@ -180,7 +180,7 @@
             <input type="text" value="50" id="mapInfoStartManna" class="field">
         </td>
     </tr>
-    <tr id="addRow5"  class="challengeToFightFormParamRow" style="display: none">
+    <tr id="addRow5" class="challengeToFightFormParamRow" style="display: none">
         <td class="paramTitle">
             Максимальное кол-во манны
         </td>
@@ -188,7 +188,7 @@
             <input type="text" value="200" id="mapInfoMaxManna" class="field">
         </td>
     </tr>
-    <tr id="addRow6"  class="challengeToFightFormParamRow" style="display: none">
+    <tr id="addRow6" class="challengeToFightFormParamRow" style="display: none">
         <td class="paramTitle">
             Восстановление манны за ход
         </td>
@@ -196,7 +196,7 @@
             <input type="text" value="2" id="mapInfoRestorationManna" class="field">
         </td>
     </tr>
-    <tr id="addRow7"  class="challengeToFightFormParamRow" style="display: none">
+    <tr id="addRow7" class="challengeToFightFormParamRow" style="display: none">
         <td class="paramTitle">
             Максимальная длительность хода (сек)
         </td>
@@ -204,7 +204,7 @@
             <input type="text" value="0" id="mapInfoMaxPlayerRoundTimeSec" class="field">
         </td>
     </tr>
-    <tr id="addRow8"  class="challengeToFightFormParamRow" style="display: none">
+    <tr id="addRow8" class="challengeToFightFormParamRow" style="display: none">
         <td class="paramTitle">
             Размер воина (мм)
         </td>
@@ -225,13 +225,59 @@
 
     <tr>
         <td colspan="2">
-            <div style="width: 100%; height:100%; overflow-x: hidden; overflow-y: auto; background-color: black">
-                <table id="warriorsListTable" style="background-color: black; width: 100%">
+            <%--<div style="width: 100%; height:100%; overflow-x: hidden; overflow-y: auto; background-color: black">--%>
+                <table id="warriorsListTable" class="warriorsListTable">
+                    <thead>
                     <tr>
-                        <td></td>
+                        <th style="width: 25px" class="selectWarriorTableHeaders">
+                            <input type="checkbox" id="armySelectAllWarriors" class="fieldNoWidth">
+                        </th>
+                        <th class="selectWarriorTableHeaders" style="width: 250px">
+                            воин
+                        </th>
+                        <th class="selectWarriorTableHeaders" style="width: 40px">
+                            боев
+                        </th>
+                        <th class="selectWarriorTableHeaders" style="width: 40px">
+                            смерт.
+                        </th>
+                        <th class="selectWarriorTableHeaders" style="width: 250px">
+                            экипировка
+                        </th>
+                        <th class="selectWarriorTableHeaders">
+                            цена
+                        </th>
                     </tr>
+                    </thead>
+                    <tbody id="warriorPlatesContainer">
+                    <tr style="height: 100px">
+                        <td colspan="6">
+1
+                        </td>
+                    </tr>
+                    <tr style="height: 100px">
+                        <td colspan="6">
+2
+                        </td>
+                    </tr>
+                    <tr style="height: 100px">
+                        <td colspan="6">
+3
+                        </td>
+                    </tr>
+                    <tr style="height: 100px">
+                        <td colspan="6">
+4
+                        </td>
+                    </tr>
+                    <tr style="height: 100px">
+                        <td colspan="6">
+5
+                        </td>
+                    </tr>
+                    </tbody>
                 </table>
-            </div>
+            <%--</div>--%>
         </td>
     </tr>
 
@@ -266,6 +312,7 @@
         document.getElementById("buttonExtendedMapSettings").expanded = false;
 
     </script>
+
 
     <tr class="challengeToFightFormParamRow">
         <td colspan="2">

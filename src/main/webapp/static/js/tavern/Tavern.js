@@ -22,7 +22,7 @@ GAME.Tavern = function (user) {
 
     // кнопка отмены вызова на форме вызова на бой
     this.buttonChallengeToFightCancel = document.getElementById("buttonChallengeToFightCancel");
-    this.buttonChallengeToFightCancel.onclick = this.__chellengeToFightCancel__.bind(this);
+    this.buttonChallengeToFightCancel.onclick = this.__challengeToFightCancel__.bind(this);
 
     // таблица, в которую надо помещать плашки открытых вызовов
     this.challengesToFightTable = document.getElementById("challengesToFightTable");
@@ -33,8 +33,15 @@ GAME.Tavern = function (user) {
 
     // Выпадающий список с картами
     this.mapSelectorField = document.getElementById("mapSelector");
+    this.mapSelectorField.onchange = this.__newMapSelected__.bind(this);
 
-
+    // поля описания карты
+    this.descriptionField = document.getElementById("mapInfoDescription");
+    this.playersCountField = document.getElementById("mapInfoPlayersCount");
+    this.mapSizeField = document.getElementById("mapInfoMapSize");
+    this.unitSizeField = document.getElementById("mapInfoUnitSize");
+    this.startArtifactsCountField = document.getElementById("mapInfoArtifactAvailableAtStart");
+    this.expandArtifactsAtRoundsField = document.getElementById("mapInfoArtifactExtendsAtRounds");
 
     // Объект блокировки экрана при запросах на сервер
     this.lockScreenCursor = new GAME.HtmlLockScreenCursor();
@@ -47,6 +54,7 @@ GAME.Tavern = function (user) {
         GAME.apiRestClient.gameContextUUID = result.result;
         this.__chainInit__();
     }.bind(this));
+
 };
 
 GAME.Tavern.prototype = {
@@ -115,6 +123,9 @@ GAME.Tavern.prototype = {
                             this.mapSelectorField.appendChild(mapPlate);
                         }.bind(this));
 
+                        // покажем параметры первой карты в списке
+                        this.__newMapSelected__();
+
                         // Покажем окно
                         this.challengesToFightContainer.style.width = "700px";
                         this.challengesToFightContainer.removeChild(this.challengesToFightTable);
@@ -137,12 +148,33 @@ GAME.Tavern.prototype = {
      * Функция отмены вызова на бой с формы вызова на бой
      * @private
      */
-    __chellengeToFightCancel__: function () {
+    __challengeToFightCancel__: function () {
         this.challengesToFightContainer.style.width = "300px";
         this.challengesToFightContainer.removeChild(this.challengesToFightForm);
         this.challengesToFightContainer.appendChild(this.challengesToFightTable)
     },
     //=========================================================================================
+
+    /**
+     * Действие при выборе новой карты в списке
+     * @param element
+     * @private
+     */
+    __newMapSelected__: function (element) {
+
+        const mapInfo = this.mapsList.find(mapInfo => mapInfo.fileName == this.mapSelectorField.value);
+
+        this.descriptionField.innerHTML = mapInfo.description;
+        this.playersCountField.innerHTML = mapInfo.maxPlayersCount;
+        this.mapSizeField.innerHTML = mapInfo.width + " x " + mapInfo.width;
+        this.unitSizeField.innerHTML = mapInfo.simpleUnitSize;
+        this.startArtifactsCountField.innerHTML = mapInfo.artifactRules.maxStartCount;
+        this.expandArtifactsAtRoundsField.innerHTML = mapInfo.artifactRules.additionalArtifactRoundNumbers;
+
+    },
+    //=========================================================================================
+    //=========================================================================================
+
 
 
 };

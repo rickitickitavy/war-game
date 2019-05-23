@@ -3,7 +3,7 @@ package api.game.map.metadata.xml;
 import javax.xml.bind.annotation.*;
 import java.util.List;
 
-@XmlType(propOrder = {"name", "description", "technical", "simpleUnitSize", "width", "height", "maxPlayersCount", "playerStartZones", "artifactRules"})
+@XmlType(propOrder = {"name", "description", "fileName", "technical", "simpleUnitSize", "width", "height", "maxPlayersCount", "playerStartZones", "artifactRules"})
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlRootElement(name = "map")
 public class LevelMapMetaDataXml {
@@ -37,7 +37,7 @@ public class LevelMapMetaDataXml {
   @XmlElement(name = "artifactRules", required = true)
   public ArtifactRulesXml artifactRules;
 
-  transient
+  @XmlElement(name = "fileName", required = false)
   public String fileName;
 
 }

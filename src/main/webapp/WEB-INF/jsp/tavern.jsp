@@ -137,7 +137,7 @@
                     </tr>
                     <tr id="addRow1" class="challengeToFightFormParamRow" style="display: none">
                         <td class="paramTitle">
-                            Кол-во воинов на игрока
+                            Максимальное кол-во воинов в отряде
                         </td>
                         <td class="paramValue">
                             <select id="mapInfoStartWarriorsCount" class="field">
@@ -225,7 +225,7 @@
                             Размер воина (мм)
                         </td>
                         <td class="paramValue">
-                            <input type="text" value="0" id="mapInfoNewUnitSizeMm" class="field">
+                            <input type="text" value="30" id="mapInfoNewUnitSizeMm" class="field">
                         </td>
                     </tr>
 

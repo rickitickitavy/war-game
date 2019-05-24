@@ -230,22 +230,22 @@
                     <thead>
                     <tr>
                         <th style="width: 30px" class="selectWarriorTableHeaders">
-                            <div class="miniIcon iconPortal"></div>
+                            <div title="Выбор воина в отряд" class="miniIcon iconPortal"></div>
                         </th>
                         <th class="selectWarriorTableHeaders" style="width: 250px">
-                            <div class="miniIcon iconHelm"></div>
+                            <div title="Имя и класс воина" class="miniIcon iconHelm"></div>
                         </th>
                         <th class="selectWarriorTableHeaders" style="width: 40px">
-                            <div class="miniIcon iconFight"></div>
+                            <div title="Количество сражений, к которых участвовал воин" class="miniIcon iconFight"></div>
                         </th>
                         <th class="selectWarriorTableHeaders" style="width: 40px">
-                            <div class="miniIcon iconSkull"></div>
+                            <div title="Количество смертей фоина" class="miniIcon iconSkull"></div>
                         </th>
                         <th class="selectWarriorTableHeaders" style="width: 250px">
-                            <div class="miniIcon iconEquipment"></div>
+                            <div title="Выбранная экипировка" class="miniIcon iconEquipment"></div>
                         </th>
                         <th class="selectWarriorTableHeaders"  style="width: 40px">
-                            <div class="miniIcon iconMoney"></div>
+                            <div title="Цена за участие воина в сражении" class="miniIcon iconMoney"></div>
                         </th>
                     </tr>
                     </thead>
@@ -261,6 +261,15 @@
             <div class="separator"></div>
             <div class="blockHeader">
                 Набор артефактов
+            </div>
+
+        </td>
+    </tr>
+
+    <tr class="challengeToFightFormParamRow">
+        <td colspan="2">
+            <div id="artifactsContainer" style="width: 100%">
+
             </div>
 
         </td>

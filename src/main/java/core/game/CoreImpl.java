@@ -1,6 +1,7 @@
 package core.game;
 
 import api.core.*;
+import api.entity.artifct.ArtifactClassInfo;
 import api.entity.magic.SpellInfo;
 import api.entity.artifct.Artifact;
 import api.entity.warrior.Warrior;
@@ -59,7 +60,7 @@ public class CoreImpl implements Core {
   private final Map<String, WarriorBaseClassInfo> registeredWarriorBaseClasses = new ConcurrentHashMap<>(100);
   private final Map<String, WeaponClassInfo> registeredWeaponClasses = new ConcurrentHashMap<>(100);
   private final Map<String, Class<? extends Artifact>> registeredArtifactForWarriorClasses = new ConcurrentHashMap<>(100);
-  private final Map<String, Class<? extends Artifact>> registeredArtifactForPlayerClasses = new ConcurrentHashMap<>(100);
+  private final Map<String, ArtifactClassInfo> registeredArtifactForPlayerClasses = new ConcurrentHashMap<>(100);
   private final Map<String, SpellInfo> registeredSpellForPlayerClasses = new ConcurrentHashMap<>(100);
   private final Map<String, SpellInfo> registeredSpellForWarriorClasses = new ConcurrentHashMap<>(100);
 
@@ -120,8 +121,8 @@ public class CoreImpl implements Core {
   //===================================================================================================
 
   @Override
-  public void registerArtifactForPlayerClass(String className, Class<? extends Artifact> artifactClass) {
-    registeredArtifactForPlayerClasses.put(className, artifactClass);
+  public void registerArtifactForPlayerClass(ArtifactClassInfo classInfo) {
+    registeredArtifactForPlayerClasses.put(classInfo.getName(), classInfo);
   }
   //===================================================================================================
 
@@ -410,7 +411,7 @@ public class CoreImpl implements Core {
   @Override
   public Result<Class<? extends Artifact<Player>>> findArtifactForPlayer(String artifactName) {
     return Optional.ofNullable(registeredArtifactForPlayerClasses.get(artifactName))
-            .map(clazz -> success(clazz))
+            .map(artifactClassInfo -> success(artifactClassInfo.getArtifactClass()))
             .orElse(fail(ARTIFACT_BASE_CLASS_ARTIFACT_OF_PLAYER_NOT_FOUND_BY_NAME.getError(artifactName)));
   }
   //===================================================================================================
@@ -432,16 +433,9 @@ public class CoreImpl implements Core {
   //===================================================================================================
 
   @Override
-  public Result<List<Artifact>> getPlayerArtifacts() {
+  public Result<List<ArtifactClassInfo>> getPlayerArtifacts() {
     return success(true)
             .mapSafe(t -> success(registeredArtifactForPlayerClasses.values().stream()
-                    .map(aClass -> {
-                      try {
-                        return aClass.getConstructor(Player.class).newInstance(new Object[]{null});
-                      } catch (Throwable th) {
-                        throw new RuntimeException(th);
-                      }
-                    })
                     .collect(Collectors.toList()))
             );
   }

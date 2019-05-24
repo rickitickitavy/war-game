@@ -50,6 +50,9 @@ GAME.Tavern = function (user) {
     // место для расположения плашек воинов
     this.warriorPlatesContainer = document.getElementById("warriorPlatesContainer");
 
+    // Место расположения плашек артефактов
+    this.artifactsContainer = document.getElementById("artifactsContainer");
+
     // Объект блокировки экрана при запросах на сервер
     this.lockScreenCursor = new GAME.HtmlLockScreenCursor();
     new GAME.ApiRestClient("", this.lockScreenCursor, this.__showMessage__.bind(this));
@@ -94,8 +97,8 @@ GAME.Tavern.prototype = {
      * Переход в лагерь отряда
      * @private
      */
-    __challengeToFightGoToCampaignCamp__: function(){
-        window.location="army";
+    __challengeToFightGoToCampaignCamp__: function () {
+        window.location = "army";
     },
     //=========================================================================================
 
@@ -131,10 +134,10 @@ GAME.Tavern.prototype = {
 
                         GAME.apiRestClient.getPlayerArtifacts(
                             // После успешной загрузки артефактов для игрока
-                            function(result){
+                            function (result) {
                                 this.artifactsMetadata = JSON.parse(result.result);
                                 this.__fillChallengeForm__();
-                        }.bind(this));
+                            }.bind(this));
                     }.bind(this));
             }.bind(this));
 
@@ -158,7 +161,7 @@ GAME.Tavern.prototype = {
         // Заполним список воинов
         this.warriorPlatesContainer.innerHTML = "";
 
-        this.heroes.forEach(function(hero){
+        this.heroes.forEach(function (hero) {
             const row = document.createElement("tr");
             // галочка выбора героя
             var cell = this.___createWarriorRow___(row, 30, "center");
@@ -188,7 +191,7 @@ GAME.Tavern.prototype = {
             equipSelector.setAttribute("class", "blackSelector")
             cell.appendChild(equipSelector);
 
-            hero.equipments.forEach(function(equipment){
+            hero.equipments.forEach(function (equipment) {
                 const opt = document.createElement("option");
                 opt.setAttribute("value", equipment.name);
                 opt.innerHTML = equipment.name;
@@ -205,10 +208,35 @@ GAME.Tavern.prototype = {
             this.warriorPlatesContainer.appendChild(row);
         }.bind(this));
 
+        // атефакты
+        this.artifactsMetadata.forEach(function (artifactMetadata) {
+            const plate = this.__createArtifactPlate__(artifactMetadata);
+            this.artifactsContainer.appendChild(plate);
+        }.bind(this));
+
         // Покажем окно
         this.challengesToFightContainer.style.width = "700px";
         this.challengesToFightContainer.removeChild(this.challengesToFightTable);
         this.challengesToFightContainer.appendChild(this.challengesToFightForm)
+    },
+    //=========================================================================================
+
+    __createArtifactPlate__: function (artifactMetadata) {
+        const plate = document.createElement("div");
+        plate.setAttribute("style", "float: left; height: 70px; width: 56px; margin-left: 5px; margin-right: 15px; margin-bottom: 15px");
+
+        const cb = document.createElement("input");
+        cb.setAttribute("type", "checkbox");
+        cb.setAttribute("style", "margin-left: 20px; float: top; margin-top: 10px");
+
+        const img = document.createElement("img");
+        img.setAttribute("src", artifactMetadata.graphicsInfo.largeIcon);
+        img.setAttribute("style", "float: top");
+        img.setAttribute("title", artifactMetadata.title + "\r\n\r\n" + artifactMetadata.description);
+        plate.appendChild(img);
+
+        plate.appendChild(cb);
+        return plate;
     },
     //=========================================================================================
 
@@ -219,7 +247,7 @@ GAME.Tavern.prototype = {
      * @returns {Element}
      * @private
      */
-    ___createWarriorRow___: function(row, width, align){
+    ___createWarriorRow___: function (row, width, align) {
         const cell = document.createElement("td");
         cell.setAttribute("class", "selectWarriorTableCell");
         cell.setAttribute("style", "text-align: " + align + "; width: " + width + "px");
@@ -282,7 +310,6 @@ GAME.Tavern.prototype = {
     },
     //=========================================================================================
     //=========================================================================================
-
 
 
 };

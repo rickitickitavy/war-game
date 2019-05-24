@@ -22,6 +22,7 @@ import core.dto.common.HeroBaseClassDto;
 import core.dto.common.PlayerHeroDto;
 import core.dto.spell.SpellDto;
 import core.dto.weapon.WeaponDto;
+import core.entity.artifact.player.ArtifactHealinFialForPlayer;
 import core.entity.map.GameRulesImpl;
 import core.entity.warrior.Skeleton;
 import core.entity.warrior.Viking;
@@ -68,6 +69,9 @@ public class GameWrapperImpl implements GameWrapper {
 
     core.registerWeaponClass(SmallShield.classInfo);
     core.registerWeaponClass(KiteShield.classInfo);
+
+    core.registerArtifactForPlayerClass(ArtifactHealinFialForPlayer.classInfo);
+
 //    core.registerWeaponClass(OldIronArmor.CLASS_NAME, OldIronArmor.class);
 
 //    core.registerArtifactForWarriorClass(TestArtifactRainbowArrowForWarrior.CLASS_NAME, TestArtifactRainbowArrowForWarrior.class);
@@ -477,7 +481,7 @@ public class GameWrapperImpl implements GameWrapper {
     return core.findGameContextByUID(contextId)
             .mapSafe(context ->
                     core.getPlayerArtifacts()
-                            .map(artifacts -> success(ArtifactDto.listFromEntities(artifacts)))
+                            .map(artifacts -> success(ArtifactDto.listFromEntitiesInfo(artifacts)))
                             .map(o -> (Result<String>) success(new GsonBuilder().create().toJson(o))))
             .logIfError(logger);
   }

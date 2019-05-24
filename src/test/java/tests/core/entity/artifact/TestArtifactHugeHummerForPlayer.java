@@ -1,8 +1,11 @@
 package tests.core.entity.artifact;
 
+import api.entity.artifct.ArtifactClassInfo;
 import api.enums.OwnerTypeEnum;
 import api.game.map.Player;
 import core.entity.artifact.base.AbstractArtifactImpl;
+import core.entity.artifact.base.ArtifactClassInfoImpl;
+import core.entity.artifact.player.ArtifactHealinFialForPlayer;
 import org.springframework.beans.factory.BeanFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
@@ -17,7 +20,14 @@ import javax.annotation.PostConstruct;
 @Component
 @Scope(value = ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 public class TestArtifactHugeHummerForPlayer extends AbstractArtifactImpl<Player>{
-  public static final String CLASS_NAME = "Молот гиганта";
+  public static ArtifactClassInfo classInfo = new ArtifactClassInfoImpl(
+          "Молот гиганта"
+          , ""
+          , TestArtifactHugeHummerForPlayer.class
+          , 0
+          , 0
+          , null);
+
   private int level;
 
   @Autowired
@@ -34,8 +44,8 @@ public class TestArtifactHugeHummerForPlayer extends AbstractArtifactImpl<Player
     super(owner
             , OwnerTypeEnum.PLAYER
             , "Art_WRA"
-            , CLASS_NAME
-            , CLASS_NAME);
+            , classInfo.getName()
+            , classInfo.getName());
     level = 0;
   }
 }

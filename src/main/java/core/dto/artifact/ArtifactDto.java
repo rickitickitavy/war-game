@@ -1,6 +1,8 @@
 package core.dto.artifact;
 
 import api.entity.artifct.Artifact;
+import api.entity.artifct.ArtifactClassInfo;
+import api.entity.graphics.GraphicsInfo;
 import core.dto.ability.AbilityDto;
 
 import java.util.Collection;
@@ -15,6 +17,7 @@ public class ArtifactDto {
   private String title;
   private String description;
   private List<AbilityDto> abilities;
+  private GraphicsInfo graphicsInfo;
 
   //===============================================================================
   //===============================================================================
@@ -64,6 +67,16 @@ public class ArtifactDto {
   }
   //===============================================================================
 
+  public GraphicsInfo getGraphicsInfo() {
+    return graphicsInfo;
+  }
+
+  public ArtifactDto setGraphicsInfo(GraphicsInfo graphicsInfo) {
+    this.graphicsInfo = graphicsInfo;
+    return this;
+  }
+  //===============================================================================
+
   public String getId() {
     return id;
   }
@@ -83,16 +96,26 @@ public class ArtifactDto {
   }
   //===============================================================================
 
-  public static List<ArtifactDto> listFromInfos(Collection<Artifact> artifacts) {
-    return artifacts.stream()
-            .map(artifact -> ArtifactDto.fromEntity(artifact))
-            .collect(Collectors.toList());
+  public static ArtifactDto fromEntity(ArtifactClassInfo artifactClassInfo) {
+    return new ArtifactDto()
+            .setId("")
+            .setTitle(artifactClassInfo.getName())
+            .setDescription(artifactClassInfo.getDescription())
+            .setGraphicsInfo(artifactClassInfo.getGraphicsInfo())
+            .setAbilities(null);
   }
   //===============================================================================
 
   public static List<ArtifactDto> listFromEntities(Collection<Artifact> artifacts) {
     return artifacts.stream()
             .map(artifact -> ArtifactDto.fromEntity(artifact))
+            .collect(Collectors.toList());
+  }
+  //===============================================================================
+
+  public static List<ArtifactDto> listFromEntitiesInfo(Collection<ArtifactClassInfo> artifactClassInfos) {
+    return artifactClassInfos.stream()
+            .map(classInfo -> ArtifactDto.fromEntity(classInfo))
             .collect(Collectors.toList());
   }
   //===============================================================================

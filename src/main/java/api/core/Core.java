@@ -1,5 +1,6 @@
 package api.core;
 
+import api.entity.artifct.ArtifactClassInfo;
 import api.entity.magic.SpellInfo;
 import api.entity.artifct.Artifact;
 import api.entity.warrior.Warrior;
@@ -12,6 +13,7 @@ import api.game.map.Player;
 import api.game.map.metadata.GameRules;
 import api.game.map.metadata.xml.LevelMapMetaDataXml;
 import core.dto.warrior.WarriorShortDto;
+import core.entity.artifact.base.ArtifactClassInfoImpl;
 
 import java.util.List;
 import java.util.function.Consumer;
@@ -177,7 +179,7 @@ public interface Core {
    * Возвращает все артефакты для игрока
    * @return
    */
-  Result<List<Artifact>> getPlayerArtifacts();
+  Result<List<ArtifactClassInfo>> getPlayerArtifacts();
 
   /**
    * Ищет базовый класс заклинания для игрока по его названию
@@ -240,10 +242,9 @@ public interface Core {
   /**
    * Зарегистрировать базовый класс артефакта для игрока
    *
-   * @param className
-   * @param artifactClass
+   * @param classInfo
    */
-  void registerArtifactForPlayerClass(String className, Class<? extends Artifact> artifactClass);
+  void registerArtifactForPlayerClass(ArtifactClassInfo classInfo);
 
 
   /**

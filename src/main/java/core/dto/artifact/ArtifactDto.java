@@ -1,6 +1,6 @@
 package core.dto.artifact;
 
-import api.entity.stuff.Artifact;
+import api.entity.artifct.Artifact;
 import core.dto.ability.AbilityDto;
 
 import java.util.Collection;

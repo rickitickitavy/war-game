@@ -2,7 +2,7 @@ package api.core;
 
 import api.entity.ability.Influencer;
 import api.entity.magic.Spell;
-import api.entity.stuff.Artifact;
+import api.entity.artifct.Artifact;
 import api.entity.warrior.Warrior;
 import api.entity.weapon.Weapon;
 import api.enums.EventType;
@@ -14,7 +14,6 @@ import api.game.map.metadata.xml.LevelMapMetaDataXml;
 import api.geo.Coords;
 import core.database.entity.warrior.PlayerWarrior;
 
-import java.io.InputStream;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;

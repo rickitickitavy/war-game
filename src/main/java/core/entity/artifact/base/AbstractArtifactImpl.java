@@ -2,7 +2,7 @@ package core.entity.artifact.base;
 
 import api.core.Owner;
 import api.entity.ability.Ability;
-import api.entity.stuff.Artifact;
+import api.entity.artifct.Artifact;
 import api.entity.warrior.Warrior;
 import api.enums.OwnerTypeEnum;
 import api.enums.PlayerPhaseType;

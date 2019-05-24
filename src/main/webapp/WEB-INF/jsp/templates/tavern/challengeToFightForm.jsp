@@ -256,6 +256,16 @@
         </td>
     </tr>
 
+    <tr class="challengeToFightFormParamRow">
+        <td colspan="2">
+            <div class="separator"></div>
+            <div class="blockHeader">
+                Набор артефактов
+            </div>
+
+        </td>
+    </tr>
+
     <script language="JavaScript">
         function __hideShowAdditionalSettings__() {
             if (document.getElementById("buttonExtendedMapSettings").expanded) {

@@ -3,7 +3,7 @@ package tests.core;
 import abstracts.AbstractMapTest;
 import api.core.Context;
 import api.core.Result;
-import api.entity.stuff.Artifact;
+import api.entity.artifct.Artifact;
 import api.entity.warrior.Warrior;
 import api.game.map.Player;
 import api.game.wraper.GameWrapper;

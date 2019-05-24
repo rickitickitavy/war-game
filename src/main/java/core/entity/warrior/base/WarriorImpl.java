@@ -8,7 +8,7 @@ import api.entity.ability.Influencer;
 import api.entity.ability.Modifier;
 import api.entity.magic.Spell;
 import api.entity.magic.SpellInfo;
-import api.entity.stuff.Artifact;
+import api.entity.artifct.Artifact;
 import api.entity.warrior.*;
 import api.entity.weapon.Weapon;
 import api.enums.*;

@@ -1,7 +1,7 @@
 package api.core;
 
 import api.entity.magic.SpellInfo;
-import api.entity.stuff.Artifact;
+import api.entity.artifct.Artifact;
 import api.entity.warrior.Warrior;
 import api.entity.warrior.WarriorBaseClass;
 import api.entity.warrior.WarriorBaseClassInfo;
@@ -11,11 +11,8 @@ import api.enums.EventType;
 import api.game.map.Player;
 import api.game.map.metadata.GameRules;
 import api.game.map.metadata.xml.LevelMapMetaDataXml;
-import core.database.entity.warrior.PlayerWarrior;
-import core.database.entity.warrior.WarriorEquipment;
 import core.dto.warrior.WarriorShortDto;
 
-import java.io.InputStream;
 import java.util.List;
 import java.util.function.Consumer;
 

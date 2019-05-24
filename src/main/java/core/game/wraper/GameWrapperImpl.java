@@ -6,7 +6,7 @@ import api.core.EventDataContainer;
 import api.core.Result;
 import api.entity.ability.Influencer;
 import api.entity.magic.Spell;
-import api.entity.stuff.Artifact;
+import api.entity.artifct.Artifact;
 import api.entity.warrior.Warrior;
 import api.entity.weapon.Weapon;
 import api.enums.EventType;

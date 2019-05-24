@@ -62,6 +62,74 @@ GAME.ApiRestClient.prototype = {
     //=============================================================================================
 
     /**
+     * Загрузка артефактов для игроков
+     * @param callback
+     * @param errorCallback
+     */
+    getPlayerArtifacts: function (callback, errorCallback) {
+        this.lockCursor.show();
+        $.ajax({
+            url: this.gameApiUrl + "getPlayerArtifacts",
+            data: "contextId=" + this.gameContextUUID,
+            success: this.__parseSuccessResponse__.bind(this, callback, errorCallback),
+            error: this.__responseFailed__.bind(this, errorCallback),
+            dataType: "json"
+        });
+    },
+    //=============================================================================================
+
+    /**
+     * Загрузка артефактов для воинов
+     * @param callback
+     * @param errorCallback
+     */
+    getWarriorArtifacts: function (callback, errorCallback) {
+        this.lockCursor.show();
+        $.ajax({
+            url: this.gameApiUrl + "getWarriorArtifacts",
+            data: "contextId=" + this.gameContextUUID,
+            success: this.__parseSuccessResponse__.bind(this, callback, errorCallback),
+            error: this.__responseFailed__.bind(this, errorCallback),
+            dataType: "json"
+        });
+    },
+    //=============================================================================================
+
+    /**
+     * Загрузка классов оружия
+     * @param callback
+     * @param errorCallback
+     */
+    getWeaponClasses: function (callback, errorCallback) {
+        this.lockCursor.show();
+        $.ajax({
+            url: this.gameApiUrl + "getWeaponClasses",
+            data: "contextId=" + this.gameContextUUID,
+            success: this.__parseSuccessResponse__.bind(this, callback, errorCallback),
+            error: this.__responseFailed__.bind(this, errorCallback),
+            dataType: "json"
+        });
+    },
+    //=============================================================================================
+
+    /**
+     * Загрузка заклинаний игрока
+     * @param callback
+     * @param errorCallback
+     */
+    getPlayerSpells: function (callback, errorCallback) {
+        this.lockCursor.show();
+        $.ajax({
+            url: this.gameApiUrl + "getPlayerSpells",
+            data: "contextId=" + this.gameContextUUID,
+            success: this.__parseSuccessResponse__.bind(this, callback, errorCallback),
+            error: this.__responseFailed__.bind(this, errorCallback),
+            dataType: "json"
+        });
+    },
+    //=============================================================================================
+
+    /**
      * Загрузить параметры героя и все варианты аммуниции
      * @param heroName
      * @param callback

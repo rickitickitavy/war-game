@@ -3,7 +3,7 @@ package core.entity.abstracts;
 import api.core.Context;
 import api.core.Owner;
 import api.entity.magic.Spell;
-import api.entity.stuff.Artifact;
+import api.entity.artifct.Artifact;
 import api.entity.warrior.Warrior;
 import api.entity.weapon.Weapon;
 import api.enums.OwnerTypeEnum;

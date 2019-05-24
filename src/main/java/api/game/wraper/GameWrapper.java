@@ -4,7 +4,7 @@ import api.core.Context;
 import api.core.Core;
 import api.core.Result;
 import api.entity.ability.Influencer;
-import api.entity.stuff.Artifact;
+import api.entity.artifct.Artifact;
 import api.entity.warrior.Warrior;
 import api.entity.weapon.Weapon;
 import api.game.action.InfluenceResult;

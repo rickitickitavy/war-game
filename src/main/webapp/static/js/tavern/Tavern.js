@@ -145,6 +145,52 @@ GAME.Tavern.prototype = {
                         // Заполним список воинов
                         this.warriorPlatesContainer.innerHTML = "";
 
+                        this.heroes.forEach(function(hero){
+                            const row = document.createElement("tr");
+                            // галочка выбора героя
+                            var cell = this.___createWarriorRow___(row, 30, "center");
+                            cell.setAttribute("class", "selectWarriorTableRow");
+                            const cb = document.createElement("input");
+                            cb.setAttribute("type", "checkbox");
+                            cb.setAttribute("class", "fieldNoWidth");
+                            cell.appendChild(cb);
+                            cb.heroMetadata = hero;
+
+                            row.appendChild(cell);
+
+                            // имя и класс героя
+                            cell = this.___createWarriorRow___(row, 250, "left");
+                            cell.innerHTML = hero.baseClassName + " \"" + hero.title + "\"";
+
+                            // боев. пока не считаем
+                            cell = this.___createWarriorRow___(row, 40, "right");
+
+                            // Смертей
+                            cell = this.___createWarriorRow___(row, 40, "right");
+                            cell.innerHTML = hero.deathCount;
+
+                            // Экипировки
+                            cell = this.___createWarriorRow___(row, 250, "right");
+                            const equipSelector = document.createElement("select");
+                            equipSelector.setAttribute("class", "blackSelector")
+                            cell.appendChild(equipSelector);
+
+                            hero.equipments.forEach(function(equipment){
+                                const opt = document.createElement("option");
+                                opt.setAttribute("value", equipment.name);
+                                opt.innerHTML = equipment.name;
+                                equipSelector.appendChild(opt);
+                            }.bind(this));
+
+                            // ячейка для вывода цены
+                            cell = this.___createWarriorRow___(row, 40, "right");
+
+
+                            cb.onchange = this.__warriorSelectionChanged__.bind(this, hero, equipSelector, cb, cell);
+                            equipSelector.onchange = this.__warriorSelectionChanged__.bind(this, hero, equipSelector, cb, cell);
+
+                            this.warriorPlatesContainer.appendChild(row);
+                        }.bind(this));
 
                         // Покажем окно
                         this.challengesToFightContainer.style.width = "700px";
@@ -153,6 +199,38 @@ GAME.Tavern.prototype = {
                     }.bind(this));
             }.bind(this));
 
+    },
+    //=========================================================================================
+
+    /**
+     * Создание ячейки в таблице
+     * @param row
+     * @param align
+     * @returns {Element}
+     * @private
+     */
+    ___createWarriorRow___: function(row, width, align){
+        const cell = document.createElement("td");
+        cell.setAttribute("class", "selectWarriorTableCell");
+        cell.setAttribute("style", "text-align: " + align + "; width: " + width + "px");
+        row.appendChild(cell);
+        return cell;
+    },
+    //=========================================================================================
+
+    /**
+     * реакция на изменение галочки отметки воина
+     * @param element
+     * @private
+     */
+    __warriorSelectionChanged__: function (metadata, equipSelector, cb, cell) {
+        metadata.selected = cb.checked;
+        if (metadata.selected) {
+            metadata.selectedEquip = metadata.equipments.find(equipment => equipment.name == equipSelector.value);
+            cell.innerHTML = metadata.selectedEquip.cost + metadata.goldPrice;
+        } else {
+            cell.innerHTML = "";
+        }
     },
     //=========================================================================================
 

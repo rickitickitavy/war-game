@@ -91,6 +91,68 @@
     text-align: center;
 }
 
+.miniIcon {
+    background-image: url("../models/textures/gui/buttons/war-icons-min.png");
+    left: 50%;
+    position: relative;
+    height: 26px;
+    margin-left: -14px;
+    width: 26px;
+    height: 26px;
+}
+
+.iconHelm {
+    background-position: -0px -0px;
+}
+
+.iconPortal {
+    background-position: -28px -0px;
+}
+
+.iconFight {
+    background-position: -56px -0px;
+}
+
+.iconSkull {
+    background-position: -85px -0px;
+}
+
+.iconKiteShield {
+    background-position: -113px -0px;
+}
+
+.iconBlacksmith {
+    background-position: -169px -0px;
+}
+
+.iconMoney {
+    background-position: -198px -0px;
+}
+
+.iconHeart {
+    background-position: -226px -0px;
+}
+
+.iconEquipment {
+    background-position: -254px -0px;
+}
+
+.iconPart {
+    background-position: -141px -0px;
+}
+
+.iconHelm {
+    background-position: -0px -0px;
+}
+
+.selectWarriorTableCell {
+    background-color: black;
+    color: white;
+    border-right: 1px solid #404040;
+    padding-left: 4px;
+    padding-right: 5px
+}
+
 .warriorsListTable tbody {
     display: block;
     overflow: auto;
@@ -104,11 +166,18 @@
     height: 100%;
 }
 
-.warriorsListTable thead tr{
-    display:block;
+.warriorsListTable thead tr {
+    display: block;
     width: 100%;
 }
+
 .challengeToFightFormParamRow {
     height: 20px;
     margin-top: 20px;
+}
+
+.blackSelector {
+    background-color: black;
+    color: white;
+    width: 100%;
 }

@@ -229,52 +229,27 @@
                 <table id="warriorsListTable" class="warriorsListTable">
                     <thead>
                     <tr>
-                        <th style="width: 25px" class="selectWarriorTableHeaders">
-                            <input type="checkbox" id="armySelectAllWarriors" class="fieldNoWidth">
+                        <th style="width: 30px" class="selectWarriorTableHeaders">
+                            <div class="miniIcon iconPortal"></div>
                         </th>
                         <th class="selectWarriorTableHeaders" style="width: 250px">
-                            воин
+                            <div class="miniIcon iconHelm"></div>
                         </th>
                         <th class="selectWarriorTableHeaders" style="width: 40px">
-                            боев
+                            <div class="miniIcon iconFight"></div>
                         </th>
                         <th class="selectWarriorTableHeaders" style="width: 40px">
-                            смерт.
+                            <div class="miniIcon iconSkull"></div>
                         </th>
                         <th class="selectWarriorTableHeaders" style="width: 250px">
-                            экипировка
+                            <div class="miniIcon iconEquipment"></div>
                         </th>
-                        <th class="selectWarriorTableHeaders">
-                            цена
+                        <th class="selectWarriorTableHeaders"  style="width: 40px">
+                            <div class="miniIcon iconMoney"></div>
                         </th>
                     </tr>
                     </thead>
                     <tbody id="warriorPlatesContainer">
-                    <tr style="height: 100px">
-                        <td colspan="6">
-1
-                        </td>
-                    </tr>
-                    <tr style="height: 100px">
-                        <td colspan="6">
-2
-                        </td>
-                    </tr>
-                    <tr style="height: 100px">
-                        <td colspan="6">
-3
-                        </td>
-                    </tr>
-                    <tr style="height: 100px">
-                        <td colspan="6">
-4
-                        </td>
-                    </tr>
-                    <tr style="height: 100px">
-                        <td colspan="6">
-5
-                        </td>
-                    </tr>
                     </tbody>
                 </table>
             <%--</div>--%>

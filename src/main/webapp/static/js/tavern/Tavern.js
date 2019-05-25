@@ -163,19 +163,10 @@ GAME.Tavern.prototype = {
 
         this.heroes.forEach(function (hero) {
             const row = document.createElement("tr");
-            // галочка выбора героя
-            var cell = this.___createWarriorRow___(row, 30, "center");
-            cell.setAttribute("class", "selectWarriorTableRow");
-            const cb = document.createElement("input");
-            cb.setAttribute("type", "checkbox");
-            cb.setAttribute("class", "fieldNoWidth");
-            cell.appendChild(cb);
-            cb.heroMetadata = hero;
-
-            row.appendChild(cell);
+            row.heroMetadata = hero;
 
             // имя и класс героя
-            cell = this.___createWarriorRow___(row, 250, "left");
+            var cell = this.___createWarriorRow___(row, 280, "left");
             cell.innerHTML = hero.baseClassName + " \"" + hero.title + "\"";
 
             // боев. пока не считаем
@@ -199,11 +190,11 @@ GAME.Tavern.prototype = {
             }.bind(this));
 
             // ячейка для вывода цены
-            cell = this.___createWarriorRow___(row, 40, "right");
+            var priceCell = this.___createWarriorRow___(row, 40, "right");
 
 
-            cb.onchange = this.__warriorSelectionChanged__.bind(this, hero, equipSelector, cb, cell);
-            equipSelector.onchange = this.__warriorSelectionChanged__.bind(this, hero, equipSelector, cb, cell);
+            row.onclick  = this.__warriorSelectionChanged__.bind(this, hero, equipSelector, row, priceCell);
+            equipSelector.onchange = this.__warriorSelectionChanged__.bind(this, hero, equipSelector, row, priceCell);
 
             this.warriorPlatesContainer.appendChild(row);
         }.bind(this));
@@ -252,7 +243,7 @@ GAME.Tavern.prototype = {
         plate.checked = !plate.checked;
         artifactMetadata.selected = plate.checked;
 
-        plate.setAttribute("class", "artifactPlateIcon" + (plate.checked ? " artifactPlateSelected" : " artifactPlateUnselected"));
+        plate.setAttribute("class", "artifactPlateIcon" + (plate.checked ? " artifactPlateSelected" : ""));
     },
     //=========================================================================================
 
@@ -277,14 +268,22 @@ GAME.Tavern.prototype = {
      * @param element
      * @private
      */
-    __warriorSelectionChanged__: function (metadata, equipSelector, cb, cell) {
-        metadata.selected = cb.checked;
+    __warriorSelectionChanged__: function (metadata, equipSelector, row, priceCell) {
+        if (row.checked) {
+
+        }
+
+        row.checked = !row.checked;
+
+        metadata.selected = row.checked;
         if (metadata.selected) {
             metadata.selectedEquip = metadata.equipments.find(equipment => equipment.name == equipSelector.value);
-            cell.innerHTML = metadata.selectedEquip.cost + metadata.goldPrice;
+            priceCell.innerHTML = metadata.selectedEquip.cost + metadata.goldPrice;
         } else {
-            cell.innerHTML = "";
+            priceCell.innerHTML = "";
         }
+
+        row.setAttribute("class", row.checked ? "selectWarriorTableRowSelected" : "");
     },
     //=========================================================================================
 

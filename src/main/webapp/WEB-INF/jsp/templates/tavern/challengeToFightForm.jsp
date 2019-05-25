@@ -229,10 +229,7 @@
                 <table id="warriorsListTable" class="warriorsListTable">
                     <thead>
                     <tr>
-                        <th style="width: 30px" class="selectWarriorTableHeaders">
-                            <div title="Выбор воина в отряд" class="miniIcon iconPortal"></div>
-                        </th>
-                        <th class="selectWarriorTableHeaders" style="width: 250px">
+                        <th class="selectWarriorTableHeaders" style="width: 280px">
                             <div title="Имя и класс воина" class="miniIcon iconHelm"></div>
                         </th>
                         <th class="selectWarriorTableHeaders" style="width: 40px">

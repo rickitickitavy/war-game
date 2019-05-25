@@ -34,6 +34,7 @@ public class GameApiRestController extends AbstractRestService {
   public static final String CREATE_CONTEXT_METHOD = "createGame";
 
   public static final String GET_MAPS_LIST_METHOD = "getMapsList";
+  public static final String GET_ACTIVE_USERS_LIST_METHOD = "getActiveUsersList";
 
   public static final String FIND_PLAYER_HERO_METHOD = "findPlayerHero";
   public static final String GET_PLAYER_HEROES_METHOD = "getPlayerHeroes";
@@ -118,8 +119,24 @@ public class GameApiRestController extends AbstractRestService {
     Result<List<LevelMapMetaDataXml>> mapsResult = getLoggedinUserName()
             .map(userName -> gameWrapper.getLevelMapsList(userName));
     return mapsResult.isFail()
-            ? ResultResponse.failedAsJson(CREATE_TECHNICAL_CONTEXT_METHOD, mapsResult.getError())
+            ? ResultResponse.failedAsJson(GET_MAPS_LIST_METHOD, mapsResult.getError())
             : ResultResponse.succeedAsJson(GET_MAPS_LIST_METHOD, new GsonBuilder().create().toJson(mapsResult.getResult()));
+  }
+  //===================================================================================
+
+  /**
+   * Получить список Активных пользователей чата
+   *
+   * @return
+   */
+  @RequestMapping(method = GET, path = {"/" + GET_ACTIVE_USERS_LIST_METHOD}, produces = "application/json; charset=utf-8")
+  @ResponseBody
+  public String getActiveUsersList() {
+    Result<List<String>> usersListResult = getLoggedinUserName()
+            .map(userName -> gameWrapper.getActiveUsersList(userName));
+    return usersListResult.isFail()
+            ? ResultResponse.failedAsJson(GET_ACTIVE_USERS_LIST_METHOD, usersListResult.getError())
+            : ResultResponse.succeedAsJson(GET_ACTIVE_USERS_LIST_METHOD, new GsonBuilder().create().toJson(usersListResult.getResult()));
   }
   //===================================================================================
 

@@ -423,6 +423,14 @@ public class GameWrapperImpl implements GameWrapper {
   //===================================================================================================
 
   @Override
+  public Result<List<String>> getActiveUsersList(String userName) {
+    return core.findUserByName(userName)
+            .mapSafe(player -> (Result<List<String>>)success(core.getActiveUsersList()))
+            .logIfError(logger);
+  }
+  //===================================================================================================
+
+  @Override
   public Result<String> getWarriorBaseClassesAsJson(String contextId) {
     return core.findGameContextByUID(contextId)
             .mapSafe(context ->

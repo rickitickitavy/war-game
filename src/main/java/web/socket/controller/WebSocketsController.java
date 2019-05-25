@@ -1,5 +1,7 @@
 package web.socket.controller;
 
+import api.core.Core;
+import core.game.CoreImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Profile;
 import org.springframework.messaging.handler.annotation.MessageMapping;
@@ -7,6 +9,7 @@ import org.springframework.messaging.handler.annotation.Payload;
 import org.springframework.messaging.handler.annotation.SendTo;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Controller;
+import org.springframework.util.StringUtils;
 import web.socket.message.ChatMessage;
 
 import java.security.Principal;
@@ -18,6 +21,9 @@ public class WebSocketsController {
 
   @Autowired
   private SimpMessagingTemplate simpMessagingTemplate;
+
+  @Autowired
+  Core core;
 
   public void initTimeSend() {
     new Thread(() -> {
@@ -38,6 +44,7 @@ public class WebSocketsController {
   public ChatMessage greeting(@Payload ChatMessage message
           , Principal user) throws Exception {
     Thread.sleep(300); // simulated delay
+    ((CoreImpl)core).addActiveUser(user.getName(), "/topic/tavernChat");
     return new ChatMessage(user.getName(), "<span style=\"color: green\">В таверну заходит " + user.getName() + "</span> !")
             .setConnected(true);
   }
@@ -54,11 +61,19 @@ public class WebSocketsController {
       String usersList = messageText.substring(0, messageText.indexOf("]:"));
       final String textToSend = messageText.substring(messageText.indexOf("]:") + 2).trim().replace("<", "[").replace(">", "]");
 
-      String[] users = usersList.split(",");
-      Arrays.stream(users).forEach(userName -> {
-        simpMessagingTemplate.convertAndSend("/topic/tavernChat-wisper-" + userName.trim().toLowerCase()
+      if (!StringUtils.isEmpty(textToSend)){
+        // отправить самому себе
+        simpMessagingTemplate.convertAndSend("/topic/tavernChat-wisper-" + user.getName().toLowerCase()
                 , new ChatMessage(user.getName(), textToSend).setWisp(true));
-      });
+        // оправить остальным по списку
+        String[] users = usersList.split(",");
+        Arrays.stream(users)
+                .filter(s -> !s.trim().toLowerCase().equals(user.getName().toLowerCase()))
+                .forEach(userName -> {
+                  simpMessagingTemplate.convertAndSend("/topic/tavernChat-wisper-" + userName.trim().toLowerCase()
+                          , new ChatMessage(user.getName(), textToSend).setWisp(true));
+                });
+      }
 
       return null;
     } else {

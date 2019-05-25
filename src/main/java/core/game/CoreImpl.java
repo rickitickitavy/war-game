@@ -64,6 +64,11 @@ public class CoreImpl implements Core {
   private final Map<String, SpellInfo> registeredSpellForPlayerClasses = new ConcurrentHashMap<>(100);
   private final Map<String, SpellInfo> registeredSpellForWarriorClasses = new ConcurrentHashMap<>(100);
 
+  /**
+   * Активные пользователи. Те, что в чате
+   */
+  private final Map<String, String> activeUsersMap = new ConcurrentHashMap<>(100);
+
   private Map<String, Context> contextMap = new ConcurrentHashMap<>(10);
   private Map<String, Player> players = new ConcurrentHashMap<>(1000);
   private Random random = new Random(new Date().getTime());
@@ -521,6 +526,24 @@ public class CoreImpl implements Core {
     return success((int) Math.round(totalCost * (player.getWarriors().size() > 1
             ? Math.pow(gameMetrics.getWarriorGoldCostGain(), player.getWarriors().size())
             : 1)));
+  }
+  //===================================================================================================
+
+  @Override
+  public List<String> getActiveUsersList() {
+    return new ArrayList<>(activeUsersMap.keySet());
+  }
+  //===================================================================================================
+
+  public Core addActiveUser(String userName, String params){
+    activeUsersMap.put(userName, params);
+    return this;
+  }
+  //===================================================================================================
+
+  public Core removeActiveUser(String userName){
+    activeUsersMap.remove(userName);
+    return this;
   }
   //===================================================================================================
 }

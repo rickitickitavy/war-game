@@ -271,4 +271,10 @@ public interface Core {
    */
   Result<Integer> calculatePrice(Player player);
 
+  /**
+   * Вернуть список активных пользователей. Те, что в чате
+   * @return
+   */
+  List<String>getActiveUsersList();
+
 }

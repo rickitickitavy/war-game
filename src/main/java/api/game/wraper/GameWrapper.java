@@ -381,6 +381,12 @@ public interface GameWrapper {
    */
   Result<String> getPlayerWarriorsAsJson(String contextId, String userName, String ownerUserName);
 
+  /**
+   * Получить список активных в чате пользователей
+   * @param userName
+   * @return
+   */
+  Result<List<String>> getActiveUsersList(String userName);
 
 
 }

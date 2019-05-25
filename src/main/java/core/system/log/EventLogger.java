@@ -5,7 +5,7 @@ import api.core.Event;
 import api.core.Result;
 import api.entity.ability.Influencer;
 import api.entity.ability.Modifier;
-import api.entity.stuff.Artifact;
+import api.entity.artifct.Artifact;
 import api.entity.warrior.Warrior;
 import api.entity.weapon.Weapon;
 import api.game.action.InfluenceResult;

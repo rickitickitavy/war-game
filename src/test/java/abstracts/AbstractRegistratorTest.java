@@ -39,9 +39,9 @@ public abstract class AbstractRegistratorTest {
     gameWrapper.getCore().registerArtifactForWarriorClass(TestArtifactEmptyForWarrior.CLASS_NAME, TestArtifactEmptyForWarrior.class);
 
     // регистрируем артефакты для игрока
-    gameWrapper.getCore().registerArtifactForPlayerClass(TestArtifactHealinFialForPlayer.CLASS_NAME, TestArtifactHealinFialForPlayer.class);
-    gameWrapper.getCore().registerArtifactForPlayerClass(TestArtifactHugeHummerForPlayer.CLASS_NAME, TestArtifactHugeHummerForPlayer.class);
-    gameWrapper.getCore().registerArtifactForPlayerClass(TestArtifactCapitansSabreForPlayer.CLASS_NAME, TestArtifactCapitansSabreForPlayer.class);
+    gameWrapper.getCore().registerArtifactForPlayerClass(TestArtifactHealinFialForPlayer.classInfo);
+    gameWrapper.getCore().registerArtifactForPlayerClass(TestArtifactHugeHummerForPlayer.classInfo);
+    gameWrapper.getCore().registerArtifactForPlayerClass(TestArtifactCapitansSabreForPlayer.classInfo);
 
     // Регистрируем заклинание игрока
     gameWrapper.getCore().registerSpellForPlayerClass(SpellLighting.spellinfo.getName(), SpellLighting.spellinfo);

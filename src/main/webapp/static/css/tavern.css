@@ -1,0 +1,210 @@
+.chatFormContainer {
+    left: 0px;
+    width: 100%;
+    height: 100%;
+    background-color: black;
+    border-right: 2px solid #303030;
+}
+
+.blackStyle {
+    background-color: black;
+    color: orange;
+    font-size: 17px;
+    font-weight: bold;
+}
+
+.challengesToFightTable {
+    width: 100%;
+    height: 100%;
+    background-color: black;
+}
+
+.challengeToFight {
+    width: 100%;
+    height: 100%;
+    background-color: black;
+}
+
+.buttonsChallengesToFightContainer {
+    padding: 3px 30px;
+    width: 100%;
+    color: orange;
+    font-weight: bold;
+    font-size: 18px;
+    padding-left: 50px;
+}
+
+.buttonChallengeToFight {
+    cursor: pointer;
+    float: left;
+}
+
+.mapSelector {
+    width: 100%;
+    background-color: black;
+    color: white;
+    font-size: 16px;
+    height: 26px;
+}
+
+.separator {
+    background-color: orange;
+    height: 2px;
+    margin-top: 6px;
+    margin-bottom: 6px;
+}
+
+.blockHeader {
+    width: 100%;
+    background-color: black;
+    color: orange;
+    font-size: 18px;
+    text-align: center;
+    margin-top: 10px;
+}
+
+.paramTitle {
+    color: yellow;
+    padding-left: 10px;
+    width: 300px;
+}
+
+.paramValue {
+    padding-right: 10px;
+    color: white;
+}
+
+.field {
+    width: 50px;
+    background-color: black;
+    color: white;
+    border-style: solid;
+    border-width: 1px;
+}
+
+.selectWarriorTableHeaders {
+    background-color: black;
+    color: white;
+    border-right: 1px solid #404040;
+    border-top: 1px solid #404040;
+    border-bottom: 1px solid #404040;
+    text-align: center;
+}
+
+.miniIcon {
+    background-image: url("../models/textures/gui/buttons/war-icons-min.png");
+    left: 50%;
+    position: relative;
+    height: 26px;
+    margin-left: -14px;
+    width: 26px;
+    height: 26px;
+}
+
+.iconHelm {
+    background-position: -0px -0px;
+}
+
+.iconPortal {
+    background-position: -28px -0px;
+}
+
+.iconFight {
+    background-position: -56px -0px;
+}
+
+.iconSkull {
+    background-position: -85px -0px;
+}
+
+.iconKiteShield {
+    background-position: -113px -0px;
+}
+
+.iconBlacksmith {
+    background-position: -169px -0px;
+}
+
+.iconMoney {
+    background-position: -198px -0px;
+}
+
+.iconHeart {
+    background-position: -226px -0px;
+}
+
+.iconEquipment {
+    background-position: -254px -0px;
+}
+
+.iconPart {
+    background-position: -141px -0px;
+}
+
+.iconHelm {
+    background-position: -0px -0px;
+}
+
+.selectWarriorTableCell {
+    /*background-color: black;*/
+    color: white;
+    border-right: 1px solid #404040;
+    padding-left: 4px;
+    padding-right: 5px;
+    /*cursor: default;*/
+}
+
+.warriorsListTable tbody {
+    display: block;
+    overflow: auto;
+    height: 100%;
+    width: 100%;
+}
+
+.warriorsListTable {
+    background-color: black;
+    width: 100%;
+    height: 100%;
+}
+
+.warriorsListTable thead tr {
+    display: block;
+    width: 100%;
+}
+
+.challengeToFightFormParamRow {
+    height: 20px;
+    margin-top: 20px;
+}
+
+.blackSelector {
+    background-color: black;
+    color: white;
+    width: 100%;
+}
+
+
+.artifactPlateIcon {
+    float: left;
+    width: 56px;
+    height: 56px;
+    border-radius: 10px;
+    background-color: black;
+    margin: 10px 10px 10px 15px;
+}
+
+.artifactPlateSelected {
+    box-shadow: 0px 0px 19px 15px rgba(173, 0, 255, .7);
+}
+
+.selectWarriorTableRowSelected {
+    box-shadow: 0px 0px 2px 2px rgba(173, 0, 255, .5);
+    background-color: rgba(173, 0, 255, .5);
+
+}
+
+.selectWarriorTableRowSelected td select{
+    box-shadow: 0px 0px 2px 2px rgba(173, 0, 255, .5);
+    background-color: rgba(173, 0, 255, .5);
+
+}

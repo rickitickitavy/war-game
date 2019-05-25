@@ -134,4 +134,21 @@ public class ModelsGraphicInfo {
                           .setScale(130F)
                           .setCenter(new Vector3(0, -0.3, 0))
           );
+
+  public static final GraphicsInfo ARTIFACT_HEALING_FIAL_FOR_PLAYER_CLASS = new GraphicsInfo()
+          .setBaseViewModel(
+                  null)
+          .setLargeIcon("models/textures/gui/icons/artifacts/fial.png");
+
+  public static final GraphicsInfo ARTIFACT_CAPTAN_SABRE_FOR_PLAYER_CLASS = new GraphicsInfo()
+          .setBaseViewModel(
+                  null)
+          .setLargeIcon("models/textures/gui/icons/artifacts/sabre.png");
+
+  public static final GraphicsInfo ARTIFACT_FORE_CLOVER_FOR_PLAYER_CLASS = new GraphicsInfo()
+          .setBaseViewModel(
+                  null)
+          .setLargeIcon("models/textures/gui/icons/artifacts/4clover.png");
+
+
 }

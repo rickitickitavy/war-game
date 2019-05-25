@@ -1,7 +1,8 @@
 package api.core;
 
+import api.entity.artifct.ArtifactClassInfo;
 import api.entity.magic.SpellInfo;
-import api.entity.stuff.Artifact;
+import api.entity.artifct.Artifact;
 import api.entity.warrior.Warrior;
 import api.entity.warrior.WarriorBaseClass;
 import api.entity.warrior.WarriorBaseClassInfo;
@@ -10,11 +11,10 @@ import api.entity.weapon.WeaponClassInfo;
 import api.enums.EventType;
 import api.game.map.Player;
 import api.game.map.metadata.GameRules;
-import core.database.entity.warrior.PlayerWarrior;
-import core.database.entity.warrior.WarriorEquipment;
+import api.game.map.metadata.xml.LevelMapMetaDataXml;
 import core.dto.warrior.WarriorShortDto;
+import core.entity.artifact.base.ArtifactClassInfoImpl;
 
-import java.io.InputStream;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -25,14 +25,22 @@ public interface Core {
   int getRandom(int min, int max);
 
   /**
+   * Получить список доступных карт
+   * @return
+   */
+  Result<List<LevelMapMetaDataXml>> getLevelMapsList();
+
+  /**
    * Создать  игру
    *
    * @param userGameCreator
    * @param gameRules
-   * @param map
+   * @param mapFileName
+   * @param gameName
+   * @param hidden
    * @return
    */
-  Result<Context> createGameContext(Player userGameCreator, GameRules gameRules, InputStream map, String gameName, boolean hidden);
+  Result<Context> createGameContext(Player userGameCreator, GameRules gameRules, String mapFileName, String gameName, boolean hidden);
 
   /**
    * Создать технический контекст
@@ -171,7 +179,7 @@ public interface Core {
    * Возвращает все артефакты для игрока
    * @return
    */
-  Result<List<Artifact>> getPlayerArtifacts();
+  Result<List<ArtifactClassInfo>> getPlayerArtifacts();
 
   /**
    * Ищет базовый класс заклинания для игрока по его названию
@@ -234,10 +242,9 @@ public interface Core {
   /**
    * Зарегистрировать базовый класс артефакта для игрока
    *
-   * @param className
-   * @param artifactClass
+   * @param classInfo
    */
-  void registerArtifactForPlayerClass(String className, Class<? extends Artifact> artifactClass);
+  void registerArtifactForPlayerClass(ArtifactClassInfo classInfo);
 
 
   /**

@@ -7,60 +7,44 @@
     <link rel="stylesheet" type="text/css" href="css/menu.css"/>
     <%@ include file="mainMenu/styles.jsp" %>
     <link rel="stylesheet" type="text/css" href="css/game.css"/>
+    <link rel="stylesheet" type="text/css" href="css/tavern.css"/>
 
     <style>
-        .chatFormContainer {
-            left: 0px;
-            width: 100%;
-            height: 100%;
-            background-color: black;
-        }
-
-        .blackStyle {
-            background-color: black;
-            color: white;
-        }
-
-        .challengeToFightContainer {
-            width: 100%;
-            height: 100%;
-            background-color: black;
-        }
-
-        .challengeToFight {
-            width: 100%;
-            background-color: black;
-        }
-
-
     </style>
 </head>
 <body onload="new GAME.Tavern('<%=SecurityContextHolder.getContext().getAuthentication().getName()%>').start();">
 <div class="mainContainer">
     <table class="mainContainer">
         <tr style="height: 30px">
-            <td colspan="2">
+            <td colspan="3">
                 <%@ include file="mainMenu/menu.jsp" %>
             </td>
         </tr>
         <tr style="height: 25px" class="blackStyle">
-            <td>
+            <td style="width: 200px">
                 <div style="padding: 3px 60px">
+                    Пользователи
+                </div>
+            </td>
+            <td style="border-right: 2px solid #303030;">
+                <div style="padding: 3px 90px">
                     Чат
                 </div>
             </td>
-            <td>
+            <td class>
                 <div style="padding: 3px 60px">
                     Вызовы на бой
                 </div>
             </td>
         </tr>
         <tr>
-            <td id="containerForTavern" class="chatFormContainer">
-                <%@ include file="templates/tavern/chatForm.jsp" %>
+            <td id="containerForTavern" colspan="2" class="chatFormContainer">
+                <%@ include file="templates/chat/chatForm.jsp" %>
             </td>
-            <td style="width: 200px">
-                <table class="challengeToFightContainer">
+            <td style="width: 300px" id="challengesToFightContainer">
+                <%@ include file="templates/tavern/challengeToFightForm.jsp" %>
+
+                <table class="challengesToFightTable" id="challengesToFightTable">
                     <tr>
                         <td>
                             <table class="challengeToFight" id="challengesToFight">
@@ -70,8 +54,11 @@
                     </tr>
                     <tr style="height: 30px">
                         <td>
-                            <div class="">
-
+                            <div class="buttonsChallengesToFightContainer">
+                                <div id="buttonChallengeToFight" class="buttonChallengeToFight">
+                                    <img src="models/textures/gui/buttons/crossedOverSwords.png" width="32" height="32"
+                                         alt="Бросить вызов"/> Бросить вызов
+                                </div>
                             </div>
                         </td>
                     </tr>

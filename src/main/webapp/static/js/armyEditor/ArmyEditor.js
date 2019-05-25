@@ -23,7 +23,6 @@ GAME.ArmyEditor = function (anisotropy, useSSAO) {
     this.preloadDownCounter = 0;
 
     this.guiFormManager;
-    this.apiRestClient;
     this.gameContextUUID = null;
     this.isInitialized = false;
     this.loadGauge = null;
@@ -148,9 +147,11 @@ GAME.ArmyEditor.prototype = {
         this.armyEditorDecorator.decorate();
         this.loadGauge.incProgress();
 
-        this.apiRestClient = new GAME.ApiRestClient(this.gameContextUUID, this.guiFormManager.modalCursor, function (message, callback) {
+        // Установим новый курсор запроса к серверу и метод вывода ошибки на экран
+        GAME.apiRestClient.lockCursor = this.guiFormManager.modalCursor
+        GAME.apiRestClient.externalShowErrorMethod = function (message, callback) {
             this.guiFormManager.showMessage("Ошибка обращения к серверу", message, callback)
-        }.bind(this));
+        }.bind(this);
 
         this.campaignCamp = new GAME.CampaignCamp();
         this.loadGauge.incProgress();

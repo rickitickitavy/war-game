@@ -4,12 +4,13 @@ import api.core.Context;
 import api.core.Core;
 import api.core.Result;
 import api.entity.ability.Influencer;
-import api.entity.stuff.Artifact;
+import api.entity.artifct.Artifact;
 import api.entity.warrior.Warrior;
 import api.entity.weapon.Weapon;
 import api.game.action.InfluenceResult;
 import api.game.map.Player;
 import api.game.map.metadata.GameRules;
+import api.game.map.metadata.xml.LevelMapMetaDataXml;
 import api.geo.Coords;
 
 import java.util.List;
@@ -37,6 +38,12 @@ public interface GameWrapper {
    * @return
    */
   Result logout(String playerName);
+
+  /**
+   * Получить список доступных карт
+   * @return
+   */
+  Result<List<LevelMapMetaDataXml>> getLevelMapsList(String userName);
 
   /**
    * Подключиться к игре

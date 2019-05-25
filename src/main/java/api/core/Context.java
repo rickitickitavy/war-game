@@ -2,7 +2,7 @@ package api.core;
 
 import api.entity.ability.Influencer;
 import api.entity.magic.Spell;
-import api.entity.stuff.Artifact;
+import api.entity.artifct.Artifact;
 import api.entity.warrior.Warrior;
 import api.entity.weapon.Weapon;
 import api.enums.EventType;
@@ -10,10 +10,10 @@ import api.game.action.InfluenceResult;
 import api.game.map.LevelMap;
 import api.game.map.Player;
 import api.game.map.metadata.GameRules;
+import api.game.map.metadata.xml.LevelMapMetaDataXml;
 import api.geo.Coords;
 import core.database.entity.warrior.PlayerWarrior;
 
-import java.io.InputStream;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -169,7 +169,7 @@ public interface Context {
    * @param map
    * @return
    */
-  Result<Context> loadMap(GameRules gameRules, InputStream map, String gameName, boolean hidden);
+  Result<Context> loadMap(GameRules gameRules, LevelMapMetaDataXml map, String gameName, boolean hidden);
 
   /**
    * Создать и подключить к игре игрока.

@@ -6,13 +6,14 @@ import api.core.EventDataContainer;
 import api.core.Result;
 import api.entity.ability.Influencer;
 import api.entity.magic.Spell;
-import api.entity.stuff.Artifact;
+import api.entity.artifct.Artifact;
 import api.entity.warrior.Warrior;
 import api.entity.weapon.Weapon;
 import api.enums.EventType;
 import api.game.action.InfluenceResult;
 import api.game.map.Player;
 import api.game.map.metadata.GameRules;
+import api.game.map.metadata.xml.LevelMapMetaDataXml;
 import api.game.wraper.GameWrapper;
 import api.geo.Coords;
 import com.google.gson.GsonBuilder;
@@ -21,6 +22,9 @@ import core.dto.common.HeroBaseClassDto;
 import core.dto.common.PlayerHeroDto;
 import core.dto.spell.SpellDto;
 import core.dto.weapon.WeaponDto;
+import core.entity.artifact.player.ArtifactCapitansSabreForPlayer;
+import core.entity.artifact.player.ArtifactForeCloverForPlayer;
+import core.entity.artifact.player.ArtifactHealingFialForPlayer;
 import core.entity.map.GameRulesImpl;
 import core.entity.warrior.Skeleton;
 import core.entity.warrior.Viking;
@@ -67,6 +71,11 @@ public class GameWrapperImpl implements GameWrapper {
 
     core.registerWeaponClass(SmallShield.classInfo);
     core.registerWeaponClass(KiteShield.classInfo);
+
+    core.registerArtifactForPlayerClass(ArtifactHealingFialForPlayer.classInfo);
+    core.registerArtifactForPlayerClass(ArtifactCapitansSabreForPlayer.classInfo);
+    core.registerArtifactForPlayerClass(ArtifactForeCloverForPlayer.classInfo);
+
 //    core.registerWeaponClass(OldIronArmor.CLASS_NAME, OldIronArmor.class);
 
 //    core.registerArtifactForWarriorClass(TestArtifactRainbowArrowForWarrior.CLASS_NAME, TestArtifactRainbowArrowForWarrior.class);
@@ -90,6 +99,13 @@ public class GameWrapperImpl implements GameWrapper {
   //===================================================================================================
 
   @Override
+  public Result<List<LevelMapMetaDataXml>> getLevelMapsList(String userName) {
+    return core.findUserByName(userName).mapSafe(player -> core.getLevelMapsList())
+            .logIfError(logger);
+  }
+  //===================================================================================================
+
+  @Override
   public Result<Context> createGame(String ownerUserName
           , GameRules gameRules
           , String mapName
@@ -106,7 +122,7 @@ public class GameWrapperImpl implements GameWrapper {
                       .logIfError(logger);
             })
             .mapSafe(foundUser -> core.createGameContext(foundUser, new GameRulesImpl(gameRules)
-                    , this.getClass().getClassLoader().getResourceAsStream(mapName)
+                    , mapName
                     , gameName, hidden))
             .logIfError(logger);
   }
@@ -469,7 +485,7 @@ public class GameWrapperImpl implements GameWrapper {
     return core.findGameContextByUID(contextId)
             .mapSafe(context ->
                     core.getPlayerArtifacts()
-                            .map(artifacts -> success(ArtifactDto.listFromEntities(artifacts)))
+                            .map(artifacts -> success(ArtifactDto.listFromEntitiesInfo(artifacts)))
                             .map(o -> (Result<String>) success(new GsonBuilder().create().toJson(o))))
             .logIfError(logger);
   }

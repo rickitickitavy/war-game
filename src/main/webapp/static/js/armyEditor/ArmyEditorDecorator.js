@@ -32,6 +32,7 @@ GAME.ArmyEditorDecorator.prototype = {
     },
 
     animate: function () {
+        return;
         if (Math.random() <= 0.01) {
             this.moonLight.intensity = 6;
             this.modelsLibrary.materials.skyMaterial.color.r = 1;
@@ -180,7 +181,7 @@ GAME.ArmyEditorDecorator.prototype = {
 
         this.scene.add(this.moonLight);
 
-        this.sunLight = new THREE.DirectionalLight(0xffffcc, 3.5);
+        this.sunLight = new THREE.DirectionalLight(0xffffcc, 2.6);
         this.sunLight.position.set(40, 30, -10);
         this.sunLight.shadow.mapSize.width = 2048;
         this.sunLight.shadow.mapSize.height = 2048;
@@ -197,7 +198,7 @@ GAME.ArmyEditorDecorator.prototype = {
         // this.scene.add(this.sunLight);
 
         this.ambientLight = new THREE.AmbientLight(0xffffff, 0.25);
-        // this.ambientLight = new THREE.AmbientLight(0xffffff, 1.1);
+        // this.ambientLight = new THREE.AmbientLight(0xffffff, 1.9);
         this.scene.add(this.ambientLight);
 
     },

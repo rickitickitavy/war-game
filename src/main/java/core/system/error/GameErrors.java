@@ -53,6 +53,8 @@ public enum GameErrors {
 
   , MAP_LOAD_ERROR("M-1", "Ошибка загрузки карты: %s")
   , MAP_IS_NOT_LOADED("M-2", "Карта не загружена")
+  , MAP_IS_NOT_FOUND("M-3", "Карта \"%s\" не существует")
+
 
   , USER_CONNECT_TO_CONTEXT_TOO_MANY_USERS("U-1", "Не удалось подключить пользователя к игре. Все слоты заняты")
   , USER_CONNECT_TO_CONTEXT_GAME_RUNNING("U-2", "Не удалось подключить пользователя к игре. Игра уже идет")

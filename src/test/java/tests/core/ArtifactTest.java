@@ -3,7 +3,7 @@ package tests.core;
 import abstracts.AbstractMapTest;
 import api.core.Context;
 import api.core.Result;
-import api.entity.stuff.Artifact;
+import api.entity.artifct.Artifact;
 import api.entity.warrior.Warrior;
 import api.game.map.Player;
 import api.game.wraper.GameWrapper;
@@ -74,12 +74,12 @@ public class ArtifactTest extends AbstractMapTest {
     Assert.isTrue(artifactForWarriorResult.isFail(ARTIFACT_WARRIOR_ALREADY_HAS_IT), "Удалось дать воину 2 одинаковых артефакта");
 
     // выдать игроку 1 артефакт. Должно выйти
-    Result<Artifact<Player>> artifactResult = gameWrapper.giveArtifactToPlayer(gameContext, player1, TestArtifactCapitansSabreForPlayer.CLASS_NAME);
+    Result<Artifact<Player>> artifactResult = gameWrapper.giveArtifactToPlayer(gameContext, player1, TestArtifactCapitansSabreForPlayer.classInfo.getName());
     assertSuccess(artifactResult);
     String artifact1Id = artifactResult.getResult().getId();
 
     // выдадим второйартефакт игроку 1. Должно получиться
-    artifactResult = gameWrapper.giveArtifactToPlayer(gameContext, player1, TestArtifactHealinFialForPlayer.CLASS_NAME);
+    artifactResult = gameWrapper.giveArtifactToPlayer(gameContext, player1, TestArtifactHealinFialForPlayer.classInfo.getName());
     assertSuccess(artifactResult);
     String artifact2Id = artifactResult.getResult().getId();
 
@@ -117,12 +117,12 @@ public class ArtifactTest extends AbstractMapTest {
     Assert.isTrue(warriorImpl1p1.getAttributes().getLuckRangeAtack() == 36, "Добавленный артефакт после перехода хода перестал действовать");
 
     // дадим игроку 1 артефакт лечения воинов
-    Result<Artifact<Player>> artifactForPlayerResult = gameWrapper.giveArtifactToPlayer(gameContext, player1, TestArtifactHealinFialForPlayer.CLASS_NAME);
+    Result<Artifact<Player>> artifactForPlayerResult = gameWrapper.giveArtifactToPlayer(gameContext, player1, TestArtifactHealinFialForPlayer.classInfo.getName());
     assertSuccess(artifactForPlayerResult);
     String artifact1p1 = artifactForPlayerResult.getResult().getId();
 
     // Еще раз дадим игроку 1 артефакт лечения воинов. Не должно выйти так как можно только 1 артефакт за ход добавлять
-    artifactForPlayerResult = gameWrapper.giveArtifactToPlayer(gameContext, player1, TestArtifactHealinFialForPlayer.CLASS_NAME);
+    artifactForPlayerResult = gameWrapper.giveArtifactToPlayer(gameContext, player1, TestArtifactHealinFialForPlayer.classInfo.getName());
     Assert.isTrue(artifactForPlayerResult.isFail(ARTIFACT_CAN_NOT_TAKE_AT_THIS_TURN), "Игрок 1 смог взять второй артифакт за один ход");
 
     warriorImpl1p1.getAttributes().setHealth(1000);
@@ -141,11 +141,11 @@ public class ArtifactTest extends AbstractMapTest {
     Assert.isTrue(warriorImpl1p1.getAttributes().getHealth() == 1010, "Артифакт не выполнил лечение. Не сработал");
 
     // И снова дадим игроку 1 артефакт лечения воинов. Не должно выйти так как можно только 1 артефакт такой уже есть
-    artifactForPlayerResult = gameWrapper.giveArtifactToPlayer(gameContext, player1, TestArtifactHealinFialForPlayer.CLASS_NAME);
+    artifactForPlayerResult = gameWrapper.giveArtifactToPlayer(gameContext, player1, TestArtifactHealinFialForPlayer.classInfo.getName());
     Assert.isTrue(artifactForPlayerResult.isFail(ARTIFACT_PLAYER_ALREADY_HAS_IT), "Игрок 1 смог взять два одинаковых артефакта");
 
     // даем другой артефакт. Должно получиться так как стартовый набор позволяет иметь 2 артефакта
-    artifactForPlayerResult = gameWrapper.giveArtifactToPlayer(gameContext, player1, TestArtifactHugeHummerForPlayer.CLASS_NAME);
+    artifactForPlayerResult = gameWrapper.giveArtifactToPlayer(gameContext, player1, TestArtifactHugeHummerForPlayer.classInfo.getName());
     assertSuccess(artifactForPlayerResult);
     String artifact2p1 = artifactForPlayerResult.getResult().getId();
     Assert.isTrue(gameWrapper.getCore().findUserByName(player1).getResult().getArtifacts().getResult().size() == 2, "У игрока не 2 артифакта,как должно быть");
@@ -156,7 +156,7 @@ public class ArtifactTest extends AbstractMapTest {
     assertSuccess(gameWrapper.nextTurn(gameContext, player2));
 
     // даем третий артефакт. Должен быть отказ так как стартовый набор позволяет иметь 2 артефакта
-    artifactForPlayerResult = gameWrapper.giveArtifactToPlayer(gameContext, player1, TestArtifactHugeHummerForPlayer.CLASS_NAME);
+    artifactForPlayerResult = gameWrapper.giveArtifactToPlayer(gameContext, player1, TestArtifactHugeHummerForPlayer.classInfo.getName());
     Assert.isTrue(artifactForPlayerResult.isFail(ARTIFACT_ARTIFACT_QUANTITY_HAS_BEEN_EXCEEDED), "Игрок 1 смог взять третий артефакт");
 
     // на этом переходе должен расшириться димит на артефакты
@@ -166,7 +166,7 @@ public class ArtifactTest extends AbstractMapTest {
     assertSuccess(gameWrapper.nextTurn(gameContext, player2));
 
     // даем третий артефакт. Должен быть успех так как лимит расширен до 3-х артефактов
-    assertSuccess(gameWrapper.giveArtifactToPlayer(gameContext, player1, TestArtifactCapitansSabreForPlayer.CLASS_NAME));
+    assertSuccess(gameWrapper.giveArtifactToPlayer(gameContext, player1, TestArtifactCapitansSabreForPlayer.classInfo.getName()));
 
     // Пробуем выбросить первый артефакт. Должна быть ошибка так как в этом ходу был взят другой артефакт
     artifactForPlayerResult = gameWrapper.dropArtifactByPlayer(gameContext, player1, artifact1p1);

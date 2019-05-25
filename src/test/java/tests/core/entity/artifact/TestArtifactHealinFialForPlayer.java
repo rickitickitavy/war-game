@@ -1,10 +1,12 @@
 package tests.core.entity.artifact;
 
 import api.entity.ability.Ability;
+import api.entity.artifct.ArtifactClassInfo;
 import api.enums.OwnerTypeEnum;
 import api.game.map.Player;
 import core.entity.ability.healing.AbilityWarriorsHealthRejuvenationForArtifact;
 import core.entity.artifact.base.AbstractArtifactImpl;
+import core.entity.artifact.base.ArtifactClassInfoImpl;
 import org.springframework.beans.factory.BeanFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
@@ -19,7 +21,14 @@ import javax.annotation.PostConstruct;
 @Component
 @Scope(value = ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 public class TestArtifactHealinFialForPlayer extends AbstractArtifactImpl<Player>{
-  public static final String CLASS_NAME = "Фиал жизни";
+  public static ArtifactClassInfo classInfo = new ArtifactClassInfoImpl(
+          "Фиал жизни"
+          , "Восстанавливает каждому воину 1 ед. жизни каждый ход"
+          , TestArtifactHealinFialForPlayer.class
+          , 0
+          , 0
+          , null);
+
   private int level;
 
   @Autowired
@@ -36,8 +45,8 @@ public class TestArtifactHealinFialForPlayer extends AbstractArtifactImpl<Player
     super(owner
             , OwnerTypeEnum.PLAYER
             , "Art_WRA"
-            , CLASS_NAME
-            , CLASS_NAME);
+            , classInfo.getName()
+            , classInfo.getName());
     level = 1;
   }
 }

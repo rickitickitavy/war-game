@@ -4,7 +4,7 @@ import abstracts.AbstractMapTest;
 import api.core.Context;
 import api.core.Result;
 import api.core.database.service.PlayerWarriorService;
-import api.entity.stuff.Artifact;
+import api.entity.artifct.Artifact;
 import api.entity.warrior.Warrior;
 import api.entity.weapon.Weapon;
 import api.game.wraper.GameWrapper;

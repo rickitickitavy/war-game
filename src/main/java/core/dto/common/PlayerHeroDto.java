@@ -122,7 +122,7 @@ public class PlayerHeroDto {
             .setDeathCount(playerWarrior.getDeathCount())
             .setExpirience(playerWarrior.getExpirience().intValue())
             .setTitle(playerWarrior.getName())
-            .setGoldPrice(0)
+            .setGoldPrice(core.findWarriorBaseClassByName(playerWarrior.getWarriorBaseClassName()).getResult().getGoldCost())
             .setEquipments(playerWarrior.getWarriorEquipments()
                     .stream()
                     .map(warriorEquipment -> WarriorEquipmentDto.fromEntity(warriorEquipment, core))

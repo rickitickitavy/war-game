@@ -1,4 +1,4 @@
-package api.entity.stuff;
+package api.entity.artifct;
 
 import api.core.Owner;
 import api.entity.ability.Ability;

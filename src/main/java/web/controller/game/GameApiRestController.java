@@ -1,13 +1,16 @@
 package web.controller.game;
 // TODO
 // Тесты на dropWeaponByWarrior
+
 import api.core.Context;
 import api.core.Result;
 import api.entity.warrior.Warrior;
 import api.entity.weapon.Weapon;
 import api.game.map.metadata.GameRules;
+import api.game.map.metadata.xml.LevelMapMetaDataXml;
 import api.game.wraper.GameWrapper;
 import api.geo.Coords;
+import com.google.gson.GsonBuilder;
 import core.entity.map.GameRulesImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -16,6 +19,8 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 import web.controller.base.AbstractRestService;
 import web.controller.base.ResultResponse;
+
+import java.util.List;
 
 import static org.springframework.web.bind.annotation.RequestMethod.GET;
 
@@ -26,8 +31,10 @@ import static org.springframework.web.bind.annotation.RequestMethod.GET;
 @RequestMapping({"game/api"})
 public class GameApiRestController extends AbstractRestService {
   public static final String CREATE_TECHNICAL_CONTEXT_METHOD = "createTechnicalContext";
-  public static final String CREATE_CONTEXT_METHOD = "createGame" +
-          "";
+  public static final String CREATE_CONTEXT_METHOD = "createGame";
+
+  public static final String GET_MAPS_LIST_METHOD = "getMapsList";
+
   public static final String FIND_PLAYER_HERO_METHOD = "findPlayerHero";
   public static final String GET_PLAYER_HEROES_METHOD = "getPlayerHeroes";
   public static final String GET_BASE_WARRIOR_CLASSES_METHOD = "getBaseWarriorClasses";
@@ -97,6 +104,22 @@ public class GameApiRestController extends AbstractRestService {
     return contextResult.isFail()
             ? ResultResponse.failedAsJson(CREATE_TECHNICAL_CONTEXT_METHOD, contextResult.getError())
             : ResultResponse.succeedAsJson(CREATE_TECHNICAL_CONTEXT_METHOD, contextResult.getResult().getContextId());
+  }
+  //===================================================================================
+
+  /**
+   * Возвращает спсиок карт и все их параметры
+   *
+   * @return
+   */
+  @RequestMapping(method = GET, path = {"/" + GET_MAPS_LIST_METHOD}, produces = "application/json; charset=utf-8")
+  @ResponseBody
+  public String getMapsList() {
+    Result<List<LevelMapMetaDataXml>> mapsResult = getLoggedinUserName()
+            .map(userName -> gameWrapper.getLevelMapsList(userName));
+    return mapsResult.isFail()
+            ? ResultResponse.failedAsJson(CREATE_TECHNICAL_CONTEXT_METHOD, mapsResult.getError())
+            : ResultResponse.succeedAsJson(GET_MAPS_LIST_METHOD, new GsonBuilder().create().toJson(mapsResult.getResult()));
   }
   //===================================================================================
 
@@ -195,6 +218,7 @@ public class GameApiRestController extends AbstractRestService {
 
   /**
    * Создание воина на карте
+   *
    * @param contextId
    * @param warriorBaseClassName
    * @param x
@@ -221,6 +245,7 @@ public class GameApiRestController extends AbstractRestService {
 
   /**
    * Удаление воина с карте
+   *
    * @param contextId
    * @param warriorId
    * @return
@@ -240,6 +265,7 @@ public class GameApiRestController extends AbstractRestService {
 
   /**
    * Выдать воину оружие
+   *
    * @param contextId
    * @param warriorId
    * @param weaponName
@@ -261,6 +287,7 @@ public class GameApiRestController extends AbstractRestService {
 
   /**
    * Выдать воину оружие
+   *
    * @param contextId
    * @param warriorId
    * @param weaponId
@@ -282,6 +309,7 @@ public class GameApiRestController extends AbstractRestService {
 
   /**
    * запросить подробную информацию о воинах одного игрока или всех сразу
+   *
    * @param contextId
    * @param ownedByPlayerName
    * @return
@@ -301,6 +329,7 @@ public class GameApiRestController extends AbstractRestService {
 
   /**
    * Сохранить конфигурацию воина
+   *
    * @param contextId
    * @param warriorId
    * @param ammunitionName
@@ -322,6 +351,7 @@ public class GameApiRestController extends AbstractRestService {
 
   /**
    * Сохранить конфигурацию воина
+   *
    * @param contextId
    * @param warriorId
    * @param oldAmmunitionName
@@ -345,6 +375,7 @@ public class GameApiRestController extends AbstractRestService {
 
   /**
    * Удалить экипировку воина. Если аммуниций у воина не остается, то он тоже удаляется
+   *
    * @param contextId
    * @param warriorId
    * @param ammunitionName

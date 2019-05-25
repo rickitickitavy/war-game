@@ -1,8 +1,9 @@
 package core.game;
 
 import api.core.*;
+import api.entity.artifct.ArtifactClassInfo;
 import api.entity.magic.SpellInfo;
-import api.entity.stuff.Artifact;
+import api.entity.artifct.Artifact;
 import api.entity.warrior.Warrior;
 import api.entity.warrior.WarriorBaseClass;
 import api.entity.warrior.WarriorBaseClassInfo;
@@ -11,10 +12,7 @@ import api.entity.weapon.WeaponClassInfo;
 import api.enums.EventType;
 import api.game.map.Player;
 import api.game.map.metadata.GameRules;
-import com.google.gson.GsonBuilder;
-import core.database.entity.warrior.PlayerWarrior;
-import core.database.entity.warrior.WarriorEquipment;
-import core.dto.warrior.WarriorEquipmentDto;
+import api.game.map.metadata.xml.LevelMapMetaDataXml;
 import core.dto.warrior.WarriorShortDto;
 import core.entity.map.GameRulesImpl;
 import core.entity.warrior.base.AbstractWarriorBaseClass;
@@ -29,6 +27,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.PostConstruct;
+import javax.xml.bind.JAXBContext;
+import javax.xml.bind.JAXBException;
+import javax.xml.bind.Unmarshaller;
+import java.io.File;
+import java.io.IOException;
 import java.io.InputStream;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -57,13 +60,15 @@ public class CoreImpl implements Core {
   private final Map<String, WarriorBaseClassInfo> registeredWarriorBaseClasses = new ConcurrentHashMap<>(100);
   private final Map<String, WeaponClassInfo> registeredWeaponClasses = new ConcurrentHashMap<>(100);
   private final Map<String, Class<? extends Artifact>> registeredArtifactForWarriorClasses = new ConcurrentHashMap<>(100);
-  private final Map<String, Class<? extends Artifact>> registeredArtifactForPlayerClasses = new ConcurrentHashMap<>(100);
+  private final Map<String, ArtifactClassInfo> registeredArtifactForPlayerClasses = new ConcurrentHashMap<>(100);
   private final Map<String, SpellInfo> registeredSpellForPlayerClasses = new ConcurrentHashMap<>(100);
   private final Map<String, SpellInfo> registeredSpellForWarriorClasses = new ConcurrentHashMap<>(100);
 
   private Map<String, Context> contextMap = new ConcurrentHashMap<>(10);
   private Map<String, Player> players = new ConcurrentHashMap<>(1000);
   private Random random = new Random(new Date().getTime());
+
+  private final Map<String, LevelMapMetaDataXml> maps = new ConcurrentHashMap<>(10);
 
   /**
    * групировка по контекстам, далее внутри групировка по типам событий. Один и тот же потребитель может
@@ -116,26 +121,63 @@ public class CoreImpl implements Core {
   //===================================================================================================
 
   @Override
-  public void registerArtifactForPlayerClass(String className, Class<? extends Artifact> artifactClass) {
-    registeredArtifactForPlayerClasses.put(className, artifactClass);
+  public void registerArtifactForPlayerClass(ArtifactClassInfo classInfo) {
+    registeredArtifactForPlayerClasses.put(classInfo.getName(), classInfo);
+  }
+  //===================================================================================================
+
+  /**
+   * Предзагрузка всех игровых карт
+   */
+  private void loadMaps() {
+    Arrays.stream(new File(this.getClass().getClassLoader().getResource("maps").getFile()).list())
+            .forEach(fileName -> {
+              try (InputStream is = this.getClass().getClassLoader().getResourceAsStream("maps/" + fileName)) {
+                JAXBContext jaxbContext = JAXBContext.newInstance(LevelMapMetaDataXml.class);
+                Unmarshaller jaxbUnmarshaller = jaxbContext.createUnmarshaller();
+                LevelMapMetaDataXml mapMetadata = (LevelMapMetaDataXml) jaxbUnmarshaller.unmarshal(is);
+                mapMetadata.fileName = fileName;
+                maps.put(fileName, mapMetadata);
+              } catch (IOException ie) {
+
+              } catch (JAXBException je) {
+
+              }
+            });
+  }
+  //===================================================================================================
+
+  @Override
+  public Result<List<LevelMapMetaDataXml>> getLevelMapsList() {
+    return success(maps.values().stream()
+            .filter(levelMapMetaDataXml -> !levelMapMetaDataXml.technical)
+            .collect(Collectors.toList()));
   }
   //===================================================================================================
 
   @Override
   public Result<Context> createGameContext(Player gameCreator, GameRules gameRules
-          , InputStream map, String gameName, boolean hidden) {
+          , String mapFileName, String gameName, boolean hidden) {
     // Если у пользователя была привязка к другим контекстам - надо разорвать ее
-    return gameCreator.replaceContext(null).map(nullCtx ->
-            // Создадим контекст новой игры
-            beanFactory.getBean(Context.class, gameCreator, false)
-                    // Загрузим карту
-                    .loadMap(gameRules, map, gameName, hidden).map(createdCtx ->
-                    // сделаем вход пользователем в эту карту
-                    createdCtx.connectPlayer(gameCreator).map(connectedPlayer -> {
-                      contextMap.put(createdCtx.getContextId(), createdCtx);
-                      // подменим в ответе добавленного пользователя на контекст
-                      return success(createdCtx);
-                    })));
+    return ((Result<LevelMapMetaDataXml>) (maps.get(mapFileName) == null
+            ? fail(GameErrors.MAP_IS_NOT_FOUND.getError(mapFileName))
+            : success(maps.get(mapFileName))))
+            .map(levelMapMetaDataXml ->
+                    gameCreator.replaceContext(null).map(nullCtx ->
+                            // Создадим контекст новой игры
+                            beanFactory.getBean(Context.class, gameCreator, false)
+                                    // Загрузим карту
+                                    .loadMap(gameRules, levelMapMetaDataXml, gameName, hidden).map(createdCtx ->
+                                    // сделаем вход пользователем в эту карту
+                                    createdCtx.connectPlayer(gameCreator).map(connectedPlayer -> {
+                                      contextMap.put(createdCtx.getContextId(), createdCtx);
+                                      // подменим в ответе добавленного пользователя на контекст
+                                      return success(createdCtx);
+                                    })
+                            )
+                    )
+            );
+
   }
   //===================================================================================================
 
@@ -147,7 +189,7 @@ public class CoreImpl implements Core {
             beanFactory.getBean(Context.class, ownerUser, true)
                     // Загрузим карту
                     .loadMap(techGameRules
-                            , this.getClass().getClassLoader().getResourceAsStream(TECHNICAL_MAP_NAME)
+                            , maps.get(TECHNICAL_MAP_NAME)
                             , "." + ownerUser.getId()
                             , true)
                     .map(createdCtx ->
@@ -197,6 +239,9 @@ public class CoreImpl implements Core {
   public void init() {
     // подпишем логер на все события. Пусть пишет по ним инфу
     subscribeEvent(null, this::eventLogger, EventType.values());
+
+    // подгрузим инфу по картам
+    loadMaps();
   }
   //===================================================================================================
 
@@ -366,7 +411,7 @@ public class CoreImpl implements Core {
   @Override
   public Result<Class<? extends Artifact<Player>>> findArtifactForPlayer(String artifactName) {
     return Optional.ofNullable(registeredArtifactForPlayerClasses.get(artifactName))
-            .map(clazz -> success(clazz))
+            .map(artifactClassInfo -> success(artifactClassInfo.getArtifactClass()))
             .orElse(fail(ARTIFACT_BASE_CLASS_ARTIFACT_OF_PLAYER_NOT_FOUND_BY_NAME.getError(artifactName)));
   }
   //===================================================================================================
@@ -388,16 +433,9 @@ public class CoreImpl implements Core {
   //===================================================================================================
 
   @Override
-  public Result<List<Artifact>> getPlayerArtifacts() {
+  public Result<List<ArtifactClassInfo>> getPlayerArtifacts() {
     return success(true)
             .mapSafe(t -> success(registeredArtifactForPlayerClasses.values().stream()
-                    .map(aClass -> {
-                      try {
-                        return aClass.getConstructor(Player.class).newInstance(new Object[]{null});
-                      } catch (Throwable th) {
-                        throw new RuntimeException(th);
-                      }
-                    })
                     .collect(Collectors.toList()))
             );
   }

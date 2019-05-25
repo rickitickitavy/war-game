@@ -104,12 +104,7 @@ GAME.GameMetadata.prototype = {
         if (callback != undefined){
             this.loadMethodsList.push(callback);
         }
-        $.ajax({
-            url: this.gameApiUrl + "getBaseWarriorClasses",
-            data: "contextId=" + this.gameContextUUID,
-            success: this.__resultReceived__.bind(this),
-            dataType: "json"
-        });
+        GAME.apiRestClient.getBaseWarriorClasses(this.__resultReceived__.bind(this));
     },
     //=========================================================================================
 
@@ -120,12 +115,7 @@ GAME.GameMetadata.prototype = {
         if (callback != undefined){
             this.loadMethodsList.push(callback);
         }
-        $.ajax({
-            url: this.gameApiUrl + "getWeaponClasses",
-            data: "contextId=" + this.gameContextUUID,
-            success: this.__resultReceived__.bind(this),
-            dataType: "json"
-        });
+        GAME.apiRestClient.getWeaponClasses(this.__resultReceived__.bind(this));
     },
     //=========================================================================================
 
@@ -136,12 +126,7 @@ GAME.GameMetadata.prototype = {
         if (callback != undefined){
             this.loadMethodsList.push(callback);
         }
-        $.ajax({
-            url: this.gameApiUrl + "getPlayerSpells",
-            data: "contextId=" + this.gameContextUUID,
-            success: this.__resultReceived__.bind(this),
-            dataType: "json"
-        });
+        GAME.apiRestClient.getPlayerSpells(this.__resultReceived__.bind(this));
     },
     //=========================================================================================
 
@@ -152,12 +137,7 @@ GAME.GameMetadata.prototype = {
         if (callback != undefined){
             this.loadMethodsList.push(callback);
         }
-        $.ajax({
-            url: this.gameApiUrl + "getWarriorArtifacts",
-            data: "contextId=" + this.gameContextUUID,
-            success: this.__resultReceived__.bind(this),
-            dataType: "json"
-        });
+        GAME.apiRestClient.getWarriorArtifacts(this.__resultReceived__.bind(this));
     },
     //=========================================================================================
 
@@ -168,12 +148,7 @@ GAME.GameMetadata.prototype = {
         if (callback != undefined){
             this.loadMethodsList.push(callback);
         }
-        $.ajax({
-            url: this.gameApiUrl + "getPlayerArtifacts",
-            data: "contextId=" + this.gameContextUUID,
-            success: this.__resultReceived__.bind(this),
-            dataType: "json"
-        });
+        GAME.apiRestClient.getPlayerArtifacts(this.__resultReceived__.bind(this));
     },
     //=========================================================================================
 
@@ -184,12 +159,7 @@ GAME.GameMetadata.prototype = {
         if (callback != undefined){
             this.loadMethodsList.push(callback);
         }
-        $.ajax({
-            url: this.gameApiUrl + "getPlayerHeroes",
-            data: "contextId=" + this.gameContextUUID,
-            success: this.__resultReceived__.bind(this),
-            dataType: "json"
-        });
+        GAME.apiRestClient.getPlayerHeroes(this.__resultReceived__.bind(this));
     },
     //=========================================================================================
 

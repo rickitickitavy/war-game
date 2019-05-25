@@ -4,8 +4,10 @@ package web.controller.game;
 
 import api.core.Context;
 import api.core.Result;
+import api.entity.artifct.Artifact;
 import api.entity.warrior.Warrior;
 import api.entity.weapon.Weapon;
+import api.game.map.Player;
 import api.game.map.metadata.GameRules;
 import api.game.map.metadata.xml.LevelMapMetaDataXml;
 import api.game.wraper.GameWrapper;
@@ -36,6 +38,7 @@ public class GameApiRestController extends AbstractRestService {
   public static final String GET_MAPS_LIST_METHOD = "getMapsList";
   public static final String GET_ACTIVE_USERS_LIST_METHOD = "getActiveUsersList";
 
+  public static final String GIVE_ARTIFACT_TO_PLAYER_METHOD = "giveArtifactToPlayer";
   public static final String FIND_PLAYER_HERO_METHOD = "findPlayerHero";
   public static final String GET_PLAYER_HEROES_METHOD = "getPlayerHeroes";
   public static final String GET_BASE_WARRIOR_CLASSES_METHOD = "getBaseWarriorClasses";
@@ -48,6 +51,7 @@ public class GameApiRestController extends AbstractRestService {
   public static final String REMOVE_WARRIOR_METHOD = "removeWarrior";
   public static final String GIVE_WEAPON_TO_WARRIOR_METHOD = "giveWeaponToWarrior";
   public static final String DROP_WEAPON_BY_WARRIOR_METHOD = "dropWeaponByWarrior";
+
   public static final String SAVE_WARRIOR_AMMUNITION_METHOD = "saveWarriorAmmunition";
   public static final String RENAME_WARRIOR_AMMUNITION_METHOD = "renameWarriorAmmunition";
   public static final String REMOVE_WARRIOR_AMMUNITION_METHOD = "removeWarriorAmmunition";
@@ -68,7 +72,7 @@ public class GameApiRestController extends AbstractRestService {
           @RequestParam(value = "maxStartCreaturePerPlayer") int maxStartCreaturePerPlayer
           , @RequestParam(value = "mapName") String mapName
           , @RequestParam(value = "gameName") String gameName
-          , @RequestParam(value = "gameName", required = false, defaultValue = "false") boolean hidden
+          , @RequestParam(value = "hidden", required = false, defaultValue = "false") boolean hidden
           , @RequestParam(value = "maxSummonedCreaturePerPlayer", required = false, defaultValue = "2") int maxSummonedCreaturePerPlayer
           , @RequestParam(value = "movesCountPerTurnForEachPlayer", required = false, defaultValue = "3") int movesCountPerTurnForEachPlayer
           , @RequestParam(value = "startMannaPoints", required = false, defaultValue = "50") int startMannaPoints
@@ -89,6 +93,25 @@ public class GameApiRestController extends AbstractRestService {
     return contextResult.isFail()
             ? ResultResponse.failedAsJson(CREATE_CONTEXT_METHOD, contextResult.getError())
             : ResultResponse.succeedAsJson(CREATE_CONTEXT_METHOD, contextResult.getResult().getContextId());
+  }
+  //===================================================================================
+
+  /**
+   * Создание технического контекста
+   *
+   * @return
+   */
+  @RequestMapping(method = GET, path = {"/" + GIVE_ARTIFACT_TO_PLAYER_METHOD}, produces = "application/json; charset=utf-8")
+  @ResponseBody
+  public String giveArtifactToPlayer(
+          @RequestParam(value = "contextId") String contextId
+          , @RequestParam(value = "artifactName") String artifactName
+  ) {
+    Result<Artifact<Player>> contextResult = getLoggedinUserName()
+            .map(userName -> gameWrapper.giveArtifactToPlayer(contextId, userName, artifactName));
+    return contextResult.isFail()
+            ? ResultResponse.failedAsJson(GIVE_ARTIFACT_TO_PLAYER_METHOD, contextResult.getError())
+            : ResultResponse.succeedAsJson(GIVE_ARTIFACT_TO_PLAYER_METHOD, contextResult.getResult().getId());
   }
   //===================================================================================
 

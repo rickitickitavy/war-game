@@ -229,6 +229,26 @@ GAME.ApiRestClient.prototype = {
     /**
      * Выдать воину оружие
      * @param warriorId
+     * @param weaponName
+     * @param callback
+     * @param errorCallback
+     */
+    giveArtifactToPlayer: function (artifactName, callback, errorCallback) {
+        this.lockCursor.show();
+        $.ajax({
+            url: this.gameApiUrl + "giveArtifactToPlayer",
+            data: "contextId=" + this.gameContextUUID
+            + "&artifactName=" + artifactName,
+            success: this.__parseSuccessResponse__.bind(this, callback, errorCallback),
+            error: this.__responseFailed__.bind(this, errorCallback),
+            dataType: "json"
+        });
+    },
+    //=============================================================================================
+
+    /**
+     * Выдать воину оружие
+     * @param warriorId
      * @param weaponId
      * @param callback
      * @param errorCallback
@@ -323,6 +343,45 @@ GAME.ApiRestClient.prototype = {
             url: this.gameApiUrl + "getPlayerWarriors",
             data: "contextId=" + this.gameContextUUID
             + "&ownedByPlayerName=" + warriorId,
+            success: this.__parseSuccessResponse__.bind(this, callback, errorCallback),
+            error: this.__responseFailed__.bind(this, errorCallback),
+            dataType: "json"
+        });
+    },
+    //=============================================================================================
+
+    /**
+     * Запросить всех воинов на карте по одному или всем игрокам
+     * @param heroName
+     * @param callback
+     */
+    createGame: function (mapName
+        , gameName
+        , hidden
+        , maxStartCreaturePerPlayer
+        , maxSummonedCreaturePerPlayer
+        , movesCountPerTurnForEachPlayer
+        , startMannaPoints
+        , maxMannaPoints
+        , restorationMannaPointsPerTotalRound
+        , maxPlayerRoundTime
+        , warriorSize
+        , callback
+        , errorCallback) {
+        this.lockCursor.show();
+        $.ajax({
+            url: this.gameApiUrl + "createGame",
+            data: "mapName=" + mapName
+            + "&gameName=" + gameName
+            + "&hidden=" + hidden
+            + "&maxStartCreaturePerPlayer=" + maxStartCreaturePerPlayer
+            + "&maxSummonedCreaturePerPlayer=" + maxSummonedCreaturePerPlayer
+            + "&movesCountPerTurnForEachPlayer=" + movesCountPerTurnForEachPlayer
+            + "&startMannaPoints=" + startMannaPoints
+            + "&maxMannaPoints=" + maxMannaPoints
+            + "&restorationMannaPointsPerTotalRound=" + restorationMannaPointsPerTotalRound
+            + "&maxPlayerRoundTime=" + maxPlayerRoundTime
+            + "&warriorSize=" + warriorSize,
             success: this.__parseSuccessResponse__.bind(this, callback, errorCallback),
             error: this.__responseFailed__.bind(this, errorCallback),
             dataType: "json"

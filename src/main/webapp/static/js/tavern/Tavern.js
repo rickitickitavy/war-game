@@ -43,7 +43,6 @@ GAME.Tavern = function (user) {
     this.descriptionField = document.getElementById("mapInfoDescription");
     this.playersCountField = document.getElementById("mapInfoPlayersCount");
     this.mapSizeField = document.getElementById("mapInfoMapSize");
-    this.unitSizeField = document.getElementById("mapInfoUnitSize");
     this.startArtifactsCountField = document.getElementById("mapInfoArtifactAvailableAtStart");
     this.expandArtifactsAtRoundsField = document.getElementById("mapInfoArtifactExtendsAtRounds");
 
@@ -53,11 +52,41 @@ GAME.Tavern = function (user) {
     // Место расположения плашек артефактов
     this.artifactsContainer = document.getElementById("artifactsContainer");
 
+    //Название игры
+    this.mapInfoGameName = document.getElementById("mapInfoGameName");
+
+    // тип игры
+    this.mapInfoGameType = document.getElementById("mapInfoGameType");
+
+    // кол-во воинов в отряде
+    this.mapInfoStartWarriorsCount = document.getElementById("mapInfoStartWarriorsCount");
+
+    // допустимое кол-во призванных воинов
+    this.mapInfoSummonedWarriorsCount = document.getElementById("mapInfoSummonedWarriorsCount");
+
+    // кол-во воинов, которых можно передвигать за ход
+    this.mapInfoMovesCountPerTurn = document.getElementById("mapInfoMovesCountPerTurn");
+
+    // кол-во манны стартовое
+    this.mapInfoStartManna = document.getElementById("mapInfoStartManna");
+
+    // максимальное кол-во манны
+    this.mapInfoMaxManna = document.getElementById("mapInfoMaxManna");
+
+    // кол-во манны, восстанавливаемое за ход
+    this.mapInfoRestorationManna = document.getElementById("mapInfoRestorationManna");
+
+    // длительность хода
+    this.mapInfoMaxPlayerRoundTimeSec = document.getElementById("mapInfoMaxPlayerRoundTimeSec");
+
+    // Размер юнита на карте
+    this.mapInfoUnitSizeMm = document.getElementById("mapInfoUnitSizeMm");
+
     // кол-во воинов в отряде
     this.mapInfoStartWarriorsCount = document.getElementById("mapInfoStartWarriorsCount");
     this.warriorCounterField = document.getElementById("warriorCounterField");
-    this.mapInfoStartWarriorsCount.onchange = function(){
-        this.warriorCounterField.innerHTML = this.heroes.filter(hero => hero.selected).length + " из " + this.mapInfoStartWarriorsCount.value;
+    this.mapInfoStartWarriorsCount.onchange = function () {
+        this.warriorCounterField.innerHTML = this.heroes.filter(hero => hero.checked).length + " из " + this.mapInfoStartWarriorsCount.value;
     }.bind(this);
 
     // Объект блокировки экрана при запросах на сервер
@@ -200,7 +229,7 @@ GAME.Tavern.prototype = {
             var priceCell = this.___createWarriorRow___(row, 40, "right");
 
 
-            row.onclick  = this.__warriorSelectionChanged__.bind(this, hero, equipSelector, row, priceCell);
+            row.onclick = this.__warriorSelectionChanged__.bind(this, hero, equipSelector, row, priceCell);
             equipSelector.onchange = this.__warriorSelectionChanged__.bind(this, hero, equipSelector, row, priceCell);
 
             this.warriorPlatesContainer.appendChild(row);
@@ -244,14 +273,14 @@ GAME.Tavern.prototype = {
         const plate = event.target;
         if (!plate.checked) {
             // проверим, что отмечено не более, чем допустимо
-            if (this.artifactsMetadata.filter(artifactMetadata => artifactMetadata.selected).length
+            if (this.artifactsMetadata.filter(artifactMetadata => artifactMetadata.checked).length
                 >= this.mapsList.find(mapInfo => mapInfo.fileName == this.mapSelectorField.value).artifactRules.maxStartCount) {
                 // Превышает допустимое
                 return;
             }
         }
         plate.checked = !plate.checked;
-        artifactMetadata.selected = plate.checked;
+        artifactMetadata.checked = plate.checked;
 
         plate.setAttribute("class", "artifactPlateIcon" + (plate.checked ? " artifactPlateSelected" : ""));
     },
@@ -281,15 +310,15 @@ GAME.Tavern.prototype = {
     __warriorSelectionChanged__: function (metadata, equipSelector, row, priceCell) {
         if (!row.checked) {
             // Добавление воина в отряд. Проверим не слишком ли будет много
-            if (this.heroes.filter(hero => hero.selected).length >= this.mapInfoStartWarriorsCount.value){
+            if (this.heroes.filter(hero => hero.checked).length >= this.mapInfoStartWarriorsCount.value) {
                 return;
             }
         }
 
         row.checked = !row.checked;
 
-        metadata.selected = row.checked;
-        if (metadata.selected) {
+        metadata.checked = row.checked;
+        if (metadata.checked) {
             metadata.selectedEquip = metadata.equipments.find(equipment => equipment.name == equipSelector.value);
             priceCell.innerHTML = metadata.selectedEquip.cost + metadata.goldPrice;
         } else {
@@ -298,7 +327,7 @@ GAME.Tavern.prototype = {
 
         row.setAttribute("class", row.checked ? "selectWarriorTableRowSelected" : "");
 
-        this.warriorCounterField.innerHTML = this.heroes.filter(hero => hero.selected).length + " из " + this.mapInfoStartWarriorsCount.value;
+        this.warriorCounterField.innerHTML = this.heroes.filter(hero => hero.checked).length + " из " + this.mapInfoStartWarriorsCount.value;
     },
     //=========================================================================================
 
@@ -307,6 +336,122 @@ GAME.Tavern.prototype = {
      * @private
      */
     __chellengeToFightOk__: function () {
+        // Проверка, что выбрано не более допустимого количества воинов
+        if (this.heroes.filter(hero => hero.checked).length > this.mapInfoStartWarriorsCount.value) {
+            // превышено
+            GAME.apiRestClient.externalShowErrorMethod("Превышено допустимое по условиям игры количество воинов в отряде (" + this.mapInfoStartWarriorsCount.value + ")");
+            return;
+        }
+
+        if (this.heroes.filter(hero => hero.checked).length == 0) {
+            // превышено
+            GAME.apiRestClient.externalShowErrorMethod("Не выбрано ни одного воина");
+            return;
+        }
+
+        if (this.mapInfoGameName.value.trim() == "") {
+            GAME.apiRestClient.externalShowErrorMethod("Не задано название игры", function () {
+                this.mapInfoGameName.focus()
+            }.bind(this));
+            return;
+        }
+
+        // начнем с создания контекста игры
+        GAME.apiRestClient.createGame(
+            this.mapSelectorField.value
+            , this.mapInfoGameName.value
+            , this.mapInfoGameType.value == "private"
+            , this.mapInfoStartWarriorsCount.value
+            , this.mapInfoSummonedWarriorsCount.value
+            , this.mapInfoMovesCountPerTurn.value
+            , this.mapInfoStartManna.value
+            , this.mapInfoMaxManna.value
+            , this.mapInfoRestorationManna.value
+            , this.mapInfoMaxPlayerRoundTimeSec.value
+            , this.mapInfoUnitSizeMm.value
+            , function (result) {
+                GAME.apiRestClient.gameContextUUID = result.result;
+
+                var artifacts = this.artifactsMetadata.filter(artifactMetadata => artifactMetadata.checked);
+
+                const resetContextFunction =
+                    function () {
+                        GAME.apiRestClient.createTechnicalContext(function(result){GAME.apiRestClient.gameContextUUID = result.result}.bind(this));
+                    }.bind(this);
+
+                // выдадим артефакты
+                var artifactIndex = 0;
+                const giveArtifact = function (result) {
+                    // если это первый вызов, то параметр результата выполнения предыдущей операции будет не определен.
+                    if (result) {
+                        // это вызов рекурсивный: сохраним результат
+                        artifacts[artifactIndex].id = result.result;
+                        artifactIndex++;
+                    }
+                    if (artifactIndex < artifacts.length) {
+                        // продолжаем запрашивать следующий
+                        GAME.apiRestClient.giveArtifactToPlayer(artifacts[artifactIndex].title
+                            , giveArtifact
+                            // в случае сбоя
+                            , resetContextFunction);
+                    } else {
+                        // загрузка артефактов закончена. Переходим к созданию воинов и их вооружению
+                        this.playMetadata = {
+                            artifacts: artifacts,
+                        };
+
+                        const warriors = this.heroes.filter(hero => hero.checked);
+                        var warriorIndex = 0;
+
+                        // Метод создания воинов
+                        const createWarriorFunction = function(result){
+                            if (result){
+                                // пришел результат создания воина
+                                // теперь выдадим оружие воину
+                                warriors[warriorIndex].id = result.result;
+                                var equipmentIndex = 0;
+
+                                const giveWeaponFunction = function(result){
+                                    if (result){
+                                        // это результат предыдущего вызова
+                                        equipmentIndex++;
+                                    }
+
+                                    if (equipmentIndex < warriors[warriorIndex].equipments.length) {
+                                        // следующий выдадим предмет
+                                        GAME.apiRestClient.giveWeaponToWarrior(warriors[warriorIndex].id
+                                        , warriors[warriorIndex].equipments[equipmentIndex].title
+                                            , giveWeaponFunction
+                                        , resetContextFunction);
+                                    }
+                                }.bind(this);
+
+                                // Вперед - дадим оружие
+                                giveWeaponFunction(null);
+
+                                warriorIndex ++;
+                            }
+                            if (warriorIndex < warriors.length) {
+                                // создаем следующего воина
+                                GAME.apiRestClient.createWarrior(warriors[warriorIndex].baseClassName
+                                    , warriors[warriorIndex].title
+                                    , 2, 2
+                                , createWarriorFunction
+                                // В случае сбоя
+                                , resetContextFunction);
+                            }
+                        }.bind(this);
+
+                        // начнем
+                        createWarriorFunction(null);
+                    }
+                }.bind(this);
+
+                // Начнем
+                giveArtifact(null);
+
+            }.bind(this)
+        );
     },
     //=========================================================================================
 
@@ -333,7 +478,7 @@ GAME.Tavern.prototype = {
         this.descriptionField.innerHTML = mapInfo.description;
         this.playersCountField.innerHTML = mapInfo.maxPlayersCount;
         this.mapSizeField.innerHTML = mapInfo.width + " x " + mapInfo.width;
-        this.unitSizeField.innerHTML = mapInfo.simpleUnitSize;
+        this.mapInfoUnitSizeMm.value = mapInfo.simpleUnitSize;
         this.startArtifactsCountField.innerHTML = mapInfo.artifactRules.maxStartCount;
         this.expandArtifactsAtRoundsField.innerHTML = mapInfo.artifactRules.additionalArtifactRoundNumbers;
 

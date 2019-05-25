@@ -217,7 +217,7 @@
         <td colspan="2">
             <div class="separator"></div>
             <div class="blockHeader">
-                Набор отряда
+                Набор отряда <span id="warriorCounterField"></span>
             </div>
 
         </td>

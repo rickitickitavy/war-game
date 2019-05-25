@@ -53,6 +53,13 @@ GAME.Tavern = function (user) {
     // Место расположения плашек артефактов
     this.artifactsContainer = document.getElementById("artifactsContainer");
 
+    // кол-во воинов в отряде
+    this.mapInfoStartWarriorsCount = document.getElementById("mapInfoStartWarriorsCount");
+    this.warriorCounterField = document.getElementById("warriorCounterField");
+    this.mapInfoStartWarriorsCount.onchange = function(){
+        this.warriorCounterField.innerHTML = this.heroes.filter(hero => hero.selected).length + " из " + this.mapInfoStartWarriorsCount.value;
+    }.bind(this);
+
     // Объект блокировки экрана при запросах на сервер
     this.lockScreenCursor = new GAME.HtmlLockScreenCursor();
     new GAME.ApiRestClient("", this.lockScreenCursor, this.__showMessage__.bind(this));
@@ -200,6 +207,7 @@ GAME.Tavern.prototype = {
         }.bind(this));
 
         // атефакты
+        this.artifactsContainer.innerHTML = "";
         this.artifactsMetadata.forEach(function (artifactMetadata) {
             const plate = this.__createArtifactPlate__(artifactMetadata);
             this.artifactsContainer.appendChild(plate);
@@ -208,7 +216,9 @@ GAME.Tavern.prototype = {
         // Покажем окно
         this.challengesToFightContainer.style.width = "700px";
         this.challengesToFightContainer.removeChild(this.challengesToFightTable);
-        this.challengesToFightContainer.appendChild(this.challengesToFightForm)
+        this.challengesToFightContainer.appendChild(this.challengesToFightForm);
+
+        this.mapInfoStartWarriorsCount.onchange();
     },
     //=========================================================================================
 
@@ -269,8 +279,11 @@ GAME.Tavern.prototype = {
      * @private
      */
     __warriorSelectionChanged__: function (metadata, equipSelector, row, priceCell) {
-        if (row.checked) {
-
+        if (!row.checked) {
+            // Добавление воина в отряд. Проверим не слишком ли будет много
+            if (this.heroes.filter(hero => hero.selected).length >= this.mapInfoStartWarriorsCount.value){
+                return;
+            }
         }
 
         row.checked = !row.checked;
@@ -284,6 +297,8 @@ GAME.Tavern.prototype = {
         }
 
         row.setAttribute("class", row.checked ? "selectWarriorTableRowSelected" : "");
+
+        this.warriorCounterField.innerHTML = this.heroes.filter(hero => hero.selected).length + " из " + this.mapInfoStartWarriorsCount.value;
     },
     //=========================================================================================
 

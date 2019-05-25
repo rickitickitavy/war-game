@@ -331,6 +331,23 @@ GAME.ApiRestClient.prototype = {
     //=============================================================================================
 
     /**
+     * Запросить список активных пользователей чата
+     * @param heroName
+     * @param callback
+     */
+    getActiveUsersList: function (callback, errorCallback) {
+        this.lockCursor.show();
+        $.ajax({
+            url: this.gameApiUrl + "getActiveUsersList",
+            data: "",
+            success: this.__parseSuccessResponse__.bind(this, callback, errorCallback),
+            error: this.__responseFailed__.bind(this, errorCallback),
+            dataType: "json"
+        });
+    },
+    //=============================================================================================
+
+    /**
      * Запросить список карт
      * @param heroName
      * @param callback

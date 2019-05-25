@@ -17,6 +17,17 @@ GAME.ChatForm = function (topicName, sayToAllTopic, user) {
     GAME.webSock.subscribeToTopic("/topic/" + topicName + "-wisper-" + user.toLowerCase(), this.__incomeChatMessage__.bind(this));
 
     this.userPlates = [];
+
+    GAME.apiRestClient.getActiveUsersList(function(result){
+        const users = JSON.parse(result.result);
+        users.forEach(function(userName){
+            this.__addOrRemoveUserFromList__({
+                name: userName,
+                connected: true,
+            })
+
+        }.bind(this));
+    }.bind(this))
 };
 
 GAME.ChatForm.prototype = {
@@ -28,8 +39,10 @@ GAME.ChatForm.prototype = {
      */
     __sendMessage__: function (e) {
         e.preventDefault();
-        GAME.webSock.send("/wargame/" + this.sayToAllTopic, {name: "", message: this.inputMessage.value});
-        this.inputMessage.value = "";
+        if (this.inputMessage.value.trim() != ""){
+            GAME.webSock.send("/wargame/" + this.sayToAllTopic, {name: "", message: this.inputMessage.value});
+            this.inputMessage.value = "";
+        }
     },
     //===========================================================
 
@@ -43,7 +56,6 @@ GAME.ChatForm.prototype = {
         // посмотрим находится ли скроллер в самом низу. Если да, то после добавления сообщения будем пролистывать
         const mustScrollDown = this.messagesListContainer.scrollTop
             == (this.messagesListContainer.scrollHeight - this.messagesListContainer.clientHeight);
-
 
         const message = JSON.parse(messageText.body);
         const row = document.createElement("tr");
@@ -61,10 +73,6 @@ GAME.ChatForm.prototype = {
         span.setAttribute("style", "float: left; color: " + color);
         span.innerHTML = message.message;
         cell.appendChild(span);
-
-        // cell.innerHTML = "<span style='color: yellow; cursor: pointer' onclick='this.__addOrRemoveUserFromList__(\"" + message.name + "\").bind(this)'>" + message.name + (message.wisp ? " лично Вам " : "")
-        //     + ": </span> &nbsp<span style='color: " + color + "'>"
-        //     + message.message + "</span>";
 
         this.messagesList.appendChild(row);
 

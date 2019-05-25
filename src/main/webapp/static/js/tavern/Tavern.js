@@ -222,23 +222,15 @@ GAME.Tavern.prototype = {
     //=========================================================================================
 
     __createArtifactPlate__: function (artifactMetadata) {
-        const plate = document.createElement("div");
-        plate.setAttribute("style", "float: left; height: 70px; width: 56px; margin-left: 5px; margin-right: 15px; margin-bottom: 15px");
-
-        const cb = document.createElement("input");
-        cb.setAttribute("type", "checkbox");
-        cb.setAttribute("style", "margin-left: 20px; float: top; margin-top: 10px");
 
         const img = document.createElement("img");
         img.setAttribute("src", artifactMetadata.graphicsInfo.largeIcon);
-        img.setAttribute("style", "float: top; width: 56px; height: 56px");
+        img.setAttribute("class", "artifactPlateIcon");
         img.setAttribute("title", artifactMetadata.title + "\r\n\r\n" + artifactMetadata.description);
-        plate.appendChild(img);
 
-        cb.onchange = this.__artifactSelectChanged__.bind(this, artifactMetadata);
+        img.onclick = this.__artifactSelectChanged__.bind(this, artifactMetadata);
 
-        plate.appendChild(cb);
-        return plate;
+        return img;
     },
     //=========================================================================================
 
@@ -247,20 +239,20 @@ GAME.Tavern.prototype = {
      * @param artifactMetadata
      * @private
      */
-    __artifactSelectChanged__: function(artifactMetadata, event){
-        const cb = event.target;
-        if (cb.checked){
+    __artifactSelectChanged__: function (artifactMetadata, event) {
+        const plate = event.target;
+        if (!plate.checked) {
             // проверим, что отмечено не более, чем допустимо
             if (this.artifactsMetadata.filter(artifactMetadata => artifactMetadata.selected).length
-                >= this.mapsList.find(mapInfo => mapInfo.fileName == this.mapSelectorField.value).artifactRules.maxStartCount){
+                >= this.mapsList.find(mapInfo => mapInfo.fileName == this.mapSelectorField.value).artifactRules.maxStartCount) {
                 // Превышает допустимое
-                cb.checked = false;
-            } else {
-                artifactMetadata.selected = cb.checked;
+                return;
             }
-        } else {
-            artifactMetadata.selected = cb.checked;
         }
+        plate.checked = !plate.checked;
+        artifactMetadata.selected = plate.checked;
+
+        plate.setAttribute("class", "artifactPlateIcon" + (plate.checked ? " artifactPlateSelected" : " artifactPlateUnselected"));
     },
     //=========================================================================================
 

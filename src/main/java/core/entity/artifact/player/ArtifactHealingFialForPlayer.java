@@ -15,21 +15,21 @@ import org.springframework.stereotype.Component;
 
 import javax.annotation.PostConstruct;
 
-import static core.entity.ModelsGraphicInfo.ARTIFACT_HELING_FIAL_FOR_PLAYER_CLASS;
+import static core.entity.ModelsGraphicInfo.ARTIFACT_HEALING_FIAL_FOR_PLAYER_CLASS;
 
 /**
  * Артефакт лечения воинов. Для игрока
  */
 @Component
 @Scope(value = ConfigurableBeanFactory.SCOPE_PROTOTYPE)
-public class ArtifactHealinFialForPlayer extends AbstractArtifactImpl<Player>{
+public class ArtifactHealingFialForPlayer extends AbstractArtifactImpl<Player>{
   public static ArtifactClassInfo classInfo = new ArtifactClassInfoImpl(
           "Фиал жизни"
           , "Восстанавливает каждому воину 1 ед. жизни каждый ход"
-          , ArtifactHealinFialForPlayer.class
+          , ArtifactHealingFialForPlayer.class
           , 0
           , 0
-          , ARTIFACT_HELING_FIAL_FOR_PLAYER_CLASS);
+          , ARTIFACT_HEALING_FIAL_FOR_PLAYER_CLASS);
 
   private int level;
 
@@ -43,7 +43,7 @@ public class ArtifactHealinFialForPlayer extends AbstractArtifactImpl<Player>{
 
   }
 
-  public ArtifactHealinFialForPlayer(Player owner){
+  public ArtifactHealingFialForPlayer(Player owner){
     super(owner
             , OwnerTypeEnum.PLAYER
             , "Art_WRA"

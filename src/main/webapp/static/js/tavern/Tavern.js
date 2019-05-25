@@ -231,12 +231,36 @@ GAME.Tavern.prototype = {
 
         const img = document.createElement("img");
         img.setAttribute("src", artifactMetadata.graphicsInfo.largeIcon);
-        img.setAttribute("style", "float: top");
+        img.setAttribute("style", "float: top; width: 56px; height: 56px");
         img.setAttribute("title", artifactMetadata.title + "\r\n\r\n" + artifactMetadata.description);
         plate.appendChild(img);
 
+        cb.onchange = this.__artifactSelectChanged__.bind(this, artifactMetadata);
+
         plate.appendChild(cb);
         return plate;
+    },
+    //=========================================================================================
+
+    /**
+     * Вызывается при установке / снятии отметки на артефакте
+     * @param artifactMetadata
+     * @private
+     */
+    __artifactSelectChanged__: function(artifactMetadata, event){
+        const cb = event.target;
+        if (cb.checked){
+            // проверим, что отмечено не более, чем допустимо
+            if (this.artifactsMetadata.filter(artifactMetadata => artifactMetadata.selected).length
+                >= this.mapsList.find(mapInfo => mapInfo.fileName == this.mapSelectorField.value).artifactRules.maxStartCount){
+                // Превышает допустимое
+                cb.checked = false;
+            } else {
+                artifactMetadata.selected = cb.checked;
+            }
+        } else {
+            artifactMetadata.selected = cb.checked;
+        }
     },
     //=========================================================================================
 

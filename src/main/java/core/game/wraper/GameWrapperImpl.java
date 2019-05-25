@@ -22,7 +22,9 @@ import core.dto.common.HeroBaseClassDto;
 import core.dto.common.PlayerHeroDto;
 import core.dto.spell.SpellDto;
 import core.dto.weapon.WeaponDto;
-import core.entity.artifact.player.ArtifactHealinFialForPlayer;
+import core.entity.artifact.player.ArtifactCapitansSabreForPlayer;
+import core.entity.artifact.player.ArtifactForeCloverForPlayer;
+import core.entity.artifact.player.ArtifactHealingFialForPlayer;
 import core.entity.map.GameRulesImpl;
 import core.entity.warrior.Skeleton;
 import core.entity.warrior.Viking;
@@ -70,7 +72,9 @@ public class GameWrapperImpl implements GameWrapper {
     core.registerWeaponClass(SmallShield.classInfo);
     core.registerWeaponClass(KiteShield.classInfo);
 
-    core.registerArtifactForPlayerClass(ArtifactHealinFialForPlayer.classInfo);
+    core.registerArtifactForPlayerClass(ArtifactHealingFialForPlayer.classInfo);
+    core.registerArtifactForPlayerClass(ArtifactCapitansSabreForPlayer.classInfo);
+    core.registerArtifactForPlayerClass(ArtifactForeCloverForPlayer.classInfo);
 
 //    core.registerWeaponClass(OldIronArmor.CLASS_NAME, OldIronArmor.class);
 

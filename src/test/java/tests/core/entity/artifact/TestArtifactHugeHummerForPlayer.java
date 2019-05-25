@@ -5,7 +5,6 @@ import api.enums.OwnerTypeEnum;
 import api.game.map.Player;
 import core.entity.artifact.base.AbstractArtifactImpl;
 import core.entity.artifact.base.ArtifactClassInfoImpl;
-import core.entity.artifact.player.ArtifactHealinFialForPlayer;
 import org.springframework.beans.factory.BeanFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;

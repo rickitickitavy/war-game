@@ -13,6 +13,7 @@ import api.game.map.metadata.xml.LevelMapMetaDataXml;
 import api.game.wraper.GameWrapper;
 import api.geo.Coords;
 import com.google.gson.GsonBuilder;
+import core.dto.core.ContextDto;
 import core.entity.map.GameRulesImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -34,6 +35,8 @@ import static org.springframework.web.bind.annotation.RequestMethod.GET;
 public class GameApiRestController extends AbstractRestService {
   public static final String CREATE_TECHNICAL_CONTEXT_METHOD = "createTechnicalContext";
   public static final String CREATE_CONTEXT_METHOD = "createGame";
+  public static final String SET_GAME_VISIBILITY_METHOD = "setGameVisibility";
+  public static final String GET_EXISTING_GAME_CONTEXT_METHOD = "getExistingGameContext";
 
   public static final String GET_MAPS_LIST_METHOD = "getMapsList";
   public static final String GET_ACTIVE_USERS_LIST_METHOD = "getActiveUsersList";
@@ -112,6 +115,41 @@ public class GameApiRestController extends AbstractRestService {
     return contextResult.isFail()
             ? ResultResponse.failedAsJson(GIVE_ARTIFACT_TO_PLAYER_METHOD, contextResult.getError())
             : ResultResponse.succeedAsJson(GIVE_ARTIFACT_TO_PLAYER_METHOD, contextResult.getResult().getId());
+  }
+  //===================================================================================
+
+  /**
+   * Запрос текущего, если есть, игрового контекста пользователя
+   *
+   * @return
+   */
+  @RequestMapping(method = GET, path = {"/" + GET_EXISTING_GAME_CONTEXT_METHOD}, produces = "application/json; charset=utf-8")
+  @ResponseBody
+  public String getExistingGameContext() {
+    Result<ContextDto> contextResult = getLoggedinUserName()
+            .map(userName -> gameWrapper.getExistingGameContext(userName));
+    return contextResult.isFail()
+            ? ResultResponse.failedAsJson(GET_EXISTING_GAME_CONTEXT_METHOD, contextResult.getError())
+            : ResultResponse.succeedAsJson(GET_EXISTING_GAME_CONTEXT_METHOD, new GsonBuilder().create().toJson(contextResult.getResult()));
+  }
+  //===================================================================================
+
+  /**
+   * Установка нового значения видимости игры для пользователей
+   *
+   * @return
+   */
+  @RequestMapping(method = GET, path = {"/" + SET_GAME_VISIBILITY_METHOD}, produces = "application/json; charset=utf-8")
+  @ResponseBody
+  public String setGameVisibleMode(
+          @RequestParam(value = "contextId") String contextId
+          , @RequestParam(value = "hidden") boolean hidden
+  ) {
+    Result<Context> contextResult = getLoggedinUserName()
+            .map(userName -> gameWrapper.setGameVisibleMode(contextId, userName, hidden));
+    return contextResult.isFail()
+            ? ResultResponse.failedAsJson(SET_GAME_VISIBILITY_METHOD, contextResult.getError())
+            : ResultResponse.succeedAsJson(SET_GAME_VISIBILITY_METHOD, contextResult.getResult().getContextId());
   }
   //===================================================================================
 

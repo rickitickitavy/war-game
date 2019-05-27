@@ -390,8 +390,41 @@ GAME.ApiRestClient.prototype = {
     //=============================================================================================
 
     /**
+     * Запрос текущего игрового контекста пользователя
+     * @param callback
+     */
+    getExistingGameContext: function (callback, errorCallback) {
+        this.lockCursor.show();
+        $.ajax({
+            url: this.gameApiUrl + "getExistingGameContext",
+            data: "",
+            success: this.__parseSuccessResponse__.bind(this, callback, errorCallback),
+            error: this.__responseFailed__.bind(this, errorCallback),
+            dataType: "json"
+        });
+    },
+    //=============================================================================================
+
+    /**
+     * Установить видимость игры для других игроков
+     * @param hidden
+     * @param callback
+     */
+    setGameVisibility: function (hidden, callback, errorCallback) {
+        this.lockCursor.show();
+        $.ajax({
+            url: this.gameApiUrl + "setGameVisibility",
+            data: "contextId=" + this.gameContextUUID
+            + "&hidden=" + hidden,
+            success: this.__parseSuccessResponse__.bind(this, callback, errorCallback),
+            error: this.__responseFailed__.bind(this, errorCallback),
+            dataType: "json"
+        });
+    },
+    //=============================================================================================
+
+    /**
      * Запросить список активных пользователей чата
-     * @param heroName
      * @param callback
      */
     getActiveUsersList: function (callback, errorCallback) {
@@ -408,7 +441,6 @@ GAME.ApiRestClient.prototype = {
 
     /**
      * Запросить список карт
-     * @param heroName
      * @param callback
      */
     getMapsList: function (callback, errorCallback) {

@@ -20,6 +20,7 @@ import com.google.gson.GsonBuilder;
 import core.dto.artifact.ArtifactDto;
 import core.dto.common.HeroBaseClassDto;
 import core.dto.common.PlayerHeroDto;
+import core.dto.core.ContextDto;
 import core.dto.spell.SpellDto;
 import core.dto.weapon.WeaponDto;
 import core.entity.artifact.player.ArtifactCapitansSabreForPlayer;
@@ -425,7 +426,15 @@ public class GameWrapperImpl implements GameWrapper {
   @Override
   public Result<List<String>> getActiveUsersList(String userName) {
     return core.findUserByName(userName)
-            .mapSafe(player -> (Result<List<String>>)success(core.getActiveUsersList()))
+            .mapSafe(player -> (Result<List<String>>) success(core.getActiveUsersList()))
+            .logIfError(logger);
+  }
+  //===================================================================================================
+
+  @Override
+  public Result<Context> setGameVisibleMode(String contextId, String userName, boolean hidden) {
+    return core.findGameContextByUID(contextId)
+            .mapSafe(context -> context.setGameVisibleMode(userName, hidden))
             .logIfError(logger);
   }
   //===================================================================================================
@@ -496,6 +505,17 @@ public class GameWrapperImpl implements GameWrapper {
                             .map(artifacts -> success(ArtifactDto.listFromEntitiesInfo(artifacts)))
                             .map(o -> (Result<String>) success(new GsonBuilder().create().toJson(o))))
             .logIfError(logger);
+  }
+  //===================================================================================================
+
+  @Override
+  public Result<ContextDto> getExistingGameContext(String userName) {
+    return core.findUserByName(userName)
+            .mapSafe(player -> (Result<ContextDto>) (player.getContext() == null
+                    ? success(null)
+                    : success(ContextDto.fromContext(player.getContext()))))
+            .logIfError(logger);
+
   }
   //===================================================================================================
 

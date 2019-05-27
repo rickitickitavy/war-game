@@ -12,6 +12,7 @@ import api.game.map.Player;
 import api.game.map.metadata.GameRules;
 import api.game.map.metadata.xml.LevelMapMetaDataXml;
 import api.geo.Coords;
+import core.dto.core.ContextDto;
 
 import java.util.List;
 import java.util.Map;
@@ -388,5 +389,16 @@ public interface GameWrapper {
    */
   Result<List<String>> getActiveUsersList(String userName);
 
+  /**
+   * Установить новое значение видимости игры в списке игр
+   * @param contextId
+   * @param userName
+   * @param hidden
+   * @return
+   */
+  Result<Context> setGameVisibleMode(String contextId, String userName, boolean hidden);
+
+
+  Result<ContextDto> getExistingGameContext(String userName);
 
 }

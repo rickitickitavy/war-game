@@ -17,6 +17,7 @@ import api.geo.Coords;
 import core.database.entity.warrior.PlayerWarrior;
 import core.system.ResultImpl;
 import core.system.error.GameError;
+import core.system.error.GameErrors;
 import core.system.event.EventImpl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -36,6 +37,7 @@ import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 import static api.enums.EventType.*;
+import static core.system.ResultImpl.fail;
 import static core.system.ResultImpl.success;
 import static core.system.error.GameErrors.*;
 
@@ -609,6 +611,37 @@ public class ContextImpl implements Context {
                             // игрок есть, контекст тоже. Теперь соберем либо воинов одного игрока, либо всех воинов
                             fineContext.getLevelMap().getPlayerWarriorsAsJson(ownerUserName)
                     ));
+  }
+  //===================================================================================================
+
+  @Override
+  public Result<Context> setGameVisibleMode(String userName, boolean hidden) {
+    return ifGameDeleting(false)
+            // только игровой контекст
+            .map(context -> (Result<Context>) (technical
+                    ? fail(GameErrors.CONTEXT_IS_TECHNICAL.getError(getContextId()))
+                    : success(context)))
+            // пользователь
+            .map(fineContext -> fineContext.findUserByName(userName)
+                    // Игрок должен быть владельцем контекста
+                    .map(player ->
+                            // игрок есть, контекст тоже. Теперь соберем либо воинов одного игрока, либо всех воинов
+                            !fineContext.getContextCreator().getId().equals(player.getId())
+                                    // игрок '%s' не является создателем игры '%s'.
+                                    ? fail(GameErrors.CONTEXT_IS_NOT_OWNED_BY_USER.getError(userName, fineContext.getGameName()))
+                                    : innerSetGameVisibleMode(hidden)
+
+                    ));
+  }
+  //===================================================================================================
+
+  private Result<Context> innerSetGameVisibleMode(boolean hidden) {
+    this.hidden = hidden;
+
+    //  отправим сообщение
+    fireGameEvent(new EventImpl(this, null, GAME_CONTEXT_VISIBILITY_CHANGED, new EventDataContainer(this), null));
+
+    return success(this);
   }
   //===================================================================================================
 

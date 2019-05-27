@@ -448,4 +448,13 @@ public interface Context {
    */
   Result<String> getPlayerWarriorsAsJson(String userName, String ownerUserName);
 
+
+  /**
+   * Установить новое значение видимости игры в списке игр
+   * @param userName
+   * @param hidden
+   * @return
+   */
+  Result<Context> setGameVisibleMode(String userName, boolean hidden);
+
 }

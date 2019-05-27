@@ -14,6 +14,8 @@ import core.game.CoreImpl;
 import core.system.error.GameErrors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Component;
 
 /**
@@ -21,6 +23,9 @@ import org.springframework.stereotype.Component;
  */
 @Component
 public class EventLogger {
+
+  @Autowired
+  private SimpMessagingTemplate simpMessagingTemplate;
 
   public Event logGameEvent(Event event) {
     switch (event.getEventType()) {
@@ -323,6 +328,12 @@ public class EventLogger {
         logger.info(event.getEventType().getFormattedMessage(event.getSourceContext().getGameName()
                 , event.getSourceContext().getContextId()
                 , String.valueOf(event.getSourceContext().getLevelMap().getPlayers().size())));
+        break;
+      }
+      case GAME_CONTEXT_VISIBILITY_CHANGED:{
+        // "Видимость игры '%s' сменена на '%s'"
+        logger.info(event.getEventType().getFormattedMessage(event.getSourceContext().getGameName()
+                , "" + event.getSourceContext().isHidden()));
         break;
       }
       default: {

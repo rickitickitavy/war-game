@@ -43,6 +43,7 @@
             </td>
             <td style="width: 300px" id="challengesToFightContainer">
                 <%@ include file="templates/tavern/challengeToFightForm.jsp" %>
+                <%@ include file="templates/tavern/waitForJoinForm.jsp" %>
 
                 <table class="challengesToFightTable" id="challengesToFightTable">
                     <tr>

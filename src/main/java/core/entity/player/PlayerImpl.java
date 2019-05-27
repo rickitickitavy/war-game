@@ -147,6 +147,7 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
     setContext(newContext);
     this.readyToPlay = false;
     this.warriors.clear();
+    this.artifacts.clear();
     this.startZone = null;
     return ResultImpl.success(this);
   }
@@ -255,9 +256,13 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
   public Result<Player> clear() {
     List<Warrior> warriorsList = new ArrayList<>(warriors.values());
     warriors.clear();
+    artifacts.clear();
+
     if (getContext() != null) {
       warriorsList.stream().forEach(warrior -> innerRemoveWarrior(warrior));
     }
+
+
     return ResultImpl.success(this);
   }
   //===================================================================================================

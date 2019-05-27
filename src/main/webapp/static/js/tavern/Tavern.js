@@ -6,6 +6,11 @@
  */
 GAME.Tavern = function (user) {
 
+    this.EVENT_FLAGS = {
+        ROW: 1,
+        EQUIP_SELECTOR: 2,
+    };
+
     this.user = user;
 
     this.challengesToFight = document.getElementById("challengesToFight");
@@ -229,8 +234,8 @@ GAME.Tavern.prototype = {
             var priceCell = this.___createWarriorRow___(row, 40, "right");
 
 
-            row.onclick = this.__warriorSelectionChanged__.bind(this, hero, equipSelector, row, priceCell);
-            equipSelector.onchange = this.__warriorSelectionChanged__.bind(this, hero, equipSelector, row, priceCell);
+            row.onclick = this.__warriorSelectionChanged__.bind(this, hero, equipSelector, row, priceCell, this.EVENT_FLAGS.ROW);
+            equipSelector.onchange = this.__warriorSelectionChanged__.bind(this, hero, equipSelector, row, priceCell, this.EVENT_FLAGS.EQUIP_SELECTOR);
 
             this.warriorPlatesContainer.appendChild(row);
         }.bind(this));
@@ -307,7 +312,9 @@ GAME.Tavern.prototype = {
      * @param element
      * @private
      */
-    __warriorSelectionChanged__: function (metadata, equipSelector, row, priceCell) {
+    __warriorSelectionChanged__: function (metadata, equipSelector, row, priceCell, eventFlag, event) {
+        // if (eventFlag == this.EVENT_FLAGS.ROW) {
+
         if (!row.checked) {
             // Добавление воина в отряд. Проверим не слишком ли будет много
             if (this.heroes.filter(hero => hero.checked).length >= this.mapInfoStartWarriorsCount.value) {
@@ -318,6 +325,14 @@ GAME.Tavern.prototype = {
         row.checked = !row.checked;
 
         metadata.checked = row.checked;
+
+        row.setAttribute("class", row.checked ? "selectWarriorTableRowSelected" : "");
+
+        this.warriorCounterField.innerHTML = this.heroes.filter(hero => hero.checked).length + " из " + this.mapInfoStartWarriorsCount.value;
+        // } else {
+        //     event.stopImmediatePropagation();
+        // }
+
         if (metadata.checked) {
             metadata.selectedEquip = metadata.equipments.find(equipment => equipment.name == equipSelector.value);
             priceCell.innerHTML = metadata.selectedEquip.cost + metadata.goldPrice;
@@ -325,9 +340,9 @@ GAME.Tavern.prototype = {
             priceCell.innerHTML = "";
         }
 
-        row.setAttribute("class", row.checked ? "selectWarriorTableRowSelected" : "");
-
-        this.warriorCounterField.innerHTML = this.heroes.filter(hero => hero.checked).length + " из " + this.mapInfoStartWarriorsCount.value;
+        // event.stopPropagation();
+        // event.preventDefault();
+        // event.preventBubble()
     },
     //=========================================================================================
 
@@ -376,7 +391,9 @@ GAME.Tavern.prototype = {
 
                 const resetContextFunction =
                     function () {
-                        GAME.apiRestClient.createTechnicalContext(function(result){GAME.apiRestClient.gameContextUUID = result.result}.bind(this));
+                        GAME.apiRestClient.createTechnicalContext(function (result) {
+                            GAME.apiRestClient.gameContextUUID = result.result
+                        }.bind(this));
                     }.bind(this);
 
                 // выдадим артефакты
@@ -404,41 +421,56 @@ GAME.Tavern.prototype = {
                         var warriorIndex = 0;
 
                         // Метод создания воинов
-                        const createWarriorFunction = function(result){
-                            if (result){
+                        const createWarriorFunction = function (result) {
+                            if (result) {
                                 // пришел результат создания воина
                                 // теперь выдадим оружие воину
                                 warriors[warriorIndex].id = result.result;
-                                var equipmentIndex = 0;
 
-                                const giveWeaponFunction = function(result){
-                                    if (result){
+                                var weaponIndex = 0;
+
+                                const giveWeaponFunction = function (result) {
+                                    if (result) {
                                         // это результат предыдущего вызова
-                                        equipmentIndex++;
+                                        weaponIndex++;
                                     }
 
-                                    if (equipmentIndex < warriors[warriorIndex].equipments.length) {
+                                    if (weaponIndex < warriors[warriorIndex].selectedEquip.stuff.weapons.length) {
                                         // следующий выдадим предмет
                                         GAME.apiRestClient.giveWeaponToWarrior(warriors[warriorIndex].id
-                                        , warriors[warriorIndex].equipments[equipmentIndex].title
+                                            , warriors[warriorIndex].selectedEquip.stuff.weapons[weaponIndex].title
                                             , giveWeaponFunction
-                                        , resetContextFunction);
+                                            , resetContextFunction);
+                                    } else {
+                                        // к следующему воину
+                                        warriorIndex++;
+
+                                        if (warriorIndex < warriors.length) {
+                                            // создаем следующего воина
+                                            GAME.apiRestClient.createWarrior(warriors[warriorIndex].baseClassName
+                                                , warriors[warriorIndex].title
+                                                , 2, 2
+                                                , createWarriorFunction
+                                                // В случае сбоя
+                                                , resetContextFunction);
+                                        } else {
+                                            // все воины созданы
+
+
+                                        }
                                     }
                                 }.bind(this);
 
                                 // Вперед - дадим оружие
                                 giveWeaponFunction(null);
-
-                                warriorIndex ++;
-                            }
-                            if (warriorIndex < warriors.length) {
+                            } else {
                                 // создаем следующего воина
                                 GAME.apiRestClient.createWarrior(warriors[warriorIndex].baseClassName
                                     , warriors[warriorIndex].title
                                     , 2, 2
-                                , createWarriorFunction
-                                // В случае сбоя
-                                , resetContextFunction);
+                                    , createWarriorFunction
+                                    // В случае сбоя
+                                    , resetContextFunction);
                             }
                         }.bind(this);
 

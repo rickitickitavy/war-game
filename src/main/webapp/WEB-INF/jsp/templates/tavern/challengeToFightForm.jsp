@@ -1,5 +1,5 @@
 <%@ page contentType="text/html; charset=UTF-8" %>
-<table id="challengesToFightForm" class="challengeToFight">
+<table id="challengeToFightForm" class="challengeToFight">
     <tr class="challengeToFightFormParamRow">
         <td colspan="2">
             <div class="blockHeader">

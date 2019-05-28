@@ -426,12 +426,12 @@ GAME.ApiRestClient.prototype = {
      * @param hidden
      * @param callback
      */
-    setGameVisibility: function (hidden, callback, errorCallback) {
+    setGameVisibility: function (visibility, callback, errorCallback) {
         this.lockCursor.show();
         $.ajax({
             url: this.gameApiUrl + "setGameVisibility",
             data: "contextId=" + this.gameContextUUID
-            + "&hidden=" + hidden,
+            + "&hidden=" + !visibility,
             success: this.__parseSuccessResponse__.bind(this, callback, errorCallback),
             error: this.__responseFailed__.bind(this, errorCallback),
             dataType: "json"
@@ -492,6 +492,8 @@ GAME.ApiRestClient.prototype = {
                 window.document.location.reload();
             };
             this.externalShowErrorMethod("Сессия потеряна. Необходима повторная авторизация", redirect);
+        } else if (result.status == 400) {
+            this.externalShowErrorMethod(result.responseText, callback);
         } else if (result.responseJSON.message) {
             this.externalShowErrorMethod(result.responseJSON.message, callback);
         } else {

@@ -4,7 +4,7 @@
  * @param height    - высота в px, % и прочее. строковый параметр
  * @constructor
  */
-GAME.Tavern = function (user) {
+GAME.Tavern = function (user, publicContextTopic, privateContextTopic) {
 
     this.EVENT_FLAGS = {
         ROW: 1,
@@ -17,6 +17,8 @@ GAME.Tavern = function (user) {
     };
 
     this.user = user;
+    this.publicContextTopic = publicContextTopic;
+    this.privateContextTopic = privateContextTopic;
 
     this.challengesToFight = document.getElementById("challengesToFight");
 
@@ -24,7 +26,7 @@ GAME.Tavern = function (user) {
     this.challengesToFightContainer = document.getElementById("challengesToFightContainer");
 
     // Форма бросания вызова. На ней набирается отряд
-    this.challengesToFightForm = document.getElementById("challengesToFightForm");
+    this.challengeToFightForm = document.getElementById("challengeToFightForm");
 
     // Форма Ожидания присоединения игрока к игре
     this.waitForJoinForm = document.getElementById("waitForJoinForm");
@@ -51,7 +53,7 @@ GAME.Tavern = function (user) {
     this.buttonGoToCampaignCamp.onclick = this.__challengeToFightGoToCampaignCamp__.bind(this);
 
     // таблица, в которую надо помещать плашки открытых вызовов
-    this.challengesToFightTable = document.getElementById("challengesToFightTable");
+    this.challengesToFightListForm = document.getElementById("challengesToFightListForm");
 
     // Кнопка бросить вызов  под плашками с открытими играми
     this.buttonChallengeToFight = document.getElementById("buttonChallengeToFight");
@@ -117,56 +119,13 @@ GAME.Tavern = function (user) {
     this.chatForm = null;
 
     // Спрячем ненужные пока формы
-    this.challengesToFightContainer.removeChild(this.challengesToFightForm);
+    this.challengesToFightContainer.removeChild(this.challengeToFightForm);
     this.challengesToFightContainer.removeChild(this.waitForJoinForm);
 
-    GAME.apiRestClient.getExistingGameContext(function (result) {
-        var existingContext = null;
-        if (result.result != "" && result.result != "null") {
-            existingContext = JSON.parse(result.result);
-            if (!existingContext.technical) {
-                // контекст действующий, игровой.
-                if (existingContext.gameRan) {
-                    // предложить перейти в текущую игру
-                } else {
-                    // игра еще не начата
-                    GAME.apiRestClient.gameContextUUID = existingContext.contextId;
-                    this.__chainInit__();
+    // плашки с текущими играми
+    this.gamePlates = [];
 
-                    if (!this.playMetadata) {
-                        this.playMetadata = {};
-                    }
-
-                    // если этот игрок - владелец контескста, то бросим на форму подключения к игре.
-                    if (existingContext.ownedByUser == this.user) {
-                        this.playMetadata.gameCreator = true;
-                        // запросим данные о игре
-                        GAME.apiRestClient.getGameFullData(function (result) {
-                                const data = JSON.parse(result.result);
-                                this.playMetadata.artifacts = artifacts;
-                                playMetadata.gameCreator
-                                // Откроем так же форму ожидания подключения игроков
-
-                            }.bind(this)
-                            // сбой загрузки данных
-                            , function () {
-
-                            }.bind(this));
-                    }
-
-                }
-            } else {
-                // старый контекст - технический. Просто считаем его действующим и работаем с ним
-            }
-        }
-
-        if (!existingContext) {
-            GAME.apiRestClient.createTechnicalContext(function (result) {
-                GAME.apiRestClient.gameContextUUID = result.result;
-                this.__chainInit__();
-            }.bind(this));
-        }
-    }.bind(this));
+    this.__tryToFindOldContext__();
 
 
 };
@@ -180,6 +139,66 @@ GAME.Tavern.prototype = {
      */
     start: function () {
 
+    },
+    //=========================================================================================
+
+    /**
+     * Попытка подключения к старому контексту, если таковой есть с загрузкой всех данных игры
+     * @private
+     */
+    __tryToFindOldContext__: function () {
+        GAME.apiRestClient.getExistingGameContext(function (result) {
+            var existingContext = null;
+            if (result.result != "" && result.result != "null") {
+                existingContext = JSON.parse(result.result);
+                if (!existingContext.technical) {
+                    // контекст действующий, игровой.
+                    if (existingContext.gameRan) {
+                        // предложить перейти в текущую игру
+                    } else {
+                        // игра еще не начата
+                        GAME.apiRestClient.gameContextUUID = existingContext.contextId;
+                        this.__chainInit__();
+
+                        if (!this.playMetadata) {
+                            this.playMetadata = {};
+                        }
+
+                        this.playMetadata.gameCreator = existingContext.ownedByUser == this.user;
+
+                        // запросим данные о игре
+                        GAME.apiRestClient.getGameFullData(function (result) {
+                                const data = JSON.parse(result.result);
+                                // найдем своего игрока
+                                const playerData = data.players.find(player => player.userName == this.user);
+
+                                // артефакты
+                                this.playMetadata.artifacts = playerData.artifacts;
+
+                                // Откроем так же форму ожидания подключения игроков
+                                this.__showWaitJoinForm__(this.challengesToFightListForm);
+                            }.bind(this)
+                            // сбой загрузки данных
+                            , function () {
+
+                            }.bind(this));
+
+
+                    }
+                } else {
+                    // старый контекст - технический. Просто считаем его действующим и работаем с ним
+                    GAME.apiRestClient.gameContextUUID = existingContext.contextId;
+                    this.__chainInit__();
+                }
+            }
+
+            if (!existingContext) {
+                GAME.apiRestClient.createTechnicalContext(function (result) {
+                    GAME.apiRestClient.gameContextUUID = result.result;
+                    this.__chainInit__();
+                }.bind(this));
+            }
+        }.bind(this));
     },
     //=========================================================================================
 
@@ -212,6 +231,7 @@ GAME.Tavern.prototype = {
      */
     __chainInit__: function () {
         new GAME.WebSock();
+        GAME.webSock.subscribeToTopic(this.publicContextTopic, this.__incomeGameEventMessage__.bind(this));
 
         // Подключимся к чатовой форме
         this.chatForm = new GAME.ChatForm("tavernChat", "tavern-sayToAll", this.user);
@@ -312,8 +332,8 @@ GAME.Tavern.prototype = {
 
         // Покажем окно
         this.challengesToFightContainer.style.width = this.FIGHT_SECTION_WIDTH.LARGE;
-        this.challengesToFightContainer.removeChild(this.challengesToFightTable);
-        this.challengesToFightContainer.appendChild(this.challengesToFightForm);
+        this.challengesToFightContainer.removeChild(this.challengesToFightListForm);
+        this.challengesToFightContainer.appendChild(this.challengeToFightForm);
 
         this.mapInfoStartWarriorsCount.onchange();
     },
@@ -524,11 +544,11 @@ GAME.Tavern.prototype = {
                                             // других игроков.
 
                                             if (this.mapInfoGameType.value == "private") {
-                                                this.__showWaitJoinForm__();
+                                                this.__showWaitJoinForm__(this.challengeToFightForm);
                                             } else {
                                                 GAME.apiRestClient.setGameVisibility(true, function (result) {
                                                         this.playMetadata.gameCreator = true;
-                                                        this.__showWaitJoinForm__();
+                                                        this.__showWaitJoinForm__(this.challengeToFightForm);
                                                     }.bind(this)
 
                                                     // В случае сбоя
@@ -571,8 +591,8 @@ GAME.Tavern.prototype = {
      */
     __challengeToFightCancel__: function () {
         this.challengesToFightContainer.style.width = this.FIGHT_SECTION_WIDTH.SMALL;
-        this.challengesToFightContainer.removeChild(this.challengesToFightForm);
-        this.challengesToFightContainer.appendChild(this.challengesToFightTable)
+        this.challengesToFightContainer.removeChild(this.challengeToFightForm);
+        this.challengesToFightContainer.appendChild(this.challengesToFightListForm)
     },
     //=========================================================================================
 
@@ -597,11 +617,12 @@ GAME.Tavern.prototype = {
 
     /**
      * Переход к ожиданию присоединения других игроков к игре
+     * @param formToClose  - форма для закрывания перед открытием формы ожидания
      * @private
      */
-    __showWaitJoinForm__: function () {
+    __showWaitJoinForm__: function (formToClose) {
         this.challengesToFightContainer.style.width = this.FIGHT_SECTION_WIDTH.SMALL;
-        this.challengesToFightContainer.removeChild(this.challengesToFightForm);
+        this.challengesToFightContainer.removeChild(formToClose);
         this.challengesToFightContainer.appendChild(this.waitForJoinForm);
 
     },
@@ -612,8 +633,48 @@ GAME.Tavern.prototype = {
      * @private
      */
     __cancelWaitForJoin__: function () {
+        GAME.apiRestClient.createTechnicalContext(function (result) {
+            GAME.apiRestClient.gameContextUUID = result.result;
+
+            this.challengesToFightContainer.style.width = this.FIGHT_SECTION_WIDTH.SMALL;
+            this.challengesToFightContainer.removeChild(this.waitForJoinForm);
+            this.challengesToFightContainer.appendChild(this.challengesToFightListForm);
+        }.bind(this));
+    },
+    //=========================================================================================
+
+    /**
+     * Добавить новую плашку игры в список
+     * @private
+     */
+    __addGamePlate__: function (gameMetadata) {
 
     },
+    //=========================================================================================
+
+    /**
+     * Удалить плашку игры из списка
+     * @private
+     */
+    __removeGamePlate__: function (gameMetadata) {
+
+    },
+    //=========================================================================================
+
+    __incomeGameEventMessage__: function (message) {
+        const messageObject = JSON.parse(message.body);
+        switch (messageObject.eventType) {
+            case "GAME_CONTEXT_VISIBILITY_CHANGED" :
+                if (!messageObject.hidden) {
+                    // Новая плашка с игрой
+                    this.__addGamePlate__(messageObject);
+                } else {
+                    this.__removeGamePlate__(messageObject);
+                }
+                break;
+
+        }
+    }
     //=========================================================================================
 
 

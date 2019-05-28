@@ -11,6 +11,7 @@ import java.util.stream.Collectors;
 
 public class ContextEventMessage {
   private String contextId;
+  private boolean hidden;
   private List<String> users;
   private EventType eventType;
   private Map<String, Object> params;
@@ -59,9 +60,19 @@ public class ContextEventMessage {
     return this;
   }
 
+  public boolean isHidden() {
+    return hidden;
+  }
+
+  public ContextEventMessage setHidden(boolean hidden) {
+    this.hidden = hidden;
+    return this;
+  }
+
   public ContextEventMessage(Event event
           , Map<String, Object> params) {
     this.contextId = event.getSourceContext().getContextId();
+    this.hidden = event.getSourceContext().isHidden();
     this.users = event.getSourceContext().getLevelMap().getPlayers().stream().map(player -> player.getId()).collect(Collectors.toList());
     this.eventType = event.getEventType();
     this.params = params;

@@ -1,3 +1,4 @@
+<%@ page import="web.socket.controller.WebSocketsController" %>
 <%@ page contentType="text/html; charset=UTF-8" %>
 <!DOCTYPE html>
 <%@ include file="mainMenu/imports.jsp" %>
@@ -12,7 +13,7 @@
     <style>
     </style>
 </head>
-<body onload="new GAME.Tavern('<%=SecurityContextHolder.getContext().getAuthentication().getName()%>').start();">
+<body onload="new GAME.Tavern('<%=SecurityContextHolder.getContext().getAuthentication().getName()%>', '<%=WebSocketsController.GLOBAL_CONTEXT_MESSAGES_CHANNEL%>', '<%=WebSocketsController.PRIVATE_CONTEXT_MESSAGES_CHANNEL%>').start();">
 <div class="mainContainer">
     <table class="mainContainer">
         <tr style="height: 30px">
@@ -45,7 +46,7 @@
                 <%@ include file="templates/tavern/challengeToFightForm.jsp" %>
                 <%@ include file="templates/tavern/waitForJoinForm.jsp" %>
 
-                <table class="challengesToFightTable" id="challengesToFightTable">
+                <table class="challengesToFightTable" id="challengesToFightListForm">
                     <tr>
                         <td>
                             <table class="challengeToFight" id="challengesToFight">

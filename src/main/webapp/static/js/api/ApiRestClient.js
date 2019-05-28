@@ -406,6 +406,22 @@ GAME.ApiRestClient.prototype = {
     //=============================================================================================
 
     /**
+     * Запрос текущего игрового контекста и всех игровых данных
+     * @param callback
+     */
+    getGameFullData: function (callback, errorCallback) {
+        this.lockCursor.show();
+        $.ajax({
+            url: this.gameApiUrl + "getGameFullData",
+            data: "",
+            success: this.__parseSuccessResponse__.bind(this, callback, errorCallback),
+            error: this.__responseFailed__.bind(this, errorCallback),
+            dataType: "json"
+        });
+    },
+    //=============================================================================================
+
+    /**
      * Установить видимость игры для других игроков
      * @param hidden
      * @param callback

@@ -4,9 +4,16 @@ import api.core.Context;
 import api.core.Core;
 import api.core.EventDataContainer;
 import api.core.Result;
+import api.dto.artifact.ArtifactDto;
+import api.dto.common.HeroBaseClassDto;
+import api.dto.common.PlayerHeroDto;
+import api.dto.core.ContextDto;
+import api.dto.core.ContextFullDto;
+import api.dto.spell.SpellDto;
+import api.dto.weapon.WeaponDto;
 import api.entity.ability.Influencer;
-import api.entity.magic.Spell;
 import api.entity.artifct.Artifact;
+import api.entity.magic.Spell;
 import api.entity.warrior.Warrior;
 import api.entity.weapon.Weapon;
 import api.enums.EventType;
@@ -17,12 +24,6 @@ import api.game.map.metadata.xml.LevelMapMetaDataXml;
 import api.game.wraper.GameWrapper;
 import api.geo.Coords;
 import com.google.gson.GsonBuilder;
-import core.dto.artifact.ArtifactDto;
-import core.dto.common.HeroBaseClassDto;
-import core.dto.common.PlayerHeroDto;
-import core.dto.core.ContextDto;
-import core.dto.spell.SpellDto;
-import core.dto.weapon.WeaponDto;
 import core.entity.artifact.player.ArtifactCapitansSabreForPlayer;
 import core.entity.artifact.player.ArtifactForeCloverForPlayer;
 import core.entity.artifact.player.ArtifactHealingFialForPlayer;
@@ -513,9 +514,19 @@ public class GameWrapperImpl implements GameWrapper {
     return core.findUserByName(userName)
             .mapSafe(player -> (Result<ContextDto>) (player.getContext() == null
                     ? success(null)
-                    : success(ContextDto.fromContext(player.getContext()))))
+                    : success(ContextDto.fromEntity(player.getContext()))))
             .logIfError(logger);
 
+  }
+  //===================================================================================================
+
+  @Override
+  public Result<ContextFullDto> getGameFullData(String userName) {
+    return core.findUserByName(userName)
+            .mapSafe(player -> (Result<ContextFullDto>) (player.getContext() == null
+                    ? success(null)
+                    : success(ContextFullDto.fromEntity(player.getContext()))))
+            .logIfError(logger);
   }
   //===================================================================================================
 

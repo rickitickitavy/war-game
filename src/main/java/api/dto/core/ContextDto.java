@@ -1,4 +1,4 @@
-package core.dto.core;
+package api.dto.core;
 
 import api.core.Context;
 
@@ -45,7 +45,7 @@ public class ContextDto {
     return this;
   }
 
-  public static ContextDto fromContext(Context context){
+  public static ContextDto fromEntity(Context context){
     return new ContextDto()
             .setContextId(context.getContextId())
             .setOwnedByUser(context.getContextCreator().getId())

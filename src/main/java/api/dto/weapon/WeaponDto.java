@@ -1,8 +1,8 @@
-package core.dto.weapon;
+package api.dto.weapon;
 
 import api.entity.graphics.GraphicsInfo;
 import api.entity.weapon.Weapon;
-import core.dto.ability.AbilityDto;
+import api.dto.ability.AbilityDto;
 
 import java.util.Collection;
 import java.util.List;

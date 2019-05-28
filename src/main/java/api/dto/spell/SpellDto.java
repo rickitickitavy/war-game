@@ -1,4 +1,4 @@
-package core.dto.spell;
+package api.dto.spell;
 
 import api.entity.magic.SpellInfo;
 

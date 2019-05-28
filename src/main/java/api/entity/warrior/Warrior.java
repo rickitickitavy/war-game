@@ -8,6 +8,7 @@ import api.entity.ability.Modifier;
 import api.entity.artifct.Artifact;
 import api.entity.weapon.Weapon;
 import api.enums.LifeTimeUnit;
+import api.enums.PlayerPhaseType;
 import api.game.action.InfluenceResult;
 import api.game.map.Player;
 import api.geo.Coords;
@@ -365,5 +366,11 @@ public interface Warrior extends Owner, HasCoordinates {
    * @return
    */
   WarriorBaseClassInfo getWarriorBaseClassInfo();
+
+  /**
+   * Фаза активности фоина (атака / защита)
+   * @return
+   */
+  PlayerPhaseType getWarriorPhase();
 
 }

@@ -1,9 +1,9 @@
-package core.dto.common;
+package api.dto.common;
 
 import api.entity.graphics.GraphicsInfo;
 import api.entity.warrior.WarriorBaseClassInfo;
-import core.dto.ability.AbilityDto;
-import core.dto.spell.SpellDto;
+import api.dto.ability.AbilityDto;
+import api.dto.spell.SpellDto;
 
 import java.util.List;
 import java.util.stream.Collectors;

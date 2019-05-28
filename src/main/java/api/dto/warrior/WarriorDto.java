@@ -1,9 +1,10 @@
-package core.dto.warrior;
+package api.dto.warrior;
 
 import api.entity.warrior.Warrior;
+import api.enums.PlayerPhaseType;
 import api.geo.Coords;
-import core.dto.artifact.ArtifactDto;
-import core.dto.weapon.WeaponShortDto;
+import api.dto.artifact.ArtifactDto;
+import api.dto.weapon.WeaponShortDto;
 
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -111,6 +112,47 @@ public class WarriorDto {
    * Оружие воина
    */
   private Set<WeaponShortDto> weapons;
+
+  /**
+   * Применялся в этом ходе
+   */
+  private boolean touchedAtThisTurn;
+
+  /**
+   * Выполнил контратаку в этом ходе
+   */
+  private boolean contrattackUsedAtThisTurn;
+
+  /**
+   * Мертв
+   */
+  private boolean dead;
+
+  /**
+   * Двигаться не может
+   */
+  private boolean moveLocked;
+
+  /**
+   * Откат перемещения заблокирован
+   */
+  private boolean rollbackAvailable;
+
+  /**
+   * Использовано очков действия в этом ходу на перемещение
+   */
+  private int treatedActionPointsForMove;
+
+  /**
+   * Фаза воина (атака / защита)
+   */
+  private PlayerPhaseType warriorPhase;
+
+  /**
+   * Влияния
+   */
+  private Set<InfluencerDto> influencers;
+
 
   public WarriorDto setWeapons(Set<WeaponShortDto> weapons) {
     this.weapons = weapons;
@@ -292,7 +334,79 @@ public class WarriorDto {
     return this;
   }
 
-  public static WarriorDto fromEntity(Warrior warrior){
+  public boolean isTouchedAtThisTurn() {
+    return touchedAtThisTurn;
+  }
+
+  public WarriorDto setTouchedAtThisTurn(boolean touchedAtThisTurn) {
+    this.touchedAtThisTurn = touchedAtThisTurn;
+    return this;
+  }
+
+  public boolean isContrattackUsedAtThisTurn() {
+    return contrattackUsedAtThisTurn;
+  }
+
+  public WarriorDto setContrattackUsedAtThisTurn(boolean contrattackUsedAtThisTurn) {
+    this.contrattackUsedAtThisTurn = contrattackUsedAtThisTurn;
+    return this;
+  }
+
+  public boolean isDead() {
+    return dead;
+  }
+
+  public WarriorDto setDead(boolean dead) {
+    this.dead = dead;
+    return this;
+  }
+
+  public boolean isMoveLocked() {
+    return moveLocked;
+  }
+
+  public WarriorDto setMoveLocked(boolean moveLocked) {
+    this.moveLocked = moveLocked;
+    return this;
+  }
+
+  public boolean isRollbackAvailable() {
+    return rollbackAvailable;
+  }
+
+  public WarriorDto setRollbackAvailable(boolean rollbackAvailable) {
+    this.rollbackAvailable = rollbackAvailable;
+    return this;
+  }
+
+  public int getTreatedActionPointsForMove() {
+    return treatedActionPointsForMove;
+  }
+
+  public WarriorDto setTreatedActionPointsForMove(int treatedActionPointsForMove) {
+    this.treatedActionPointsForMove = treatedActionPointsForMove;
+    return this;
+  }
+
+  public PlayerPhaseType getWarriorPhase() {
+    return warriorPhase;
+  }
+
+  public WarriorDto setWarriorPhase(PlayerPhaseType warriorPhase) {
+    this.warriorPhase = warriorPhase;
+    return this;
+  }
+
+  public Set<InfluencerDto> getInfluencers() {
+    return influencers;
+  }
+
+  public WarriorDto setInfluencers(Set<InfluencerDto> influencers) {
+    this.influencers = influencers;
+    return this;
+  }
+
+  public static WarriorDto fromEntity(Warrior warrior) {
     return new WarriorDto()
             .setId(warrior.getId())
             .setTitle(warrior.getTitle())
@@ -315,7 +429,17 @@ public class WarriorDto {
             .setArtifacts(warrior.getArtifacts().getResult().stream()
                     .map(artifact ->
                             ArtifactDto.fromEntity(artifact))
-                            .collect(Collectors.toSet()));
+                    .collect(Collectors.toSet()))
+            .setTouchedAtThisTurn(warrior.isTouchedAtThisTurn())
+            .setContrattackUsedAtThisTurn(warrior.isContrattackUsedAtThisTurn())
+            .setDead(warrior.isDead())
+            .setMoveLocked(warrior.isMoveLocked())
+            .setRollbackAvailable(warrior.isRollbackAvailable())
+            .setTreatedActionPointsForMove(warrior.getTreatedActionPointsForMove())
+            .setWarriorPhase(warrior.getWarriorPhase())
+            .setInfluencers(warrior.getWarriorSInfluencers().getResult().stream()
+                    .map(influencer -> InfluencerDto.fromEntity(influencer))
+                    .collect(Collectors.toSet()));
   }
 
 

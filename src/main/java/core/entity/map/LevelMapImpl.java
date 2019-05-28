@@ -19,7 +19,7 @@ import api.game.map.metadata.xml.LevelMapMetaDataXml;
 import api.geo.Coords;
 import api.geo.Rectangle;
 import com.google.gson.GsonBuilder;
-import core.dto.warrior.WarriorDto;
+import api.dto.warrior.WarriorDto;
 import core.game.GameProcessData;
 import core.system.ResultImpl;
 import core.system.error.GameErrors;

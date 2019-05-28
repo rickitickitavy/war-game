@@ -1,4 +1,4 @@
-package core.dto.weapon;
+package api.dto.weapon;
 
 import api.entity.weapon.Weapon;
 

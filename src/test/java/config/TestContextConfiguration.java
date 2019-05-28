@@ -6,6 +6,7 @@ import org.mockito.Mockito;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.*;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 
@@ -39,6 +40,14 @@ public class TestContextConfiguration {
     JavaMailSender javaMailSender = Mockito.mock(JavaMailSender.class);
     when(javaMailSender.createMimeMessage()).thenReturn(Mockito.mock(MimeMessage.class));
     return javaMailSender;
+  }
+
+  @Bean
+  @Scope(value = ConfigurableBeanFactory.SCOPE_PROTOTYPE)
+  @Profile("test")
+  SimpMessagingTemplate getSimpMessagingTemplate(){
+    SimpMessagingTemplate simpMessagingTemplate = Mockito.mock(SimpMessagingTemplate.class);
+    return simpMessagingTemplate;
   }
 
 }

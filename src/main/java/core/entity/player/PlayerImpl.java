@@ -622,4 +622,10 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
 
   //===================================================================================================
 
+  @Override
+  public int getManna() {
+    return mannaPoints.get();
+  }
+  //===================================================================================================
+
 }

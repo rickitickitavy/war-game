@@ -1,7 +1,7 @@
-package core.dto.warrior;
+package api.dto.warrior;
 
-import core.dto.artifact.ArtifactDto;
-import core.dto.weapon.WeaponShortDto;
+import api.dto.artifact.ArtifactDto;
+import api.dto.weapon.WeaponShortDto;
 
 import java.util.Set;
 

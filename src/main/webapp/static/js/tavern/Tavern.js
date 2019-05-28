@@ -124,30 +124,43 @@ GAME.Tavern = function (user) {
         var existingContext = null;
         if (result.result != "" && result.result != "null") {
             existingContext = JSON.parse(result.result);
-            if (!existingContext.technical){
+            if (!existingContext.technical) {
                 // контекст действующий, игровой.
-                if (existingContext.gameRan){
+                if (existingContext.gameRan) {
                     // предложить перейти в текущую игру
                 } else {
                     // игра еще не начата
                     GAME.apiRestClient.gameContextUUID = existingContext.contextId;
                     this.__chainInit__();
 
-                    // если этот игрок - владелец контескста, то бросим на форму подключения к игре.
-                    if (existingContext.ownedByPlayer == )
-                    if (!this.playMetadata){
+                    if (!this.playMetadata) {
                         this.playMetadata = {};
                     }
-                    this.playMetadata.artifacts =artifacts;
-                    playMetadata.gameCreator
-                    // Откроем так же форму ожидания подключения игроков
+
+                    // если этот игрок - владелец контескста, то бросим на форму подключения к игре.
+                    if (existingContext.ownedByUser == this.user) {
+                        this.playMetadata.gameCreator = true;
+                        // запросим данные о игре
+                        GAME.apiRestClient.getGameFullData(function (result) {
+                                const data = JSON.parse(result.result);
+                                this.playMetadata.artifacts = artifacts;
+                                playMetadata.gameCreator
+                                // Откроем так же форму ожидания подключения игроков
+
+                            }.bind(this)
+                            // сбой загрузки данных
+                            , function () {
+
+                            }.bind(this));
+                    }
+
                 }
             } else {
                 // старый контекст - технический. Просто считаем его действующим и работаем с ним
             }
         }
 
-        if (!existingContext){
+        if (!existingContext) {
             GAME.apiRestClient.createTechnicalContext(function (result) {
                 GAME.apiRestClient.gameContextUUID = result.result;
                 this.__chainInit__();
@@ -463,10 +476,10 @@ GAME.Tavern.prototype = {
                             , resetContextFunction);
                     } else {
                         // загрузка артефактов закончена. Переходим к созданию воинов и их вооружению
-                        if (!this.playMetadata){
+                        if (!this.playMetadata) {
                             this.playMetadata = {};
                         }
-                        this.playMetadata.artifacts =artifacts;
+                        this.playMetadata.artifacts = artifacts;
 
                         const warriors = this.heroes.filter(hero => hero.checked);
                         var warriorIndex = 0;

@@ -238,4 +238,10 @@ public class InfluencerImpl extends AbstractOwnerImpl implements Influencer {
   }
   //===================================================================================================
 
+  @Override
+  public int getLifeTime() {
+    return lifeTime;
+  }
+  //===================================================================================================
+
 }

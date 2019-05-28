@@ -1,9 +1,9 @@
-package core.dto.artifact;
+package api.dto.artifact;
 
 import api.entity.artifct.Artifact;
 import api.entity.artifct.ArtifactClassInfo;
 import api.entity.graphics.GraphicsInfo;
-import core.dto.ability.AbilityDto;
+import api.dto.ability.AbilityDto;
 
 import java.util.Collection;
 import java.util.List;

@@ -3,7 +3,7 @@ package api.game.wraper;
 import api.core.Context;
 import api.core.Core;
 import api.core.Result;
-import api.dto.core.ContextFullDto;
+import api.dto.core.ContextDto;
 import api.entity.ability.Influencer;
 import api.entity.artifct.Artifact;
 import api.entity.warrior.Warrior;
@@ -13,7 +13,6 @@ import api.game.map.Player;
 import api.game.map.metadata.GameRules;
 import api.game.map.metadata.xml.LevelMapMetaDataXml;
 import api.geo.Coords;
-import api.dto.core.ContextDto;
 
 import java.util.List;
 import java.util.Map;
@@ -411,6 +410,13 @@ public interface GameWrapper {
    * @param userName
    * @return
    */
-  Result<ContextFullDto> getGameFullData(String userName);
+  Result<ContextDto> getGameFullData(String userName);
+
+  /**
+   * Запрос списка активных игр
+   * @param userName
+   * @return
+   */
+  Result<List<ContextDto>> getActiveGameList(String userName);
 
 }

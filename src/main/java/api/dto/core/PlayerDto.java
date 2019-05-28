@@ -7,7 +7,7 @@ import api.game.map.Player;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-public class PlayerFullDto {
+public class PlayerDto {
   private String userName;
   private int manna;
   private boolean artifactWasDroppedOrTakenAtThisRound;
@@ -20,7 +20,7 @@ public class PlayerFullDto {
     return userName;
   }
 
-  public PlayerFullDto setUserName(String userName) {
+  public PlayerDto setUserName(String userName) {
     this.userName = userName;
     return this;
   }
@@ -29,7 +29,7 @@ public class PlayerFullDto {
     return manna;
   }
 
-  public PlayerFullDto setManna(int manna) {
+  public PlayerDto setManna(int manna) {
     this.manna = manna;
     return this;
   }
@@ -38,7 +38,7 @@ public class PlayerFullDto {
     return artifactWasDroppedOrTakenAtThisRound;
   }
 
-  public PlayerFullDto setArtifactWasDroppedOrTakenAtThisRound(boolean artifactWasDroppedOrTakenAtThisRound) {
+  public PlayerDto setArtifactWasDroppedOrTakenAtThisRound(boolean artifactWasDroppedOrTakenAtThisRound) {
     this.artifactWasDroppedOrTakenAtThisRound = artifactWasDroppedOrTakenAtThisRound;
     return this;
   }
@@ -47,7 +47,7 @@ public class PlayerFullDto {
     return readyToPlay;
   }
 
-  public PlayerFullDto setReadyToPlay(boolean readyToPlay) {
+  public PlayerDto setReadyToPlay(boolean readyToPlay) {
     this.readyToPlay = readyToPlay;
     return this;
   }
@@ -56,7 +56,7 @@ public class PlayerFullDto {
     return warriors;
   }
 
-  public PlayerFullDto setWarriors(Set<WarriorDto> warriors) {
+  public PlayerDto setWarriors(Set<WarriorDto> warriors) {
     this.warriors = warriors;
     return this;
   }
@@ -65,7 +65,7 @@ public class PlayerFullDto {
     return artifacts;
   }
 
-  public PlayerFullDto setArtifacts(Set<ArtifactDto> artifacts) {
+  public PlayerDto setArtifacts(Set<ArtifactDto> artifacts) {
     this.artifacts = artifacts;
     return this;
   }
@@ -74,22 +74,32 @@ public class PlayerFullDto {
     return spellsUsedAtThisTurn;
   }
 
-  public PlayerFullDto setSpellsUsedAtThisTurn(Set<String> spellsUsedAtThisTurn) {
+  public PlayerDto setSpellsUsedAtThisTurn(Set<String> spellsUsedAtThisTurn) {
     this.spellsUsedAtThisTurn = spellsUsedAtThisTurn;
     return this;
   }
 
-  public static PlayerFullDto fromEntity(Player player) {
-    return new PlayerFullDto()
+  public static PlayerDto fromEntity(Player player) {
+    return fromEntity(player, false);
+  }
+
+  public static PlayerDto fromEntity(Player player, boolean shortDto) {
+    PlayerDto playerDto = new PlayerDto()
             .setUserName(player.getId())
-            .setManna(player.getManna())
-            .setArtifactWasDroppedOrTakenAtThisRound(player.isArtifactWasDroppedOrTakenAtThisRound())
-            .setReadyToPlay(player.isReadyToPlay())
-            .setWarriors(player.getWarriors().stream()
-                    .map(warrior -> WarriorDto.fromEntity(warrior))
-                    .collect(Collectors.toSet()))
-            .setArtifacts(player.getArtifacts().getResult().stream()
-                    .map(playerArtifact -> ArtifactDto.fromEntity(playerArtifact))
-                    .collect(Collectors.toSet()));
+            .setReadyToPlay(player.isReadyToPlay());
+
+    if (!shortDto) {
+      playerDto
+              .setManna(player.getManna())
+              .setArtifactWasDroppedOrTakenAtThisRound(player.isArtifactWasDroppedOrTakenAtThisRound())
+              .setWarriors(player.getWarriors().stream()
+                      .map(warrior -> WarriorDto.fromEntity(warrior))
+                      .collect(Collectors.toSet()))
+              .setArtifacts(player.getArtifacts().getResult().stream()
+                      .map(playerArtifact -> ArtifactDto.fromEntity(playerArtifact))
+                      .collect(Collectors.toSet()));
+    }
+
+    return playerDto;
   }
 }

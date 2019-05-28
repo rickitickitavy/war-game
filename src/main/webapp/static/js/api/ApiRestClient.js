@@ -422,6 +422,22 @@ GAME.ApiRestClient.prototype = {
     //=============================================================================================
 
     /**
+     * Запрос списка идущих и ожидающих подключения игр
+     * @param callback
+     */
+    getActiveGameList: function (callback, errorCallback) {
+        this.lockCursor.show();
+        $.ajax({
+            url: this.gameApiUrl + "getActiveGameList",
+            data: "",
+            success: this.__parseSuccessResponse__.bind(this, callback, errorCallback),
+            error: this.__responseFailed__.bind(this, errorCallback),
+            dataType: "json"
+        });
+    },
+    //=============================================================================================
+
+    /**
      * Установить видимость игры для других игроков
      * @param hidden
      * @param callback

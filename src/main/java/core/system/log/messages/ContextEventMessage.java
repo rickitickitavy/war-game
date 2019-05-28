@@ -1,6 +1,5 @@
 package core.system.log.messages;
 
-import api.core.Context;
 import api.core.Event;
 import api.dto.core.ContextDto;
 import api.enums.EventType;
@@ -12,7 +11,6 @@ import java.util.stream.Collectors;
 
 public class ContextEventMessage {
   private ContextDto context;
-  private boolean hidden;
   private List<String> users;
   private EventType eventType;
   private Map<String, Object> params;
@@ -61,19 +59,9 @@ public class ContextEventMessage {
     return this;
   }
 
-  public boolean isHidden() {
-    return hidden;
-  }
-
-  public ContextEventMessage setHidden(boolean hidden) {
-    this.hidden = hidden;
-    return this;
-  }
-
   public ContextEventMessage(Event event
           , Map<String, Object> params) {
-    this.context = ContextDto.fromEntity(event.getSourceContext());
-    this.hidden = event.getSourceContext().isHidden();
+    this.context = ContextDto.fromEntity(event.getSourceContext(), true);
     this.users = event.getSourceContext().getLevelMap().getPlayers().stream().map(player -> player.getId()).collect(Collectors.toList());
     this.eventType = event.getEventType();
     this.params = params;

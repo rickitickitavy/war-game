@@ -4,7 +4,6 @@ package web.controller.game;
 
 import api.core.Context;
 import api.core.Result;
-import api.dto.core.ContextFullDto;
 import api.entity.artifct.Artifact;
 import api.entity.warrior.Warrior;
 import api.entity.weapon.Weapon;
@@ -39,6 +38,7 @@ public class GameApiRestController extends AbstractRestService {
   public static final String SET_GAME_VISIBILITY_METHOD = "setGameVisibility";
   public static final String GET_EXISTING_GAME_CONTEXT_METHOD = "getExistingGameContext";
   public static final String GET_GAME_FULL_DATA_METHOD = "getGameFullData";
+  public static final String GET_ACTIVE_GAME_LIST_METHOD = "getActiveGameList";
 
   public static final String GET_MAPS_LIST_METHOD = "getMapsList";
   public static final String GET_ACTIVE_USERS_LIST_METHOD = "getActiveUsersList";
@@ -144,11 +144,27 @@ public class GameApiRestController extends AbstractRestService {
   @RequestMapping(method = GET, path = {"/" + GET_GAME_FULL_DATA_METHOD}, produces = "application/json; charset=utf-8")
   @ResponseBody
   public String getGameFullData() {
-    Result<ContextFullDto> contextResult = getLoggedinUserName()
+    Result<ContextDto> contextResult = getLoggedinUserName()
             .map(userName -> gameWrapper.getGameFullData(userName));
     return contextResult.isFail()
             ? ResultResponse.failedAsJson(GET_GAME_FULL_DATA_METHOD, contextResult.getError())
             : ResultResponse.succeedAsJson(GET_GAME_FULL_DATA_METHOD, new GsonBuilder().create().toJson(contextResult.getResult()));
+  }
+  //===================================================================================
+
+  /**
+   * Запрос списка активных игр. Идущих и ожидающих
+   *
+   * @return
+   */
+  @RequestMapping(method = GET, path = {"/" + GET_ACTIVE_GAME_LIST_METHOD}, produces = "application/json; charset=utf-8")
+  @ResponseBody
+  public String getActiveGameList() {
+    Result<List<ContextDto>> contextResult = getLoggedinUserName()
+            .map(userName -> gameWrapper.getActiveGameList(userName));
+    return contextResult.isFail()
+            ? ResultResponse.failedAsJson(GET_ACTIVE_GAME_LIST_METHOD, contextResult.getError())
+            : ResultResponse.succeedAsJson(GET_ACTIVE_GAME_LIST_METHOD, new GsonBuilder().create().toJson(contextResult.getResult()));
   }
   //===================================================================================
 

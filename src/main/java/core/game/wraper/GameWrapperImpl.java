@@ -8,7 +8,6 @@ import api.dto.artifact.ArtifactDto;
 import api.dto.common.HeroBaseClassDto;
 import api.dto.common.PlayerHeroDto;
 import api.dto.core.ContextDto;
-import api.dto.core.ContextFullDto;
 import api.dto.spell.SpellDto;
 import api.dto.weapon.WeaponDto;
 import api.entity.ability.Influencer;
@@ -514,18 +513,30 @@ public class GameWrapperImpl implements GameWrapper {
     return core.findUserByName(userName)
             .mapSafe(player -> (Result<ContextDto>) (player.getContext() == null
                     ? success(null)
-                    : success(ContextDto.fromEntity(player.getContext()))))
+                    : success(ContextDto.fromEntity(player.getContext(), true))))
             .logIfError(logger);
 
   }
   //===================================================================================================
 
   @Override
-  public Result<ContextFullDto> getGameFullData(String userName) {
+  public Result<ContextDto> getGameFullData(String userName) {
     return core.findUserByName(userName)
-            .mapSafe(player -> (Result<ContextFullDto>) (player.getContext() == null
+            .mapSafe(player -> (Result<ContextDto>) (player.getContext() == null
                     ? success(null)
-                    : success(ContextFullDto.fromEntity(player.getContext()))))
+                    : success(ContextDto.fromEntity(player.getContext(), false))))
+            .logIfError(logger);
+  }
+  //===================================================================================================
+
+  @Override
+  public Result<List<ContextDto>> getActiveGameList(String userName) {
+    return core.findUserByName(userName)
+            .mapSafe(player -> (Result<List<ContextDto>>)
+                    success(core.getContextList().stream()
+                            .filter(context -> !context.isDeleting() && !context.isTechnical() && !context.isHidden())
+                            .map(context -> ContextDto.fromEntity(context, true))
+                            .collect(Collectors.toList())))
             .logIfError(logger);
   }
   //===================================================================================================

@@ -239,6 +239,22 @@ GAME.Tavern.prototype = {
 
         // Подключим WebSocket
         GAME.webSock.connect("/wargame/tavern-hello", {name: "hello", message: "hello", date: "123456"});
+
+        // загрузим текущие игры
+        GAME.apiRestClient.getActiveGameList(this.__processExistingGamesList__.bind(this));
+    },
+    //=========================================================================================
+
+    /**
+     * Обработка полученного списка текущих игр
+     * @param result
+     * @private
+     */
+    __processExistingGamesList__: function (result) {
+        const gameList = JSON.parse(result.result);
+        gameList.forEach(function (gameMetadata) {
+            this.__addGamePlate__({context: gameMetadata});
+        }.bind(this));
     },
     //=========================================================================================
 
@@ -660,13 +676,43 @@ GAME.Tavern.prototype = {
      */
     __addGamePlate__: function (gameMetadata) {
         const plate = document.createElement("div");
-        plate.setAttribute("class", "challengeToFightGamePlate");
+        plate.setAttribute("class", "challengeToFightGamePlate " + (
+            gameMetadata.context.gameRan
+                ? "challengeFightingPlate"
+                : (
+                    gameMetadata.context.playersCount == gameMetadata.context.players.length
+                        ? "challengeStagingPlate"
+                        : "challengeOpenPlate"
+                )
+        ));
         plate.metadata = gameMetadata;
 
-        plate.innerHTML = gameMetadata.context.gameName;
+        var diF = document.createElement("div");
+        diF.setAttribute("class", "gameName");
+        diF.innerHTML = gameMetadata.context.gameName;
+        plate.appendChild(diF);
+
+        diF = document.createElement("div");
+        diF.setAttribute("class", "gameCreator");
+        diF.innerHTML = gameMetadata.context.ownedByUser;
+        plate.usersField = diF;
+        plate.appendChild(diF);
+
+        plate.onclick = this.__joinToGame__.bind(this, plate);
+
         this.gamePlates[gameMetadata.context.contextId] = plate;
 
         this.challengesToFightList.appendChild(plate);
+    },
+    //=========================================================================================
+
+    /**
+     * Присоединение к игре
+     * @param plate
+     * @private
+     */
+    __joinToGame__: function(plate){
+        // TODO Подключение к игре
     },
     //=========================================================================================
 
@@ -721,7 +767,7 @@ GAME.Tavern.prototype = {
         const messageObject = JSON.parse(message.body);
         switch (messageObject.eventType) {
             case "GAME_CONTEXT_VISIBILITY_CHANGED" :
-                if (!messageObject.hidden) {
+                if (!messageObject.context.hidden) {
                     // Новая плашка с игрой
                     this.__addGamePlate__(messageObject);
                 } else {
@@ -732,7 +778,7 @@ GAME.Tavern.prototype = {
         }
         switch (messageObject.eventType) {
             case "PLAYER_DISCONNECTED" :
-                if (!messageObject.hidden) {
+                if (!messageObject.context.hidden) {
                     this.__removeGamePlateIfOwnerDisconnected__(messageObject);
                 }
                 break;

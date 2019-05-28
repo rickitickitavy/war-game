@@ -1,12 +1,9 @@
 package api.dto.core;
 
 import api.core.Context;
-import api.core.Result;
 
 import java.util.Set;
 import java.util.stream.Collectors;
-
-import static core.system.ResultImpl.success;
 
 /**
  * Полная информация по игровому контексту
@@ -27,6 +24,7 @@ public class ContextFullDto extends ContextDto {
   public static ContextFullDto fromEntity(Context context) {
     return ((ContextFullDto) (new ContextFullDto()
             .setContextId(context.getContextId())
+            .setGameName(context.getGameName())
             .setOwnedByUser(context.getContextCreator().getId())
             .setGameRan(context.isGameRan())
             .setTechnical(context.isTechnical())))

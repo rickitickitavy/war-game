@@ -2,6 +2,7 @@ package core.system.log.messages;
 
 import api.core.Context;
 import api.core.Event;
+import api.dto.core.ContextDto;
 import api.enums.EventType;
 
 import java.util.HashMap;
@@ -10,18 +11,18 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 public class ContextEventMessage {
-  private String contextId;
+  private ContextDto context;
   private boolean hidden;
   private List<String> users;
   private EventType eventType;
   private Map<String, Object> params;
 
-  public String getContextId() {
-    return contextId;
+  public ContextDto getContext() {
+    return context;
   }
 
-  public ContextEventMessage setContextId(String contextId) {
-    this.contextId = contextId;
+  public ContextEventMessage setContextId(ContextDto context) {
+    this.context = context;
     return this;
   }
 
@@ -71,7 +72,7 @@ public class ContextEventMessage {
 
   public ContextEventMessage(Event event
           , Map<String, Object> params) {
-    this.contextId = event.getSourceContext().getContextId();
+    this.context = ContextDto.fromEntity(event.getSourceContext());
     this.hidden = event.getSourceContext().isHidden();
     this.users = event.getSourceContext().getLevelMap().getPlayers().stream().map(player -> player.getId()).collect(Collectors.toList());
     this.eventType = event.getEventType();

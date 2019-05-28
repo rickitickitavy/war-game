@@ -24,6 +24,16 @@
     width: 100%;
     height: 100%;
     background-color: black;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: 10px;
+}
+
+.challengeToFightGamePlate {
+    width: 100%;
+    height: 60px;
+    background-color: #8a6d3b;
+    border-radius: 5px;
 }
 
 .buttonsChallengesToFightContainer {

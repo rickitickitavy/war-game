@@ -20,7 +20,7 @@ GAME.Tavern = function (user, publicContextTopic, privateContextTopic) {
     this.publicContextTopic = publicContextTopic;
     this.privateContextTopic = privateContextTopic;
 
-    this.challengesToFight = document.getElementById("challengesToFight");
+    this.challengesToFightList = document.getElementById("challengesToFightList");
 
     // Контейнер, содержащий либо плашки открытых вызовов, либо форму формирования вызова на бой
     this.challengesToFightContainer = document.getElementById("challengesToFightContainer");
@@ -165,6 +165,7 @@ GAME.Tavern.prototype = {
                         }
 
                         this.playMetadata.gameCreator = existingContext.ownedByUser == this.user;
+                        this.playMetadata.contextId = existingContext.contextId;
 
                         // запросим данные о игре
                         GAME.apiRestClient.getGameFullData(function (result) {
@@ -470,6 +471,11 @@ GAME.Tavern.prototype = {
             , function (result) {
                 GAME.apiRestClient.gameContextUUID = result.result;
 
+                if (!this.playMetadata) {
+                    this.playMetadata = {};
+                }
+                this.playMetadata.contextId = GAME.apiRestClient.gameContextUUID;
+
                 var artifacts = this.artifactsMetadata.filter(artifactMetadata => artifactMetadata.checked);
 
                 const resetContextFunction =
@@ -496,9 +502,6 @@ GAME.Tavern.prototype = {
                             , resetContextFunction);
                     } else {
                         // загрузка артефактов закончена. Переходим к созданию воинов и их вооружению
-                        if (!this.playMetadata) {
-                            this.playMetadata = {};
-                        }
                         this.playMetadata.artifacts = artifacts;
 
                         const warriors = this.heroes.filter(hero => hero.checked);
@@ -635,29 +638,82 @@ GAME.Tavern.prototype = {
     __cancelWaitForJoin__: function () {
         GAME.apiRestClient.createTechnicalContext(function (result) {
             GAME.apiRestClient.gameContextUUID = result.result;
-
-            this.challengesToFightContainer.style.width = this.FIGHT_SECTION_WIDTH.SMALL;
-            this.challengesToFightContainer.removeChild(this.waitForJoinForm);
-            this.challengesToFightContainer.appendChild(this.challengesToFightListForm);
+            this.__hideWaitForJoinForm__();
         }.bind(this));
     },
     //=========================================================================================
+
+    /**
+     * Закрыть форму ожидания подключения всех игроков
+     * @private
+     */
+    __hideWaitForJoinForm__: function () {
+        this.challengesToFightContainer.style.width = this.FIGHT_SECTION_WIDTH.SMALL;
+        this.challengesToFightContainer.removeChild(this.waitForJoinForm);
+        this.challengesToFightContainer.appendChild(this.challengesToFightListForm);
+    },
+
 
     /**
      * Добавить новую плашку игры в список
      * @private
      */
     __addGamePlate__: function (gameMetadata) {
+        const plate = document.createElement("div");
+        plate.setAttribute("class", "challengeToFightGamePlate");
+        plate.metadata = gameMetadata;
 
+        plate.innerHTML = gameMetadata.context.gameName;
+        this.gamePlates[gameMetadata.context.contextId] = plate;
+
+        this.challengesToFightList.appendChild(plate);
     },
     //=========================================================================================
 
     /**
-     * Удалить плашку игры из списка
+     * Удалить плашку игры из списка, если отключился владелец
+     * @private
+     */
+    __removeGamePlateIfOwnerDisconnected__: function (gameMetadata) {
+        if (gameMetadata.context.ownedByUser == gameMetadata.params.player) {
+            // Ушел главный игрок
+            this.__removeGamePlate__(gameMetadata);
+
+            // если я был к этой игре подключен, то отключиться
+            // пересоздать контекст и закрыть окно ожидания игры
+            if (this.playMetadata && this.playMetadata.contextId == gameMetadata.context.contextId) {
+                // да. Это было оно.
+                GAME.apiRestClient.createTechnicalContext(function (result) {
+                    GAME.apiRestClient.gameContextUUID = result.result;
+                    this.playMetadata = null;
+                    if (gameMetadata.params.player != this.user) {
+                        // если тот, кто отключился не я сам, то выведем предупреждение об отключении и закроем форму
+                        this.__showMessage__("Игра, к которой Вы были подключены внезапно завершена создателем", function () {
+                            // Закрыть форму ожидания подключения
+                            this.__hideWaitForJoinForm__();
+                        }.bind(this))
+                    } else {
+                        // если это я сам и был источнико сообщения, то тихо закроем форму
+                        this.__hideWaitForJoinForm__();
+                    }
+                }.bind(this));
+            }
+        } else {
+            // просто в игре стало меньше игроков
+        }
+    },
+    //=========================================================================================
+
+    /**
+     * Удалить плашку игры из списка, если отключился владелец
      * @private
      */
     __removeGamePlate__: function (gameMetadata) {
-
+        const plate = this.gamePlates[gameMetadata.context.contextId];
+        if (plate) {
+            this.challengesToFightList.removeChild(plate);
+            this.gamePlates[gameMetadata.context.contextId] = null;
+        }
     },
     //=========================================================================================
 
@@ -670,6 +726,14 @@ GAME.Tavern.prototype = {
                     this.__addGamePlate__(messageObject);
                 } else {
                     this.__removeGamePlate__(messageObject);
+                }
+                break;
+
+        }
+        switch (messageObject.eventType) {
+            case "PLAYER_DISCONNECTED" :
+                if (!messageObject.hidden) {
+                    this.__removeGamePlateIfOwnerDisconnected__(messageObject);
                 }
                 break;
 

@@ -49,9 +49,9 @@
                 <table class="challengesToFightTable" id="challengesToFightListForm">
                     <tr>
                         <td>
-                            <table class="challengeToFight" id="challengesToFight">
+                            <div class="challengeToFight" id="challengesToFightList">
 
-                            </table>
+                            </div>
                         </td>
                     </tr>
                     <tr style="height: 30px">

@@ -7,6 +7,7 @@ public class ContextDto {
   private String ownedByUser;
   private boolean gameRan;
   private boolean technical;
+  private String gameName;
 
 
   public String getContextId() {
@@ -45,9 +46,19 @@ public class ContextDto {
     return this;
   }
 
+  public String getGameName() {
+    return gameName;
+  }
+
+  public ContextDto setGameName(String gameName) {
+    this.gameName = gameName;
+    return this;
+  }
+
   public static ContextDto fromEntity(Context context){
     return new ContextDto()
             .setContextId(context.getContextId())
+            .setGameName(context.getGameName())
             .setOwnedByUser(context.getContextCreator().getId())
             .setGameRan(context.isGameRan())
             .setTechnical(context.isTechnical());

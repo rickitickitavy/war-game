@@ -3,6 +3,10 @@ package core.system.log;
 import api.core.Context;
 import api.core.Event;
 import api.core.Result;
+import api.dto.artifact.ArtifactDto;
+import api.dto.warrior.WarriorDto;
+import api.dto.warrior.WarriorShortDto;
+import api.dto.weapon.WeaponDto;
 import api.entity.ability.Influencer;
 import api.entity.ability.Modifier;
 import api.entity.artifct.Artifact;
@@ -12,17 +16,27 @@ import api.game.action.InfluenceResult;
 import api.game.map.Player;
 import core.game.CoreImpl;
 import core.system.error.GameErrors;
+import core.system.log.messages.ContextEventMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Component;
 
+import static web.socket.controller.WebSocketsController.GLOBAL_CONTEXT_MESSAGES_CHANNEL;
+import static web.socket.controller.WebSocketsController.PRIVATE_CONTEXT_MESSAGES_CHANNEL;
+
 /**
  * Логирование игровых событий
  */
 @Component
 public class EventLogger {
+
+  public static final String WARRIOR_PARAM = "warrior";
+  public static final String ARTIFACT_PARAM = "artifact";
+  public static final String PLAYER_PARAM = "player";
+  public static final String WEAPON_PARAM = "weapon";
+
 
   @Autowired
   private SimpMessagingTemplate simpMessagingTemplate;
@@ -44,29 +58,47 @@ public class EventLogger {
       }
       case PLAYER_CONNECTED: {
         // "Игрок '%s' присоединился к игре (контекст '%s'). Теперь в игре %s игроков из %s. %s"
-        logger.info(event.getEventType().getFormattedMessage(event.getSource(Player.class).getTitle()
+        logger.info(event.getEventType().getFormattedMessage(
+                event.getSource(Player.class).getTitle()
                 , event.getSourceContext().getContextId()
                 , String.valueOf(event.getSourceContext().getLevelMap().getPlayers().size())
                 , String.valueOf(event.getSourceContext().getLevelMap().getMaxPlayerCount())
                 , event.getSource(Result.class).toString()));
+        if (!event.getSourceContext().isTechnical()) {
+          simpMessagingTemplate.convertAndSend(GLOBAL_CONTEXT_MESSAGES_CHANNEL
+                  , new ContextEventMessage(event, null)
+                          .addParameter(PLAYER_PARAM, event.getSource(Player.class).getId()));
+        }
         break;
       }
       case PLAYER_RECONNECTED: {
         // "Игрок '%s' повторно подключился к игре (контекст '%s'). В игре %s игроков из %s. %s"
-        logger.info(event.getEventType().getFormattedMessage(event.getSource(Player.class).getTitle()
+        logger.info(event.getEventType().getFormattedMessage(
+                event.getSource(Player.class).getTitle()
                 , event.getSourceContext().getContextId()
                 , String.valueOf(event.getSourceContext().getLevelMap().getPlayers().size())
                 , String.valueOf(event.getSourceContext().getLevelMap().getMaxPlayerCount())
                 , event.getSource(Result.class).toString()));
+        if (!event.getSourceContext().isTechnical()) {
+          simpMessagingTemplate.convertAndSend(GLOBAL_CONTEXT_MESSAGES_CHANNEL
+                  , new ContextEventMessage(event, null)
+                          .addParameter(PLAYER_PARAM, event.getSource(Player.class).getId()));
+        }
         break;
       }
       case PLAYER_DISCONNECTED: {
         // "Игрок '%s' покинул игру (контекст '%s'). Теперь в игре %s игроков из %s. %s"
-        logger.info(event.getEventType().getFormattedMessage(event.getSource(Player.class).getTitle()
+        logger.info(event.getEventType().getFormattedMessage(
+                event.getSource(Player.class).getTitle()
                 , event.getSourceContext().getContextId()
                 , String.valueOf(event.getSourceContext().getLevelMap().getPlayers().size())
                 , String.valueOf(event.getSourceContext().getLevelMap().getMaxPlayerCount())
                 , event.getSource(Result.class).toString()));
+        if (!event.getSourceContext().isTechnical()) {
+          simpMessagingTemplate.convertAndSend(GLOBAL_CONTEXT_MESSAGES_CHANNEL
+                  , new ContextEventMessage(event, null)
+                          .addParameter(PLAYER_PARAM, event.getSource(Player.class).getId()));
+        }
         break;
       }
       case PLAYER_CHANGED_ITS_READY_TO_PLAY_STATUS: {
@@ -76,6 +108,9 @@ public class EventLogger {
                 , event.getSourceContext().getGameName()
                 , event.getSourceContext().getContextId()
                 , event.getSource(Player.class).isReadyToPlay() ? "готовности" : "продолжении подготовки"));
+        simpMessagingTemplate.convertAndSend(GLOBAL_CONTEXT_MESSAGES_CHANNEL
+                , new ContextEventMessage(event, null)
+                        .addParameter(PLAYER_PARAM, event.getSource(Player.class).getId()));
         break;
       }
       case PLAYER_LOOSE_TURN:
@@ -215,6 +250,11 @@ public class EventLogger {
                 , event.getSource(InfluenceResult.class).getActorPlayer().getId()
                 , event.getSource(InfluenceResult.class).getActor().getWarriorBaseClass().getTitle()
                 , event.getSource(InfluenceResult.class).getActor().getTitle()));
+        simpMessagingTemplate.convertAndSend(PRIVATE_CONTEXT_MESSAGES_CHANNEL + event.getSourceContext().getContextId()
+                , new ContextEventMessage(event, null)
+                        .addParameter(PLAYER_PARAM, event.getSource(InfluenceResult.class).getActorPlayer().getId())
+                        .addParameter(WARRIOR_PARAM, WarriorDto.fromEntity(event.getSource(InfluenceResult.class).getActor()))
+        );
         break;
       case WARRIOR_HIT_WAS_BLOCKED:
         //   "В игре '%s' воин '%s %s' игрока '%s' отбил удар воина '%s %s' "
@@ -245,6 +285,13 @@ public class EventLogger {
                 , event.getSource(Warrior.class).getWarriorBaseClass().getId()
                 , event.getSource(Weapon.class).getTitle()
                 , event.getSource(Result.class).toString()));
+        if (!event.getSourceContext().isTechnical()) {
+          simpMessagingTemplate.convertAndSend(PRIVATE_CONTEXT_MESSAGES_CHANNEL + event.getSourceContext().getContextId()
+                  , new ContextEventMessage(event, null)
+                          .addParameter(PLAYER_PARAM, event.getSource(Warrior.class).getOwner().getId())
+                          .addParameter(WARRIOR_PARAM, WarriorDto.fromEntity(event.getSource(Warrior.class)))
+                          .addParameter(WEAPON_PARAM, WeaponDto.fromEntity(event.getSource(Weapon.class))));
+        }
         break;
       }
       case WEAPON_TRY_TO_DROP: {
@@ -265,6 +312,13 @@ public class EventLogger {
                 , event.getSource(Warrior.class).getWarriorBaseClass().getTitle()
                 , event.getSource(Warrior.class).getTitle()
                 , event.getSource(Weapon.class).getTitle()));
+        if (!event.getSourceContext().isTechnical()) {
+          simpMessagingTemplate.convertAndSend(PRIVATE_CONTEXT_MESSAGES_CHANNEL + event.getSourceContext().getContextId()
+                  , new ContextEventMessage(event, null)
+                          .addParameter(PLAYER_PARAM, event.getSource(Warrior.class).getOwner().getId())
+                          .addParameter(WARRIOR_PARAM, WarriorDto.fromEntity(event.getSource(Warrior.class)))
+                          .addParameter(WEAPON_PARAM, WeaponDto.fromEntity(event.getSource(Weapon.class))));
+        }
         break;
       }
       case ARTIFACT_TAKEN_BY_WARRIOR:
@@ -276,6 +330,13 @@ public class EventLogger {
                 , event.getSource(Warrior.class).getWarriorBaseClass().getTitle()
                 , event.getSource(Warrior.class).getTitle()
                 , event.getSource(Artifact.class).getTitle()));
+        if (!event.getSourceContext().isTechnical()) {
+          simpMessagingTemplate.convertAndSend(PRIVATE_CONTEXT_MESSAGES_CHANNEL + event.getSourceContext().getContextId()
+                  , new ContextEventMessage(event, null)
+                          .addParameter(PLAYER_PARAM, event.getSource(Warrior.class).getOwner().getId())
+                          .addParameter(WARRIOR_PARAM, WarriorDto.fromEntity(event.getSource(Warrior.class)))
+                          .addParameter(ARTIFACT_PARAM, ArtifactDto.fromEntity(event.getSource(Artifact.class))));
+        }
         break;
       }
       case ARTIFACT_TAKEN_BY_PLAYER:
@@ -285,6 +346,12 @@ public class EventLogger {
                 event.getSourceContext().getGameName()
                 , event.getSource(Player.class).getId()
                 , event.getSource(Artifact.class).getTitle()));
+        if (!event.getSourceContext().isTechnical()) {
+          simpMessagingTemplate.convertAndSend(PRIVATE_CONTEXT_MESSAGES_CHANNEL + event.getSourceContext().getContextId()
+                  , new ContextEventMessage(event, null)
+                          .addParameter(PLAYER_PARAM, event.getSource(Player.class).getId())
+                          .addParameter(ARTIFACT_PARAM, ArtifactDto.fromEntity(event.getSource(Artifact.class))));
+        }
         break;
       case ARTIFACT_PLAYER_LIMIT_WAS_INCREASED:
         // "В игре '%s' всем игрокам увеличено доступное кол-во артефаков до %s."
@@ -311,6 +378,10 @@ public class EventLogger {
         logger.info(event.getEventType().getFormattedMessage(event.getSource(Context.class).getContextId()
                 , event.getSource(Context.class).getContextCreator().getTitle()
                 , event.getSource(Result.class).toString()));
+        if (!event.getSourceContext().isTechnical()) {
+          simpMessagingTemplate.convertAndSend(PRIVATE_CONTEXT_MESSAGES_CHANNEL + event.getSourceContext().getContextId()
+                  , new ContextEventMessage(event, null));
+        }
         break;
       }
       case GAME_CONTEXT_LOAD_MAP: {
@@ -328,12 +399,18 @@ public class EventLogger {
         logger.info(event.getEventType().getFormattedMessage(event.getSourceContext().getGameName()
                 , event.getSourceContext().getContextId()
                 , String.valueOf(event.getSourceContext().getLevelMap().getPlayers().size())));
+        simpMessagingTemplate.convertAndSend(GLOBAL_CONTEXT_MESSAGES_CHANNEL
+                , new ContextEventMessage(event, null));
+//        simpMessagingTemplate.convertAndSend(PRIVATE_CONTEXT_MESSAGES_CHANNEL + event.getSourceContext().getContextId()
+//                , new ContextEventMessage(event, null));
         break;
       }
-      case GAME_CONTEXT_VISIBILITY_CHANGED:{
+      case GAME_CONTEXT_VISIBILITY_CHANGED: {
         // "Видимость игры '%s' сменена на '%s'"
         logger.info(event.getEventType().getFormattedMessage(event.getSourceContext().getGameName()
                 , "" + event.getSourceContext().isHidden()));
+        simpMessagingTemplate.convertAndSend(GLOBAL_CONTEXT_MESSAGES_CHANNEL
+                , new ContextEventMessage(event, null));
         break;
       }
       default: {

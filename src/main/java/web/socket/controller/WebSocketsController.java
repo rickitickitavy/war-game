@@ -20,7 +20,7 @@ import java.util.Arrays;
 public class WebSocketsController {
 
   public static final String GLOBAL_CONTEXT_MESSAGES_CHANNEL = "/topic/context/global";
-  public static final String PRIVATE_CONTEXT_MESSAGES_CHANNEL = "/topic/context/global";
+  public static final String PRIVATE_CONTEXT_MESSAGES_CHANNEL = "/topic/context/context-";
 
   @Autowired
   private SimpMessagingTemplate simpMessagingTemplate;

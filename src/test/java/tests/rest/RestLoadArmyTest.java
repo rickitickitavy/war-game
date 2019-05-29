@@ -7,11 +7,11 @@ import boot.config.DatabaseConfiguration;
 import boot.config.security.SecurityConfig;
 import com.google.gson.GsonBuilder;
 import config.TestContextConfiguration;
-import core.dto.artifact.ArtifactDto;
-import core.dto.common.PlayerHeroDto;
-import core.dto.spell.SpellDto;
-import core.dto.warrior.WarriorDto;
-import core.dto.weapon.WeaponDto;
+import api.dto.artifact.ArtifactDto;
+import api.dto.common.PlayerHeroDto;
+import api.dto.spell.SpellDto;
+import api.dto.warrior.WarriorDto;
+import api.dto.weapon.WeaponDto;
 import core.system.error.GameErrors;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -100,13 +100,13 @@ public class RestLoadArmyTest extends AbstractRegistratorTest {
 
 
     // запросим всех воинов игрока. с кривым контекстом
-    restResult = gameApiRest.getHeroesList(contextId + "1");
+    restResult = gameApiRest.getPlayerHeroes(contextId + "1");
     rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
     Assert.isTrue(rr != null, "Ответ на запрос воинов игрока не является объектом 1");
     Assert.isTrue(rr.isFailed(), "Ответ на запрос воинов игрока при неверном контексте");
 
     // запросим всех воинов игрока. нормально
-    restResult = gameApiRest.getHeroesList(contextId);
+    restResult = gameApiRest.getPlayerHeroes(contextId);
     rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
     Assert.isTrue(rr != null, "Ответ на запрос воинов игрока не является объектом 2");
     Assert.isTrue(!rr.isFailed(), rr.getErrorMessage());
@@ -242,7 +242,7 @@ public class RestLoadArmyTest extends AbstractRegistratorTest {
     Assert.isTrue(warriorId.equals(warriorId2), "При сохранении конфигурации воина различаются оригинальный и сохраненный ID");
 
     // Проверим, что сохранилась наша конфигурация
-    restResult = gameApiRest.getHeroesList(contextId);
+    restResult = gameApiRest.getPlayerHeroes(contextId);
     rr = new GsonBuilder().create().fromJson(restResult, ResultResponse.class);
     Assert.isTrue(rr != null, "Ответ на запрос воинов игрока не является объектом 3");
     Assert.isTrue(!rr.isFailed(), rr.getErrorMessage());

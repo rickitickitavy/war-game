@@ -45,6 +45,23 @@ GAME.ApiRestClient.prototype = {
     //=============================================================================================
 
     /**
+     * Подключиться к игре
+     * @param isTechical
+     */
+    connectToGame: function (contextId, callback, errorCallback) {
+        this.lockCursor.show();
+        // контекст технический
+        $.ajax({
+            url: this.gameApiUrl + "connectToGame",
+            data: "contextId=" + contextId,
+            success: this.__parseSuccessResponse__.bind(this, callback, errorCallback),
+            error: this.__responseFailed__.bind(this, errorCallback),
+            dataType: "json"
+        });
+    },
+    //=============================================================================================
+
+    /**
      * Загрузить базовые классы воинов
      * @param heroName
      * @param callback
@@ -229,6 +246,26 @@ GAME.ApiRestClient.prototype = {
     /**
      * Выдать воину оружие
      * @param warriorId
+     * @param weaponName
+     * @param callback
+     * @param errorCallback
+     */
+    giveArtifactToPlayer: function (artifactName, callback, errorCallback) {
+        this.lockCursor.show();
+        $.ajax({
+            url: this.gameApiUrl + "giveArtifactToPlayer",
+            data: "contextId=" + this.gameContextUUID
+            + "&artifactName=" + artifactName,
+            success: this.__parseSuccessResponse__.bind(this, callback, errorCallback),
+            error: this.__responseFailed__.bind(this, errorCallback),
+            dataType: "json"
+        });
+    },
+    //=============================================================================================
+
+    /**
+     * Выдать воину оружие
+     * @param warriorId
      * @param weaponId
      * @param callback
      * @param errorCallback
@@ -331,8 +368,112 @@ GAME.ApiRestClient.prototype = {
     //=============================================================================================
 
     /**
-     * Запросить список активных пользователей чата
+     * Запросить всех воинов на карте по одному или всем игрокам
      * @param heroName
+     * @param callback
+     */
+    createGame: function (mapName
+        , gameName
+        , hidden
+        , maxStartCreaturePerPlayer
+        , maxSummonedCreaturePerPlayer
+        , movesCountPerTurnForEachPlayer
+        , startMannaPoints
+        , maxMannaPoints
+        , restorationMannaPointsPerTotalRound
+        , maxPlayerRoundTime
+        , warriorSize
+        , callback
+        , errorCallback) {
+        this.lockCursor.show();
+        $.ajax({
+            url: this.gameApiUrl + "createGame",
+            data: "mapName=" + mapName
+            + "&gameName=" + gameName
+            + "&hidden=" + hidden
+            + "&maxStartCreaturePerPlayer=" + maxStartCreaturePerPlayer
+            + "&maxSummonedCreaturePerPlayer=" + maxSummonedCreaturePerPlayer
+            + "&movesCountPerTurnForEachPlayer=" + movesCountPerTurnForEachPlayer
+            + "&startMannaPoints=" + startMannaPoints
+            + "&maxMannaPoints=" + maxMannaPoints
+            + "&restorationMannaPointsPerTotalRound=" + restorationMannaPointsPerTotalRound
+            + "&maxPlayerRoundTime=" + maxPlayerRoundTime
+            + "&warriorSize=" + warriorSize,
+            success: this.__parseSuccessResponse__.bind(this, callback, errorCallback),
+            error: this.__responseFailed__.bind(this, errorCallback),
+            dataType: "json"
+        });
+    },
+    //=============================================================================================
+
+    /**
+     * Запрос текущего игрового контекста пользователя
+     * @param callback
+     */
+    getExistingGameContext: function (callback, errorCallback) {
+        this.lockCursor.show();
+        $.ajax({
+            url: this.gameApiUrl + "getExistingGameContext",
+            data: "",
+            success: this.__parseSuccessResponse__.bind(this, callback, errorCallback),
+            error: this.__responseFailed__.bind(this, errorCallback),
+            dataType: "json"
+        });
+    },
+    //=============================================================================================
+
+    /**
+     * Запрос текущего игрового контекста и всех игровых данных
+     * @param callback
+     */
+    getGameFullData: function (callback, errorCallback) {
+        this.lockCursor.show();
+        $.ajax({
+            url: this.gameApiUrl + "getGameFullData",
+            data: "",
+            success: this.__parseSuccessResponse__.bind(this, callback, errorCallback),
+            error: this.__responseFailed__.bind(this, errorCallback),
+            dataType: "json"
+        });
+    },
+    //=============================================================================================
+
+    /**
+     * Запрос списка идущих и ожидающих подключения игр
+     * @param callback
+     */
+    getActiveGameList: function (callback, errorCallback) {
+        this.lockCursor.show();
+        $.ajax({
+            url: this.gameApiUrl + "getActiveGameList",
+            data: "",
+            success: this.__parseSuccessResponse__.bind(this, callback, errorCallback),
+            error: this.__responseFailed__.bind(this, errorCallback),
+            dataType: "json"
+        });
+    },
+    //=============================================================================================
+
+    /**
+     * Установить видимость игры для других игроков
+     * @param hidden
+     * @param callback
+     */
+    setGameVisibility: function (visibility, callback, errorCallback) {
+        this.lockCursor.show();
+        $.ajax({
+            url: this.gameApiUrl + "setGameVisibility",
+            data: "contextId=" + this.gameContextUUID
+            + "&hidden=" + !visibility,
+            success: this.__parseSuccessResponse__.bind(this, callback, errorCallback),
+            error: this.__responseFailed__.bind(this, errorCallback),
+            dataType: "json"
+        });
+    },
+    //=============================================================================================
+
+    /**
+     * Запросить список активных пользователей чата
      * @param callback
      */
     getActiveUsersList: function (callback, errorCallback) {
@@ -349,7 +490,6 @@ GAME.ApiRestClient.prototype = {
 
     /**
      * Запросить список карт
-     * @param heroName
      * @param callback
      */
     getMapsList: function (callback, errorCallback) {
@@ -385,6 +525,8 @@ GAME.ApiRestClient.prototype = {
                 window.document.location.reload();
             };
             this.externalShowErrorMethod("Сессия потеряна. Необходима повторная авторизация", redirect);
+        } else if (result.status == 400) {
+            this.externalShowErrorMethod(result.responseText, callback);
         } else if (result.responseJSON.message) {
             this.externalShowErrorMethod(result.responseJSON.message, callback);
         } else {

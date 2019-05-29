@@ -64,6 +64,7 @@ public enum EventType {
   , ARTIFACT_PLAYER_LIMIT_WAS_INCREASED("В игре '%s' всем игрокам увеличено доступное кол-во артефаков до %s.")
 
   , GAME_CONTEXT_CREATE("Создание контекста игры '%s' игроком '%s'. %s")
+  , GAME_CONTEXT_VISIBILITY_CHANGED("Видимость игры '%s' сменена на '%s'")
   , GAME_CONTEXT_CREATED("Создание контекста игры '%s' игроком '%s'. %s")
   , GAME_CONTEXT_LOAD_MAP("игра '%s' Контекст %s : загрузка карты '%s' игроком '%s'. тип игры %s.  %s")
   , GAME_CONTEXT_REMOVED("Удаление контекста игры '%s' (владелец '%s'). %s")

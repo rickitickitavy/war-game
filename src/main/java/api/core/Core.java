@@ -12,8 +12,7 @@ import api.enums.EventType;
 import api.game.map.Player;
 import api.game.map.metadata.GameRules;
 import api.game.map.metadata.xml.LevelMapMetaDataXml;
-import core.dto.warrior.WarriorShortDto;
-import core.entity.artifact.base.ArtifactClassInfoImpl;
+import api.dto.warrior.WarriorShortDto;
 
 import java.util.List;
 import java.util.function.Consumer;

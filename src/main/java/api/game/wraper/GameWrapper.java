@@ -3,6 +3,7 @@ package api.game.wraper;
 import api.core.Context;
 import api.core.Core;
 import api.core.Result;
+import api.dto.core.ContextDto;
 import api.entity.ability.Influencer;
 import api.entity.artifct.Artifact;
 import api.entity.warrior.Warrior;
@@ -388,5 +389,34 @@ public interface GameWrapper {
    */
   Result<List<String>> getActiveUsersList(String userName);
 
+  /**
+   * Установить новое значение видимости игры в списке игр
+   * @param contextId
+   * @param userName
+   * @param hidden
+   * @return
+   */
+  Result<Context> setGameVisibleMode(String contextId, String userName, boolean hidden);
+
+  /**
+   * Запрос имеющегося у игрока активного игрового контекста, если такой есть
+   * @param userName
+   * @return
+   */
+  Result<ContextDto> getExistingGameContext(String userName);
+
+  /**
+   * Получить всю информацию и данные по игре
+   * @param userName
+   * @return
+   */
+  Result<ContextDto> getGameFullData(String userName);
+
+  /**
+   * Запрос списка активных игр
+   * @param userName
+   * @return
+   */
+  Result<List<ContextDto>> getActiveGameList(String userName);
 
 }

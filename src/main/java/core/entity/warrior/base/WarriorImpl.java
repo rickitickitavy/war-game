@@ -16,9 +16,9 @@ import api.game.action.InfluenceResult;
 import api.game.map.Player;
 import api.geo.Coords;
 import com.google.gson.GsonBuilder;
-import core.dto.artifact.ArtifactDto;
-import core.dto.warrior.WarriorShortDto;
-import core.dto.weapon.WeaponShortDto;
+import api.dto.artifact.ArtifactDto;
+import api.dto.warrior.WarriorShortDto;
+import api.dto.weapon.WeaponShortDto;
 import core.entity.abstracts.AbstractOwnerImpl;
 import core.game.action.InfluenceResultImpl;
 import core.system.error.GameError;
@@ -982,6 +982,12 @@ public class WarriorImpl extends AbstractOwnerImpl<Player> implements Warrior {
   @Override
   public WarriorBaseClassInfo getWarriorBaseClassInfo() {
     return warriorBaseClass.getWarriorBaseClassInfo();
+  }
+  //===================================================================================================
+
+  @Override
+  public PlayerPhaseType getWarriorPhase() {
+    return warriorPhase;
   }
   //===================================================================================================
 }

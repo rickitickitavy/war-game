@@ -1,4 +1,4 @@
-package core.dto.ability;
+package api.dto.ability;
 
 import api.entity.ability.Ability;
 import api.entity.ability.AbilityInfo;

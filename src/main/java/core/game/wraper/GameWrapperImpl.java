@@ -4,9 +4,15 @@ import api.core.Context;
 import api.core.Core;
 import api.core.EventDataContainer;
 import api.core.Result;
+import api.dto.artifact.ArtifactDto;
+import api.dto.common.HeroBaseClassDto;
+import api.dto.common.PlayerHeroDto;
+import api.dto.core.ContextDto;
+import api.dto.spell.SpellDto;
+import api.dto.weapon.WeaponDto;
 import api.entity.ability.Influencer;
-import api.entity.magic.Spell;
 import api.entity.artifct.Artifact;
+import api.entity.magic.Spell;
 import api.entity.warrior.Warrior;
 import api.entity.weapon.Weapon;
 import api.enums.EventType;
@@ -17,11 +23,6 @@ import api.game.map.metadata.xml.LevelMapMetaDataXml;
 import api.game.wraper.GameWrapper;
 import api.geo.Coords;
 import com.google.gson.GsonBuilder;
-import core.dto.artifact.ArtifactDto;
-import core.dto.common.HeroBaseClassDto;
-import core.dto.common.PlayerHeroDto;
-import core.dto.spell.SpellDto;
-import core.dto.weapon.WeaponDto;
 import core.entity.artifact.player.ArtifactCapitansSabreForPlayer;
 import core.entity.artifact.player.ArtifactForeCloverForPlayer;
 import core.entity.artifact.player.ArtifactHealingFialForPlayer;
@@ -425,7 +426,15 @@ public class GameWrapperImpl implements GameWrapper {
   @Override
   public Result<List<String>> getActiveUsersList(String userName) {
     return core.findUserByName(userName)
-            .mapSafe(player -> (Result<List<String>>)success(core.getActiveUsersList()))
+            .mapSafe(player -> (Result<List<String>>) success(core.getActiveUsersList()))
+            .logIfError(logger);
+  }
+  //===================================================================================================
+
+  @Override
+  public Result<Context> setGameVisibleMode(String contextId, String userName, boolean hidden) {
+    return core.findGameContextByUID(contextId)
+            .mapSafe(context -> context.setGameVisibleMode(userName, hidden))
             .logIfError(logger);
   }
   //===================================================================================================
@@ -495,6 +504,39 @@ public class GameWrapperImpl implements GameWrapper {
                     core.getPlayerArtifacts()
                             .map(artifacts -> success(ArtifactDto.listFromEntitiesInfo(artifacts)))
                             .map(o -> (Result<String>) success(new GsonBuilder().create().toJson(o))))
+            .logIfError(logger);
+  }
+  //===================================================================================================
+
+  @Override
+  public Result<ContextDto> getExistingGameContext(String userName) {
+    return core.findUserByName(userName)
+            .mapSafe(player -> (Result<ContextDto>) (player.getContext() == null
+                    ? success(null)
+                    : success(ContextDto.fromEntity(player.getContext(), true))))
+            .logIfError(logger);
+
+  }
+  //===================================================================================================
+
+  @Override
+  public Result<ContextDto> getGameFullData(String userName) {
+    return core.findUserByName(userName)
+            .mapSafe(player -> (Result<ContextDto>) (player.getContext() == null
+                    ? success(null)
+                    : success(ContextDto.fromEntity(player.getContext(), false))))
+            .logIfError(logger);
+  }
+  //===================================================================================================
+
+  @Override
+  public Result<List<ContextDto>> getActiveGameList(String userName) {
+    return core.findUserByName(userName)
+            .mapSafe(player -> (Result<List<ContextDto>>)
+                    success(core.getContextList().stream()
+                            .filter(context -> !context.isDeleting() && !context.isTechnical() && !context.isHidden())
+                            .map(context -> ContextDto.fromEntity(context, true))
+                            .collect(Collectors.toList())))
             .logIfError(logger);
   }
   //===================================================================================================

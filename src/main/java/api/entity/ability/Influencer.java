@@ -82,6 +82,13 @@ public interface Influencer extends Owner {
    */
   LifeTimeUnit getLifeTimeUnit();
 
+
+  /**
+   * Вернуть время жизни
+   * @return
+   */
+  int getLifeTime();
+
 //  /**
 //   * Сменить единицу измерения жизни
 //   * @param lifeTimeUnit

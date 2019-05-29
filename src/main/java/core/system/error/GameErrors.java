@@ -75,6 +75,7 @@ public enum GameErrors {
   , CONTEXT_IN_GAME_RAN_STATE("CT-7", "игра '%s' (context %s) уже в процессе игры.")
   , CONTEXT_IS_TECHNICAL("CT-8", "игра '%s' (context %s) не является игровым.")
   , CONTEXT_IS_NOT_TECHNICAL("CT-9", "игра '%s' (context %s) не является техническим.")
+  , CONTEXT_IS_NOT_OWNED_BY_USER("CT-10", "игрок '%s' не является создателем игры '%s'.")
 
   , SPELL_TARGET_IS_NOT_ALLIED("SP-1", "в игре %s  %s пробовал применить заклинание '%s', но цель '%s %s' собственный воин.")
   , SPELL_TARGET_IS_ALLIED("SP-2", "в игре %s  %s пробовал применить заклинание '%s', но цель '%s %s' вражеский воин.")

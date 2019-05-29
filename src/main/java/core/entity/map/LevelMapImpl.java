@@ -19,7 +19,7 @@ import api.game.map.metadata.xml.LevelMapMetaDataXml;
 import api.geo.Coords;
 import api.geo.Rectangle;
 import com.google.gson.GsonBuilder;
-import core.dto.warrior.WarriorDto;
+import api.dto.warrior.WarriorDto;
 import core.game.GameProcessData;
 import core.system.ResultImpl;
 import core.system.error.GameErrors;
@@ -69,11 +69,13 @@ public class LevelMapImpl implements LevelMap {
   private int maxStartArtifactsCostPerPlayer;
   private List<Integer> gameRoundNumbersWhenNewArtifactForPlayerAvailable = new ArrayList<>(10);
   protected final AtomicInteger roundsCount = new AtomicInteger(0);
+  private LevelMapMetaDataXml mapMetadata;
 
   private GameProcessData gameProcessData;
 
   @Autowired
   BeanFactory beanFactory;
+
 
   //===================================================================================================
   //===================================================================================================
@@ -120,8 +122,15 @@ public class LevelMapImpl implements LevelMap {
   //===================================================================================================
 
   @Override
+  public LevelMapMetaDataXml getMapMetadata() {
+    return mapMetadata;
+  }
+  //===================================================================================================
+
+  @Override
   public void init(Context gameContext, LevelMapMetaDataXml levelMapMetaData) {
     logger.info("map initializing started \"" + levelMapMetaData.name + "\" in context " + gameContext.getContextId());
+    this.mapMetadata = levelMapMetaData;
     this.context = gameContext;
     this.name = levelMapMetaData.name;
     this.description = levelMapMetaData.description;

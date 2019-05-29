@@ -1,4 +1,4 @@
-package core.dto.warrior;
+package api.dto.warrior;
 
 import api.core.Core;
 import com.google.gson.GsonBuilder;

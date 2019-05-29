@@ -320,4 +320,9 @@ public interface Player extends Owner {
    */
   Result<PlayerWarrior> findHero(String heroName);
 
+  /**
+   * Вернуть запас манны
+   * @return
+   */
+  int getManna();
 }

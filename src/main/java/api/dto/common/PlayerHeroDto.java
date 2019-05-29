@@ -1,8 +1,8 @@
-package core.dto.common;
+package api.dto.common;
 
 import api.core.Core;
 import core.database.entity.warrior.PlayerWarrior;
-import core.dto.warrior.WarriorEquipmentDto;
+import api.dto.warrior.WarriorEquipmentDto;
 
 import java.util.*;
 import java.util.stream.Collectors;

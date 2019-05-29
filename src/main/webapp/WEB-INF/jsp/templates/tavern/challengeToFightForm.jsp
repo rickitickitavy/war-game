@@ -1,5 +1,5 @@
 <%@ page contentType="text/html; charset=UTF-8" %>
-<table id="challengesToFightForm" class="challengeToFight">
+<table id="challengeToFightForm" class="challengeToFight">
     <tr class="challengeToFightFormParamRow">
         <td colspan="2">
             <div class="blockHeader">
@@ -18,6 +18,15 @@
             </select>
         </td>
     </tr>
+    <tr class="challengeToFightFormParamRow">
+        <td class="paramTitle">
+            Название игры
+        </td>
+        <td class="paramValue">
+            <input type="text" value="" id="mapInfoGameName" class="field" class="field" style="width: 100%">
+        </td>
+    </tr>
+
     <tr class="challengeToFightFormParamRow">
         <td colspan="2">
             <div class="separator"></div>
@@ -45,17 +54,9 @@
     </tr>
     <tr class="challengeToFightFormParamRow">
         <td class="paramTitle">
-            Размер карты
+            Размер карты (см)
         </td>
         <td id="mapInfoMapSize" class="paramValue">
-
-        </td>
-    </tr>
-    <tr class="challengeToFightFormParamRow">
-        <td class="paramTitle">
-            Размер воинов
-        </td>
-        <td id="mapInfoUnitSize" class="paramValue">
 
         </td>
     </tr>
@@ -96,7 +97,7 @@
         <td class="paramValue">
             <select id="mapInfoGameType" class="mapSelector">
                 <option value="free">Открыта для всех</option>
-                <option value="free">Приватная</option>
+                <option value="private">Приватная</option>
             </select>
         </td>
     </tr>
@@ -209,7 +210,7 @@
             Размер воина (мм)
         </td>
         <td class="paramValue">
-            <input type="text" value="30" id="mapInfoNewUnitSizeMm" class="field">
+            <input type="text" value="30" id="mapInfoUnitSizeMm" class="field">
         </td>
     </tr>
 

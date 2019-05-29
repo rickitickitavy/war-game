@@ -159,7 +159,7 @@ GAME.Tavern.prototype = {
                 if (!existingContext.technical) {
                     // контекст действующий, игровой.
                     if (existingContext.gameRan) {
-                        // предложить перейти в текущую игру
+                        // TODO предложить перейти в текущую игру
                     } else {
                         // игра еще не начата
                         GAME.apiRestClient.gameContextUUID = existingContext.contextId;
@@ -296,7 +296,7 @@ GAME.Tavern.prototype = {
      * Функция присоединения, ответа на вызов, после успешного подключения к игре
      * @private
      */
-    __openChallengeToFightFormAfterJoin__: function () {
+    __openChallengeToFightFormAfterJoin__: function (joinMetadata) {
         // запросим список доступных героев
         GAME.apiRestClient.getPlayerHeroes(
             // Запрос успешен
@@ -310,7 +310,8 @@ GAME.Tavern.prototype = {
                     function (result) {
                         this.artifactsMetadata = JSON.parse(result.result);
                         this.__setGameMode__(this.GAME_MODE.JOIN);
-                        this.__fillChallengeForm__();
+                        this.playMetadata.contextId = joinMetadata.context.contextId;
+                        this.__fillChallengeForm__(joinMetadata);
                     }.bind(this));
             }.bind(this));
     },
@@ -329,7 +330,28 @@ GAME.Tavern.prototype = {
     },
     //=========================================================================================
 
-    __fillChallengeForm__: function () {
+    /**
+     * Выставляет возможность изменения параметров игры в окне набора армии
+     * @param editable
+     * @private
+     */
+    __setMapInfoEditable__: function (editable) {
+        this.mapSelectorField.disabled = !editable;
+        this.mapInfoGameName.disabled = !editable;
+        this.mapInfoGameType.disabled = !editable;
+        this.mapInfoStartWarriorsCount.disabled = !editable;
+        this.mapInfoSummonedWarriorsCount.disabled = !editable;
+        this.mapInfoMovesCountPerTurn.disabled = !editable;
+        this.mapInfoStartManna.disabled = !editable;
+        this.mapInfoMaxManna.disabled = !editable;
+        this.mapInfoRestorationManna.disabled = !editable;
+        this.mapInfoMaxPlayerRoundTimeSec.disabled = !editable;
+        this.mapInfoUnitSizeMm.disabled = !editable;
+
+    },
+    //=========================================================================================
+
+    __fillChallengeForm__: function (joinMetadata) {
         this.mapSelectorField.innerHTML = "";
 
         // заполним список карт
@@ -340,8 +362,29 @@ GAME.Tavern.prototype = {
             this.mapSelectorField.appendChild(mapPlate);
         }.bind(this));
 
-        // покажем параметры первой карты в списке
         this.__newMapSelected__();
+
+        if (this.playMetadata.gameMode == this.GAME_MODE.CREATE) {
+            // режим создания игры
+            this.__setMapInfoEditable__(true);
+
+            // покажем параметры первой карты в списке
+        } else {
+            // Режим подключения к игре
+            this.__setMapInfoEditable__(false);
+
+            this.mapInfoGameName.value = joinMetadata.context.gameName;
+
+            this.mapInfoGameType.value = joinMetadata.context.hidden ? "private" : "free";
+            this.mapInfoStartWarriorsCount.value = joinMetadata.context.gameRules.maxStartCreaturePerPlayer;
+            this.mapInfoSummonedWarriorsCount.value = joinMetadata.context.gameRules.maxSummonedCreaturePerPlayer;
+            this.mapInfoMovesCountPerTurn.value = joinMetadata.context.gameRules.movesCountPerTurnForEachPlayer;
+            this.mapInfoStartManna.value = joinMetadata.context.gameRules.startMannaPoints;
+            this.mapInfoMaxManna.value = joinMetadata.context.gameRules.maxMannaPoints;
+            this.mapInfoRestorationManna.value = joinMetadata.context.gameRules.restorationMannaPointsPerTotalRound;
+            this.mapInfoMaxPlayerRoundTimeSec.value = joinMetadata.context.gameRules.maxPlayerRoundTime;
+            this.mapInfoUnitSizeMm.value = joinMetadata.context.gameRules.warriorSize;
+        }
 
         // Заполним список воинов
         this.warriorPlatesContainer.innerHTML = "";
@@ -515,26 +558,33 @@ GAME.Tavern.prototype = {
             return;
         }
 
-        // начнем с создания контекста игры
-        GAME.apiRestClient.createGame(
-            this.mapSelectorField.value
-            , this.mapInfoGameName.value
-            , true
-            , this.mapInfoStartWarriorsCount.value
-            , this.mapInfoSummonedWarriorsCount.value
-            , this.mapInfoMovesCountPerTurn.value
-            , this.mapInfoStartManna.value
-            , this.mapInfoMaxManna.value
-            , this.mapInfoRestorationManna.value
-            , this.mapInfoMaxPlayerRoundTimeSec.value
-            , this.mapInfoUnitSizeMm.value
-            , function (result) {
-                GAME.apiRestClient.gameContextUUID = result.result;
-                this.__setGameMode__(this.GAME_MODE.CREATE);
+        if (this.playMetadata.gameMode == this.GAME_MODE.CREATE) {
 
-                this.__preparePlayerDataOnMap__();
-            }.bind(this)
-        );
+            // начнем с создания контекста игры
+            GAME.apiRestClient.createGame(
+                this.mapSelectorField.value
+                , this.mapInfoGameName.value
+                , true
+                , this.mapInfoStartWarriorsCount.value
+                , this.mapInfoSummonedWarriorsCount.value
+                , this.mapInfoMovesCountPerTurn.value
+                , this.mapInfoStartManna.value
+                , this.mapInfoMaxManna.value
+                , this.mapInfoRestorationManna.value
+                , this.mapInfoMaxPlayerRoundTimeSec.value
+                , this.mapInfoUnitSizeMm.value
+                , function (result) {
+                    GAME.apiRestClient.gameContextUUID = result.result;
+                    this.__setGameMode__(this.GAME_MODE.CREATE);
+                    this.playMetadata.contextId = GAME.apiRestClient.gameContextUUID;
+
+                    this.__preparePlayerDataOnMap__();
+                }.bind(this)
+            );
+        } else {
+            // присоединение
+            this.__doJoinAndPrepareArmy__();
+        }
     },
     //=========================================================================================
 
@@ -543,7 +593,6 @@ GAME.Tavern.prototype = {
      * @private
      */
     __preparePlayerDataOnMap__: function () {
-        this.playMetadata.contextId = GAME.apiRestClient.gameContextUUID;
 
         var artifacts = this.artifactsMetadata.filter(artifactMetadata => artifactMetadata.checked);
 
@@ -615,7 +664,7 @@ GAME.Tavern.prototype = {
                                     // закрыть форму создания игры и вместо нее отобразить форму ожидания подключения
                                     // других игроков.
 
-                                    if (this.mapInfoGameType.value == "private") {
+                                    if (this.mapInfoGameType.value == "private" || this.playMetadata.gameMode == this.GAME_MODE.JOIN) {
                                         this.__showWaitJoinForm__(this.challengeToFightForm);
                                     } else {
                                         GAME.apiRestClient.setGameVisibility(true, function (result) {
@@ -660,9 +709,23 @@ GAME.Tavern.prototype = {
      * @private
      */
     __challengeToFightCancel__: function () {
-        this.challengesToFightContainer.style.width = this.FIGHT_SECTION_WIDTH.SMALL;
-        this.challengesToFightContainer.removeChild(this.challengeToFightForm);
-        this.challengesToFightContainer.appendChild(this.challengesToFightListForm)
+
+        const closeFormFunc = function () {
+            this.playMetadata = null;
+            this.challengesToFightContainer.style.width = this.FIGHT_SECTION_WIDTH.SMALL;
+            this.challengesToFightContainer.removeChild(this.challengeToFightForm);
+            this.challengesToFightContainer.appendChild(this.challengesToFightListForm)
+        }.bind(this);
+
+        // if (this.playMetadata.gameMode == this.GAME_MODE.JOIN) {
+        //     // Отключиться от контекста игры и создать свой собственный технический контекст
+        //     GAME.apiRestClient.createTechnicalContext(function (result) {
+        //         GAME.apiRestClient.gameContextUUID = result.result;
+        //         closeFormFunc();
+        //     }.bind(this));
+        // } else {
+        // }
+        closeFormFunc();
     },
     //=========================================================================================
 
@@ -705,6 +768,7 @@ GAME.Tavern.prototype = {
     __cancelWaitForJoin__: function () {
         GAME.apiRestClient.createTechnicalContext(function (result) {
             GAME.apiRestClient.gameContextUUID = result.result;
+            this.playMetadata = null;
             this.__hideWaitForJoinForm__();
         }.bind(this));
     },
@@ -764,13 +828,27 @@ GAME.Tavern.prototype = {
      */
     __joinToGame__: function (plate) {
         // TODO Подключение к игре
-        GAME.apiRestClient.connectToGame(plate.metadata.context.contextId,
-            function () {
-                //  теперь текущим контекстом является тот, к которому присоединился игрок
-                GAME.apiRestClient.gameContextUUID = plate.metadata.context.contextId;
 
-                // откроем форму создания игроков
-                this.__openChallengeToFightFormAfterJoin__();
+        // Загоним единственную карту в список
+        this.mapsList = [plate.metadata.context.mapMetadata];
+
+        // откроем форму наюра отряда
+        this.__openChallengeToFightFormAfterJoin__(plate.metadata);
+    },
+    //=========================================================================================
+
+    /**
+     * Запуск процесса присоединения к игре и создания там всех воинов и предметов в соответствии с
+     * выбором пользователя на форме набора отряда
+     * @private
+     */
+    __doJoinAndPrepareArmy__: function(){
+        GAME.apiRestClient.connectToGame(this.playMetadata.contextId,
+            function (result) {
+                //  теперь текущим контекстом является тот, к которому присоединился игрок
+                GAME.apiRestClient.gameContextUUID = this.playMetadata.contextId;
+
+                this.__preparePlayerDataOnMap__();
             }.bind(this)
             ,
             // в случае сбоя пересоздадим техконтекст
@@ -779,6 +857,7 @@ GAME.Tavern.prototype = {
                     GAME.apiRestClient.gameContextUUID = result.result;
                 }.bind(this));
             }.bind(this));
+
     },
     //=========================================================================================
 
@@ -829,6 +908,20 @@ GAME.Tavern.prototype = {
     },
     //=========================================================================================
 
+    /**
+     * Проверяет какой тгрок куда подключился
+     * @param messageObject
+     * @private
+     */
+    __somePlayerConnectedToAnyContext__: function (messageObject) {
+        // если режим ожидания подключения игроков, то смотрим не подключился ли он к нам
+        if (this.playMetadata && this.playMetadata.contextId == messageObject.context.contextId) {
+            // Присоединение к контексту
+
+        }
+    },
+    //=========================================================================================
+
     __incomeGameEventMessage__: function (message) {
         const messageObject = JSON.parse(message.body);
         switch (messageObject.eventType) {
@@ -841,8 +934,13 @@ GAME.Tavern.prototype = {
                 }
                 break;
 
-        }
-        switch (messageObject.eventType) {
+            case "PLAYER_CONNECTED" :
+                if (!messageObject.context.hidden) {
+                    // проверим кто и куда подключился
+                    this.__somePlayerConnectedToAnyContext__(messageObject);
+                }
+                break;
+
             case "PLAYER_DISCONNECTED" :
                 if (!messageObject.context.hidden) {
                     this.__removeGamePlateIfOwnerDisconnected__(messageObject);

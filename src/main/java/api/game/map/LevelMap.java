@@ -362,4 +362,9 @@ public interface LevelMap {
    */
   Result<String> getPlayerWarriorsAsJson(String ownerUserName);
 
-}
+  /**
+   * Получить исходные метаданные карты
+   * @return
+   */
+  LevelMapMetaDataXml getMapMetadata();
+  }

@@ -1,6 +1,8 @@
 package api.dto.core;
 
 import api.core.Context;
+import api.game.map.metadata.GameRules;
+import api.game.map.metadata.xml.LevelMapMetaDataXml;
 
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -20,6 +22,8 @@ public class ContextDto {
   private int playersCount;
   private int gold;
 
+  private LevelMapMetaDataXml mapMetadata;
+  private GameRules gameRules;
 
   public Set<PlayerDto> getPlayers() {
     return players;
@@ -130,8 +134,28 @@ public class ContextDto {
     return this;
   }
 
+  public LevelMapMetaDataXml getMapMetadata() {
+    return mapMetadata;
+  }
+
+  public ContextDto setMapMetadata(LevelMapMetaDataXml mapMetadata) {
+    this.mapMetadata = mapMetadata;
+    return this;
+  }
+
+  public GameRules getGameRules() {
+    return gameRules;
+  }
+
+  public ContextDto setGameRules(GameRules gameRules) {
+    this.gameRules = gameRules;
+    return this;
+  }
+
   public static ContextDto fromEntity(Context context, boolean shortDto) {
     ContextDto contextDto = new ContextDto()
+            .setMapMetadata(context.getLevelMap().getMapMetadata())
+            .setGameRules(context.getGameRules())
             .setContextId(context.getContextId())
             .setGameName(context.getGameName())
             .setHidden(context.isHidden())

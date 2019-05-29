@@ -16,6 +16,11 @@ GAME.Tavern = function (user, publicContextTopic, privateContextTopic) {
         LARGE: "700px"
     };
 
+    this.GAME_MODE = {
+        CREATE: 1,
+        JOIN: 2
+    };
+
     this.user = user;
     this.publicContextTopic = publicContextTopic;
     this.privateContextTopic = privateContextTopic;
@@ -57,7 +62,7 @@ GAME.Tavern = function (user, publicContextTopic, privateContextTopic) {
 
     // Кнопка бросить вызов  под плашками с открытими играми
     this.buttonChallengeToFight = document.getElementById("buttonChallengeToFight");
-    this.buttonChallengeToFight.onclick = this.__openChellengeToFightForm__.bind(this);
+    this.buttonChallengeToFight.onclick = this.__openChallengeToFightForm__.bind(this);
 
     // Выпадающий список с картами
     this.mapSelectorField = document.getElementById("mapSelector");
@@ -164,7 +169,7 @@ GAME.Tavern.prototype = {
                             this.playMetadata = {};
                         }
 
-                        this.playMetadata.gameCreator = existingContext.ownedByUser == this.user;
+                        this.playMetadata.gameMode = existingContext.ownedByUser == this.user ? this.GAME_MODE.CREATE : this.GAME_MODE.JOIN;
                         this.playMetadata.contextId = existingContext.contextId;
 
                         // запросим данные о игре
@@ -262,7 +267,7 @@ GAME.Tavern.prototype = {
      * Функция вызова на бой при нажатии кнопки вызова на бой
      * @private
      */
-    __openChellengeToFightForm__: function () {
+    __openChallengeToFightForm__: function () {
         GAME.apiRestClient.getPlayerHeroes(
             // Запрос успешен
             function (result) {
@@ -277,11 +282,50 @@ GAME.Tavern.prototype = {
                             // После успешной загрузки артефактов для игрока
                             function (result) {
                                 this.artifactsMetadata = JSON.parse(result.result);
+                                // это создание игры
+                                this.__setGameMode__(this.GAME_MODE.CREATE);
                                 this.__fillChallengeForm__();
                             }.bind(this));
                     }.bind(this));
             }.bind(this));
 
+    },
+    //=========================================================================================
+
+    /**
+     * Функция присоединения, ответа на вызов, после успешного подключения к игре
+     * @private
+     */
+    __openChallengeToFightFormAfterJoin__: function () {
+        // запросим список доступных героев
+        GAME.apiRestClient.getPlayerHeroes(
+            // Запрос успешен
+            function (result) {
+                this.heroes = JSON.parse(result.result);
+                // this.mapsList = JSON.parse(result.result);
+
+                // загрузим артефакты
+                GAME.apiRestClient.getPlayerArtifacts(
+                    // После успешной загрузки артефактов для игрока
+                    function (result) {
+                        this.artifactsMetadata = JSON.parse(result.result);
+                        this.__setGameMode__(this.GAME_MODE.JOIN);
+                        this.__fillChallengeForm__();
+                    }.bind(this));
+            }.bind(this));
+    },
+    //=========================================================================================
+
+    /**
+     * Выставляет в метаданных сосотояния тип игры: создание или присоединение
+     * @param gameMode
+     * @private
+     */
+    __setGameMode__: function (gameMode) {
+        if (!this.playMetadata) {
+            this.playMetadata = {};
+        }
+        this.playMetadata.gameMode = gameMode;
     },
     //=========================================================================================
 
@@ -486,123 +530,130 @@ GAME.Tavern.prototype = {
             , this.mapInfoUnitSizeMm.value
             , function (result) {
                 GAME.apiRestClient.gameContextUUID = result.result;
+                this.__setGameMode__(this.GAME_MODE.CREATE);
 
-                if (!this.playMetadata) {
-                    this.playMetadata = {};
-                }
-                this.playMetadata.contextId = GAME.apiRestClient.gameContextUUID;
-
-                var artifacts = this.artifactsMetadata.filter(artifactMetadata => artifactMetadata.checked);
-
-                const resetContextFunction =
-                    function () {
-                        GAME.apiRestClient.createTechnicalContext(function (result) {
-                            GAME.apiRestClient.gameContextUUID = result.result
-                        }.bind(this));
-                    }.bind(this);
-
-                // выдадим артефакты
-                var artifactIndex = 0;
-                const giveArtifact = function (result) {
-                    // если это первый вызов, то параметр результата выполнения предыдущей операции будет не определен.
-                    if (result) {
-                        // это вызов рекурсивный: сохраним результат
-                        artifacts[artifactIndex].id = result.result;
-                        artifactIndex++;
-                    }
-                    if (artifactIndex < artifacts.length) {
-                        // продолжаем запрашивать следующий
-                        GAME.apiRestClient.giveArtifactToPlayer(artifacts[artifactIndex].title
-                            , giveArtifact
-                            // в случае сбоя
-                            , resetContextFunction);
-                    } else {
-                        // загрузка артефактов закончена. Переходим к созданию воинов и их вооружению
-                        this.playMetadata.artifacts = artifacts;
-
-                        const warriors = this.heroes.filter(hero => hero.checked);
-                        var warriorIndex = 0;
-
-                        // Метод создания воинов
-                        const createWarriorFunction = function (result) {
-                            if (result) {
-                                // пришел результат создания воина
-                                // теперь выдадим оружие воину
-                                warriors[warriorIndex].id = result.result;
-
-                                var weaponIndex = 0;
-
-                                const giveWeaponFunction = function (result) {
-                                    if (result) {
-                                        // это результат предыдущего вызова
-                                        weaponIndex++;
-                                    }
-
-                                    if (weaponIndex < warriors[warriorIndex].selectedEquip.stuff.weapons.length) {
-                                        // следующий выдадим предмет
-                                        GAME.apiRestClient.giveWeaponToWarrior(warriors[warriorIndex].id
-                                            , warriors[warriorIndex].selectedEquip.stuff.weapons[weaponIndex].title
-                                            , giveWeaponFunction
-                                            , resetContextFunction);
-                                    } else {
-                                        // к следующему воину
-                                        warriorIndex++;
-
-                                        if (warriorIndex < warriors.length) {
-                                            // создаем следующего воина
-                                            GAME.apiRestClient.createWarrior(warriors[warriorIndex].baseClassName
-                                                , warriors[warriorIndex].title
-                                                , 2, 2
-                                                , createWarriorFunction
-                                                // В случае сбоя
-                                                , resetContextFunction);
-                                        } else {
-                                            // все воины созданы. Откроем игру для других, если она в режиме открытой.
-
-                                            // закрыть форму создания игры и вместо нее отобразить форму ожидания подключения
-                                            // других игроков.
-
-                                            if (this.mapInfoGameType.value == "private") {
-                                                this.__showWaitJoinForm__(this.challengeToFightForm);
-                                            } else {
-                                                GAME.apiRestClient.setGameVisibility(true, function (result) {
-                                                        this.playMetadata.gameCreator = true;
-                                                        this.__showWaitJoinForm__(this.challengeToFightForm);
-                                                    }.bind(this)
-
-                                                    // В случае сбоя
-                                                    , resetContextFunction);
-                                            }
-
-                                        }
-                                    }
-                                }.bind(this);
-
-                                // Вперед - дадим оружие
-                                giveWeaponFunction(null);
-                            } else {
-                                // создаем следующего воина
-                                GAME.apiRestClient.createWarrior(warriors[warriorIndex].baseClassName
-                                    , warriors[warriorIndex].title
-                                    , 2, 2
-                                    , createWarriorFunction
-                                    // В случае сбоя
-                                    , resetContextFunction);
-                            }
-                        }.bind(this);
-
-                        // начнем
-                        createWarriorFunction(null);
-                    }
-                }.bind(this);
-
-                // Начнем
-                giveArtifact(null);
-
+                this.__preparePlayerDataOnMap__();
             }.bind(this)
         );
     },
     //=========================================================================================
+
+    /**
+     * Подготовка данных игрока на карте. Сохдание воинов, выдача оружия, артефактов и все такое
+     * @private
+     */
+    __preparePlayerDataOnMap__: function () {
+        this.playMetadata.contextId = GAME.apiRestClient.gameContextUUID;
+
+        var artifacts = this.artifactsMetadata.filter(artifactMetadata => artifactMetadata.checked);
+
+        const resetContextFunction =
+            function () {
+                GAME.apiRestClient.createTechnicalContext(function (result) {
+                    GAME.apiRestClient.gameContextUUID = result.result
+                }.bind(this));
+            }.bind(this);
+
+        // выдадим артефакты
+        var artifactIndex = 0;
+        const giveArtifact = function (result) {
+            // если это первый вызов, то параметр результата выполнения предыдущей операции будет не определен.
+            if (result) {
+                // это вызов рекурсивный: сохраним результат
+                artifacts[artifactIndex].id = result.result;
+                artifactIndex++;
+            }
+            if (artifactIndex < artifacts.length) {
+                // продолжаем запрашивать следующий
+                GAME.apiRestClient.giveArtifactToPlayer(artifacts[artifactIndex].title
+                    , giveArtifact
+                    // в случае сбоя
+                    , resetContextFunction);
+            } else {
+                // загрузка артефактов закончена. Переходим к созданию воинов и их вооружению
+                this.playMetadata.artifacts = artifacts;
+
+                const warriors = this.heroes.filter(hero => hero.checked);
+                var warriorIndex = 0;
+
+                // Метод создания воинов
+                const createWarriorFunction = function (result) {
+                    if (result) {
+                        // пришел результат создания воина
+                        // теперь выдадим оружие воину
+                        warriors[warriorIndex].id = result.result;
+
+                        var weaponIndex = 0;
+
+                        const giveWeaponFunction = function (result) {
+                            if (result) {
+                                // это результат предыдущего вызова
+                                weaponIndex++;
+                            }
+
+                            if (weaponIndex < warriors[warriorIndex].selectedEquip.stuff.weapons.length) {
+                                // следующий выдадим предмет
+                                GAME.apiRestClient.giveWeaponToWarrior(warriors[warriorIndex].id
+                                    , warriors[warriorIndex].selectedEquip.stuff.weapons[weaponIndex].title
+                                    , giveWeaponFunction
+                                    , resetContextFunction);
+                            } else {
+                                // к следующему воину
+                                warriorIndex++;
+
+                                if (warriorIndex < warriors.length) {
+                                    // создаем следующего воина
+                                    GAME.apiRestClient.createWarrior(warriors[warriorIndex].baseClassName
+                                        , warriors[warriorIndex].title
+                                        , 2, 2
+                                        , createWarriorFunction
+                                        // В случае сбоя
+                                        , resetContextFunction);
+                                } else {
+                                    // все воины созданы. Откроем игру для других, если она в режиме открытой.
+
+                                    // закрыть форму создания игры и вместо нее отобразить форму ожидания подключения
+                                    // других игроков.
+
+                                    if (this.mapInfoGameType.value == "private") {
+                                        this.__showWaitJoinForm__(this.challengeToFightForm);
+                                    } else {
+                                        GAME.apiRestClient.setGameVisibility(true, function (result) {
+                                                this.__showWaitJoinForm__(this.challengeToFightForm);
+                                            }.bind(this)
+
+                                            // В случае сбоя
+                                            , resetContextFunction);
+                                    }
+
+                                }
+                            }
+                        }.bind(this);
+
+                        // Вперед - дадим оружие
+                        giveWeaponFunction(null);
+                    } else {
+                        // создаем следующего воина
+                        GAME.apiRestClient.createWarrior(warriors[warriorIndex].baseClassName
+                            , warriors[warriorIndex].title
+                            , 2, 2
+                            , createWarriorFunction
+                            // В случае сбоя
+                            , resetContextFunction);
+                    }
+                }.bind(this);
+
+                // начнем
+                createWarriorFunction(null);
+            }
+        }.bind(this);
+
+        // Начнем
+        giveArtifact(null);
+
+    },
+    //=========================================================================================
+
 
     /**
      * Функция отмены вызова на бой с формы вызова на бой
@@ -711,8 +762,23 @@ GAME.Tavern.prototype = {
      * @param plate
      * @private
      */
-    __joinToGame__: function(plate){
+    __joinToGame__: function (plate) {
         // TODO Подключение к игре
+        GAME.apiRestClient.connectToGame(plate.metadata.context.contextId,
+            function () {
+                //  теперь текущим контекстом является тот, к которому присоединился игрок
+                GAME.apiRestClient.gameContextUUID = plate.metadata.context.contextId;
+
+                // откроем форму создания игроков
+                this.__openChallengeToFightFormAfterJoin__();
+            }.bind(this)
+            ,
+            // в случае сбоя пересоздадим техконтекст
+            function () {
+                GAME.apiRestClient.createTechnicalContext(function (result) {
+                    GAME.apiRestClient.gameContextUUID = result.result;
+                }.bind(this));
+            }.bind(this));
     },
     //=========================================================================================
 

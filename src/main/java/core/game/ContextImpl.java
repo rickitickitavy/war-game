@@ -594,7 +594,6 @@ public class ContextImpl implements Context {
   @Override
   public Result<List<PlayerWarrior>> getPlayerHeroes(String userName) {
     return ifGameDeleting(false)
-            .map(contextX -> ifTechnicalStatusIs(true))
             .map(fineContext -> ifGameRan(false))
             .map(context -> context.findUserByName(userName)
                     // найдем у игрока воина

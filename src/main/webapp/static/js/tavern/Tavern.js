@@ -578,7 +578,7 @@ GAME.Tavern.prototype = {
                     this.__setGameMode__(this.GAME_MODE.CREATE);
                     this.playMetadata.contextId = GAME.apiRestClient.gameContextUUID;
 
-                    this.__preparePlayerDataOnMap__();
+                    this.__preparePlayerDataOnMap__(null);
                 }.bind(this)
             );
         } else {
@@ -592,7 +592,7 @@ GAME.Tavern.prototype = {
      * Подготовка данных игрока на карте. Сохдание воинов, выдача оружия, артефактов и все такое
      * @private
      */
-    __preparePlayerDataOnMap__: function () {
+    __preparePlayerDataOnMap__: function (contextMetadata) {
 
         var artifacts = this.artifactsMetadata.filter(artifactMetadata => artifactMetadata.checked);
 
@@ -664,11 +664,24 @@ GAME.Tavern.prototype = {
                                     // закрыть форму создания игры и вместо нее отобразить форму ожидания подключения
                                     // других игроков.
 
-                                    if (this.mapInfoGameType.value == "private" || this.playMetadata.gameMode == this.GAME_MODE.JOIN) {
+                                    const afterAllPrepared = function (contextMetadata) {
                                         this.__showWaitJoinForm__(this.challengeToFightForm);
+
+                                        if (contextMetadata
+                                            // проверим все ли игроки подключены
+                                            && contextMetadata.context.playersCount == contextMetadata.context.players.length) {
+
+                                            // кол-во игроков набрано
+                                            this.__showMessage__("Вперед в бой!", this.__goToArena__.bind(this));
+
+                                        }
+                                    }.bind(this);
+
+                                    if (this.mapInfoGameType.value == "private" || this.playMetadata.gameMode == this.GAME_MODE.JOIN) {
+                                        afterAllPrepared(contextMetadata);
                                     } else {
                                         GAME.apiRestClient.setGameVisibility(true, function (result) {
-                                                this.__showWaitJoinForm__(this.challengeToFightForm);
+                                                afterAllPrepared(contextMetadata);
                                             }.bind(this)
 
                                             // В случае сбоя
@@ -783,7 +796,38 @@ GAME.Tavern.prototype = {
         this.challengesToFightContainer.removeChild(this.waitForJoinForm);
         this.challengesToFightContainer.appendChild(this.challengesToFightListForm);
     },
+    //=========================================================================================
 
+    /**
+     * Выставить плашке игры основной стиль в зависимости от статуса игры
+     * @param plate
+     * @private
+     */
+    __setGamePlateContent__: function (plate) {
+        plate.setAttribute("class", "challengeToFightGamePlate " + (
+            plate.metadata.context.gameRan
+                ? "challengeFightingPlate"
+                : (
+                    plate.metadata.context.playersCount == plate.metadata.context.players.length
+                        ? "challengeStagingPlate"
+                        : "challengeOpenPlate"
+                )
+        ));
+
+        var players = plate.metadata.context.ownedByUser;
+
+        plate.metadata.context.players.forEach(function (player) {
+            if (player.userName != plate.metadata.context.ownedByUser) {
+                players += ", " + player.userName;
+            }
+        }.bind(this));
+        plate.usersField.innerHTML = players;
+
+    },
+    //=========================================================================================
+
+
+    //=========================================================================================
 
     /**
      * Добавить новую плашку игры в список
@@ -791,15 +835,6 @@ GAME.Tavern.prototype = {
      */
     __addGamePlate__: function (gameMetadata) {
         const plate = document.createElement("div");
-        plate.setAttribute("class", "challengeToFightGamePlate " + (
-            gameMetadata.context.gameRan
-                ? "challengeFightingPlate"
-                : (
-                    gameMetadata.context.playersCount == gameMetadata.context.players.length
-                        ? "challengeStagingPlate"
-                        : "challengeOpenPlate"
-                )
-        ));
         plate.metadata = gameMetadata;
 
         var diF = document.createElement("div");
@@ -809,11 +844,13 @@ GAME.Tavern.prototype = {
 
         diF = document.createElement("div");
         diF.setAttribute("class", "gameCreator");
-        diF.innerHTML = gameMetadata.context.ownedByUser;
         plate.usersField = diF;
         plate.appendChild(diF);
+        diF.innerHTML = gameMetadata.context.ownedByUser;
 
         plate.onclick = this.__joinToGame__.bind(this, plate);
+
+        this.__setGamePlateContent__(plate);
 
         this.gamePlates[gameMetadata.context.contextId] = plate;
 
@@ -842,13 +879,14 @@ GAME.Tavern.prototype = {
      * выбором пользователя на форме набора отряда
      * @private
      */
-    __doJoinAndPrepareArmy__: function(){
+    __doJoinAndPrepareArmy__: function () {
         GAME.apiRestClient.connectToGame(this.playMetadata.contextId,
             function (result) {
                 //  теперь текущим контекстом является тот, к которому присоединился игрок
                 GAME.apiRestClient.gameContextUUID = this.playMetadata.contextId;
 
-                this.__preparePlayerDataOnMap__();
+                const metadata = JSON.parse(result.result);
+                this.__preparePlayerDataOnMap__({context: metadata});
             }.bind(this)
             ,
             // в случае сбоя пересоздадим техконтекст
@@ -891,6 +929,7 @@ GAME.Tavern.prototype = {
             }
         } else {
             // просто в игре стало меньше игроков
+            this.__updatePlateINfo__(gameMetadata);
         }
     },
     //=========================================================================================
@@ -909,15 +948,50 @@ GAME.Tavern.prototype = {
     //=========================================================================================
 
     /**
+     * обновить информацию на плашке
+     * @param metadata
+     * @private
+     */
+    __updatePlateINfo__: function (metadata) {
+        const plate = this.gamePlates[metadata.context.contextId];
+
+        if (plate) {
+            plate.metadata = metadata;
+
+            // сначала не началась ли игра
+            this.__setGamePlateContent__(plate);
+
+        }
+    },
+    //=========================================================================================
+
+    /**
+     * Переход к арене
+     * @private
+     */
+    __goToArena__: function () {
+
+    },
+    //=========================================================================================
+
+    /**
      * Проверяет какой тгрок куда подключился
      * @param messageObject
      * @private
      */
     __somePlayerConnectedToAnyContext__: function (messageObject) {
-        // если режим ожидания подключения игроков, то смотрим не подключился ли он к нам
-        if (this.playMetadata && this.playMetadata.contextId == messageObject.context.contextId) {
-            // Присоединение к контексту
 
+        // сначала подправим плашку
+        this.__updatePlateINfo__(messageObject);
+
+        // если режим ожидания подключения игроков, то смотрим не подключился ли он к нам и не мы же сами являемся источником этого сообщения
+        if (this.playMetadata && this.playMetadata.contextId == messageObject.context.contextId
+            && messageObject.params.player != this.user) {
+
+            if (messageObject.context.playersCount == messageObject.context.players.length) {
+                // кол-во игроков набрано
+                this.__showMessage__("Вперед в бой!", this.__goToArena__.bind(this));
+            }
         }
     },
     //=========================================================================================

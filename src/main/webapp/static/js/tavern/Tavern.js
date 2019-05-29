@@ -41,6 +41,7 @@ GAME.Tavern = function (user, publicContextTopic, privateContextTopic) {
 
     // Список присоединившихся игроков
     this.joinedPlayersList = document.getElementById("joinedPlayersList");
+    this.joinedPlayersList.plates = [];
 
     // Кнопка отмены ожидания присоединения игроков
     document.getElementById("buttonWaitForJoinCancel").onclick = this.__cancelWaitForJoin__.bind(this);
@@ -183,6 +184,8 @@ GAME.Tavern.prototype = {
 
                                 // Откроем так же форму ожидания подключения игроков
                                 this.__showWaitJoinForm__(this.challengesToFightListForm);
+
+                                this.__recreateJoinedUserPlates__({context: data});
                             }.bind(this)
                             // сбой загрузки данных
                             , function () {
@@ -589,6 +592,29 @@ GAME.Tavern.prototype = {
     //=========================================================================================
 
     /**
+     * Создать на форме ожидания плашки подключенных пользователей согласно метеданным игры
+     */
+    __recreateJoinedUserPlates__: function(metadata){
+        this.joinedPlayersList.innerHTML = "";
+
+        if (metadata) {
+            // Создать плашки
+            this.__createJoinedPlayerPlate__(metadata.context.ownedByUser);
+
+            metadata.context.players.forEach(function(player){
+                if (player.userName != metadata.context.ownedByUser){
+                    this.__createJoinedPlayerPlate__(player.userName);
+                }
+            }.bind(this));
+        } else {
+            // создать плашку себе любимому
+            this.__createJoinedPlayerPlate__(this.user);
+        }
+
+    },
+    //=========================================================================================
+
+    /**
      * Подготовка данных игрока на карте. Сохдание воинов, выдача оружия, артефактов и все такое
      * @private
      */
@@ -675,6 +701,9 @@ GAME.Tavern.prototype = {
                                             this.__showMessage__("Вперед в бой!", this.__goToArena__.bind(this));
 
                                         }
+
+                                        this.__recreateJoinedUserPlates__(contextMetadata);
+
                                     }.bind(this);
 
                                     if (this.mapInfoGameType.value == "private" || this.playMetadata.gameMode == this.GAME_MODE.JOIN) {
@@ -930,6 +959,9 @@ GAME.Tavern.prototype = {
         } else {
             // просто в игре стало меньше игроков
             this.__updatePlateINfo__(gameMetadata);
+
+            // если я был подключен к игре из которой вышел игрок, но он не создатель игры, то поправим список подключенных игроков
+            this.__recreateJoinedUserPlates__(gameMetadata);
         }
     },
     //=========================================================================================
@@ -974,21 +1006,34 @@ GAME.Tavern.prototype = {
     },
     //=========================================================================================
 
+    __createJoinedPlayerPlate__: function(userName){
+        const joinedPlayerPlate = document.createElement("div");
+        joinedPlayerPlate.setAttribute("class", "joinedPlayerPlate");
+        joinedPlayerPlate.innerHTML = userName;
+
+        this.joinedPlayersList.appendChild(joinedPlayerPlate);
+
+        this.joinedPlayersList.plates[userName] = joinedPlayerPlate;
+    },
+    //=========================================================================================
+
     /**
      * Проверяет какой тгрок куда подключился
      * @param messageObject
      * @private
      */
-    __somePlayerConnectedToAnyContext__: function (messageObject) {
+    __somePlayerConnectedToAnyContext__: function (metadata) {
 
         // сначала подправим плашку
-        this.__updatePlateINfo__(messageObject);
+        this.__updatePlateINfo__(metadata);
 
         // если режим ожидания подключения игроков, то смотрим не подключился ли он к нам и не мы же сами являемся источником этого сообщения
-        if (this.playMetadata && this.playMetadata.contextId == messageObject.context.contextId
-            && messageObject.params.player != this.user) {
+        if (this.playMetadata && this.playMetadata.contextId == metadata.context.contextId
+            && metadata.params.player != this.user) {
 
-            if (messageObject.context.playersCount == messageObject.context.players.length) {
+            this.__createJoinedPlayerPlate__(metadata.params.player);
+
+            if (metadata.context.playersCount == metadata.context.players.length) {
                 // кол-во игроков набрано
                 this.__showMessage__("Вперед в бой!", this.__goToArena__.bind(this));
             }

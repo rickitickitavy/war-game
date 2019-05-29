@@ -111,6 +111,17 @@
     width: 300px;
 }
 
+.joinedPlayerPlate {
+    border-radius: 4px;
+    margin: 20px 13px 26px 10px;
+    background-color: rgba(173, 0, 255, .5);
+    box-shadow: 0px 0px 4px 4px rgba(173, 0, 255, 0.5);
+    width: 300px;
+    color: yellow;
+    padding-left: 17px;
+    cursor: default;
+}
+
 .paramValue {
     padding-right: 10px;
     color: white;

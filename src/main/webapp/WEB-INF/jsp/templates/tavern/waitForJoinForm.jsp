@@ -9,27 +9,33 @@
 
         </td>
     </tr>
-    <tr class="challengeToFightFormParamRow">
-        <td colspan="2" id="joinedPlayersList">
-            <select id="mapSelector" class="mapSelector">
-            </select>
-        </td>
-    </tr>
-    <tr class="challengeToFightFormParamRow">
-        <td class="paramTitle">
-            Название игры
-        </td>
-        <td class="paramValue">
-            <input type="text" value="" id="mapInfoGameName" class="field" class="field" style="width: 100%">
-        </td>
-    </tr>
-
+    <%--<td class="paramTitle">--%>
+        <%--Название игры--%>
+    <%--</td>--%>
 
     <tr class="challengeToFightFormParamRow">
         <td colspan="2">
-            <div class="separator"></div>
+            <div class="blockHeader">
+                Присоединившиеся игроки
+            </div>
+
         </td>
     </tr>
+
+    <tr class="challengeToFightFormParamRow">
+        <td colspan="2">
+            <div id="joinedPlayersList">
+
+            </div>
+        </td>
+    </tr>
+
+
+    <tr>
+        <td colspan="2">
+        </td>
+    </tr>
+
     <tr style="height: 45px">
         <td colspan="2">
             <div class="buttonsChallengesToFightContainer">

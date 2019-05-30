@@ -65,14 +65,14 @@
 </style>
 <table class="fullSize">
     <tr>
-        <td class="userListCell">
+        <td class="userListCell" id="userListCell">
             <div class="fullSize">
                 <table id="userList" class="fullWidth">
 
                 </table>
             </div>
         </td>
-        <td>
+        <td id="messageCell">
             <div id="messagesListContainer" class="messagesList">
                 <table id="messagesList" style="width: 100%; height: 10px">
 
@@ -88,7 +88,7 @@
                         <td>
                             <input autocomplete="off" class="fullSize inputText" id="inputMessage" type="text">
                         </td>
-                        <td class="sendButtonCell">
+                        <td id="sendButtonCell" class="sendButtonCell">
                             <input type="submit" value="Отправить" id="buttonSendMessage">
                         </td>
                     </tr>

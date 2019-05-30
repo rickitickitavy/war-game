@@ -4,7 +4,7 @@
  * @param height    - высота в px, % и прочее. строковый параметр
  * @constructor
  */
-GAME.Tavern = function (user, publicContextTopic, privateContextTopic) {
+GAME.Tavern = function (user, publicContextTopic, privateContextTopic, topicPrefix) {
 
     this.EVENT_FLAGS = {
         ROW: 1,
@@ -22,8 +22,8 @@ GAME.Tavern = function (user, publicContextTopic, privateContextTopic) {
     };
 
     this.user = user;
-    this.publicContextTopic = publicContextTopic;
-    this.privateContextTopic = privateContextTopic;
+    this.publicContextTopic = topicPrefix + publicContextTopic;
+    this.privateContextTopic = topicPrefix + privateContextTopic;
 
     this.challengesToFightList = document.getElementById("challengesToFightList");
 
@@ -243,7 +243,7 @@ GAME.Tavern.prototype = {
         GAME.webSock.subscribeToTopic(this.publicContextTopic, this.__incomeGameEventMessage__.bind(this));
 
         // Подключимся к чатовой форме
-        this.chatForm = new GAME.ChatForm("tavernChat", "tavern-sayToAll", this.user);
+        this.chatForm = new GAME.ChatForm("tavernChat", "tavern-sayToAll", this.user, false);
 
         // Подключим WebSocket
         GAME.webSock.connect("/wargame/tavern-hello", {name: "hello", message: "hello", date: "123456"});
@@ -952,7 +952,7 @@ GAME.Tavern.prototype = {
                         }.bind(this))
                     } else {
                         // если это я сам и был источнико сообщения, то тихо закроем форму
-                        this.__hideWaitForJoinForm__();
+                       // this.__hideWaitForJoinForm__();
                     }
                 }.bind(this));
             }
@@ -1002,7 +1002,7 @@ GAME.Tavern.prototype = {
      * @private
      */
     __goToArena__: function () {
-
+        window.location = "arena";
     },
     //=========================================================================================
 

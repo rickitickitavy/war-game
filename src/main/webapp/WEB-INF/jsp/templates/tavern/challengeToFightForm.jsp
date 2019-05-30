@@ -23,7 +23,7 @@
             Название игры
         </td>
         <td class="paramValue">
-            <input type="text" value="" id="mapInfoGameName" class="field" class="field" style="width: 100%">
+            <input autocomplete="off" type="text" value="" id="mapInfoGameName" class="field" class="field" style="width: 100%">
         </td>
     </tr>
 
@@ -106,7 +106,7 @@
             Ставка
         </td>
         <td class="paramValue">
-            <input type="text" id="mapInfoBetOnGame" value="0" class="field">
+            <input autocomplete="off" type="text" id="mapInfoBetOnGame" value="0" class="field">
         </td>
     </tr>
 
@@ -178,7 +178,7 @@
             Начальное кол-во манны
         </td>
         <td class="paramValue">
-            <input type="text" value="50" id="mapInfoStartManna" class="field">
+            <input autocomplete="off" type="text" value="50" id="mapInfoStartManna" class="field">
         </td>
     </tr>
     <tr id="addRow5" class="challengeToFightFormParamRow" style="display: none">
@@ -186,7 +186,7 @@
             Максимальное кол-во манны
         </td>
         <td class="paramValue">
-            <input type="text" value="200" id="mapInfoMaxManna" class="field">
+            <input autocomplete="off" type="text" value="200" id="mapInfoMaxManna" class="field">
         </td>
     </tr>
     <tr id="addRow6" class="challengeToFightFormParamRow" style="display: none">
@@ -194,7 +194,7 @@
             Восстановление манны за ход
         </td>
         <td class="paramValue">
-            <input type="text" value="2" id="mapInfoRestorationManna" class="field">
+            <input autocomplete="off" type="text" value="2" id="mapInfoRestorationManna" class="field">
         </td>
     </tr>
     <tr id="addRow7" class="challengeToFightFormParamRow" style="display: none">
@@ -202,7 +202,7 @@
             Максимальная длительность хода (сек)
         </td>
         <td class="paramValue">
-            <input type="text" value="0" id="mapInfoMaxPlayerRoundTimeSec" class="field">
+            <input autocomplete="off" type="text" value="0" id="mapInfoMaxPlayerRoundTimeSec" class="field">
         </td>
     </tr>
     <tr id="addRow8" class="challengeToFightFormParamRow" style="display: none">
@@ -210,7 +210,7 @@
             Размер воина (мм)
         </td>
         <td class="paramValue">
-            <input type="text" value="30" id="mapInfoUnitSizeMm" class="field">
+            <input autocomplete="off" type="text" value="30" id="mapInfoUnitSizeMm" class="field">
         </td>
     </tr>
 

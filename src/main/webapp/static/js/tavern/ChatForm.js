@@ -3,7 +3,10 @@
  * @param parentDom
  * @constructor
  */
-GAME.ChatForm = function (topicName, sayToAllTopic, user) {
+GAME.ChatForm = function (topicName, sayToAllTopic, user, arenaMode) {
+    // Чат-форма стоит на арене
+    this.arenaMode = arenaMode;
+
     this.inputMessage = document.getElementById("inputMessage");
     document.getElementById("sendMessageForm").onsubmit = this.__sendMessage__.bind(this);
     this.messagesList = document.getElementById("messagesList");
@@ -14,7 +17,7 @@ GAME.ChatForm = function (topicName, sayToAllTopic, user) {
     this.sayToAllTopic = sayToAllTopic;
 
     GAME.webSock.subscribeToTopic("/topic/" + topicName, this.__incomeChatMessage__.bind(this));
-    GAME.webSock.subscribeToTopic("/topic/" + topicName + "-wisper-" + user.toLowerCase(), this.__incomeChatMessage__.bind(this));
+    GAME.webSock.subscribeToTopic("/topic/" + topicName + "-whisper-" + user.toLowerCase(), this.__incomeChatMessage__.bind(this));
 
     this.userPlates = [];
 
@@ -90,7 +93,7 @@ GAME.ChatForm.prototype = {
      * @private
      */
     __addOrRemoveUserFromList__: function(messageObject){
-        if (messageObject.connected){
+        if (messageObject.connected && !this.arenaMode){
 
             // Посмотрим нет ли уже готовой плашки
             var plateObj = this.userPlates[messageObject.name];

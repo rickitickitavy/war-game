@@ -34,10 +34,20 @@
         , '<%=WebSocketsController.ARENA_PUBLIC_MESSAGES_CHANNEL%>'
         , '<%=WebSocketsController.ARENA_PRIVATE_MESSAGES_CHANNEL%>').start();">
 <div class="topMenu">
-    <div class="menuButtonsPlace" id="menuButtonsPlace"></div>
-    <div class="chatContainer" id="chatFormContainer">
-        <%@ include file="templates/chat/chatForm.jsp" %>
-    </div>
+    <table class="topMenu">
+        <tr>
+            <td class="menuButtonsPlace">
+                <div class="topMenu" id="menuButtonsPlace"></div>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <div class="chatContainer" id="chatFormContainer">
+                    <%@ include file="templates/chat/chatForm.jsp" %>
+                </div>
+            </td>
+        </tr>
+    </table>
 </div>
 <script src="js/jquery-3.3.1.js"></script>
 <script src="js/three/inflate.min.js"></script>

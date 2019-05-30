@@ -2,30 +2,28 @@
  * Хранит любые настройки, индивидуальные для пользователя
  * @constructor
  */
-GAME.UserSettingsKeeper = function(){
+GAME.UserSettingsKeeper = function () {
 
     GAME.userSettingsKeeper = this;
 
-    // насройки арены
-    this.arena = {
-        // настройки чата арены
-        chat: {
-            // время жизни сообщений на экране. секунд
-            messageLiveTimeSec: 10,
-        }
+    // настройки
+    this.chat = {
+        // время жизни сообщений на экране чата арены. секунд
+        arenaMessageLiveTimeSec: 10,
     };
 
-    this.army = {
-        chat : {
+    // настройки рендера
+    this.render = {
+        anisotropy: 16,
+        antialias: true,
+    };
 
-        }
-    }
 };
 
 GAME.UserSettingsKeeper.prototype = {
     constructor: GAME.UserSettingsKeeper,
 
-    load: function(){
+    load: function () {
 
     },
 };

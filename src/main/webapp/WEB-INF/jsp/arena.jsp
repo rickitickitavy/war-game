@@ -23,7 +23,7 @@
             margin: 0;
             padding: 0;
             overflow: hidden;
-            background-color: #4b0224;
+            background-color: black;
         }
 
     </style>
@@ -33,7 +33,7 @@
         , '<%=WebSocketsController.TAVERN_PRIVATE_MESSAGES_CHANNEL%>'
         , '<%=WebSocketsController.ARENA_PUBLIC_MESSAGES_CHANNEL%>'
         , '<%=WebSocketsController.ARENA_PRIVATE_MESSAGES_CHANNEL%>').start();">
-<div class="topMenu">
+<div class="topMenuDiv">
     <table class="topMenu">
         <tr>
             <td class="menuButtonsPlace">

@@ -18,6 +18,7 @@ GAME.Arena = function (user, privateContextTopic, tavernPublicChatTopic, arenaPu
     document.getElementById("messageCell").setAttribute("colspan", 2);
     document.getElementById("userListCell").style.display = "none";
     document.getElementById("inputMessage").style.backgroundColor = "rgba(0,0,0,0)";
+    document.getElementById("inputMessage").style.borderColor = "#303030";
     document.getElementById("buttonSendMessage").style.display = "none";
     document.getElementById("sendButtonCell").style.width = "10px";
     // this.chatContainer.style.height = "150px";
@@ -55,11 +56,11 @@ GAME.Arena.prototype = {
                 GAME.apiRestClient.gameContextUUID = contextMetadata.context.contextId;
                 GAME.apiRestClient.getGameFullData(function (result) {
                         this.contextMetadata = {context: JSON.parse(result.result)};
+
                         this.__initWebSockAndChat_();
 
                         // Начнем загрузку сцены
-                        new GAME.ArenaScene().loadSceneObjects(this.__arenaSceneLoaded__.bind(this)
-                            , this.__cantLoadArenaError__.bind(this, "Ошибка запуска арены. Возврат в таверну."));
+                        new GAME.ArenaScene().start();
 
                     }.bind(this)
 

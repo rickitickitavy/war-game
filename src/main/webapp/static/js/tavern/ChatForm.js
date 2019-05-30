@@ -60,7 +60,7 @@ GAME.ChatForm.prototype = {
         this.messagePlates = [];
 
         const now = new Date();
-        const maxLive = GAME.userSettingsKeeper.arena.chat.messageLiveTimeSec * 1000;
+        const maxLive = GAME.userSettingsKeeper.chat.arenaMessageLiveTimeSec * 1000;
 
         oldPlates.forEach(function(messagePlate){
             if ((now - messagePlate.plateDateTime) >= maxLive){
@@ -93,12 +93,13 @@ GAME.ChatForm.prototype = {
 
         var diF = document.createElement("div");
         diF.setAttribute("class", "userNameLabel");
+        if (this.arenaMode) {diF.setAttribute("style", "cursor: default;")}
         diF.innerHTML = message.name + (message.wisp ? " лично Вам " : "") + ": ";
         diF.onclick = this.__addRemoveUserOnWhisperList__.bind(this, message.name);
         cell.appendChild(diF);
 
         span = document.createElement("span");
-        span.setAttribute("style", "float: left; color: " + color);
+        span.setAttribute("style", "float: left; color: " + color + (this.arenaMode ? "; cursor: default;" : ""));
         span.innerHTML = message.message;
         cell.appendChild(span);
 

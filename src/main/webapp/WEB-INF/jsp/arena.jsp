@@ -76,6 +76,7 @@
 <script src="js/effect/animator/WayPath.js"></script>
 <script src="js/tavern/ChatForm.js"></script>
 
+<script src="js/core/UserSettingsKeeper.js"></script>
 <script src="js/arena/ArenaScene.js"></script>
 <script src="js/arena/Arena.js"></script>
 </body>

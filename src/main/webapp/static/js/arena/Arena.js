@@ -12,6 +12,8 @@ GAME.Arena = function (user, privateContextTopic, tavernPublicChatTopic, arenaPu
 
     this.contextMetadata = null;
 
+    new GAME.UserSettingsKeeper().load();
+
     this.chatContainer = document.getElementById("chatFormContainer");
     document.getElementById("messageCell").setAttribute("colspan", 2);
     document.getElementById("userListCell").style.display = "none";

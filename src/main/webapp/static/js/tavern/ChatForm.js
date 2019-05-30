@@ -20,6 +20,7 @@ GAME.ChatForm = function (topicName, sayToAllTopic, user, arenaMode) {
     GAME.webSock.subscribeToTopic("/topic/" + topicName + "-whisper-" + user.toLowerCase(), this.__incomeChatMessage__.bind(this));
 
     this.userPlates = [];
+    this.messagePlates = []; // только для режима арены
 
     GAME.apiRestClient.getActiveUsersList(function(result){
         const users = JSON.parse(result.result);
@@ -31,6 +32,11 @@ GAME.ChatForm = function (topicName, sayToAllTopic, user, arenaMode) {
 
         }.bind(this));
     }.bind(this))
+
+    if (this.arenaMode){
+        // включить подчистку сообщений из чата
+        window.setInterval(this.__cleanOldMessages.bind(this), 1000);
+    }
 };
 
 GAME.ChatForm.prototype = {
@@ -47,7 +53,26 @@ GAME.ChatForm.prototype = {
             this.inputMessage.value = "";
         }
     },
-    //===========================================================
+    //==================================================================================
+
+    __cleanOldMessages: function(){
+        const oldPlates = this.messagePlates;
+        this.messagePlates = [];
+
+        const now = new Date();
+        const maxLive = GAME.userSettingsKeeper.arena.chat.messageLiveTimeSec * 1000;
+
+        oldPlates.forEach(function(messagePlate){
+            if ((now - messagePlate.plateDateTime) >= maxLive){
+                // пора убирать
+                this.messagesList.removeChild(messagePlate);
+            } else {
+                // пока оставим в массиве
+                this.messagePlates.push(messagePlate);
+            }
+        }.bind(this));
+    },
+    //==================================================================================
 
     /**
      * Обработка события прихода сообщения в чат
@@ -78,6 +103,11 @@ GAME.ChatForm.prototype = {
         cell.appendChild(span);
 
         this.messagesList.appendChild(row);
+
+        if (this.arenaMode){
+            row.plateDateTime = new Date();
+            this.messagePlates.push(row);
+        }
 
         if (mustScrollDown) {
             this.messagesListContainer.scrollTop = this.messagesListContainer.scrollHeight - this.messagesListContainer.clientHeight;

@@ -78,7 +78,7 @@
 <script src="js/gui/GuiText.js"></script>
 <script src="js/gui/GuiImage.js"></script>
 <script src="js/gui/GuiFormManager.js"></script>
-<script src="js/gui/MainMenu.js"></script>
+<script src="js/gui/FlowCamera.js"></script>
 
 <script src="js/api/ApiRestClient.js"></script>
 <script src="js/api/GameMetadata.js"></script>
@@ -88,6 +88,7 @@
 
 <script src="js/core/UserSettingsKeeper.js"></script>
 <script src="js/arena/ArenaScene.js"></script>
+<script src="js/arena/ArenaDecorator.js"></script>
 <script src="js/arena/Arena.js"></script>
 </body>
 

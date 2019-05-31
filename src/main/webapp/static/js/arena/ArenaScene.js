@@ -11,8 +11,6 @@ GAME.ArenaScene = function () {
     this.stats = null;
 
     this.gameMetadata = null;
-    this.modelsLibrary = null;
-    this.guiFormManager = null;
 
     this.preloadDownCounter = 0;
 
@@ -26,13 +24,6 @@ GAME.ArenaScene = function () {
 GAME.ArenaScene.prototype = {
     constructor: GAME.ArenaScene,
 
-    //=================================================================================
-    /**
-     * Загрузка всех необходимых текстур, моделей и прочего
-     */
-    loadSceneObjects: function (callbackWhenLoaded, errorCallback) {
-        this.callbackWhenLoaded = callbackWhenLoaded;
-    },
     //=================================================================================
 
     /**
@@ -72,6 +63,74 @@ GAME.ArenaScene.prototype = {
         this.loadGauge.total = 23;
 
         this.render();
+
+        //загрузим объекты
+        // объект загрузки метаданных игры
+        this.gameMetadata = new GAME.GameMetadata(this.showError, this.apiUrl);
+
+        new THREE.FlowCamera(this.camera, new THREE.Vector3(0, 5.4, 14), new THREE.Vector3(0, 3, 0)
+            , {
+                topLeft: new THREE.Vector2(-15.5, -4.5),
+                bottomRight: new THREE.Vector2(9.5, 17.5)
+            });
+        GAME.flowCamera.heightRestrictions.top = 10;
+        this.loadGauge.incProgress();
+
+
+        this.gameMetadata.loadAll(
+            function () {
+                // загрузка моделей
+                this.loadGauge.incProgress();
+
+                new GAME.ModelsLibrary(GAME.userSettingsKeeper.render.anisotropy, this.loadGauge, function (object) {
+                    this.preloadDownCounter--;
+                    this.__checkIfAllPreloadsDone__();
+                }.bind(this));
+
+                this.preloadDownCounter += GAME.modelsLibrary.getObjectsCount();
+                GAME.modelsLibrary.loadLibrary();
+
+            }.bind(this)
+            , this.loadGauge
+        );
+
+    },
+    //=================================================================================
+
+    /**
+     * Проверяет дошел ли до нуля счетчик загрузок и, если да, то вызывает метод дальнейшей инициализации сцены
+     */
+    __checkIfAllPreloadsDone__: function () {
+        if (this.preloadDownCounter == 0) {
+            // все предзагружено
+            this.__createSceneObjects__();
+        }
+    },
+    //===================================================================================
+
+    /**
+     * Создание объектов сцены
+     * @private
+     */
+    __createSceneObjects__: function () {
+        new GAME.GuiFormManager(GAME.scene, GAME.flowCamera, GAME.modelsLibrary, GAME.renderer);
+        this.loadGauge.incProgress();
+
+        new GAME.ArenaDecorator();
+        GAME.arenaDecorator.decorate();
+        this.loadGauge.incProgress();
+
+        // Установим новый курсор запроса к серверу и метод вывода ошибки на экран
+        GAME.apiRestClient.lockCursor = GAME.guiFormManager.modalCursor;
+        GAME.apiRestClient.externalShowErrorMethod = function (message, callback) {
+            GAME.guiFormManager.showMessage("Ошибка обращения к серверу", message, callback)
+        }.bind(this);
+
+        this.isInitialized = true;
+        this.loadGauge.hide();
+
+        // теперь сцена работает
+
     },
     //=================================================================================
 
@@ -83,7 +142,7 @@ GAME.ArenaScene.prototype = {
         if (this.isInitialized) {
             // this.flowCamera.updateCamera();
             // this.armyEditorDecorator.lightBugsHolder.moveLightBugsCycle();
-            this.guiFormManager.dispatch();
+            GAME.guiFormManager.dispatch();
         }
         this.stats.begin();
         this.renderer.render(this.scene, this.camera);

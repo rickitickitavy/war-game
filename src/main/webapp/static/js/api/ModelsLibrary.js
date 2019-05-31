@@ -1,9 +1,8 @@
-GAME.ModelsLibrary = function (gameMetadata, anisotropy, loadGauge, loadProgressCallback) {
+GAME.ModelsLibrary = function (anisotropy, loadGauge, loadProgressCallback) {
 
     GAME.modelsLibrary = this;
 
     this.loadGauge = loadGauge;
-    this.gameMetadata = gameMetadata;
     this.anisotropy = anisotropy;
     this.loadProgressCallback = loadProgressCallback;
     this.loadMethodsList = [];
@@ -110,7 +109,7 @@ GAME.ModelsLibrary = function (gameMetadata, anisotropy, loadGauge, loadProgress
     // курсоры
     // this.loadMethodsList.push(this.__loadCursor_Skull__);
 
-    this.gameMetadata.warriorsBaseClasses.forEach(function (warriorsBaseClass) {
+    GAME.gameMetadata.warriorsBaseClasses.forEach(function (warriorsBaseClass) {
         this.loadMethodsList.push(this.__loadAnyBaseClassModel__.bind(this, warriorsBaseClass));
         if (warriorsBaseClass.graphicsInfo.largeIcon){
             this.loadMethodsList.push(this.__loadLargeIconForModel__.bind(this, warriorsBaseClass))
@@ -118,7 +117,7 @@ GAME.ModelsLibrary = function (gameMetadata, anisotropy, loadGauge, loadProgress
     }.bind(this));
 
     // вооружения
-    this.gameMetadata.weaponClasses.forEach(function (weaponClass) {
+    GAME.gameMetadata.weaponClasses.forEach(function (weaponClass) {
         this.loadMethodsList.push(this.__loadAnyBaseClassModel__.bind(this, weaponClass));
     }.bind(this));
 

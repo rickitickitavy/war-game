@@ -1,0 +1,23 @@
+.topMenuDiv {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0px;
+    left: 0px;
+}
+.topMenu {
+    width: 100%;
+    height: 100%;
+}
+
+.menuButtonsPlace{
+    width: 100%;
+    height: 40px;
+    background-color: black;
+    opacity: 0.2
+}
+
+.chatContainer{
+    width: 100%;
+    height: 100%;
+}

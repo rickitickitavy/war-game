@@ -11,6 +11,7 @@
                 <% if (SecurityContextHolder.getContext().getAuthentication().getAuthorities().contains(new SimpleGrantedAuthority(ROLE_PLAYER_NAME))) { %>
                 <li><a href="army">Моя армия</a></li>
                 <li><a href="tavern">Таверна</a></li>
+                <%--<li><a href="arena">Арена</a></li>--%>
                 <li class="dropdown">
                     <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true"
                        aria-expanded="false">

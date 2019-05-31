@@ -9,11 +9,15 @@
     <%@ include file="mainMenu/styles.jsp" %>
     <link rel="stylesheet" type="text/css" href="css/game.css"/>
     <link rel="stylesheet" type="text/css" href="css/tavern.css"/>
+    <link rel="stylesheet" type="text/css" href="css/iconsMini.css"/>
 
     <style>
     </style>
 </head>
-<body onload="new GAME.Tavern('<%=SecurityContextHolder.getContext().getAuthentication().getName()%>', '<%=WebSocketsController.GLOBAL_CONTEXT_MESSAGES_CHANNEL%>', '<%=WebSocketsController.PRIVATE_CONTEXT_MESSAGES_CHANNEL%>').start();">
+<body onload="new GAME.Tavern('<%=SecurityContextHolder.getContext().getAuthentication().getName()%>'
+        , '<%=WebSocketsController.CONTEXT_PUBLIC_MESSAGES_CHANNEL%>'
+        , '<%=WebSocketsController.CONTEXT_PRIVATE_MESSAGES_CHANNEL%>'
+        , '<%=WebSocketsController.TOPIC_PREFIX%>').start();">
 <div class="mainContainer">
     <table class="mainContainer">
         <tr style="height: 30px">

@@ -1,6 +1,8 @@
-GAME.GuiFormManager = function (scene, flowCamera, modelsLibrary, renderer) {
+GAME.GuiFormManager = function (scene, flowCamera, modelsLibrary, renderer, freeMode) {
 
     GAME.guiFormManager = this;
+
+    this.freeMode = freeMode;
 
     this.flowCamera = flowCamera;
     this.scene = scene;

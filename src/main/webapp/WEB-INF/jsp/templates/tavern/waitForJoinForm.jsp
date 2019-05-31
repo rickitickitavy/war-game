@@ -30,6 +30,21 @@
         </td>
     </tr>
 
+    <tr class="challengeToFightFormParamRow">
+        <td colspan="2">
+            <div class="separator"></div>
+        </td>
+    </tr>
+
+    <tr class="challengeToFightFormParamRow">
+        <td colspan="2">
+            <div style="width: 100%">
+                <div class="miniIcon iconArena" style="cursor: pointer; float: left; left: 0px; margin-left: 61px;" id="buttonWaitForJoinGoToArena" onclick="window.location='arena'"></div>
+                <div class = "blockHeader" style ="cursor: pointer; float: left; width: 180px; margin-top: 6px;" onclick="window.location='arena'" >Перейти на арену</div>
+            </div>
+        </td>
+    </tr>
+
 
     <tr>
         <td colspan="2">

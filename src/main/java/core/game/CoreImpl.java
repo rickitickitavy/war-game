@@ -546,4 +546,9 @@ public class CoreImpl implements Core {
     return this;
   }
   //===================================================================================================
+
+  public String getActiveUserChannel(String userName){
+    return activeUsersMap.get(userName);
+  }
+  //===================================================================================================
 }

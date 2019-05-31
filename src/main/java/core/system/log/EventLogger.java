@@ -5,7 +5,6 @@ import api.core.Event;
 import api.core.Result;
 import api.dto.artifact.ArtifactDto;
 import api.dto.warrior.WarriorDto;
-import api.dto.warrior.WarriorShortDto;
 import api.dto.weapon.WeaponDto;
 import api.entity.ability.Influencer;
 import api.entity.ability.Modifier;
@@ -23,8 +22,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Component;
 
-import static web.socket.controller.WebSocketsController.GLOBAL_CONTEXT_MESSAGES_CHANNEL;
-import static web.socket.controller.WebSocketsController.PRIVATE_CONTEXT_MESSAGES_CHANNEL;
+import static web.socket.controller.WebSocketsController.CONTEXT_PUBLIC_MESSAGES_CHANNEL;
+import static web.socket.controller.WebSocketsController.CONTEXT_PRIVATE_MESSAGES_CHANNEL;
+import static web.socket.controller.WebSocketsController.TOPIC_PREFIX;
 
 /**
  * Логирование игровых событий
@@ -65,7 +65,7 @@ public class EventLogger {
                 , String.valueOf(event.getSourceContext().getLevelMap().getMaxPlayerCount())
                 , event.getSource(Result.class).toString()));
         if (!event.getSourceContext().isTechnical()) {
-          simpMessagingTemplate.convertAndSend(GLOBAL_CONTEXT_MESSAGES_CHANNEL
+          simpMessagingTemplate.convertAndSend(TOPIC_PREFIX + CONTEXT_PUBLIC_MESSAGES_CHANNEL
                   , new ContextEventMessage(event, null)
                           .addParameter(PLAYER_PARAM, event.getSource(Player.class).getId()));
         }
@@ -80,7 +80,7 @@ public class EventLogger {
                 , String.valueOf(event.getSourceContext().getLevelMap().getMaxPlayerCount())
                 , event.getSource(Result.class).toString()));
         if (!event.getSourceContext().isTechnical()) {
-          simpMessagingTemplate.convertAndSend(GLOBAL_CONTEXT_MESSAGES_CHANNEL
+          simpMessagingTemplate.convertAndSend(TOPIC_PREFIX + CONTEXT_PUBLIC_MESSAGES_CHANNEL
                   , new ContextEventMessage(event, null)
                           .addParameter(PLAYER_PARAM, event.getSource(Player.class).getId()));
         }
@@ -95,7 +95,7 @@ public class EventLogger {
                 , String.valueOf(event.getSourceContext().getLevelMap().getMaxPlayerCount())
                 , event.getSource(Result.class).toString()));
         if (!event.getSourceContext().isTechnical()) {
-          simpMessagingTemplate.convertAndSend(GLOBAL_CONTEXT_MESSAGES_CHANNEL
+          simpMessagingTemplate.convertAndSend(TOPIC_PREFIX + CONTEXT_PUBLIC_MESSAGES_CHANNEL
                   , new ContextEventMessage(event, null)
                           .addParameter(PLAYER_PARAM, event.getSource(Player.class).getId()));
         }
@@ -108,7 +108,7 @@ public class EventLogger {
                 , event.getSourceContext().getGameName()
                 , event.getSourceContext().getContextId()
                 , event.getSource(Player.class).isReadyToPlay() ? "готовности" : "продолжении подготовки"));
-        simpMessagingTemplate.convertAndSend(GLOBAL_CONTEXT_MESSAGES_CHANNEL
+        simpMessagingTemplate.convertAndSend(TOPIC_PREFIX + CONTEXT_PUBLIC_MESSAGES_CHANNEL
                 , new ContextEventMessage(event, null)
                         .addParameter(PLAYER_PARAM, event.getSource(Player.class).getId()));
         break;
@@ -250,7 +250,7 @@ public class EventLogger {
                 , event.getSource(InfluenceResult.class).getActorPlayer().getId()
                 , event.getSource(InfluenceResult.class).getActor().getWarriorBaseClass().getTitle()
                 , event.getSource(InfluenceResult.class).getActor().getTitle()));
-        simpMessagingTemplate.convertAndSend(PRIVATE_CONTEXT_MESSAGES_CHANNEL + event.getSourceContext().getContextId()
+        simpMessagingTemplate.convertAndSend(TOPIC_PREFIX + CONTEXT_PRIVATE_MESSAGES_CHANNEL + event.getSourceContext().getContextId()
                 , new ContextEventMessage(event, null)
                         .addParameter(PLAYER_PARAM, event.getSource(InfluenceResult.class).getActorPlayer().getId())
                         .addParameter(WARRIOR_PARAM, WarriorDto.fromEntity(event.getSource(InfluenceResult.class).getActor()))
@@ -286,7 +286,7 @@ public class EventLogger {
                 , event.getSource(Weapon.class).getTitle()
                 , event.getSource(Result.class).toString()));
         if (!event.getSourceContext().isTechnical()) {
-          simpMessagingTemplate.convertAndSend(PRIVATE_CONTEXT_MESSAGES_CHANNEL + event.getSourceContext().getContextId()
+          simpMessagingTemplate.convertAndSend(TOPIC_PREFIX + CONTEXT_PRIVATE_MESSAGES_CHANNEL + event.getSourceContext().getContextId()
                   , new ContextEventMessage(event, null)
                           .addParameter(PLAYER_PARAM, event.getSource(Warrior.class).getOwner().getId())
                           .addParameter(WARRIOR_PARAM, WarriorDto.fromEntity(event.getSource(Warrior.class)))
@@ -313,7 +313,7 @@ public class EventLogger {
                 , event.getSource(Warrior.class).getTitle()
                 , event.getSource(Weapon.class).getTitle()));
         if (!event.getSourceContext().isTechnical()) {
-          simpMessagingTemplate.convertAndSend(PRIVATE_CONTEXT_MESSAGES_CHANNEL + event.getSourceContext().getContextId()
+          simpMessagingTemplate.convertAndSend(TOPIC_PREFIX + CONTEXT_PRIVATE_MESSAGES_CHANNEL + event.getSourceContext().getContextId()
                   , new ContextEventMessage(event, null)
                           .addParameter(PLAYER_PARAM, event.getSource(Warrior.class).getOwner().getId())
                           .addParameter(WARRIOR_PARAM, WarriorDto.fromEntity(event.getSource(Warrior.class)))
@@ -331,7 +331,7 @@ public class EventLogger {
                 , event.getSource(Warrior.class).getTitle()
                 , event.getSource(Artifact.class).getTitle()));
         if (!event.getSourceContext().isTechnical()) {
-          simpMessagingTemplate.convertAndSend(PRIVATE_CONTEXT_MESSAGES_CHANNEL + event.getSourceContext().getContextId()
+          simpMessagingTemplate.convertAndSend(TOPIC_PREFIX + CONTEXT_PRIVATE_MESSAGES_CHANNEL + event.getSourceContext().getContextId()
                   , new ContextEventMessage(event, null)
                           .addParameter(PLAYER_PARAM, event.getSource(Warrior.class).getOwner().getId())
                           .addParameter(WARRIOR_PARAM, WarriorDto.fromEntity(event.getSource(Warrior.class)))
@@ -347,7 +347,7 @@ public class EventLogger {
                 , event.getSource(Player.class).getId()
                 , event.getSource(Artifact.class).getTitle()));
         if (!event.getSourceContext().isTechnical()) {
-          simpMessagingTemplate.convertAndSend(PRIVATE_CONTEXT_MESSAGES_CHANNEL + event.getSourceContext().getContextId()
+          simpMessagingTemplate.convertAndSend(TOPIC_PREFIX + CONTEXT_PRIVATE_MESSAGES_CHANNEL + event.getSourceContext().getContextId()
                   , new ContextEventMessage(event, null)
                           .addParameter(PLAYER_PARAM, event.getSource(Player.class).getId())
                           .addParameter(ARTIFACT_PARAM, ArtifactDto.fromEntity(event.getSource(Artifact.class))));
@@ -379,7 +379,7 @@ public class EventLogger {
                 , event.getSource(Context.class).getContextCreator().getTitle()
                 , event.getSource(Result.class).toString()));
         if (!event.getSourceContext().isTechnical()) {
-          simpMessagingTemplate.convertAndSend(PRIVATE_CONTEXT_MESSAGES_CHANNEL + event.getSourceContext().getContextId()
+          simpMessagingTemplate.convertAndSend(TOPIC_PREFIX + CONTEXT_PRIVATE_MESSAGES_CHANNEL + event.getSourceContext().getContextId()
                   , new ContextEventMessage(event, null));
         }
         break;
@@ -399,9 +399,9 @@ public class EventLogger {
         logger.info(event.getEventType().getFormattedMessage(event.getSourceContext().getGameName()
                 , event.getSourceContext().getContextId()
                 , String.valueOf(event.getSourceContext().getLevelMap().getPlayers().size())));
-        simpMessagingTemplate.convertAndSend(GLOBAL_CONTEXT_MESSAGES_CHANNEL
+        simpMessagingTemplate.convertAndSend(TOPIC_PREFIX + CONTEXT_PUBLIC_MESSAGES_CHANNEL
                 , new ContextEventMessage(event, null));
-//        simpMessagingTemplate.convertAndSend(PRIVATE_CONTEXT_MESSAGES_CHANNEL + event.getSourceContext().getContextId()
+//        simpMessagingTemplate.convertAndSend(TOPIC_PREFIX + CONTEXT_PRIVATE_MESSAGES_CHANNEL + event.getSourceContext().getContextId()
 //                , new ContextEventMessage(event, null));
         break;
       }
@@ -409,7 +409,7 @@ public class EventLogger {
         // "Видимость игры '%s' сменена на '%s'"
         logger.info(event.getEventType().getFormattedMessage(event.getSourceContext().getGameName()
                 , "" + event.getSourceContext().isHidden()));
-        simpMessagingTemplate.convertAndSend(GLOBAL_CONTEXT_MESSAGES_CHANNEL
+        simpMessagingTemplate.convertAndSend(TOPIC_PREFIX + CONTEXT_PUBLIC_MESSAGES_CHANNEL
                 , new ContextEventMessage(event, null));
         break;
       }

@@ -1,0 +1,171 @@
+/**
+ * Класс трехмерной сцены арены
+ */
+
+GAME.ArenaScene = function () {
+    GAME.arenaScene = this;
+    this.scene = null;
+    this.camera = null;
+    this.renderer = null;
+    // this.flowCamera = null;
+    this.stats = null;
+
+    this.gameMetadata = null;
+
+    this.preloadDownCounter = 0;
+
+    this.isInitialized = false;
+    this.loadGauge = null;
+    this.mainMenu = document.getElementById("menuButtonsPlace");
+
+    this.callbackWhenLoaded = null
+};
+
+GAME.ArenaScene.prototype = {
+    constructor: GAME.ArenaScene,
+
+    //=================================================================================
+
+    /**
+     * Запуск сцены
+     */
+    start: function () {
+
+        this.scene = new THREE.Scene();
+        GAME.scene = this.scene;
+
+        this.camera = new THREE.PerspectiveCamera(30, window.innerWidth / window.innerHeight, 0.1, 1000);
+
+        this.renderer = new THREE.WebGLRenderer({
+            antialias: GAME.userSettingsKeeper.render.antialias,
+        });
+
+        this.renderer.setSize(window.innerWidth, window.innerHeight);
+        this.renderer.shadowMap.enabled = true;
+        this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        this.renderer.physicallyCorrectLights = true;
+
+        document.body.appendChild(this.renderer.domElement);
+
+        window.onresize = this.__onWindowResize__.bind(this);
+        this.__onWindowResize__();
+
+
+        this.stats = new Stats();
+        var container = document.createElement('div');
+        container.setAttribute("style", "left: 100%; position: fixed; margin-left: -78px; top: 0px");
+        container.setAttribute("id", "statContainer");
+        container.appendChild(this.stats.dom);
+        document.body.appendChild(container);
+        container.firstChild.setAttribute("style", "");
+
+        this.loadGauge = new GAME.LoadGauge(this.scene);
+        this.loadGauge.total = 23;
+
+        this.render();
+
+        //загрузим объекты
+        // объект загрузки метаданных игры
+        this.gameMetadata = new GAME.GameMetadata(this.showError, this.apiUrl);
+
+        new THREE.FlowCamera(this.camera, new THREE.Vector3(0, 5.4, 14), new THREE.Vector3(0, 3, 0)
+            , {
+                topLeft: new THREE.Vector2(-15.5, -4.5),
+                bottomRight: new THREE.Vector2(9.5, 17.5)
+            });
+        GAME.flowCamera.heightRestrictions.top = 10;
+        this.loadGauge.incProgress();
+
+
+        this.gameMetadata.loadAll(
+            function () {
+                // загрузка моделей
+                this.loadGauge.incProgress();
+
+                new GAME.ModelsLibrary(GAME.userSettingsKeeper.render.anisotropy, this.loadGauge, function (object) {
+                    this.preloadDownCounter--;
+                    this.__checkIfAllPreloadsDone__();
+                }.bind(this));
+
+                this.preloadDownCounter += GAME.modelsLibrary.getObjectsCount();
+                GAME.modelsLibrary.loadLibrary();
+
+            }.bind(this)
+            , this.loadGauge
+        );
+
+    },
+    //=================================================================================
+
+    /**
+     * Проверяет дошел ли до нуля счетчик загрузок и, если да, то вызывает метод дальнейшей инициализации сцены
+     */
+    __checkIfAllPreloadsDone__: function () {
+        if (this.preloadDownCounter == 0) {
+            // все предзагружено
+            this.__createSceneObjects__();
+        }
+    },
+    //===================================================================================
+
+    /**
+     * Создание объектов сцены
+     * @private
+     */
+    __createSceneObjects__: function () {
+        new GAME.GuiFormManager(GAME.scene, GAME.flowCamera, GAME.modelsLibrary, GAME.renderer);
+        this.loadGauge.incProgress();
+
+        new GAME.ArenaDecorator();
+        GAME.arenaDecorator.decorate();
+        this.loadGauge.incProgress();
+
+        // Установим новый курсор запроса к серверу и метод вывода ошибки на экран
+        GAME.apiRestClient.lockCursor = GAME.guiFormManager.modalCursor;
+        GAME.apiRestClient.externalShowErrorMethod = function (message, callback) {
+            GAME.guiFormManager.showMessage("Ошибка обращения к серверу", message, callback)
+        }.bind(this);
+
+        this.isInitialized = true;
+        this.loadGauge.hide();
+
+        // теперь сцена работает
+
+    },
+    //=================================================================================
+
+    /**
+     * Функция отрисовки сцены, периодически вызывемая браузером
+     */
+    render: function () {
+        requestAnimationFrame(this.render.bind(this));
+        if (this.isInitialized) {
+            // this.flowCamera.updateCamera();
+            // this.armyEditorDecorator.lightBugsHolder.moveLightBugsCycle();
+            GAME.guiFormManager.dispatch();
+        }
+        this.stats.begin();
+        this.renderer.render(this.scene, this.camera);
+        this.stats.end();
+    },
+//=================================================================================
+
+    /**
+     * реакция на изменение размеров окна
+     * @private
+     */
+    __onWindowResize__: function () {
+        var width = window.innerWidth;
+        var height = window.innerHeight;
+        this.camera.aspect = width / height;
+        var fov = 1920 / window.innerWidth * 30;
+        fov *= height / 984;
+        this.camera.fov = fov;
+        this.camera.updateProjectionMatrix();
+        this.renderer.setSize(width, height);
+    },
+
+//===================================================================================
+    //=================================================================================
+
+};

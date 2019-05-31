@@ -114,7 +114,7 @@ GAME.ArmyEditor.prototype = {
         // flowCamera.enabled = false;
 
         // загрузчик объектов сцены
-        this.modelsLibrary = new GAME.ModelsLibrary(gameMetadata, this.anisotropy, this.loadGauge, function (object) {
+        this.modelsLibrary = new GAME.ModelsLibrary(this.anisotropy, this.loadGauge, function (object) {
             this.preloadDownCounter--;
             this.__checkIfAllPreloadsDone__();
         }.bind(this));
@@ -148,7 +148,7 @@ GAME.ArmyEditor.prototype = {
         this.loadGauge.incProgress();
 
         // Установим новый курсор запроса к серверу и метод вывода ошибки на экран
-        GAME.apiRestClient.lockCursor = this.guiFormManager.modalCursor
+        GAME.apiRestClient.lockCursor = this.guiFormManager.modalCursor;
         GAME.apiRestClient.externalShowErrorMethod = function (message, callback) {
             this.guiFormManager.showMessage("Ошибка обращения к серверу", message, callback)
         }.bind(this);

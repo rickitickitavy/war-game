@@ -13,6 +13,10 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.socket.messaging.SessionDisconnectEvent;
 import web.socket.message.ChatMessage;
 
+import static web.socket.controller.WebSocketsController.ARENA_PUBLIC_MESSAGES_CHANNEL;
+import static web.socket.controller.WebSocketsController.TAVERN_PUBLIC_MESSAGES_CHANNEL;
+import static web.socket.controller.WebSocketsController.TOPIC_PREFIX;
+
 /**
  * Контроллер отключения и подключения вебсокетов
  */
@@ -40,17 +44,35 @@ public class DisconnectController {
     return simpMessagingTemplate;
   }
 
-  public void processDisconnectWebSocket(SessionDisconnectEvent event){
+  public void processDisconnectWebSocket(SessionDisconnectEvent event) {
     StompHeaderAccessor sha = StompHeaderAccessor.wrap(event.getMessage());
     UsernamePasswordAuthenticationToken token = (UsernamePasswordAuthenticationToken) sha.getHeader("simpUser");
     if (token != null) {
-      // Есть имя оотключившегося пользователя
-      ((CoreImpl)core).removeActiveUser(token.getName());
 
-      getSimpMessagingTemplate().convertAndSend("/topic/tavernChat"
-              , new ChatMessage(token.getName(), "<span style=\"color: orange\">"
-                      + token.getName() + " покидает таверну</span> !")
-                      .setDisconnected(true));
+      String userChannel = ((CoreImpl) core).getActiveUserChannel(token.getName());
+
+      // Есть имя оотключившегося пользователя
+      ((CoreImpl) core).removeActiveUser(token.getName());
+
+      if (userChannel.startsWith(TOPIC_PREFIX + ARENA_PUBLIC_MESSAGES_CHANNEL)) {
+        // покидает арену
+
+        getSimpMessagingTemplate().convertAndSend(TOPIC_PREFIX + TAVERN_PUBLIC_MESSAGES_CHANNEL
+                , new ChatMessage(token.getName(), "<span style=\"color: orange\">"
+                        + token.getName() + " покидает арену</span> !")
+                        .setDisconnected(true));
+
+        getSimpMessagingTemplate().convertAndSend(userChannel
+                , new ChatMessage(token.getName(), "<span style=\"color: orange\">"
+                        + token.getName() + " покидает арену</span> !")
+                        .setDisconnected(true));
+      } else {
+        // Покидает таверну
+        getSimpMessagingTemplate().convertAndSend(TOPIC_PREFIX + TAVERN_PUBLIC_MESSAGES_CHANNEL
+                , new ChatMessage(token.getName(), "<span style=\"color: orange\">"
+                        + token.getName() + " покидает таверну</span> !")
+                        .setDisconnected(true));
+      }
     }
 
   }

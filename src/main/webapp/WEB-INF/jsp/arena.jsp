@@ -33,7 +33,7 @@
         , '<%=WebSocketsController.TAVERN_PRIVATE_MESSAGES_CHANNEL%>'
         , '<%=WebSocketsController.ARENA_PUBLIC_MESSAGES_CHANNEL%>'
         , '<%=WebSocketsController.ARENA_PRIVATE_MESSAGES_CHANNEL%>').start();">
-<div class="topMenuDiv">
+<div class="topMenuDiv" id="topDiv">
     <table class="topMenu">
         <tr>
             <td class="menuButtonsPlace">
@@ -44,6 +44,12 @@
             <td>
                 <div class="chatContainer" id="chatFormContainer">
                     <%@ include file="templates/chat/chatForm.jsp" %>
+                </div>
+            </td>
+        </tr>
+        <tr style="height: 20px;">
+            <td>
+                <div id="statusContainer" style="width: 100%; color: white">
                 </div>
             </td>
         </tr>

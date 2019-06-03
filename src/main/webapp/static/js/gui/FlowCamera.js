@@ -1,4 +1,6 @@
-THREE.FlowCamera = function (camera, position, target, sceneSize) {
+THREE.FlowCamera = function (camera, position, target, sceneSize, arenaMode) {
+
+    this.arenaMode = arenaMode;
 
     GAME.flowCamera = this;
 
@@ -92,6 +94,11 @@ THREE.FlowCamera = function (camera, position, target, sceneSize) {
     document.addEventListener('touchmove', this.__flowCameraMouseMove__.bind(this), false);
     document.getElementsByTagName("canvas").item(0).addEventListener('wheel', this.__flowCameraWheel__.bind(this), true);
 
+    this.tempVector3 = new THREE.Vector3();
+
+    // прокрутка карты
+    this.scrollSpeed = new THREE.Vector2(0.001, 0.001);
+
 };
 //============================================================================
 
@@ -107,8 +114,9 @@ THREE.FlowCamera.prototype = {
     __flowCameraMouseDown__: function (event) {
         this.mousePosition.x = ( event.clientX / window.innerWidth ) * 2 - 1;
         this.mousePosition.y = -( event.clientY / window.innerHeight ) * 2 + 1;
+        var stopChain = false;
         for (var listenerEventIndex = 0; listenerEventIndex < this.mouseDownEventListeners.length; listenerEventIndex++) {
-            var stopChain = this.mouseDownEventListeners[listenerEventIndex](event);
+            stopChain = this.mouseDownEventListeners[listenerEventIndex](event);
             if (stopChain) {
                 break;
             }
@@ -125,13 +133,20 @@ THREE.FlowCamera.prototype = {
     __flowCameraMouseUp__: function (event) {
         this.mousePosition.x = ( event.clientX / window.innerWidth ) * 2 - 1;
         this.mousePosition.y = -( event.clientY / window.innerHeight ) * 2 + 1;
+        var stopChain = false;
         for (var listenerEventIndex = 0; listenerEventIndex < this.mouseUpEventListeners.length; listenerEventIndex++) {
-            var stopChain = this.mouseUpEventListeners[listenerEventIndex](event);
+            stopChain = this.mouseUpEventListeners[listenerEventIndex](event);
             if (stopChain) {
                 break;
             }
 
         }
+
+        if (this.arenaMode && event.button == 0 && !stopChain) {
+            // режим арены. Перемещение по захвату
+            this.groundHooked = false;
+        }
+
     },
     //============================================================================
 
@@ -158,6 +173,8 @@ THREE.FlowCamera.prototype = {
     },
     //============================================================================
 
+    //============================================================================
+
     /**
      * обработка позиции камеры
      * @param mousePosition
@@ -169,18 +186,22 @@ THREE.FlowCamera.prototype = {
             return;
         }
 
-        // тут расчет новых координат
-        if ((this.mousePosition.x !== this.oldMousePosition.x
-                || this.mousePosition.y !== this.oldMousePosition.y) && this.enabled) {
-            this.destination.x = (this.sceneSize.bottomRight.x - this.sceneSize.topLeft.x) * (this.mousePosition.x + 1.0) / 2.0
-                + this.sceneSize.topLeft.x;
+        if (!this.arenaMode) {
+            // тут расчет новых координат
+            if ((this.mousePosition.x !== this.oldMousePosition.x
+                    || this.mousePosition.y !== this.oldMousePosition.y) && this.enabled) {
+                this.destination.x = (this.sceneSize.bottomRight.x - this.sceneSize.topLeft.x) * (this.mousePosition.x + 1.0) / 2.0
+                    + this.sceneSize.topLeft.x;
 
-            this.destination.z = (this.sceneSize.bottomRight.y - this.sceneSize.topLeft.y) * (1.0 - this.mousePosition.y) / 2.0
-                + this.sceneSize.topLeft.y;
+                this.destination.z = (this.sceneSize.bottomRight.y - this.sceneSize.topLeft.y) * (1.0 - this.mousePosition.y) / 2.0
+                    + this.sceneSize.topLeft.y;
+            }
+        } else {
+
         }
 
         if (this.mousePosition.x !== this.oldMousePosition.x
-                || this.mousePosition.y !== this.oldMousePosition.y || this.isMoving) {
+            || this.mousePosition.y !== this.oldMousePosition.y || this.isMoving) {
             // обработаем слушателей движения мыши
             for (var listenerEventIndex = 0; listenerEventIndex < this.mouseMoveEventListeners.length; listenerEventIndex++) {
                 var stopChain = this.mouseMoveEventListeners[listenerEventIndex](this.mousePosition);
@@ -200,7 +221,7 @@ THREE.FlowCamera.prototype = {
 
         // расчет среднего сглаженного интервала между кадрами
         this.avgIntervalMs = timeMs - (timeMs - this.avgIntervalMs) * (1 - this.avgIntervalMsSMA);
-        this.avgRateCoef = 1000 / 60 / this.avgIntervalMs ;
+        this.avgRateCoef = 1000 / 60 / this.avgIntervalMs;
 
 // перемещение камеры, если надо перемещать
         var deltaX = this.destination.x - this.cameraPosition.x + this.delta.x;
@@ -247,9 +268,70 @@ THREE.FlowCamera.prototype = {
         event.preventDefault();
         this.mousePosition.x = ( event.clientX / window.innerWidth ) * 2 - 1;
         this.mousePosition.y = -( event.clientY / window.innerHeight ) * 2 + 1;
-    }
-    ,
-//============================================================================
+
+        if (this.arenaMode){
+            if (this.mousePosition.y > 0.95 ){
+                window.setTimeout(this.__scrollUp__.bind(this));
+            } else if (this.mousePosition.y < -0.95 ){
+                window.setTimeout(this.__scrollDown__.bind(this));
+            }
+
+            if (this.mousePosition.x < -0.95 ){
+                window.setTimeout(this.__scrollLeft__.bind(this));
+            } else if (this.mousePosition.x > 0.95 ){
+                window.setTimeout(this.__scrollRight__.bind(this));
+            }
+        }
+    },
+    //============================================================================
+
+    __scrollUp__: function(){
+        if (this.mousePosition.y > 0.95
+            && this.destination.z > this.sceneSize.topLeft.y) {
+            this.destination.z -= this.scrollSpeed.y;
+            if (this.destination.z < this.sceneSize.topLeft.y){
+                this.destination.z = this.sceneSize.topLeft.y;
+            }
+            window.setTimeout(this.__scrollUp__.bind(this));
+        }
+    },
+    //============================================================================
+
+    __scrollDown__: function(){
+        if (this.mousePosition.y < -0.95
+            && this.destination.z < this.sceneSize.bottomRight.y) {
+            this.destination.z += this.scrollSpeed.y;
+            if (this.destination.z > this.sceneSize.bottomRight.y){
+                this.destination.z = this.sceneSize.bottomRight.y;
+            }
+            window.setTimeout(this.__scrollDown__.bind(this));
+        }
+    },
+    //============================================================================
+
+    __scrollLeft__: function(){
+        if (this.mousePosition.x < -0.95
+            && this.destination.x > this.sceneSize.topLeft.x) {
+            this.destination.x -= this.scrollSpeed.x;
+            if (this.destination.x < this.sceneSize.topLeft.x){
+                this.destination.x = this.sceneSize.topLeft.x;
+            }
+            window.setTimeout(this.__scrollLeft__.bind(this));
+        }
+    },
+    //============================================================================
+
+    __scrollRight__: function(){
+        if (this.mousePosition.x > 0.95
+            && this.destination.x < this.sceneSize.bottomRight.x) {
+            this.destination.x += this.scrollSpeed.x;
+            if (this.destination.x > this.sceneSize.bottomRight.x){
+                this.destination.x = this.sceneSize.bottomRight.x;
+            }
+            window.setTimeout(this.__scrollRight__.bind(this));
+        }
+    },
+    //============================================================================
 
     __flowCameraWheel__: function (event) {
         event.preventDefault();
@@ -262,8 +344,7 @@ THREE.FlowCamera.prototype = {
                 this.destination.y = this.heightRestrictions.top;
             }
         }
-    }
-    ,
+    },
 //============================================================================
 //============================================================================
 //============================================================================

@@ -107,7 +107,7 @@ GAME.ArmyEditor.prototype = {
             , {
                 topLeft: new THREE.Vector2(-15.5, -4.5),
                 bottomRight: new THREE.Vector2(9.5, 17.5)
-            });
+            }, false);
         this.flowCamera.heightRestrictions.top = 10;
         this.loadGauge.incProgress();
 

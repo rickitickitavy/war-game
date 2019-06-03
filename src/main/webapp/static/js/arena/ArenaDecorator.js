@@ -51,7 +51,7 @@ GAME.ArenaDecorator.prototype = {
     },
 
     __setGround__: function () {
-        var groundGeo = new THREE.CircleBufferGeometry(80, 120);// PlaneBufferGeometry(150, 50, 6, 6);
+        var groundGeo = new THREE.CircleBufferGeometry(200, 120);// PlaneBufferGeometry(150, 50, 6, 6);
         var ground = new THREE.Mesh(groundGeo, GAME.modelsLibrary.materials.groundMaterial);
         ground.receiveShadow = true;
         ground.position.y = 0;
@@ -146,7 +146,7 @@ GAME.ArenaDecorator.prototype = {
         this.moonLight.castShadow = true;
         this.moonLight.angle = Math.PI / 2;
 
-        GAME.scene.add(this.moonLight);
+        // GAME.scene.add(this.moonLight);
 
         this.sunLight = new THREE.DirectionalLight(0xffffcc, 2.6);
         this.sunLight.position.set(40, 30, -10);
@@ -162,10 +162,10 @@ GAME.ArenaDecorator.prototype = {
         this.sunLight.shadow.bias = -0.005;
         this.sunLight.angle = Math.PI / 2;
 
-        // this.scene.add(this.sunLight);
+        GAME.scene.add(this.sunLight);
 
-        this.ambientLight = new THREE.AmbientLight(0xffffff, 0.25);
-        // this.ambientLight = new THREE.AmbientLight(0xffffff, 1.9);
+        // this.ambientLight = new THREE.AmbientLight(0xffffff, 0.25);
+        this.ambientLight = new THREE.AmbientLight(0xffffff, 1.9);
         GAME.scene.add(this.ambientLight);
 
     },

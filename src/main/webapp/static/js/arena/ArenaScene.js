@@ -18,7 +18,10 @@ GAME.ArenaScene = function () {
     this.loadGauge = null;
     this.mainMenu = document.getElementById("menuButtonsPlace");
 
-    this.callbackWhenLoaded = null
+    this.callbackWhenLoaded = null;
+    this.stausLine = document.getElementById("statusContainer");
+
+    this.groundPosition = new THREE.Vector2(0, 0);
 };
 
 GAME.ArenaScene.prototype = {
@@ -68,12 +71,18 @@ GAME.ArenaScene.prototype = {
         // объект загрузки метаданных игры
         this.gameMetadata = new GAME.GameMetadata(this.showError, this.apiUrl);
 
-        new THREE.FlowCamera(this.camera, new THREE.Vector3(0, 5.4, 14), new THREE.Vector3(0, 3, 0)
+        new THREE.FlowCamera(this.camera, new THREE.Vector3(0, 5.4, 14), new THREE.Vector3(0, 0, 0)
             , {
-                topLeft: new THREE.Vector2(-15.5, -4.5),
-                bottomRight: new THREE.Vector2(9.5, 17.5)
-            });
-        GAME.flowCamera.heightRestrictions.top = 10;
+                topLeft: new THREE.Vector2(-50, -50),
+                bottomRight: new THREE.Vector2(50, 50)
+            }, true);
+        GAME.flowCamera.heightRestrictions.top = 80;
+        GAME.flowCamera.heightRestrictions.bottom= 1;
+
+        GAME.flowCamera.mouseMoveEventListeners.push(this.__mouseMoveEventListener__.bind(this));
+
+        document.getElementById("topDiv").addEventListener('wheel', GAME.flowCamera.__flowCameraWheel__.bind(GAME.flowCamera), true);
+
         this.loadGauge.incProgress();
 
 
@@ -97,6 +106,10 @@ GAME.ArenaScene.prototype = {
     },
     //=================================================================================
 
+    __mouseMoveEventListener__: function (mousePosition) {
+        this.stausLine.innerHTML = mousePosition.x + "  :  " + mousePosition.y;
+    },
+    //=========================================================================
     /**
      * Проверяет дошел ли до нуля счетчик загрузок и, если да, то вызывает метод дальнейшей инициализации сцены
      */
@@ -120,6 +133,8 @@ GAME.ArenaScene.prototype = {
         GAME.arenaDecorator.decorate();
         this.loadGauge.incProgress();
 
+        GAME.flowCamera.mouseDownEventListeners.push(this.__mouseDownEventListener__.bind(this));
+
         // Установим новый курсор запроса к серверу и метод вывода ошибки на экран
         GAME.apiRestClient.lockCursor = GAME.guiFormManager.modalCursor;
         GAME.apiRestClient.externalShowErrorMethod = function (message, callback) {
@@ -135,12 +150,31 @@ GAME.ArenaScene.prototype = {
     //=================================================================================
 
     /**
+     * Реакция на нажатие мыши
+     * @param event
+     * @private
+     */
+    __mouseDownEventListener__: function(event){
+        if (event.button == 0) {
+            // режим арены. Перемещение по захвату
+            this.rayCaster.setFromCamera(this.mousePosition, this.camera);
+            var intersects = this.rayCaster.intersectObjects([GAME.arenaDecorator.ground], true);
+            if (intersects.length > 0) {
+                this.groundPosition.set(intersects[0].point.x, intersects[0].point.z);
+                return true;
+            }
+            return false;
+        }
+    },
+    //=================================================================================
+
+    /**
      * Функция отрисовки сцены, периодически вызывемая браузером
      */
     render: function () {
         requestAnimationFrame(this.render.bind(this));
         if (this.isInitialized) {
-            // this.flowCamera.updateCamera();
+            GAME.flowCamera.updateCamera();
             // this.armyEditorDecorator.lightBugsHolder.moveLightBugsCycle();
             GAME.guiFormManager.dispatch();
         }

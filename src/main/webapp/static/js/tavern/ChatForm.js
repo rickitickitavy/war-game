@@ -5,7 +5,7 @@
  */
 GAME.ChatForm = function (topicName, sayToAllTopic, user, arenaMode) {
     // Чат-форма стоит на арене
-    this.arenaMode = arenaMode;
+    this.ground = arenaMode;
 
     this.inputMessage = document.getElementById("inputMessage");
     document.getElementById("sendMessageForm").onsubmit = this.__sendMessage__.bind(this);
@@ -33,7 +33,7 @@ GAME.ChatForm = function (topicName, sayToAllTopic, user, arenaMode) {
         }.bind(this));
     }.bind(this))
 
-    if (this.arenaMode){
+    if (this.ground){
         // включить подчистку сообщений из чата
         window.setInterval(this.__cleanOldMessages.bind(this), 1000);
     }
@@ -93,19 +93,19 @@ GAME.ChatForm.prototype = {
 
         var diF = document.createElement("div");
         diF.setAttribute("class", "userNameLabel");
-        if (this.arenaMode) {diF.setAttribute("style", "cursor: default;")}
+        if (this.ground) {diF.setAttribute("style", "cursor: default;")}
         diF.innerHTML = message.name + (message.wisp ? " лично Вам " : "") + ": ";
         diF.onclick = this.__addRemoveUserOnWhisperList__.bind(this, message.name);
         cell.appendChild(diF);
 
         span = document.createElement("span");
-        span.setAttribute("style", "float: left; color: " + color + (this.arenaMode ? "; cursor: default;" : ""));
+        span.setAttribute("style", "float: left; color: " + color + (this.ground ? "; cursor: default;" : ""));
         span.innerHTML = message.message;
         cell.appendChild(span);
 
         this.messagesList.appendChild(row);
 
-        if (this.arenaMode){
+        if (this.ground){
             row.plateDateTime = new Date();
             this.messagePlates.push(row);
         }
@@ -124,7 +124,7 @@ GAME.ChatForm.prototype = {
      * @private
      */
     __addOrRemoveUserFromList__: function(messageObject){
-        if (messageObject.connected && !this.arenaMode){
+        if (messageObject.connected && !this.ground){
 
             // Посмотрим нет ли уже готовой плашки
             var plateObj = this.userPlates[messageObject.name];

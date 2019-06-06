@@ -1,6 +1,6 @@
-THREE.FlowCamera = function (camera, position, target, sceneSize, arenaMode) {
+THREE.FlowCamera = function (camera, position, target, sceneSize, ground) {
 
-    this.arenaMode = arenaMode;
+    this.ground = ground;
 
     GAME.flowCamera = this;
 
@@ -97,7 +97,7 @@ THREE.FlowCamera = function (camera, position, target, sceneSize, arenaMode) {
     this.tempVector3 = new THREE.Vector3();
 
     // прокрутка карты
-    this.scrollSpeed = new THREE.Vector2(0.001, 0.001);
+    this.scrollSpeed = new THREE.Vector2(0.005, 0.005);
 
 };
 //============================================================================
@@ -122,6 +122,10 @@ THREE.FlowCamera.prototype = {
             }
 
         }
+        if (!stopChain && this.ground) {
+            this.groundHookedCoords = this.__unprojectScreePositionToVector3__(this.mousePosition);
+            this.cameraHookedCoords = GAME.flowCamera.destination;
+        }
     },
     //============================================================================
 
@@ -142,11 +146,27 @@ THREE.FlowCamera.prototype = {
 
         }
 
-        if (this.arenaMode && event.button == 0 && !stopChain) {
+        if (this.ground && event.button == 0 && !stopChain) {
             // режим арены. Перемещение по захвату
-            this.groundHooked = false;
+            this.groundHookedCoords = null;
+            this.cameraHookedCoords = null;
         }
 
+    },
+    //============================================================================
+
+    /**
+     * Преобразует координаты мыши в координаты землм=и
+     * @private
+     */
+    __unprojectScreePositionToVector3__: function (position) {
+        GAME.flowCamera.rayCaster.setFromCamera(position, GAME.camera);
+        var intersects = GAME.flowCamera.rayCaster.intersectObjects([this.ground], true);
+        if (intersects.length > 0) {
+            return intersects[0].point;
+        } else {
+            return null;
+        }
     },
     //============================================================================
 
@@ -184,20 +204,6 @@ THREE.FlowCamera.prototype = {
         if (this.lastTime === 0) {
             this.lastTime = new Date();
             return;
-        }
-
-        if (!this.arenaMode) {
-            // тут расчет новых координат
-            if ((this.mousePosition.x !== this.oldMousePosition.x
-                    || this.mousePosition.y !== this.oldMousePosition.y) && this.enabled) {
-                this.destination.x = (this.sceneSize.bottomRight.x - this.sceneSize.topLeft.x) * (this.mousePosition.x + 1.0) / 2.0
-                    + this.sceneSize.topLeft.x;
-
-                this.destination.z = (this.sceneSize.bottomRight.y - this.sceneSize.topLeft.y) * (1.0 - this.mousePosition.y) / 2.0
-                    + this.sceneSize.topLeft.y;
-            }
-        } else {
-
         }
 
         if (this.mousePosition.x !== this.oldMousePosition.x
@@ -251,7 +257,7 @@ THREE.FlowCamera.prototype = {
 
 
             this.camera.position.x = this.cameraPosition.x;
-            this.camera.position.z = this.cameraPosition.z
+            this.camera.position.z = this.cameraPosition.z;
             this.camera.position.y = this.cameraPosition.y;
 
 
@@ -269,27 +275,48 @@ THREE.FlowCamera.prototype = {
         this.mousePosition.x = ( event.clientX / window.innerWidth ) * 2 - 1;
         this.mousePosition.y = -( event.clientY / window.innerHeight ) * 2 + 1;
 
-        if (this.arenaMode){
-            if (this.mousePosition.y > 0.95 ){
-                window.setTimeout(this.__scrollUp__.bind(this));
-            } else if (this.mousePosition.y < -0.95 ){
-                window.setTimeout(this.__scrollDown__.bind(this));
-            }
+        if (this.ground) {
+            if (this.groundHookedCoords) {
+                const curCoords = this.__unprojectScreePositionToVector3__(this.mousePosition);
+                if (curCoords) {
+                    GAME.flowCamera.destination.z = this.groundHookedCoords.z - curCoords.z + this.cameraHookedCoords.z;
+                    GAME.flowCamera.destination.x = this.groundHookedCoords.x - curCoords.x + this.cameraHookedCoords.x;
 
-            if (this.mousePosition.x < -0.95 ){
-                window.setTimeout(this.__scrollLeft__.bind(this));
-            } else if (this.mousePosition.x > 0.95 ){
-                window.setTimeout(this.__scrollRight__.bind(this));
+                    if (GAME.flowCamera.destination.z > this.sceneSize.bottomRight.y){
+                        GAME.flowCamera.destination.z = this.sceneSize.bottomRight.y;
+                    } else if (GAME.flowCamera.destination.z < this.sceneSize.topLeft.y){
+                        GAME.flowCamera.destination.z = this.sceneSize.topLeft.y;
+                    }
+
+                    if (GAME.flowCamera.destination.x > this.sceneSize.bottomRight.x){
+                        GAME.flowCamera.destination.x = this.sceneSize.bottomRight.x;
+                    } else if (GAME.flowCamera.destination.x < this.sceneSize.topLeft.x){
+                        GAME.flowCamera.destination.x = this.sceneSize.topLeft.x;
+                    }
+                }
+
+            } else {
+                if (this.mousePosition.y > 0.95) {
+                    window.setTimeout(this.__scrollUp__.bind(this));
+                } else if (this.mousePosition.y < -0.95) {
+                    window.setTimeout(this.__scrollDown__.bind(this));
+                }
+
+                if (this.mousePosition.x < -0.95) {
+                    window.setTimeout(this.__scrollLeft__.bind(this));
+                } else if (this.mousePosition.x > 0.95) {
+                    window.setTimeout(this.__scrollRight__.bind(this));
+                }
             }
         }
     },
     //============================================================================
 
-    __scrollUp__: function(){
+    __scrollUp__: function () {
         if (this.mousePosition.y > 0.95
             && this.destination.z > this.sceneSize.topLeft.y) {
             this.destination.z -= this.scrollSpeed.y;
-            if (this.destination.z < this.sceneSize.topLeft.y){
+            if (this.destination.z < this.sceneSize.topLeft.y) {
                 this.destination.z = this.sceneSize.topLeft.y;
             }
             window.setTimeout(this.__scrollUp__.bind(this));
@@ -297,11 +324,11 @@ THREE.FlowCamera.prototype = {
     },
     //============================================================================
 
-    __scrollDown__: function(){
+    __scrollDown__: function () {
         if (this.mousePosition.y < -0.95
             && this.destination.z < this.sceneSize.bottomRight.y) {
             this.destination.z += this.scrollSpeed.y;
-            if (this.destination.z > this.sceneSize.bottomRight.y){
+            if (this.destination.z > this.sceneSize.bottomRight.y) {
                 this.destination.z = this.sceneSize.bottomRight.y;
             }
             window.setTimeout(this.__scrollDown__.bind(this));
@@ -309,11 +336,11 @@ THREE.FlowCamera.prototype = {
     },
     //============================================================================
 
-    __scrollLeft__: function(){
+    __scrollLeft__: function () {
         if (this.mousePosition.x < -0.95
             && this.destination.x > this.sceneSize.topLeft.x) {
             this.destination.x -= this.scrollSpeed.x;
-            if (this.destination.x < this.sceneSize.topLeft.x){
+            if (this.destination.x < this.sceneSize.topLeft.x) {
                 this.destination.x = this.sceneSize.topLeft.x;
             }
             window.setTimeout(this.__scrollLeft__.bind(this));
@@ -321,11 +348,11 @@ THREE.FlowCamera.prototype = {
     },
     //============================================================================
 
-    __scrollRight__: function(){
+    __scrollRight__: function () {
         if (this.mousePosition.x > 0.95
             && this.destination.x < this.sceneSize.bottomRight.x) {
             this.destination.x += this.scrollSpeed.x;
-            if (this.destination.x > this.sceneSize.bottomRight.x){
+            if (this.destination.x > this.sceneSize.bottomRight.x) {
                 this.destination.x = this.sceneSize.bottomRight.x;
             }
             window.setTimeout(this.__scrollRight__.bind(this));

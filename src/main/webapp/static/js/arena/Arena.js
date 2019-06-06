@@ -60,7 +60,7 @@ GAME.Arena.prototype = {
                         this.__initWebSockAndChat_();
 
                         // Начнем загрузку сцены
-                        new GAME.ArenaScene().start();
+                        new GAME.ArenaScene().start(this.contextMetadata, this.__arenaSceneLoaded__.bind(this));
 
 
                     }.bind(this)
@@ -76,12 +76,74 @@ GAME.Arena.prototype = {
     },
     //============================================================================================
 
+    /**
+     * Рассполагает на сцене зоны расстановки войск своих и вражеских
+     * @private
+     */
+    __createPlaceZones__: function () {
+        const otherPlayerPlaceZoneMaterial = new THREE.MeshPhongMaterial({
+            color: 0x00ff00,
+            transparent: true,
+            opacity: 0.2
+        });
+        const thisPlayerPlaceZoneMaterial = new THREE.MeshPhongMaterial({
+            color: 0xff0000,
+            transparent: true,
+            opacity: 0.2
+        });
+
+        for (var index = 0; index < this.contextMetadata.context.players.length; index++) {
+            const player = this.contextMetadata.context.players[index];
+            const playerZone = this.contextMetadata.context.mapMetadata.playerStartZones[index];
+            const geo = new THREE.PlaneBufferGeometry(playerZone.bottomRightConner.x - playerZone.topLeftConner.x + 1
+                , playerZone.bottomRightConner.y - playerZone.topLeftConner.y + 1
+                , 1, 1);
+
+            const mesh = new THREE.Mesh(geo
+                , player.userName == this.user
+                    ? thisPlayerPlaceZoneMaterial
+                    : otherPlayerPlaceZoneMaterial);
+
+            mesh.position.set(playerZone.topLeftConner.x + (playerZone.bottomRightConner.x - playerZone.topLeftConner.x + 1) / 2 - this.contextMetadata.context.mapMetadata.width / 2
+                , 0.01
+                , playerZone.topLeftConner.y + (playerZone.bottomRightConner.y - playerZone.topLeftConner.y + 1) / 2 - this.contextMetadata.context.mapMetadata.height / 2);
+
+            player.startZoneObject3D = mesh;
+            mesh.rotation.x = -Math.PI / 2;
+
+            GAME.scene.add(mesh);
+        }
+    },
+    //============================================================================================
+
+    /**
+     * Преобразует трехмерные координаты в координаты экрана
+     * @param position
+     * @private
+     */
+    __projectVector3ToScreenXY__: function(position) {
+
+        var vector = position.clone();
+        var widthHalf = window.innerWidth / 2;
+        var heightHalf = (window.innerHeight / 2);
+
+        vector.project(GAME.camera);
+
+        vector.x = ( vector.x * widthHalf ) + widthHalf;
+        vector.y = -( vector.y * heightHalf ) + heightHalf;
+        vector.z = 0;
+
+        return vector;
+    },
+    //============================================================================================
+
 
     /**
      * Метод вызывается после того, как все объекты для работы ысены хагружены и сцена создана
      * @private
      */
     __arenaSceneLoaded__: function () {
+        this.__createPlaceZones__();
 
     },
     //============================================================================================

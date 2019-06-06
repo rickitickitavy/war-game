@@ -872,7 +872,7 @@ GAME.EquipWarriorForm.prototype = {
      * Преобразует координату мыши в трехмерную координату мира
      * @param z -- координата глубина для которой подбераются X м Y
      */
-    __getMouseFormCoordinates__:
+    __getXYZFormMouseCoordinates__:
         function (mousePosition, z) {
             this.tempVector3.set(
                 mousePosition.x,
@@ -894,14 +894,13 @@ GAME.EquipWarriorForm.prototype = {
         if (this.takenStuffIndex >= 0) {
             // Есть захваченный предмет. Надо его двигать
             var z = this.items.modelObjects[this.takenStuffIndex].object3D.position.z;
-            var newCoordinates = this.__getMouseFormCoordinates__(mousePosition, z);
+            var newCoordinates = this.__getXYZFormMouseCoordinates__(mousePosition, z);
             this.items.modelObjects[this.takenStuffIndex].object3D.position.set(newCoordinates.x, newCoordinates.y, z);
             return true;
         } else {
             this.__detectSelections__(mousePosition);
         }
-    }
-    ,
+    },
     //=========================================================================
 
     __mouseDownEventListener__: function (event) {

@@ -18,7 +18,10 @@ GAME.ArenaScene = function () {
     this.loadGauge = null;
     this.mainMenu = document.getElementById("menuButtonsPlace");
 
-    this.callbackWhenLoaded = null
+    this.callbackWhenLoaded = null;
+    this.stausLine = document.getElementById("statusContainer");
+
+    this.groundPosition = new THREE.Vector2(0, 0);
 };
 
 GAME.ArenaScene.prototype = {
@@ -28,17 +31,24 @@ GAME.ArenaScene.prototype = {
 
     /**
      * Запуск сцены
+     * @param contextMetadata - данные игры
+     *
      */
-    start: function () {
+    start: function (contextMetadata, afterInitializedCallBack) {
+
+        this.afterInitializedCallBack = afterInitializedCallBack;
+        this.contextMetadata = contextMetadata;
 
         this.scene = new THREE.Scene();
         GAME.scene = this.scene;
 
         this.camera = new THREE.PerspectiveCamera(30, window.innerWidth / window.innerHeight, 0.1, 1000);
+        GAME.camera = this.camera;
 
         this.renderer = new THREE.WebGLRenderer({
             antialias: GAME.userSettingsKeeper.render.antialias,
         });
+        GAME.render = this.render;
 
         this.renderer.setSize(window.innerWidth, window.innerHeight);
         this.renderer.shadowMap.enabled = true;
@@ -68,12 +78,18 @@ GAME.ArenaScene.prototype = {
         // объект загрузки метаданных игры
         this.gameMetadata = new GAME.GameMetadata(this.showError, this.apiUrl);
 
-        new THREE.FlowCamera(this.camera, new THREE.Vector3(0, 5.4, 14), new THREE.Vector3(0, 3, 0)
+        new THREE.FlowCamera(this.camera, new THREE.Vector3(0, 8, 14), new THREE.Vector3(0, 0, -60)
             , {
-                topLeft: new THREE.Vector2(-15.5, -4.5),
-                bottomRight: new THREE.Vector2(9.5, 17.5)
-            });
-        GAME.flowCamera.heightRestrictions.top = 10;
+                topLeft: new THREE.Vector2(- this.contextMetadata.context.mapMetadata.width / 2, - this.contextMetadata.context.mapMetadata.height / 2),
+                bottomRight: new THREE.Vector2(this.contextMetadata.context.mapMetadata.width / 2, this.contextMetadata.context.mapMetadata.height / 2)
+            }, null);
+        GAME.flowCamera.heightRestrictions.top = 80;
+        GAME.flowCamera.heightRestrictions.bottom= 3;
+
+        GAME.flowCamera.mouseMoveEventListeners.push(this.__mouseMoveEventListener__.bind(this));
+
+        document.getElementById("topDiv").addEventListener('wheel', GAME.flowCamera.__flowCameraWheel__.bind(GAME.flowCamera), true);
+
         this.loadGauge.incProgress();
 
 
@@ -97,6 +113,12 @@ GAME.ArenaScene.prototype = {
     },
     //=================================================================================
 
+    __mouseMoveEventListener__: function (mousePosition) {
+        this.stausLine.innerHTML = "Cam: " + GAME.flowCamera.camera.position.x.toFixed(0) + ":"
+        + GAME.flowCamera.camera.position.y.toFixed(0) + ":"
+        + GAME.flowCamera.camera.position.z.toFixed(0) + "    mouse: " + mousePosition.x.toFixed(5) + ":" + mousePosition.y.toFixed(5);
+    },
+    //=========================================================================
     /**
      * Проверяет дошел ли до нуля счетчик загрузок и, если да, то вызывает метод дальнейшей инициализации сцены
      */
@@ -120,6 +142,10 @@ GAME.ArenaScene.prototype = {
         GAME.arenaDecorator.decorate();
         this.loadGauge.incProgress();
 
+        GAME.flowCamera.ground = GAME.arenaDecorator.ground;
+        GAME.flowCamera.speedAcceleration = 40;
+        GAME.flowCamera.mouseDownEventListeners.push(this.__mouseDownEventListener__.bind(this));
+
         // Установим новый курсор запроса к серверу и метод вывода ошибки на экран
         GAME.apiRestClient.lockCursor = GAME.guiFormManager.modalCursor;
         GAME.apiRestClient.externalShowErrorMethod = function (message, callback) {
@@ -130,7 +156,27 @@ GAME.ArenaScene.prototype = {
         this.loadGauge.hide();
 
         // теперь сцена работает
+        this.afterInitializedCallBack();
 
+    },
+    //=================================================================================
+
+    /**
+     * Реакция на нажатие мыши
+     * @param event
+     * @private
+     */
+    __mouseDownEventListener__: function(event){
+        if (event.button == 0) {
+            // режим арены. Перемещение по захвату
+            // GAME.flowCamera.rayCaster.setFromCamera(GAME.flowCamera.mousePosition, this.camera);
+            // var intersects = GAME.flowCamera.rayCaster.intersectObjects([GAME.arenaDecorator.ground], true);
+            // if (intersects.length > 0) {
+            //     this.groundPosition.set(intersects[0].point.x, intersects[0].point.z);
+            //     return true;
+            // }
+            return false;
+        }
     },
     //=================================================================================
 
@@ -140,7 +186,7 @@ GAME.ArenaScene.prototype = {
     render: function () {
         requestAnimationFrame(this.render.bind(this));
         if (this.isInitialized) {
-            // this.flowCamera.updateCamera();
+            GAME.flowCamera.updateCamera();
             // this.armyEditorDecorator.lightBugsHolder.moveLightBugsCycle();
             GAME.guiFormManager.dispatch();
         }

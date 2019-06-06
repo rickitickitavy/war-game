@@ -21,6 +21,7 @@ GAME.ArenaDecorator.prototype = {
 
         // this.__setStaticSnow__();
     },
+    //=========================================================================
 
     animate: function () {
         return;
@@ -39,7 +40,7 @@ GAME.ArenaDecorator.prototype = {
 
         }
     },
-
+    //=========================================================================
 
     __setSky__: function () {
         var skyGeo = new THREE.SphereBufferGeometry(900, 72, 36, 5 * Math.PI / 4, Math.PI / 2, 0, Math.PI / 3);
@@ -49,9 +50,10 @@ GAME.ArenaDecorator.prototype = {
         // sky.rotation.x = - Math.PI / 30;
         GAME.scene.add(sky);
     },
+    //=========================================================================
 
     __setGround__: function () {
-        var groundGeo = new THREE.CircleBufferGeometry(80, 120);// PlaneBufferGeometry(150, 50, 6, 6);
+        var groundGeo = new THREE.CircleBufferGeometry(300, 120);// PlaneBufferGeometry(150, 50, 6, 6);
         var ground = new THREE.Mesh(groundGeo, GAME.modelsLibrary.materials.groundMaterial);
         ground.receiveShadow = true;
         ground.position.y = 0;
@@ -59,6 +61,7 @@ GAME.ArenaDecorator.prototype = {
         GAME.scene.add(ground);
         this.ground = ground;
     },
+    //=========================================================================
 
     __setTrees__: function () {
         var object = GAME.modelsLibrary.trees[0].clone();
@@ -146,7 +149,7 @@ GAME.ArenaDecorator.prototype = {
         this.moonLight.castShadow = true;
         this.moonLight.angle = Math.PI / 2;
 
-        GAME.scene.add(this.moonLight);
+        // GAME.scene.add(this.moonLight);
 
         this.sunLight = new THREE.DirectionalLight(0xffffcc, 2.6);
         this.sunLight.position.set(40, 30, -10);
@@ -162,19 +165,19 @@ GAME.ArenaDecorator.prototype = {
         this.sunLight.shadow.bias = -0.005;
         this.sunLight.angle = Math.PI / 2;
 
-        // this.scene.add(this.sunLight);
+        GAME.scene.add(this.sunLight);
 
-        this.ambientLight = new THREE.AmbientLight(0xffffff, 0.25);
-        // this.ambientLight = new THREE.AmbientLight(0xffffff, 1.9);
+        // this.ambientLight = new THREE.AmbientLight(0xffffff, 0.25);
+        this.ambientLight = new THREE.AmbientLight(0xffffff, 1.9);
         GAME.scene.add(this.ambientLight);
 
     },
-//======================================================================================
+    //======================================================================================
 
     __createLightBugHolder__: function () {
         this.lightBugsHolder = new GAME.LightBugsHolder(GAME.scene, new THREE.Vector2(-28, -20), new THREE.Vector2(22, 20), 6);
     },
-//======================================================================================
+    //======================================================================================
 
     __setStaticSnow__: function () {
         var starsGeometry = new THREE.Geometry();
@@ -197,6 +200,6 @@ GAME.ArenaDecorator.prototype = {
         GAME.scene.add(starField);
 
     }
-//======================================================================================
+    //======================================================================================
 
 };

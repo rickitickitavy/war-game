@@ -364,11 +364,23 @@ THREE.FlowCamera.prototype = {
         event.preventDefault();
         event.stopPropagation();
         if (this.enabled) {
-            this.destination.y += event.deltaY * 0.01;
-            if (this.destination.y < this.heightRestrictions.bottom) {
-                this.destination.y = this.heightRestrictions.bottom;
-            } else if (this.destination.y > this.heightRestrictions.top) {
-                this.destination.y = this.heightRestrictions.top;
+            if (event.ctrlKey){
+                var deltaY = this.camera.position.y;
+                this.camera.position.y += event.deltaY * 0.01;
+                if (this.camera.position.y < this.heightRestrictions.bottom) {
+                    this.camera.position.y = this.heightRestrictions.bottom;
+                } else if (this.camera.position.y > this.heightRestrictions.top) {
+                    this.camera.position.y = this.heightRestrictions.top;
+                }
+                deltaY -= this.camera.position.y;
+                this.target.y -= deltaY;
+            } else {
+                this.destination.y += event.deltaY * 0.01;
+                if (this.destination.y < this.heightRestrictions.bottom) {
+                    this.destination.y = this.heightRestrictions.bottom;
+                } else if (this.destination.y > this.heightRestrictions.top) {
+                    this.destination.y = this.heightRestrictions.top;
+                }
             }
         }
     },

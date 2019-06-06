@@ -70,7 +70,7 @@ public enum EventType {
   , GAME_CONTEXT_REMOVED("Удаление контекста игры '%s' (владелец '%s'). %s")
   , GAME_CONTEXT_GAME_HAS_BEGAN("Игра '%s' (id '%s') началась по готовности всех игроков. В игре %s игрока(ов)")
 
-  ,
+  , PLAY_PLAYER_ENTERED_TO_MAP("Игрок '%s' в игре '%s' вышел на арену")
   ;
 
   private String caption;

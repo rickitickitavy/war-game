@@ -30,6 +30,7 @@
 </head>
 <body onload="new GAME.Arena('<%=SecurityContextHolder.getContext().getAuthentication().getName()%>'
         , '<%=WebSocketsController.CONTEXT_PRIVATE_MESSAGES_CHANNEL%>'
+        , '<%=WebSocketsController.CONTEXT_PUBLIC_MESSAGES_CHANNEL%>'
         , '<%=WebSocketsController.TAVERN_PRIVATE_MESSAGES_CHANNEL%>'
         , '<%=WebSocketsController.ARENA_PUBLIC_MESSAGES_CHANNEL%>'
         , '<%=WebSocketsController.ARENA_PRIVATE_MESSAGES_CHANNEL%>').start();">

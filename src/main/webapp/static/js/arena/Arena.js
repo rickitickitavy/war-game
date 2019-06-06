@@ -2,11 +2,12 @@
  * Главный класс игровой арены
  * @constructor
  */
-GAME.Arena = function (user, privateContextTopic, tavernPublicChatTopic, arenaPublicChatTopic) {
+GAME.Arena = function (user, privateContextTopic, publicContextTopic, tavernPublicChatTopic, arenaPublicChatTopic) {
     GAME.arena = this;
 
     this.user = user;
     this.privateContextTopic = privateContextTopic;
+    this.publicContextTopic = publicContextTopic;
     this.tavernPublicChatTopic = tavernPublicChatTopic;
     this.arenaPublicChatTopic = arenaPublicChatTopic;
 
@@ -80,38 +81,44 @@ GAME.Arena.prototype = {
      * Рассполагает на сцене зоны расстановки войск своих и вражеских
      * @private
      */
-    __createPlaceZones__: function () {
-        const otherPlayerPlaceZoneMaterial = new THREE.MeshPhongMaterial({
-            color: 0x00ff00,
-            transparent: true,
-            opacity: 0.2
-        });
-        const thisPlayerPlaceZoneMaterial = new THREE.MeshPhongMaterial({
-            color: 0xff0000,
-            transparent: true,
-            opacity: 0.2
-        });
+    __createPlaceZones__: function (userName) {
+        if (!this.contextMetadata.context.gameRan) {
 
-        for (var index = 0; index < this.contextMetadata.context.players.length; index++) {
-            const player = this.contextMetadata.context.players[index];
-            const playerZone = this.contextMetadata.context.mapMetadata.playerStartZones[index];
-            const geo = new THREE.PlaneBufferGeometry(playerZone.bottomRightConner.x - playerZone.topLeftConner.x + 1
-                , playerZone.bottomRightConner.y - playerZone.topLeftConner.y + 1
-                , 1, 1);
+            const otherPlayerPlaceZoneMaterial = new THREE.MeshPhongMaterial({
+                color: 0xff0000,
+                transparent: true,
+                opacity: 0.2
+            });
+            const thisPlayerPlaceZoneMaterial = new THREE.MeshPhongMaterial({
+                color: 0x00ffff,
+                transparent: true,
+                opacity: 0.2
+            });
 
-            const mesh = new THREE.Mesh(geo
-                , player.userName == this.user
-                    ? thisPlayerPlaceZoneMaterial
-                    : otherPlayerPlaceZoneMaterial);
+            for (var index = 0; index < this.contextMetadata.context.players.length; index++) {
+                const player = this.contextMetadata.context.players[index];
 
-            mesh.position.set(playerZone.topLeftConner.x + (playerZone.bottomRightConner.x - playerZone.topLeftConner.x + 1) / 2 - this.contextMetadata.context.mapMetadata.width / 2
-                , 0.01
-                , playerZone.topLeftConner.y + (playerZone.bottomRightConner.y - playerZone.topLeftConner.y + 1) / 2 - this.contextMetadata.context.mapMetadata.height / 2);
+                if (!userName || userName == player.userName) {
+                    const playerZone = this.contextMetadata.context.mapMetadata.playerStartZones[index];
+                    const geo = new THREE.PlaneBufferGeometry(playerZone.bottomRightConner.x - playerZone.topLeftConner.x + 1
+                        , playerZone.bottomRightConner.y - playerZone.topLeftConner.y + 1
+                        , 1, 1);
 
-            player.startZoneObject3D = mesh;
-            mesh.rotation.x = -Math.PI / 2;
+                    const mesh = new THREE.Mesh(geo
+                        , player.userName == this.user
+                            ? thisPlayerPlaceZoneMaterial
+                            : otherPlayerPlaceZoneMaterial);
 
-            GAME.scene.add(mesh);
+                    mesh.position.set(playerZone.topLeftConner.x + (playerZone.bottomRightConner.x - playerZone.topLeftConner.x + 1) / 2 - this.contextMetadata.context.mapMetadata.width / 2
+                        , 0.01
+                        , playerZone.topLeftConner.y + (playerZone.bottomRightConner.y - playerZone.topLeftConner.y + 1) / 2 - this.contextMetadata.context.mapMetadata.height / 2);
+
+                    player.startZoneObject3D = mesh;
+                    mesh.rotation.x = -Math.PI / 2;
+
+                    GAME.scene.add(mesh);
+                }
+            }
         }
     },
     //============================================================================================
@@ -121,7 +128,7 @@ GAME.Arena.prototype = {
      * @param position
      * @private
      */
-    __projectVector3ToScreenXY__: function(position) {
+    __projectVector3ToScreenXY__: function (position) {
 
         var vector = position.clone();
         var widthHalf = window.innerWidth / 2;
@@ -156,7 +163,9 @@ GAME.Arena.prototype = {
         // Подключим webSock
         new GAME.WebSock();
 
-        GAME.webSock.subscribeToTopic(this.privateContextTopic, this.__consumeGameEvent__.bind(this));
+        GAME.webSock.subscribeToTopic("/topic/" + this.publicContextTopic, this.__receivePublicEvent__.bind(this));
+
+        GAME.webSock.subscribeToTopic("/topic/" + this.privateContextTopic, this.__receivePrivateEvent__.bind(this));
 
         // Подключимся к чатовой форме
         this.chatForm = new GAME.ChatForm(this.arenaPublicChatTopic, "arena-say", this.user, true);
@@ -187,13 +196,89 @@ GAME.Arena.prototype = {
     },
     //============================================================================================
 
+    __receivePrivateEvent__: function (message) {
+        const msg = JSON.parse(message.body);
+        this.__consumeGameEvent__(msg);
+    },
+    //============================================================================================
+
+    __receivePublicEvent__: function (message) {
+        const msg = JSON.parse(message.body);
+        if (msg.context.contextId == this.contextMetadata.context.contextId) {
+            this.__consumeGameEvent__(msg);
+        }
+    },
+    //============================================================================================
+
     /**
      * Обработчик игровых событий
      * @param message
      * @private
      */
-    __consumeGameEvent__: function (message) {
+    __consumeGameEvent__: function (msg) {
+        switch (msg.eventType) {
+            case "PLAY_PLAYER_ENTERED_TO_MAP":
+                // игрок зашел на арену. проверим нет ли еще его данных
+                const player = this.contextMetadata.context.players.find(player => player.userName == msg.params.player)
+                if (!player) {
+                    this.__appendPlayerToArena__(msg);
+                }
+                break;
 
-    }
+                // отключение пользователя от игры.
+            case "PLAYER_DISCONNECTED":
+                // обработка отключения пользователя
+                this.__disconnectPlayerFromGame__(msg);
+                break;
+        }
+    },
+    //============================================================================================
+
+    /**
+     * Обработка события отключения игрока от игры
+     * @private
+     */
+    __disconnectPlayerFromGame__: function(){
+        // если игра еще не начата, то смело забиваем на игрока и удаляем все по нему
+        if (!this.contextMetadata.context.gameRan){
+
+        } else {
+            // выдать на экран уведомление, что пользователь отключился. Владельцу предложить вариант завершить турнир,
+            // а остальным покинуть или завершить. При этом идет ожидание возвращения игрока
+        }
+    },
+    //============================================================================================
+
+    /**
+     * Добавить на арену игрока, место его войск и фигурки
+     * @param metadata
+     * @private
+     */
+    __appendPlayerToArena__: function (metadata) {
+        // запросим данные
+        if (this.user != metadata.params.player) {
+            // TODO заменить на getPlayerFullData
+            GAME.apiRestClient.getGameFullData(function (result) {
+                    const newPlayer = JSON.parse(result.result).players.find(player => player.userName == metadata.params.player);
+                    this.contextMetadata.context.players.push(newPlayer);
+                    this.__createPlaceZones__(newPlayer.userName);
+                }.bind(this)
+                ,
+                // при сбое
+                function (result) {
+                    window.location = "tavern";
+                }.bind(this));
+        }
+    },
+    //============================================================================================
+
+    /**
+     * Удалить воинов игрока, локации, данные и освободить память
+     * @param userName
+     * @private
+     */
+    __removePlayerFromArena__: function (userName) {
+
+    },
     //============================================================================================
 };

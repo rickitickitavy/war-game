@@ -70,9 +70,9 @@ GAME.ArenaWarriorObject.prototype = {
      */
     __translateGameCoordsToMap__: function(coords){
         return {
-            x: (coords.x - GAME.arena.contextMetadata.context.mapMetadata.width / 2) * GAME.userSettingsKeeper.arena.scale / GAME.userSettingsKeeper.constants.lengthOfSampleLength,
+            x: (coords.x / GAME.userSettingsKeeper.constants.lengthOfSampleLength - GAME.arena.contextMetadata.context.mapMetadata.width / 2) * GAME.userSettingsKeeper.arena.scale ,
             y: 0,
-            z: (coords.y - GAME.arena.contextMetadata.context.mapMetadata.height / 2) * GAME.userSettingsKeeper.arena.scale / GAME.userSettingsKeeper.constants.lengthOfSampleLength,
+            z: (coords.y / GAME.userSettingsKeeper.constants.lengthOfSampleLength - GAME.arena.contextMetadata.context.mapMetadata.height / 2) * GAME.userSettingsKeeper.arena.scale ,
         }
     },
     //===============================================================================

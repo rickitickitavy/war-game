@@ -33927,7 +33927,7 @@
 
 		},
 
-		findByName: function ( objectOrClipArray, name ) {
+		findWarriorBaseClassByName: function (objectOrClipArray, name ) {
 
 			var clipArray = objectOrClipArray;
 
@@ -43529,7 +43529,7 @@
 				rootUuid = root.uuid,
 
 				clipObject = typeof clip === 'string' ?
-					AnimationClip.findByName( root, clip ) : clip,
+					AnimationClip.findWarriorBaseClassByName( root, clip ) : clip,
 
 				clipUuid = clipObject !== null ? clipObject.uuid : clip,
 
@@ -43579,7 +43579,7 @@
 				rootUuid = root.uuid,
 
 				clipObject = typeof clip === 'string' ?
-					AnimationClip.findByName( root, clip ) : clip,
+					AnimationClip.findWarriorBaseClassByName( root, clip ) : clip,
 
 				clipUuid = clipObject ? clipObject.uuid : clip,
 

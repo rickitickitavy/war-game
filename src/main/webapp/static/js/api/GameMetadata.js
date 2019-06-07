@@ -88,11 +88,29 @@ GAME.GameMetadata.prototype = {
     //=========================================================================================
 
     /**
-     * Поиск индекса в метаданных базового класса по его названию
+     * Создать 3D объект воина по имени класса
+     * @param name
+     */
+    createWarriorObject3DByWarriorClassName: function(warriorBaseClass){
+        const metadata = this.findWarriorBaseClassIndexByName(warriorBaseClass);
+
+        const object3D = metadata.models.baseView.clone();
+        object3D.traverse(function (child) {
+            if (child.material) {
+                child.material = child.material.clone();
+            }
+        }.bind(this));
+
+        return object3D;
+    },
+    //=========================================================================================
+
+    /**
+     * Поиск метаданных в метаданных базового класса по его названию
      * @param name
      * @returns {*}
      */
-    findByName: function(name){
+    findWarriorBaseClassByName: function(name){
         return this.warriorsBaseClasses.find(warriorsBaseClass => {return warriorsBaseClass.title == name});
     },
     //=========================================================================================
@@ -177,7 +195,7 @@ GAME.GameMetadata.prototype = {
                 switch (response.doneMethod) {
                     case "getBaseWarriorClasses" : {
                         this.warriorsBaseClasses = JSON.parse(response.result);
-                        this.warriorsBaseClasses.findByName = this.findByName.bind(this);
+                        this.warriorsBaseClasses.findWarriorBaseClassByName = this.findWarriorBaseClassByName.bind(this);
                         break;
                     }
                     case "getWeaponClasses" : {

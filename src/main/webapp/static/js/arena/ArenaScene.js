@@ -78,13 +78,16 @@ GAME.ArenaScene.prototype = {
         // объект загрузки метаданных игры
         this.gameMetadata = new GAME.GameMetadata(this.showError, this.apiUrl);
 
-        new THREE.FlowCamera(this.camera, new THREE.Vector3(0, 8, 14), new THREE.Vector3(0, 0, -60)
+        new THREE.FlowCamera(this.camera, new THREE.Vector3(0, 8, 14), new THREE.Vector3(0, 0, -10)
             , {
-                topLeft: new THREE.Vector2(- this.contextMetadata.context.mapMetadata.width / 2, - this.contextMetadata.context.mapMetadata.height / 2),
-                bottomRight: new THREE.Vector2(this.contextMetadata.context.mapMetadata.width / 2, this.contextMetadata.context.mapMetadata.height / 2)
+                topLeft: new THREE.Vector2(- this.contextMetadata.context.mapMetadata.width / 2 * GAME.userSettingsKeeper.arena.scale
+                    , - this.contextMetadata.context.mapMetadata.height / 2 * GAME.userSettingsKeeper.arena.scale),
+                bottomRight: new THREE.Vector2(this.contextMetadata.context.mapMetadata.width / 2 * GAME.userSettingsKeeper.arena.scale
+                    , this.contextMetadata.context.mapMetadata.height / 2 * GAME.userSettingsKeeper.arena.scale)
             }, null);
         GAME.flowCamera.heightRestrictions.top = 80;
-        GAME.flowCamera.heightRestrictions.bottom= 3;
+        GAME.flowCamera.heightRestrictions.bottom= 2;
+        GAME.flowCamera.heightRestrictions.wheelCoef = GAME.userSettingsKeeper.arena.wheelCoef;
 
         GAME.flowCamera.mouseMoveEventListeners.push(this.__mouseMoveEventListener__.bind(this));
 

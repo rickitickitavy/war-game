@@ -57,6 +57,7 @@ public class GameApiRestController extends AbstractRestService {
   public static final String REMOVE_WARRIOR_METHOD = "removeWarrior";
   public static final String GIVE_WEAPON_TO_WARRIOR_METHOD = "giveWeaponToWarrior";
   public static final String DROP_WEAPON_BY_WARRIOR_METHOD = "dropWeaponByWarrior";
+  public static final String MOVE_WARRIOR_METHOD = "moveWarriorTo";
 
   public static final String SAVE_WARRIOR_AMMUNITION_METHOD = "saveWarriorAmmunition";
   public static final String RENAME_WARRIOR_AMMUNITION_METHOD = "renameWarriorAmmunition";
@@ -417,7 +418,7 @@ public class GameApiRestController extends AbstractRestService {
   //============================================================================================================
 
   /**
-   * Выдать воину оружие
+   * Забрать у  воина оружие
    *
    * @param contextId
    * @param warriorId
@@ -436,6 +437,33 @@ public class GameApiRestController extends AbstractRestService {
             ? ResultResponse.failedAsJson(DROP_WEAPON_BY_WARRIOR_METHOD, dropWeaponByWarriorResult.getError())
             : ResultResponse.succeedAsJson(DROP_WEAPON_BY_WARRIOR_METHOD, dropWeaponByWarriorResult.getResult().getId());
   }
+  //============================================================================================================
+
+  /**
+   * Переместить воина
+   *
+   * @param contextId
+   * @param warriorId
+   * @param x
+   * @param y
+   * @return
+   */
+  @RequestMapping(method = GET, path = {"/" + MOVE_WARRIOR_METHOD}, produces = "application/json; charset=utf-8")
+  @ResponseBody
+  public String moveWarriorTo(@RequestParam(value = "contextId") String contextId
+          , @RequestParam(value = "warriorId") String warriorId
+          , @RequestParam(value = "x") int x
+          , @RequestParam(value = "y") int y) {
+    Result<Warrior> result = getLoggedinUserName()
+            .map(userName -> gameWrapper.moveWarriorTo(contextId, userName, warriorId, new Coords(x, y)));
+
+    return result.isFail()
+            ? ResultResponse.failedAsJson(MOVE_WARRIOR_METHOD, result.getError())
+            : ResultResponse.succeedAsJson(MOVE_WARRIOR_METHOD, new Coords(result.getResult().getCoords()));
+  }
+  //============================================================================================================
+
+
   //============================================================================================================
 
   /**

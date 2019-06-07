@@ -367,7 +367,7 @@ GAME.ModelsLibrary.prototype = {
     __loadGroundTexture__: function () {
         this.__LoadTexture__("models/textures/grass/grasslight-big.jpg", function (texture) {
             texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-            texture.repeat.set(10, 10);
+            texture.repeat.set(40, 40);
             texture.center.set(0.5, 0.5);
             this.textures.grass = texture;
             this.materials.groundMaterial.map = texture;

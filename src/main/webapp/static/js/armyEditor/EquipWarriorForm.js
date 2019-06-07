@@ -517,7 +517,7 @@ GAME.EquipWarriorForm.prototype = {
     __fillForm__: function (continueFillCallback) {
         this.labelWarriorName.text = this.warriorMetadata.title;
 
-        const classMetadata = GAME.gameMetadata.findByName(this.warriorMetadata.baseClassName);
+        const classMetadata = GAME.gameMetadata.findWarriorBaseClassByName(this.warriorMetadata.baseClassName);
 
         this.equipVariantButtons.forEach(function (button) {
             // Смена иконки вида воина на кнопке выбора варианта экипировки

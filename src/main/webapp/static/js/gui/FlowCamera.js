@@ -17,6 +17,8 @@ THREE.FlowCamera = function (camera, position, target, sceneSize, ground) {
 
     this.rayCaster = new THREE.Raycaster();
 
+    this.wheelCoef = 0.01;
+
     /**
      * Сглаженный коэффициент реальных FPS от идеальных 60
      * @type {number}
@@ -206,6 +208,18 @@ THREE.FlowCamera.prototype = {
             return;
         }
 
+        if (!this.ground) {
+            // тут расчет новых координат
+            if ((this.mousePosition.x !== this.oldMousePosition.x
+                    || this.mousePosition.y !== this.oldMousePosition.y) && this.enabled) {
+                this.destination.x = (this.sceneSize.bottomRight.x - this.sceneSize.topLeft.x) * (this.mousePosition.x + 1.0) / 2.0
+                    + this.sceneSize.topLeft.x;
+
+                this.destination.z = (this.sceneSize.bottomRight.y - this.sceneSize.topLeft.y) * (1.0 - this.mousePosition.y) / 2.0
+                    + this.sceneSize.topLeft.y;
+            }
+        }
+
         if (this.mousePosition.x !== this.oldMousePosition.x
             || this.mousePosition.y !== this.oldMousePosition.y || this.isMoving) {
             // обработаем слушателей движения мыши
@@ -366,7 +380,7 @@ THREE.FlowCamera.prototype = {
         if (this.enabled) {
             if (event.ctrlKey){
                 var deltaY = this.camera.position.y;
-                this.camera.position.y += event.deltaY * 0.01;
+                this.camera.position.y += event.deltaY * this.wheelCoef;
                 if (this.camera.position.y < this.heightRestrictions.bottom) {
                     this.camera.position.y = this.heightRestrictions.bottom;
                 } else if (this.camera.position.y > this.heightRestrictions.top) {
@@ -375,7 +389,7 @@ THREE.FlowCamera.prototype = {
                 deltaY -= this.camera.position.y;
                 this.target.y -= deltaY;
             } else {
-                this.destination.y += event.deltaY * 0.01;
+                this.destination.y += event.deltaY * this.wheelCoef;
                 if (this.destination.y < this.heightRestrictions.bottom) {
                     this.destination.y = this.heightRestrictions.bottom;
                 } else if (this.destination.y > this.heightRestrictions.top) {

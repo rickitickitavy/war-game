@@ -90,10 +90,11 @@
 <script src="js/api/ApiRestClient.js"></script>
 <script src="js/api/GameMetadata.js"></script>
 <script src="js/api/ModelsLibrary.js"></script>
-<script src="js/effect/animator/WayPath.js"></script>
+<script src="js/effect/animator/WayController.js"></script>
 <script src="js/tavern/ChatForm.js"></script>
 
 <script src="js/core/UserSettingsKeeper.js"></script>
+<script src="js/arena/ArenaWarriorObject.js"></script>
 <script src="js/arena/ArenaScene.js"></script>
 <script src="js/arena/ArenaDecorator.js"></script>
 <script src="js/arena/Arena.js"></script>

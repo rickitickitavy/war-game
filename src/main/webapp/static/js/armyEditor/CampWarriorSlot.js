@@ -203,22 +203,22 @@ GAME.CampWarriorSlot.prototype = {
      * @private
      */
     __createPresentToPlayerWayPath__: function(){
-        var wayPath = new GAME.WayPath();
-        wayPath.addWayPointAsIs(new THREE.Vector4(this.position.x
+        var wayController = new GAME.WayController();
+        wayController.addWayPointAsIs(new THREE.Vector4(this.position.x
             , this.position.y
             , this.position.z
             , this.angle));
         if (this.position.x < 0) {
-            wayPath.addWayPoints([new THREE.Vector4(-2, 0, 0.5, 0)
+            wayController.addWayPoints([new THREE.Vector4(-2, 0, 0.5, 0)
                 , new THREE.Vector4(-2, 0, 2, 0)]);
         } else {
-            wayPath.addWayPoints([new THREE.Vector4(2, 0, 0.5, 0)
+            wayController.addWayPoints([new THREE.Vector4(2, 0, 0.5, 0)
                 , new THREE.Vector4(2, 0, 2, 0)]);
         }
-        wayPath.addWayPoints(this.presentToPlayerPoints);
-        wayPath.addWayPointAsIs(this.presentToPlayerPoints[1]);
-        wayPath.moveSpeed = 2;
-        return wayPath;
+        wayController.addWayPoints(this.presentToPlayerPoints);
+        wayController.addWayPointAsIs(this.presentToPlayerPoints[1]);
+        wayController.moveSpeed = 2;
+        return wayController;
     },
     //============================================================================
 
@@ -227,18 +227,18 @@ GAME.CampWarriorSlot.prototype = {
      * @private
      */
     __createArriveWatPath__: function(){
-        var wayPath = new GAME.WayPath();
-        wayPath.addWayPoints([this.arriveFromPoint
+        var wayController = new GAME.WayController();
+        wayController.addWayPoints([this.arriveFromPoint
             , new THREE.Vector4(-6, 0, -2)
         ]);
 
         if (this.position.x > 0){
-            wayPath.addWayPoints([this.arriveAroundFirePoint]);
+            wayController.addWayPoints([this.arriveAroundFirePoint]);
         }
-        wayPath.addWayPoints([new THREE.Vector4(this.position.x, this.position.y, this.position.z, this.angle)]);
-        wayPath.addWayPointAsIs(new THREE.Vector4(this.position.x, this.position.y, this.position.z, this.angle));
-        wayPath.moveSpeed = 2;
-        return wayPath;
+        wayController.addWayPoints([new THREE.Vector4(this.position.x, this.position.y, this.position.z, this.angle)]);
+        wayController.addWayPointAsIs(new THREE.Vector4(this.position.x, this.position.y, this.position.z, this.angle));
+        wayController.moveSpeed = 2;
+        return wayController;
     },
     //============================================================================
 

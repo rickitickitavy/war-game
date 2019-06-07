@@ -244,7 +244,7 @@ GAME.ApiRestClient.prototype = {
     //=============================================================================================
 
     /**
-     * Выдать воину оружие
+     * Выдать артифакт игроку
      * @param warriorId
      * @param weaponName
      * @param callback
@@ -264,7 +264,7 @@ GAME.ApiRestClient.prototype = {
     //=============================================================================================
 
     /**
-     * Выдать воину оружие
+     * Забрать у воина оружие
      * @param warriorId
      * @param weaponId
      * @param callback
@@ -277,6 +277,29 @@ GAME.ApiRestClient.prototype = {
             data: "contextId=" + this.gameContextUUID
             + "&warriorId=" + warriorId
             + "&weaponId=" + weaponId,
+            success: this.__parseSuccessResponse__.bind(this, callback, errorCallback),
+            error: this.__responseFailed__.bind(this, errorCallback),
+            dataType: "json"
+        });
+    },
+    //=============================================================================================
+
+    /**
+     * Переместить воина воина оружие
+     * @param warriorId
+     * @param weaponId
+     * @param callback
+     * @param errorCallback
+     */
+    moveWarriorTo: function (warriorId, x, y, callback, errorCallback) {
+        this.lockCursor.show();
+        $.ajax({
+            url: this.gameApiUrl + "moveWarriorTo",
+            data: "contextId=" + this.gameContextUUID
+            + "&warriorId=" + warriorId
+            + "&x=" + x
+            + "&y=" + y
+            ,
             success: this.__parseSuccessResponse__.bind(this, callback, errorCallback),
             error: this.__responseFailed__.bind(this, errorCallback),
             dataType: "json"

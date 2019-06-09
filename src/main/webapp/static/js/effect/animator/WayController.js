@@ -185,7 +185,7 @@ GAME.WayController.prototype = {
 
     addWayPoints: function (newWayPoints) {
         newWayPoints.forEach(function(newWayPoint){
-            this.__addWayPoint__(newWayPoint, false)
+            this.__addWayPoint__(newWayPoint, false);
         }.bind(this));
         return this;
     },

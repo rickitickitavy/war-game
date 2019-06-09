@@ -23,6 +23,8 @@ GAME.Arena = function (user, privateContextTopic, publicContextTopic, tavernPubl
     document.getElementById("buttonSendMessage").style.display = "none";
     document.getElementById("sendButtonCell").style.width = "10px";
     // this.chatContainer.style.height = "150px";
+
+    this.showError = this.__htmlShowMessage__.bind(this);
 };
 
 GAME.Arena.prototype = {
@@ -78,6 +80,49 @@ GAME.Arena.prototype = {
     //============================================================================================
 
     /**
+     * Преобразовывает координаты
+     * @param x
+     * @param y
+     * @private
+     */
+    translateGameSizeToMap: function (size) {
+        const cellSize = GAME.arena.contextMetadata.context.mapMetadata.simpleUnitSize;
+        return {
+            x: size.x / cellSize * GAME.userSettingsKeeper.arena.scale,
+            y: size.y / cellSize * GAME.userSettingsKeeper.arena.scale,
+        }
+    },
+    //===============================================================================
+
+    /**
+     * Преобразовывает координаты
+     * @param x
+     * @param y
+     * @private
+     */
+    translateGameCoordsToMap: function (coords) {
+        const cellSize = GAME.arena.contextMetadata.context.mapMetadata.simpleUnitSize;
+        return {
+            x: (coords.x / cellSize - this.contextMetadata.context.mapMetadata.width / 2) * GAME.userSettingsKeeper.arena.scale,
+            y: 0.001,
+            z: (coords.y / cellSize - this.contextMetadata.context.mapMetadata.height / 2) * GAME.userSettingsKeeper.arena.scale,
+            w: 0,
+        }
+    },
+    //===============================================================================
+
+    __translateMapCoordsToGame__: function (coords) {
+        const cellSize = GAME.arena.contextMetadata.context.mapMetadata.simpleUnitSize;
+        return {
+            x: coords.x * cellSize / GAME.userSettingsKeeper.arena.scale + this.contextMetadata.context.mapMetadata.width / 2,
+            y: 0,
+            z: coords.z * cellSize / GAME.userSettingsKeeper.arena.scale + this.contextMetadata.context.mapMetadata.width / 2,
+            w: 0
+        }
+    },
+    //===============================================================================
+
+    /**
      * Рассполагает на сцене зоны расстановки войск своих и вражеских
      * @private
      */
@@ -99,10 +144,15 @@ GAME.Arena.prototype = {
                 const player = this.contextMetadata.context.players[index];
 
                 if (!userName || userName == player.userName) {
-                    const playerZone = this.contextMetadata.context.mapMetadata.playerStartZones[index];
-                    player.startZone = playerZone;
-                    const geo = new THREE.PlaneBufferGeometry((playerZone.bottomRightConner.x - playerZone.topLeftConner.x + 1) * GAME.userSettingsKeeper.arena.scale
-                        , (playerZone.bottomRightConner.y - playerZone.topLeftConner.y + 1) * GAME.userSettingsKeeper.arena.scale
+                    var geoSize = {
+                        x: (player.startZone.bottomRightConner.x - player.startZone.topLeftConner.x + 1),
+                        y: (player.startZone.bottomRightConner.y - player.startZone.topLeftConner.y + 1)
+                    };
+
+                    geoSize = this.translateGameSizeToMap(geoSize);
+
+                    const geo = new THREE.PlaneBufferGeometry(geoSize.x
+                        , geoSize.y
                         , 1, 1);
 
                     const mesh = new THREE.Mesh(geo
@@ -110,9 +160,14 @@ GAME.Arena.prototype = {
                             ? thisPlayerPlaceZoneMaterial
                             : otherPlayerPlaceZoneMaterial);
 
-                    mesh.position.set((playerZone.topLeftConner.x + (playerZone.bottomRightConner.x - playerZone.topLeftConner.x + 1) / 2 - this.contextMetadata.context.mapMetadata.width / 2) * GAME.userSettingsKeeper.arena.scale
-                        , 0.01
-                        , (playerZone.topLeftConner.y + (playerZone.bottomRightConner.y - playerZone.topLeftConner.y + 1) / 2 - this.contextMetadata.context.mapMetadata.height / 2) * GAME.userSettingsKeeper.arena.scale);
+                    geoSize.x = player.startZone.topLeftConner.x + (player.startZone.bottomRightConner.x - player.startZone.topLeftConner.x + 1) / 2;
+                    geoSize.y = player.startZone.topLeftConner.y + (player.startZone.bottomRightConner.y - player.startZone.topLeftConner.y + 1) / 2;
+
+                    geoSize = this.translateGameCoordsToMap(geoSize);
+
+                    mesh.position.set(geoSize.x
+                        , geoSize.y
+                        , geoSize.z);
 
                     player.startZoneObject3D = mesh;
                     mesh.rotation.x = -Math.PI / 2;
@@ -133,6 +188,8 @@ GAME.Arena.prototype = {
         this.contextMetadata.context.players.forEach(function (player) {
             this.__createPlayerObjects__(player);
         }.bind(this));
+
+        this.showError = GAME.apiRestClient.externalShowErrorMethod.bind(this);
 
     },
     //============================================================================================
@@ -207,12 +264,55 @@ GAME.Arena.prototype = {
                 }
                 break;
 
+
+            // Добавление воина. Это может быть только ПРИЗВАНИЕ, если игра начата. В остальных
+            // случаях - игнорируем событие
+            case "WARRIOR_ADDED":
+                if (this.contextMetadata.context.gameRan) {
+                    this.__appendWarriorToArena__(msg);
+                }
+                break;
+
+            // Перемещение воина
+            case "WARRIOR_MOVED":
+                this.__moveWarrior__(msg);
+                break;
+
             // отключение пользователя от игры.
             case "PLAYER_DISCONNECTED":
                 // обработка отключения пользователя
                 this.__disconnectPlayerFromGame__(msg);
                 break;
+
+            case "GAME_CONTEXT_REMOVED":
+                // контекста игры более нет
+                this.showError("Создатель игры покинул ее навсегда. Бой отменен", function () {
+                    window.location = "tavern";
+                }.bind(this));
+                break;
         }
+    },
+    //============================================================================================
+
+    /** перемещение воина
+     *
+     * @param msg
+     * @private
+     */
+    __moveWarrior__: function (msg) {
+        const player = this.contextMetadata.context.players.find(player => player.userName == msg.params.player);
+        const warrior = player.warriors.find(warrior => warrior.id == msg.params.warrior.id);
+        const newCoords = msg.params.warrior.coords;
+        warrior.warriorObject.wayController.clear();
+        const mapOldCoords = this.translateGameCoordsToMap(warrior.coords);
+        const mapNewCoords = this.translateGameCoordsToMap(newCoords);
+        warrior.warriorObject.wayController.addWayPoints([ mapOldCoords, mapNewCoords]);
+        warrior.warriorObject.wayController.moveTo(-1, warrior.warriorObject.object3D);
+        warrior.coords.x = newCoords.x;
+        warrior.coords.y = newCoords.z;
+        warrior.originalCoords.x = msg.params.warrior.originalCoords.x;
+        warrior.originalCoords.y = msg.params.warrior.originalCoords.y;
+
     },
     //============================================================================================
 
@@ -223,6 +323,9 @@ GAME.Arena.prototype = {
     __disconnectPlayerFromGame__: function (msg) {
         // если игра еще не начата, то смело забиваем на игрока и удаляем все по нему
         if (!this.contextMetadata.context.gameRan) {
+
+            // проверить не владелец ли игры ее покинул
+
             var index = -1;
             const players = this.contextMetadata.context.players;
             for (i = 0; players.length; i++) {
@@ -275,12 +378,10 @@ GAME.Arena.prototype = {
     __createPlayerObjects__: function (player) {
         this.__createPlaceZones__(player.userName);
 
-        const createWarriors = function () {
-            player.warriors.forEach(function (warrior) {
-                const warriorObject = new GAME.ArenaWarriorObject(player, warrior);
-                warrior.warriorObject.visible = true;
-            }.bind(this));
-        }.bind(this);
+        player.warriors.forEach(function (warrior) {
+            const warriorObject = new GAME.ArenaWarriorObject(player, warrior);
+            warrior.warriorObject.visible = true;
+        }.bind(this));
 
         // это первое подключение к арене
         if (!this.contextMetadata.context.gameRan) {
@@ -288,24 +389,28 @@ GAME.Arena.prototype = {
             // расставлены и их надо расставить в первичном виде на зоне расстановки ЭТОГО игрока
 
             // проверим, что воины не расставлены
-            if (player.warriors.find(warrior => warrior.coords.x < 10)) {
+            if (player.warriors.find(warrior => warrior.coords.x < 10) && player.userName == this.user) {
 
                 var index = 0;
-                const zCoord = player.startZone.topLeftConner.y + 1 + 3 * this.contextMetadata.context.mapMetadata.simpleUnitSize / 2;
-                var xCoord = player.startZone.topLeftConner.x + this.contextMetadata.context.mapMetadata.simpleUnitSize / 2;
+                const zCoord = player.startZone.topLeftConner.y + 1 + 3 * this.contextMetadata.context.gameRules.warriorSize / 2;
+                var xCoord = player.startZone.topLeftConner.x + this.contextMetadata.context.gameRules.warriorSize / 2;
+                // var xCoord = player.startZone.bottomRightConner.x - this.contextMetadata.context.gameRules.warriorSize / 2 - 2;
 
                 const putNextWarrior = function (result) {
                     if (result) {
                         // пришел ответ от предыдущего вызова
-                        const coords = JSON.parse(result.result);
+                        // Обработка ответа идет в методе, подлучающем изменения в контексте
 
-                        player.warriors[index].coords.x = coords.x;
-                        player.warriors[index].originalCoords.x = coords.x;
-                        player.warriors[index].coords.y = coords.y;
-                        player.warriors[index].originalCoords.y = coords.y;
+                        // const coords = JSON.parse(result.result);
+                        //
+                        // player.warriors[index].coords.x = coords.x;
+                        // player.warriors[index].originalCoords.x = coords.x;
+                        // player.warriors[index].coords.y = coords.y;
+                        // player.warriors[index].originalCoords.y = coords.y;
 
                         index++;
-                        xCoord += 1 + this.contextMetadata.context.mapMetadata.simpleUnitSize;
+                        // xCoord -= (1 + this.contextMetadata.context.gameRules.warriorSize);
+                        xCoord += 1 + this.contextMetadata.context.gameRules.warriorSize;
                     }
 
                     if (index < player.warriors.length) {
@@ -319,17 +424,12 @@ GAME.Arena.prototype = {
                             }.bind(this));
                     } else {
                         // все завершено. вызовем расстановку воинов
-                        createWarriors();
+                        // createWarriors();
                     }
                 }.bind(this);
 
                 putNextWarrior();
-            } else {
-                createWarriors();
             }
-        } else {
-            // это режим игры.  Расставим воинов как они есть в данных
-            createWarriors();
         }
 
     },
@@ -358,13 +458,12 @@ GAME.Arena.prototype = {
     //============================================================================================
 
     /**
-     * Добавляет на арене воина
-     * @param player
-     * @param warrior
+     * Добавление на арену воина, созданного другим игроком
+     * @param msg
      * @private
      */
-    __appendWarriorToArena__: function (player, warrior) {
-        GAME.gameMetadata.findWarriorBaseClassByName(warrior.baseClassName);
+    __appendWarriorToArena__: function (msg) {
+
     },
     //============================================================================================
 };

@@ -148,7 +148,7 @@ public class LevelMapImpl implements LevelMap {
 
     levelMapMetaData.playerStartZones.stream().forEach(rectangle ->
             playerStartZones.add(new Rectangle(new Coords(rectangle.topLeftConner.x * mapCellSize, rectangle.topLeftConner.y * mapCellSize)
-                    , new Coords(rectangle.bottomRightConner.x * mapCellSize, rectangle.bottomRightConner.y * mapCellSize)))
+                    , new Coords((rectangle.bottomRightConner.x + 1) * mapCellSize - 1, (rectangle.bottomRightConner.y + 1) * mapCellSize - 1)))
     );
 
     players = new ConcurrentHashMap<>(maxPlayersCount);
@@ -211,13 +211,16 @@ public class LevelMapImpl implements LevelMap {
               .map(oldContext -> oldContext != context
                       ? player.replaceContext(context)
                       : success(context));
+      if (player.getStartZoneIndex() < 0){
+        fillPlayerStartZone(player);
+      }
       context.fireGameEvent(null, PLAYER_RECONNECTED, new EventDataContainer(player, result), null);
     } else {
       if (maxPlayersCount >= players.size()) {
         player.clear();
         if ((result = player.replaceContext(context)).isSuccess()) {
           players.put(player.getId(), player);
-          player.setStartZone(playerStartZones.get(players.size() - 1));
+          fillPlayerStartZone(player);
           result = success(player);
         }
       } else {
@@ -226,6 +229,29 @@ public class LevelMapImpl implements LevelMap {
       context.fireGameEvent(null, PLAYER_CONNECTED, new EventDataContainer(player, result), null);
     }
     return result;
+  }
+  //===================================================================================================
+
+  /**
+   * Подобрать для игрока зону начальной расстановки
+   * @param player
+   */
+  private void fillPlayerStartZone(Player player){
+    if (player.getStartZoneIndex() < 0){
+      int index = 0;
+      while (index < playerStartZones.size()){
+        final int fIndex = index;
+        if (!players.values().stream().anyMatch(player1 -> player1.getStartZoneIndex() == fIndex)) {
+          // свободный инекс
+          player.setStartZoneIndex(index);
+          player.setStartZone(playerStartZones.get(index));
+          break;
+        } else {
+          index ++;
+        }
+      }
+
+    }
   }
   //===================================================================================================
 

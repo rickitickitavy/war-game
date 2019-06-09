@@ -188,6 +188,7 @@ GAME.ArenaScene.prototype = {
      */
     render: function () {
         requestAnimationFrame(this.render.bind(this));
+        this.__animate__();
         if (this.isInitialized) {
             GAME.flowCamera.updateCamera();
             // this.armyEditorDecorator.lightBugsHolder.moveLightBugsCycle();
@@ -197,7 +198,24 @@ GAME.ArenaScene.prototype = {
         this.renderer.render(this.scene, this.camera);
         this.stats.end();
     },
-//=================================================================================
+    //=================================================================================
+
+    /**
+     * Различные спецэффекты
+     * @private
+     */
+    __animate__: function(){
+        if(GAME.arena) {
+            GAME.arena.contextMetadata.context.players.forEach(function (player) {
+                player.warriors.forEach(function (warrior) {
+                    if (warrior.warriorObject) {
+                        warrior.warriorObject.wayController.animate();
+                    }
+                }.bind(this));
+            }.bind(this));
+        }
+    },
+    //=================================================================================
 
     /**
      * реакция на изменение размеров окна

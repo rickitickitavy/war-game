@@ -63,35 +63,11 @@ GAME.ArenaWarriorObject.prototype = {
     //===============================================================================
 
     /**
-     * Преобразовывает координаты
-     * @param x
-     * @param y
-     * @private
-     */
-    __translateGameCoordsToMap__: function(coords){
-        return {
-            x: (coords.x / GAME.userSettingsKeeper.constants.lengthOfSampleLength - GAME.arena.contextMetadata.context.mapMetadata.width / 2) * GAME.userSettingsKeeper.arena.scale ,
-            y: 0,
-            z: (coords.y / GAME.userSettingsKeeper.constants.lengthOfSampleLength - GAME.arena.contextMetadata.context.mapMetadata.height / 2) * GAME.userSettingsKeeper.arena.scale ,
-        }
-    },
-    //===============================================================================
-
-    __translateMapCoordsToGame__: function(coords){
-        return {
-            x: coords.x * GAME.userSettingsKeeper.constants.lengthOfSampleLength / GAME.userSettingsKeeper.arena.scale  + GAME.arena.contextMetadata.context.mapMetadata.width / 2,
-            y: 0,
-            z: coords.z * GAME.userSettingsKeeper.constants.lengthOfSampleLength / GAME.userSettingsKeeper.arena.scale  + GAME.arena.contextMetadata.context.mapMetadata.width / 2,
-        }
-    },
-    //===============================================================================
-
-    /**
      * Вставить воина в сцену
      */
     __appendToScene__: function(){
         if (!this.__visible__ && ! this.__disposed__){
-            const coords = this.__translateGameCoordsToMap__(this.warriorMetadata.coords);
+            const coords = GAME.arena.translateGameCoordsToMap(this.warriorMetadata.coords);
             this.object3D.position.set(coords.x, coords.y, coords.z);
             GAME.scene.add(this.object3D);
             this.__visible__ = true;

@@ -110,7 +110,7 @@ GAME.Tavern = function (user, publicContextTopic, privateContextTopic, topicPref
     this.mapInfoMaxPlayerRoundTimeSec = document.getElementById("mapInfoMaxPlayerRoundTimeSec");
 
     // Размер юнита на карте
-    this.mapInfoUnitSizeMm = document.getElementById("mapInfoUnitSizeMm");
+    this.mapInfoUnitSizeInCells = document.getElementById("mapInfoUnitSizeMm");
 
     // кол-во воинов в отряде
     this.mapInfoStartWarriorsCount = document.getElementById("mapInfoStartWarriorsCount");
@@ -349,7 +349,7 @@ GAME.Tavern.prototype = {
         this.mapInfoMaxManna.disabled = !editable;
         this.mapInfoRestorationManna.disabled = !editable;
         this.mapInfoMaxPlayerRoundTimeSec.disabled = !editable;
-        this.mapInfoUnitSizeMm.disabled = !editable;
+        this.mapInfoUnitSizeInCells.disabled = !editable;
 
     },
     //=========================================================================================
@@ -386,7 +386,7 @@ GAME.Tavern.prototype = {
             this.mapInfoMaxManna.value = joinMetadata.context.gameRules.maxMannaPoints;
             this.mapInfoRestorationManna.value = joinMetadata.context.gameRules.restorationMannaPointsPerTotalRound;
             this.mapInfoMaxPlayerRoundTimeSec.value = joinMetadata.context.gameRules.maxPlayerRoundTime;
-            this.mapInfoUnitSizeMm.value = joinMetadata.context.gameRules.warriorSize;
+            this.mapInfoUnitSizeInCells.value = joinMetadata.context.gameRules.warriorSize;
         }
 
         // Заполним список воинов
@@ -575,7 +575,7 @@ GAME.Tavern.prototype = {
                 , this.mapInfoMaxManna.value
                 , this.mapInfoRestorationManna.value
                 , this.mapInfoMaxPlayerRoundTimeSec.value
-                , this.mapInfoUnitSizeMm.value
+                , this.mapInfoUnitSizeInCells.value * this.mapInfo.simpleUnitSize
                 , function (result) {
                     GAME.apiRestClient.gameContextUUID = result.result;
                     this.__setGameMode__(this.GAME_MODE.CREATE);
@@ -779,11 +779,12 @@ GAME.Tavern.prototype = {
     __newMapSelected__: function (element) {
 
         const mapInfo = this.mapsList.find(mapInfo => mapInfo.fileName == this.mapSelectorField.value);
+        this.mapInfo = mapInfo;
 
         this.descriptionField.innerHTML = mapInfo.description;
         this.playersCountField.innerHTML = mapInfo.maxPlayersCount;
         this.mapSizeField.innerHTML = mapInfo.width + " x " + mapInfo.width;
-        this.mapInfoUnitSizeMm.value = mapInfo.simpleUnitSize;
+        this.mapInfoUnitSizeInCells.value = 3;
         this.startArtifactsCountField.innerHTML = mapInfo.artifactRules.maxStartCount;
         this.expandArtifactsAtRoundsField.innerHTML = mapInfo.artifactRules.additionalArtifactRoundNumbers;
 

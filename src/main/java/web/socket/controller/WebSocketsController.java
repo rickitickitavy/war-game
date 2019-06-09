@@ -73,7 +73,6 @@ public class WebSocketsController {
   @SendTo(TOPIC_PREFIX + TAVERN_PUBLIC_MESSAGES_CHANNEL)
   public ChatMessage arenaGreeting(@Payload ChatMessage message
           , Principal user) throws Exception {
-    Thread.sleep(300); // simulated delay
 
     Context context = core.findUserByName(user.getName()).getResult().getContext();
 

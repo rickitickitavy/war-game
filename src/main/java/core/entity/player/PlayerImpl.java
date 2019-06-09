@@ -55,6 +55,7 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
   private final Map<String, Artifact<Player>> artifacts = new ConcurrentHashMap<>(10);
   private volatile boolean readyToPlay;
   private Long databaseId;
+  private int startZoneIndex = -1;
 
   /**
    * Заклинания, использованные в данном ходе и доступные для использования
@@ -149,6 +150,7 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
     this.warriors.clear();
     this.artifacts.clear();
     this.startZone = null;
+    this.startZoneIndex = -1;
     return ResultImpl.success(this);
   }
   //===================================================================================================
@@ -257,6 +259,8 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
     List<Warrior> warriorsList = new ArrayList<>(warriors.values());
     warriors.clear();
     artifacts.clear();
+    this.startZone = null;
+    this.startZoneIndex = -1;
 
     if (getContext() != null) {
       warriorsList.stream().forEach(warrior -> innerRemoveWarrior(warrior));
@@ -625,6 +629,18 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
   @Override
   public int getManna() {
     return mannaPoints.get();
+  }
+  //===================================================================================================
+
+  @Override
+  public int getStartZoneIndex() {
+    return startZoneIndex;
+  }
+
+  @Override
+  public Player setStartZoneIndex(int startZoneIndex) {
+    this.startZoneIndex = startZoneIndex;
+    return this;
   }
   //===================================================================================================
 

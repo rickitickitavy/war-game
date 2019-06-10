@@ -60,7 +60,6 @@ GAME.ModelsLibrary = function (anisotropy, loadGauge, loadProgressCallback) {
         guiAddEquipVariantMaterial: new THREE.MeshPhongMaterial({color: 0xffffff, transparent: true,}),
         guiAnonymousIconLargeMaterial: new THREE.MeshPhongMaterial({color: 0xffffff, transparent: true,}),
         guiLightCircleMaterial: new THREE.MeshPhongMaterial({color: 0xffffff, transparent: true, emissive: 0xffffff, }),
-
     };
 
     this.weapons = {

@@ -150,12 +150,12 @@ GAME.WayController.prototype = {
         // Найти ближайшую точку пути к конечной точке
         for (var index = 0; index < this.wayPoints.length; index++) {
             var wayPoint = this.wayPoints[index];
-            var distane = (object3D.position.x - wayPoint.x) * (object3D.position.x - wayPoint.x)
+            var distance = (object3D.position.x - wayPoint.x) * (object3D.position.x - wayPoint.x)
                 + (object3D.position.y - wayPoint.y) * (object3D.position.y - wayPoint.y)
                 + (object3D.position.z - wayPoint.z) * (object3D.position.z - wayPoint.z);
 
-            if (distane < minimalDistance) {
-                minimalDistance = distane;
+            if (distance < minimalDistance) {
+                minimalDistance = distance;
                 closestIndex = index;
             }
         }

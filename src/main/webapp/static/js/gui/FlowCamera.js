@@ -94,6 +94,10 @@ THREE.FlowCamera = function (camera, position, target, sceneSize, ground) {
     document.addEventListener('mousedown', this.__flowCameraMouseDown__.bind(this), false);
     document.addEventListener('mouseup', this.__flowCameraMouseUp__.bind(this), false);
     document.addEventListener('touchmove', this.__flowCameraMouseMove__.bind(this), false);
+    document.addEventListener('contextmenu', function (ev) {
+        ev.preventDefault();
+    });
+
     document.getElementsByTagName("canvas").item(0).addEventListener('wheel', this.__flowCameraWheel__.bind(this), true);
 
     this.tempVector3 = new THREE.Vector3();
@@ -124,8 +128,8 @@ THREE.FlowCamera.prototype = {
             }
 
         }
-        if (!stopChain && this.ground) {
-            this.groundHookedCoords = this.__unprojectScreePositionToVector3__(this.mousePosition);
+        if (!stopChain && this.ground && event.button == 0) {
+            this.groundHookedCoords = this.unprojectScreePositionToVector3(this.mousePosition);
             this.cameraHookedCoords = GAME.flowCamera.destination;
         }
     },
@@ -259,7 +263,7 @@ THREE.FlowCamera.prototype = {
      * Преобразует координаты мыши в координаты землм=и
      * @private
      */
-    __unprojectScreePositionToVector3__: function (position) {
+    unprojectScreePositionToVector3: function (position) {
         GAME.flowCamera.rayCaster.setFromCamera(position, GAME.camera);
         var intersects = GAME.flowCamera.rayCaster.intersectObjects([this.ground], true);
         if (intersects.length > 0) {
@@ -300,7 +304,7 @@ THREE.FlowCamera.prototype = {
 
         if (this.ground) {
             if (this.groundHookedCoords) {
-                const curCoords = this.__unprojectScreePositionToVector3__(this.mousePosition);
+                const curCoords = this.unprojectScreePositionToVector3(this.mousePosition);
                 if (curCoords) {
                     GAME.flowCamera.destination.z = this.groundHookedCoords.z - curCoords.z + this.cameraHookedCoords.z;
                     GAME.flowCamera.destination.x = this.groundHookedCoords.x - curCoords.x + this.cameraHookedCoords.x;

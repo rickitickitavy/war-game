@@ -535,7 +535,9 @@ GAME.ApiRestClient.prototype = {
         if (response.failed) {
             this.externalShowErrorMethod(response.errorCode + ": " + response.errorMessage, errorCallback);
         } else {
-            callback(response);
+            if (callback){
+                callback(response);
+            }
         }
     },
     //=============================================================================================

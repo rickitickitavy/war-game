@@ -28,6 +28,9 @@ GAME.Arena = function (user, privateContextTopic, publicContextTopic, tavernPubl
 
     // Воин, над которым находится мышь
     this.hoveredWarrior = null;
+
+    // Выранный выоин
+    this.selectedWarrior = null;
 };
 
 GAME.Arena.prototype = {
@@ -107,7 +110,7 @@ GAME.Arena.prototype = {
         const cellSize = GAME.arena.contextMetadata.context.mapMetadata.simpleUnitSize;
         return {
             x: (coords.x / cellSize - this.contextMetadata.context.mapMetadata.width / 2) * GAME.userSettingsKeeper.arena.scale,
-            y: 0.001,
+            y: 0.01,
             z: (coords.y / cellSize - this.contextMetadata.context.mapMetadata.height / 2) * GAME.userSettingsKeeper.arena.scale,
             w: 0,
         }
@@ -194,6 +197,8 @@ GAME.Arena.prototype = {
     __mouseMoveHandler__: function () {
         var warrior = null;
         var player = null;
+
+        // Найдем воина над которым расположена мышь, если такой есть. И игрока, кому он принадлежит
         for (i = 0; i < this.contextMetadata.context.players.length; i++) {
             warrior = this.contextMetadata.context.players[i].warriors.find(warrior__ => GAME.flowCamera.intersectObjects([warrior__.warriorObject.object3D]).length > 0);
             if (warrior) {
@@ -201,6 +206,8 @@ GAME.Arena.prototype = {
                 break;
             }
         }
+
+        // если есть выделенный воин, то проведем черту от него
 
         if (warrior != this.hoveredWarrior){
             // что-то изменилось
@@ -221,6 +228,27 @@ GAME.Arena.prototype = {
     //============================================================================================
 
     /**
+     * Обработчик нажатий кнопок мыши
+     * @param event
+     * @private
+     */
+    __mouseDownHandler__: function(event){
+        if (event.button == 0) {
+            if (this.hoveredWarrior != this.selectedWarrior) {
+                GAME.arenaScene.selectWarrior(this.hoveredWarrior);
+                this.selectedWarrior = this.hoveredWarrior;
+            }
+        } else if (event.button == 2){
+            if (this.selectedWarrior && this.selectedWarrior.warriorObject.playerMetadata.userName == this.user) {
+                const mapCoords = GAME.flowCamera.unprojectScreePositionToVector3(GAME.flowCamera.mousePosition);
+                const coords = this.translateMapCoordsToGame(mapCoords);
+                GAME.apiRestClient.moveWarriorTo(this.selectedWarrior.id, coords.x.toFixed(0), coords.y.toFixed(0));
+            }
+        }
+    },
+    //============================================================================================
+
+    /**
      * Метод вызывается после того, как все объекты для работы ысены хагружены и сцена создана
      * @private
      */
@@ -234,6 +262,7 @@ GAME.Arena.prototype = {
 
         // Обработчики мыши
         GAME.flowCamera.mouseMoveEventListeners.push(this.__mouseMoveHandler__.bind(this));
+        GAME.flowCamera.mouseDownEventListeners.push(this.__mouseDownHandler__.bind(this));
 
     },
     //============================================================================================
@@ -347,13 +376,17 @@ GAME.Arena.prototype = {
         const player = this.contextMetadata.context.players.find(player => player.userName == msg.params.player);
         const warrior = player.warriors.find(warrior => warrior.id == msg.params.warrior.id);
         const newCoords = msg.params.warrior.coords;
-        warrior.warriorObject.wayController.clear();
+
         const mapOldCoords = this.translateGameCoordsToMap(warrior.coords);
         const mapNewCoords = this.translateGameCoordsToMap(newCoords);
-        warrior.warriorObject.wayController.addWayPoints([mapOldCoords, mapNewCoords]);
+
+        warrior.warriorObject.wayController.clear();
+        warrior.warriorObject.wayController.addWayPointAsIs(mapOldCoords);
+        warrior.warriorObject.wayController.addWayPoints([mapNewCoords]);
         warrior.warriorObject.wayController.moveTo(-1, warrior.warriorObject.object3DPositionEmulator);
+
         warrior.coords.x = newCoords.x;
-        warrior.coords.y = newCoords.z;
+        warrior.coords.y = newCoords.y;
         warrior.originalCoords.x = msg.params.warrior.originalCoords.x;
         warrior.originalCoords.y = msg.params.warrior.originalCoords.y;
 

@@ -17,6 +17,8 @@ GAME.ArenaWarriorObject = function (playerMetadata, warriorMetadata) {
     this.classMetadata = GAME.gameMetadata.findWarriorBaseClassByName(warriorMetadata.warriorBaseClass);
     this.object3D = GAME.gameMetadata.createWarriorObject3DByWarriorClassName(warriorMetadata.warriorBaseClass);
 
+    this.billboardObject3D = new THREE.Group();
+
     this.wayController = new GAME.WayController();
     this.object3DPositionEmulator = new GAME.ArenaWarriorObject3D(this);
 
@@ -61,6 +63,7 @@ GAME.ArenaWarriorObject.prototype = {
     __removeFromScene__: function () {
         if (this.__visible__ && !this.__disposed__) {
             GAME.scene.remove(this.object3D);
+            GAME.scene.remove(this.billboardObject3D);
             this.__visible__ = false;
         }
     },
@@ -72,8 +75,10 @@ GAME.ArenaWarriorObject.prototype = {
     __appendToScene__: function () {
         if (!this.__visible__ && !this.__disposed__) {
             const coords = GAME.arena.translateGameCoordsToMap(this.warriorMetadata.coords);
-            this.object3D.position.set(coords.x, coords.y, coords.z);
+            this.object3DPositionEmulator.position.set(coords.x, coords.y, coords.z);
+            // this.billboardObject3D.position.set(coords.x, coords.y + 0.00001, coords.z);
             GAME.scene.add(this.object3D);
+            GAME.scene.add(this.billboardObject3D);
             this.__visible__ = true;
         }
 

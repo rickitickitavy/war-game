@@ -22,6 +22,9 @@ GAME.ArenaScene = function () {
     this.stausLine = document.getElementById("statusContainer");
 
     this.groundPosition = new THREE.Vector2(0, 0);
+
+    this.warriorSelectorRing = null;
+    this.warriorSelectorRingOwner = null;
 };
 
 GAME.ArenaScene.prototype = {
@@ -116,6 +119,21 @@ GAME.ArenaScene.prototype = {
     },
     //=================================================================================
 
+    /**
+     * Создание объекта светящегося кольца для подсветки вокруг отмеченного воина
+     * @private
+     */
+    __createWarriorSelectorRing__: function(){
+        const geo = new THREE.PlaneBufferGeometry(1.5, 1.5, 1, 1);
+        const mat = GAME.modelsLibrary.materials.guiLightCircleMaterial.clone();
+        mat.emissiveMap = null;
+        const obj = new THREE.Mesh(geo, mat);
+        obj.rotation.x = - Math.PI / 2;
+
+        return obj;
+    },
+    //=================================================================================
+
     __mouseMoveEventListener__: function (mousePosition) {
         this.stausLine.innerHTML = "Cam: " + GAME.flowCamera.camera.position.x.toFixed(0) + ":"
         + GAME.flowCamera.camera.position.y.toFixed(0) + ":"
@@ -148,6 +166,9 @@ GAME.ArenaScene.prototype = {
         GAME.flowCamera.ground = GAME.arenaDecorator.ground;
         GAME.flowCamera.speedAcceleration = 40;
         GAME.flowCamera.mouseDownEventListeners.push(this.__mouseDownEventListener__.bind(this));
+
+        // Объект-кольцо подсветка выбранного воина
+        this.warriorSelectorRing = this.__createWarriorSelectorRing__();
 
         // Установим новый курсор запроса к серверу и метод вывода ошибки на экран
         GAME.apiRestClient.lockCursor = GAME.guiFormManager.modalCursor;
@@ -213,6 +234,10 @@ GAME.ArenaScene.prototype = {
                     }
                 }.bind(this));
             }.bind(this));
+
+            if (this.warriorSelectorRingOwner){
+                this.warriorSelectorRing.rotation.z += 0.02 / GAME.flowCamera.avgRateCoef;
+            }
         }
     },
     //=================================================================================
@@ -231,8 +256,28 @@ GAME.ArenaScene.prototype = {
         this.camera.updateProjectionMatrix();
         this.renderer.setSize(width, height);
     },
+    //===================================================================================
 
-//===================================================================================
-    //=================================================================================
+    /**
+     * Устанавливает атрибут отметки воина
+     * @param selected
+     * @private
+     */
+    selectWarrior: function(warriorMetadata){
+        if (!warriorMetadata){
+            // снятие выделения
+            if (this.warriorSelectorRingOwner){
+                this.warriorSelectorRingOwner.remove(this.warriorSelectorRing);
+                this.warriorSelectorRingOwner = null;
+            }
+
+        } else {
+            // установка выделения
+            this.warriorSelectorRingOwner = warriorMetadata.warriorObject.billboardObject3D;
+            warriorMetadata.warriorObject.billboardObject3D.add(this.warriorSelectorRing);
+        }
+    },
+    //============================================================================================
+
 
 };

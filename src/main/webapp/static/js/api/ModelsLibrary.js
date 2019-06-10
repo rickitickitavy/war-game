@@ -60,6 +60,10 @@ GAME.ModelsLibrary = function (anisotropy, loadGauge, loadProgressCallback) {
         guiAddEquipVariantMaterial: new THREE.MeshPhongMaterial({color: 0xffffff, transparent: true,}),
         guiAnonymousIconLargeMaterial: new THREE.MeshPhongMaterial({color: 0xffffff, transparent: true,}),
         guiLightCircleMaterial: new THREE.MeshPhongMaterial({color: 0xffffff, transparent: true, emissive: 0xffffff, }),
+        guiSelectedWarriorCircleMaterial: new THREE.MeshPhongMaterial({color: 0xffffff, transparent: true, emissive: 0xffffff, }),
+
+        cursorTargetDistanceMaterial: new THREE.MeshPhongMaterial({color: 0xffffff, transparent: true, emissive: 0xffffff, }),
+        cursorTargetMoveMaterial: new THREE.MeshPhongMaterial({color: 0xffffff, transparent: true, emissive: 0xffffff, }),
     };
 
     this.weapons = {
@@ -76,7 +80,11 @@ GAME.ModelsLibrary = function (anisotropy, loadGauge, loadProgressCallback) {
     this.loadMethodsList.push(this.__loadGuiFormTexture__);
     this.loadMethodsList.push(this.__loadEffectsPortal_0__);
     this.loadMethodsList.push(this.__loadEffectsPortal_1__);
+    this.loadMethodsList.push(this.__loadEffectsPortal_2__);
     this.loadMethodsList.push(this.__loadEffectsLightCircle__);
+
+    this.loadMethodsList.push(this.__loadCursorTargetDistance__);
+    this.loadMethodsList.push(this.__loadCursorTargetMove__);
 
     this.loadMethodsList.push(this.__loadGuiOkButtonTexture__);
     this.loadMethodsList.push(this.__loadGuiCancelButtonTexture__);
@@ -457,6 +465,33 @@ GAME.ModelsLibrary.prototype = {
         this.__LoadTexture__(this.effectsModelFilesPath + "portal2.png", function (texture) {
             texture.center.set(0.5, 0.5);
             this.textures.portals.push(texture);
+        }.bind(this));
+
+    },
+
+    __loadEffectsPortal_2__: function () {
+        this.__LoadTexture__(this.effectsModelFilesPath + "portal3.png", function (texture) {
+            texture.center.set(0.5, 0.5);
+            this.textures.portals.push(texture);
+            this.materials.guiSelectedWarriorCircleMaterial.map = texture;
+        }.bind(this));
+
+    },
+    //================================================================================================
+
+    __loadCursorTargetDistance__: function () {
+        this.__LoadTexture__(this.effectsModelFilesPath + "targetDistance.png", function (texture) {
+            texture.center.set(0.5, 0.5);
+            this.materials.cursorTargetDistanceMaterial.map = texture;
+        }.bind(this));
+
+    },
+    //================================================================================================
+
+    __loadCursorTargetMove__: function () {
+        this.__LoadTexture__(this.effectsModelFilesPath + "targetMove.png", function (texture) {
+            texture.center.set(0.5, 0.5);
+            this.materials.cursorTargetMoveMaterial.map = texture;
         }.bind(this));
 
     },

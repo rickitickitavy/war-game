@@ -23,14 +23,104 @@ GAME.ArenaScene = function () {
 
     this.groundPosition = new THREE.Vector2(0, 0);
 
+    // объект кольца вокруг отмеченного юнита
     this.warriorSelectorRing = null;
     this.warriorSelectorRingOwner = null;
+
+    // объект курсора для перемещения
+    this.targetMovePointer = null;
+    this.destinationAtackRangedPointer = null;
+
+    // Текущий курсор
+    this.currentCursor = null;
+
+    this.selectedWarrior = null;
 };
 
 GAME.ArenaScene.prototype = {
     constructor: GAME.ArenaScene,
 
     //=================================================================================
+
+    /**
+     * Устанавливает атрибут отметки воина
+     * @param selected
+     * @private
+     */
+    selectWarrior: function(warriorMetadata){
+        this.selectedWarrior = warriorMetadata;
+        if (!warriorMetadata){
+            // снятие выделения
+            if (this.warriorSelectorRingOwner){
+                this.warriorSelectorRingOwner.remove(this.warriorSelectorRing);
+                this.warriorSelectorRingOwner = null;
+                if (this.currentCursor){
+                    GAME.scene.remove(this.currentCursor);
+                    this.currentCursor = null;
+                }
+            }
+
+        } else {
+            // установка выделения
+            this.warriorSelectorRingOwner = warriorMetadata.warriorObject.billboardObject3D;
+            warriorMetadata.warriorObject.billboardObject3D.add(this.warriorSelectorRing);
+            this.__setCursorType__();
+        }
+    },
+    //============================================================================================
+
+    /**
+     * Метод решает тип курсора под указателем мыши
+     * @private
+     */
+    __setCursorType__: function(){
+        var cursor = null;
+
+        if (GAME.flowCamera.groundCoords) {
+
+            if (this.selectedWarrior) {
+                if (this.selectedWarrior.warriorObject.playerMetadata.userName != GAME.arena.user) {
+                    // Это не свой воин. Не может быть никакого курсора
+                } else {
+                    // Свой воин.
+                    if (GAME.arena.hoveredWarrior) {
+                        // мышь над воином. Если это тот воин, что отмечен, то кусор движения
+                        if (GAME.arena.hoveredWarrior == this.selectedWarrior) {
+                            cursor = this.targetMovePointer;
+                        } else
+                        // Если это вражеский воин, то курсор атаки. Пока одинаковый для всех
+                        if (GAME.arena.hoveredWarrior.warriorObject.playerMetadata.userName != GAME.arena.user) {
+                            // вражеский воин
+                            cursor = this.destinationAtackRangedPointer;
+                        } else {
+                            // свой воин. Курсор движения, но заблокированный
+                            cursor = this.targetMovePointer;
+                        }
+                    } else {
+                        // свободное место. Просчитаем, что можно двигать сюда
+                        cursor = this.targetMovePointer;
+                    }
+                }
+            }
+        }
+
+        if (this.currentCursor != cursor){
+            // тип курсора сменился
+            if (this.currentCursor){
+                GAME.scene.remove(this.currentCursor);
+            }
+
+            this.currentCursor = cursor;
+
+            if (this.currentCursor){
+                GAME.scene.add(cursor);
+                cursor.position.copy(GAME.flowCamera.groundCoords);
+            }
+        } else if (this.currentCursor){
+            cursor.position.copy(GAME.flowCamera.groundCoords);
+        }
+    },
+    //============================================================================================
 
     /**
      * Запуск сцены
@@ -125,8 +215,38 @@ GAME.ArenaScene.prototype = {
      */
     __createWarriorSelectorRing__: function(){
         const geo = new THREE.PlaneBufferGeometry(1.5, 1.5, 1, 1);
-        const mat = GAME.modelsLibrary.materials.guiLightCircleMaterial.clone();
-        mat.emissiveMap = null;
+        const mat = GAME.modelsLibrary.materials.guiSelectedWarriorCircleMaterial.clone();
+        // mat.emissiveMap = null;
+        const obj = new THREE.Mesh(geo, mat);
+        obj.rotation.x = - Math.PI / 2;
+
+        return obj;
+    },
+    //=================================================================================
+
+    /**
+     * Создание курсора дистанционной атаки
+     * @private
+     */
+    __createCursorAttackRanged__: function(){
+        const geo = new THREE.PlaneBufferGeometry(1.5, 1.5, 1, 1);
+        const mat = GAME.modelsLibrary.materials.cursorTargetDistanceMaterial.clone();
+        // mat.emissiveMap = null;
+        const obj = new THREE.Mesh(geo, mat);
+        obj.rotation.x = - Math.PI / 2;
+
+        return obj;
+    },
+    //=================================================================================
+
+    /**
+     * Создание курсора перемещения
+     * @private
+     */
+    __createCursorTargetMove__: function(){
+        const geo = new THREE.PlaneBufferGeometry(0.6, 0.6, 1, 1);
+        const mat = GAME.modelsLibrary.materials.cursorTargetMoveMaterial.clone();
+        // mat.emissiveMap = null;
         const obj = new THREE.Mesh(geo, mat);
         obj.rotation.x = - Math.PI / 2;
 
@@ -138,6 +258,8 @@ GAME.ArenaScene.prototype = {
         this.stausLine.innerHTML = "Cam: " + GAME.flowCamera.camera.position.x.toFixed(0) + ":"
         + GAME.flowCamera.camera.position.y.toFixed(0) + ":"
         + GAME.flowCamera.camera.position.z.toFixed(0) + "    mouse: " + mousePosition.x.toFixed(5) + ":" + mousePosition.y.toFixed(5);
+
+        this.__setCursorType__();
     },
     //=========================================================================
     /**
@@ -169,6 +291,9 @@ GAME.ArenaScene.prototype = {
 
         // Объект-кольцо подсветка выбранного воина
         this.warriorSelectorRing = this.__createWarriorSelectorRing__();
+
+        this.destinationAtackRangedPointer = this.__createCursorAttackRanged__();
+        this.targetMovePointer = this.__createCursorTargetMove__();
 
         // Установим новый курсор запроса к серверу и метод вывода ошибки на экран
         GAME.apiRestClient.lockCursor = GAME.guiFormManager.modalCursor;
@@ -236,7 +361,7 @@ GAME.ArenaScene.prototype = {
             }.bind(this));
 
             if (this.warriorSelectorRingOwner){
-                this.warriorSelectorRing.rotation.z += 0.02 / GAME.flowCamera.avgRateCoef;
+                this.warriorSelectorRing.rotation.z -= 0.02 / GAME.flowCamera.avgRateCoef;
             }
         }
     },
@@ -257,27 +382,6 @@ GAME.ArenaScene.prototype = {
         this.renderer.setSize(width, height);
     },
     //===================================================================================
-
-    /**
-     * Устанавливает атрибут отметки воина
-     * @param selected
-     * @private
-     */
-    selectWarrior: function(warriorMetadata){
-        if (!warriorMetadata){
-            // снятие выделения
-            if (this.warriorSelectorRingOwner){
-                this.warriorSelectorRingOwner.remove(this.warriorSelectorRing);
-                this.warriorSelectorRingOwner = null;
-            }
-
-        } else {
-            // установка выделения
-            this.warriorSelectorRingOwner = warriorMetadata.warriorObject.billboardObject3D;
-            warriorMetadata.warriorObject.billboardObject3D.add(this.warriorSelectorRing);
-        }
-    },
-    //============================================================================================
 
 
 };

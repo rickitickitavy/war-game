@@ -140,13 +140,13 @@ GAME.Arena.prototype = {
 
             const otherPlayerPlaceZoneMaterial = new THREE.MeshPhongMaterial({
                 color: 0xff0000,
-                transparent: true,
-                opacity: 0.2
+                // transparent: true,
+                // opacity: 1
             });
             const thisPlayerPlaceZoneMaterial = new THREE.MeshPhongMaterial({
-                color: 0x00ffff,
-                transparent: true,
-                opacity: 0.2
+                color: 0xffffff,
+                // transparent: true,
+                // opacity: 1
             });
 
             for (var index = 0; index < this.contextMetadata.context.players.length; index++) {
@@ -160,28 +160,67 @@ GAME.Arena.prototype = {
 
                     geoSize = this.translateGameSizeToMap(geoSize);
 
-                    const geo = new THREE.PlaneBufferGeometry(geoSize.x
-                        , geoSize.y
-                        , 1, 1);
+                    const object3D = new THREE.Group();
 
-                    const mesh = new THREE.Mesh(geo
+                    const lineWeight = 0.03;
+
+                    var geo = new THREE.PlaneBufferGeometry(geoSize.x
+                        , lineWeight
+                        , 1, 1);
+                    var mesh = new THREE.Mesh(geo
                         , player.userName == this.user
                             ? thisPlayerPlaceZoneMaterial
                             : otherPlayerPlaceZoneMaterial);
+                    mesh.position.set(0, 0, -geoSize.y / 2 );
+                    mesh.rotation.x = -Math.PI /2;
+                    object3D.add(mesh);
+
+                    geo = new THREE.PlaneBufferGeometry(geoSize.x
+                        , lineWeight
+                        , 1, 1);
+                    mesh = new THREE.Mesh(geo
+                        , player.userName == this.user
+                            ? thisPlayerPlaceZoneMaterial
+                            : otherPlayerPlaceZoneMaterial);
+                    mesh.position.set(0, 0, geoSize.y / 2 );
+                    mesh.rotation.x = -Math.PI /2;
+                    object3D.add(mesh);
+
+                    geo = new THREE.PlaneBufferGeometry(lineWeight
+                        , geoSize.y
+                        , 1, 1);
+                    mesh = new THREE.Mesh(geo
+                        , player.userName == this.user
+                            ? thisPlayerPlaceZoneMaterial
+                            : otherPlayerPlaceZoneMaterial);
+                    mesh.position.set(- geoSize.x / 2, 0, 0 );
+                    mesh.rotation.x = -Math.PI /2;
+                    object3D.add(mesh);
+
+                    geo = new THREE.PlaneBufferGeometry(lineWeight
+                        , geoSize.y
+                        , 1, 1);
+                    mesh = new THREE.Mesh(geo
+                        , player.userName == this.user
+                            ? thisPlayerPlaceZoneMaterial
+                            : otherPlayerPlaceZoneMaterial);
+                    mesh.position.set(geoSize.x / 2, 0, 0 );
+                    mesh.rotation.x = -Math.PI /2;
+                    object3D.add(mesh);
+
 
                     geoSize.x = player.startZone.topLeftConner.x + (player.startZone.bottomRightConner.x - player.startZone.topLeftConner.x + 1) / 2;
                     geoSize.y = player.startZone.topLeftConner.y + (player.startZone.bottomRightConner.y - player.startZone.topLeftConner.y + 1) / 2;
 
                     geoSize = this.translateGameCoordsToMap(geoSize);
 
-                    mesh.position.set(geoSize.x
+                    object3D.position.set(geoSize.x
                         , geoSize.y
                         , geoSize.z);
 
-                    player.startZoneObject3D = mesh;
-                    mesh.rotation.x = -Math.PI / 2;
+                    player.startZoneObject3D = object3D;
 
-                    GAME.scene.add(mesh);
+                    GAME.scene.add(object3D);
                 }
             }
         }

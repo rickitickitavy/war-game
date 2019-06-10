@@ -105,6 +105,9 @@ THREE.FlowCamera = function (camera, position, target, sceneSize, ground) {
     // прокрутка карты
     this.scrollSpeed = new THREE.Vector2(0.005, 0.005);
 
+    // координаты земли, над которыми находится мышь
+    this.groundCoords = null;
+
 };
 //============================================================================
 
@@ -303,11 +306,14 @@ THREE.FlowCamera.prototype = {
         this.mousePosition.y = -( event.clientY / window.innerHeight ) * 2 + 1;
 
         if (this.ground) {
+            this.groundCoords = this.unprojectScreePositionToVector3(this.mousePosition);
+            if (this.groundCoords){
+                this.groundCoords.y = 0.001;
+            }
             if (this.groundHookedCoords) {
-                const curCoords = this.unprojectScreePositionToVector3(this.mousePosition);
-                if (curCoords) {
-                    GAME.flowCamera.destination.z = this.groundHookedCoords.z - curCoords.z + this.cameraHookedCoords.z;
-                    GAME.flowCamera.destination.x = this.groundHookedCoords.x - curCoords.x + this.cameraHookedCoords.x;
+                if (this.groundCoords) {
+                    GAME.flowCamera.destination.z = this.groundHookedCoords.z - this.groundCoords.z + this.cameraHookedCoords.z;
+                    GAME.flowCamera.destination.x = this.groundHookedCoords.x - this.groundCoords.x + this.cameraHookedCoords.x;
 
                     if (GAME.flowCamera.destination.z > this.sceneSize.bottomRight.y) {
                         GAME.flowCamera.destination.z = this.sceneSize.bottomRight.y;

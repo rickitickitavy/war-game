@@ -25,6 +25,9 @@ GAME.Arena = function (user, privateContextTopic, publicContextTopic, tavernPubl
     // this.chatContainer.style.height = "150px";
 
     this.showError = this.__htmlShowMessage__.bind(this);
+
+    // Воин, над которым находится мышь
+    this.hoveredWarrior = null;
 };
 
 GAME.Arena.prototype = {
@@ -111,13 +114,16 @@ GAME.Arena.prototype = {
     },
     //===============================================================================
 
-    __translateMapCoordsToGame__: function (coords) {
+    /**
+     * Перевод координат карты в координаты игры
+     * @param coords
+     * @returns {{x: number, y: number}}
+     */
+    translateMapCoordsToGame: function (coords) {
         const cellSize = GAME.arena.contextMetadata.context.mapMetadata.simpleUnitSize;
         return {
-            x: coords.x * cellSize / GAME.userSettingsKeeper.arena.scale + this.contextMetadata.context.mapMetadata.width / 2,
-            y: 0,
-            z: coords.z * cellSize / GAME.userSettingsKeeper.arena.scale + this.contextMetadata.context.mapMetadata.width / 2,
-            w: 0
+            x: (coords.x / GAME.userSettingsKeeper.arena.scale + this.contextMetadata.context.mapMetadata.width / 2) * cellSize,
+            y: (coords.z / GAME.userSettingsKeeper.arena.scale + this.contextMetadata.context.mapMetadata.height / 2) * cellSize,
         }
     },
     //===============================================================================
@@ -180,6 +186,41 @@ GAME.Arena.prototype = {
     //============================================================================================
 
     /**
+     *
+     * Обработка собития движения мыши
+     * @param event
+     * @private
+     */
+    __mouseMoveHandler__: function () {
+        var warrior = null;
+        var player = null;
+        for (i = 0; i < this.contextMetadata.context.players.length; i++) {
+            warrior = this.contextMetadata.context.players[i].warriors.find(warrior__ => GAME.flowCamera.intersectObjects([warrior__.warriorObject.object3D]).length > 0);
+            if (warrior) {
+                player = this.contextMetadata.context.players[i];
+                break;
+            }
+        }
+
+        if (warrior != this.hoveredWarrior){
+            // что-то изменилось
+            if (this.hoveredWarrior){
+                this.hoveredWarrior.warriorObject.highLighted = false;
+            }
+
+            if (warrior){
+                warrior.warriorObject.highLighted = true;
+            }
+            this.hoveredWarrior = warrior;
+
+            return true;
+        } else {
+            return false;
+        }
+    },
+    //============================================================================================
+
+    /**
      * Метод вызывается после того, как все объекты для работы ысены хагружены и сцена создана
      * @private
      */
@@ -190,6 +231,9 @@ GAME.Arena.prototype = {
         }.bind(this));
 
         this.showError = GAME.apiRestClient.externalShowErrorMethod.bind(this);
+
+        // Обработчики мыши
+        GAME.flowCamera.mouseMoveEventListeners.push(this.__mouseMoveHandler__.bind(this));
 
     },
     //============================================================================================
@@ -306,7 +350,7 @@ GAME.Arena.prototype = {
         warrior.warriorObject.wayController.clear();
         const mapOldCoords = this.translateGameCoordsToMap(warrior.coords);
         const mapNewCoords = this.translateGameCoordsToMap(newCoords);
-        warrior.warriorObject.wayController.addWayPoints([ mapOldCoords, mapNewCoords]);
+        warrior.warriorObject.wayController.addWayPoints([mapOldCoords, mapNewCoords]);
         warrior.warriorObject.wayController.moveTo(-1, warrior.warriorObject.object3DPositionEmulator);
         warrior.coords.x = newCoords.x;
         warrior.coords.y = newCoords.z;

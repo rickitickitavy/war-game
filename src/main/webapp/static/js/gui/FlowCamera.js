@@ -132,72 +132,6 @@ THREE.FlowCamera.prototype = {
     //============================================================================
 
     /**
-     * Событие по отпусканию кнопки мыши
-     * @param event
-     * @private
-     */
-    __flowCameraMouseUp__: function (event) {
-        this.mousePosition.x = ( event.clientX / window.innerWidth ) * 2 - 1;
-        this.mousePosition.y = -( event.clientY / window.innerHeight ) * 2 + 1;
-        var stopChain = false;
-        for (var listenerEventIndex = 0; listenerEventIndex < this.mouseUpEventListeners.length; listenerEventIndex++) {
-            stopChain = this.mouseUpEventListeners[listenerEventIndex](event);
-            if (stopChain) {
-                break;
-            }
-
-        }
-
-        if (this.ground && event.button == 0 && !stopChain) {
-            // режим арены. Перемещение по захвату
-            this.groundHookedCoords = null;
-            this.cameraHookedCoords = null;
-        }
-
-    },
-    //============================================================================
-
-    /**
-     * Преобразует координаты мыши в координаты землм=и
-     * @private
-     */
-    __unprojectScreePositionToVector3__: function (position) {
-        GAME.flowCamera.rayCaster.setFromCamera(position, GAME.camera);
-        var intersects = GAME.flowCamera.rayCaster.intersectObjects([this.ground], true);
-        if (intersects.length > 0) {
-            return intersects[0].point;
-        } else {
-            return null;
-        }
-    },
-    //============================================================================
-
-    __calcSpeed__: function (sourceCoord, destCoord, timeMs) {
-        // Чтобы не было рывков при слабых видюхах. сглаженное время между обсчетами смещения карты
-        timeMs = this.avgIntervalMs;
-
-        var delta = (destCoord - sourceCoord) * timeMs * this.speedAcceleration / 1000.0;
-
-        // Контроль на минимальную скорость
-        if (Math.abs(delta) < this.minMoveSpeed * timeMs) {
-            delta = delta > 0
-                ? this.minMoveSpeed * timeMs
-                : -this.minMoveSpeed * timeMs;
-        }
-
-        // Контроль на не пролететь точку назначения
-        if (Math.abs(destCoord - sourceCoord) < Math.abs(delta)) {
-            // перелет. подправим, чтобы попасть точно
-            delta = destCoord - sourceCoord;
-        }
-
-        return delta;
-    },
-    //============================================================================
-
-    //============================================================================
-
-    /**
      * обработка позиции камеры
      * @param mousePosition
      */
@@ -284,6 +218,81 @@ THREE.FlowCamera.prototype = {
     },
     //============================================================================
 
+    /**
+     * Ищет пересечения с объектами луча зрения , проходящего через позицию мыши на экране
+     * @param objects
+     * @returns {*}
+     */
+    intersectObjects: function (objects) {
+        this.rayCaster.setFromCamera(this.mousePosition, GAME.camera);
+        return this.rayCaster.intersectObjects(objects, true);
+    },
+    //============================================================================
+
+    /**
+     * Событие по отпусканию кнопки мыши
+     * @param event
+     * @private
+     */
+    __flowCameraMouseUp__: function (event) {
+        this.mousePosition.x = ( event.clientX / window.innerWidth ) * 2 - 1;
+        this.mousePosition.y = -( event.clientY / window.innerHeight ) * 2 + 1;
+        var stopChain = false;
+        for (var listenerEventIndex = 0; listenerEventIndex < this.mouseUpEventListeners.length; listenerEventIndex++) {
+            stopChain = this.mouseUpEventListeners[listenerEventIndex](event);
+            if (stopChain) {
+                break;
+            }
+
+        }
+
+        if (this.ground && event.button == 0 && !stopChain) {
+            // режим арены. Перемещение по захвату
+            this.groundHookedCoords = null;
+            this.cameraHookedCoords = null;
+        }
+
+    },
+    //============================================================================
+
+    /**
+     * Преобразует координаты мыши в координаты землм=и
+     * @private
+     */
+    __unprojectScreePositionToVector3__: function (position) {
+        GAME.flowCamera.rayCaster.setFromCamera(position, GAME.camera);
+        var intersects = GAME.flowCamera.rayCaster.intersectObjects([this.ground], true);
+        if (intersects.length > 0) {
+            return intersects[0].point;
+        } else {
+            return null;
+        }
+    },
+    //============================================================================
+
+    __calcSpeed__: function (sourceCoord, destCoord, timeMs) {
+        // Чтобы не было рывков при слабых видюхах. сглаженное время между обсчетами смещения карты
+        timeMs = this.avgIntervalMs;
+
+        var delta = (destCoord - sourceCoord) * timeMs * this.speedAcceleration / 1000.0;
+
+        // Контроль на минимальную скорость
+        if (Math.abs(delta) < this.minMoveSpeed * timeMs) {
+            delta = delta > 0
+                ? this.minMoveSpeed * timeMs
+                : -this.minMoveSpeed * timeMs;
+        }
+
+        // Контроль на не пролететь точку назначения
+        if (Math.abs(destCoord - sourceCoord) < Math.abs(delta)) {
+            // перелет. подправим, чтобы попасть точно
+            delta = destCoord - sourceCoord;
+        }
+
+        return delta;
+    },
+    //============================================================================
+
     __flowCameraMouseMove__: function (event) {
         event.preventDefault();
         this.mousePosition.x = ( event.clientX / window.innerWidth ) * 2 - 1;
@@ -296,15 +305,15 @@ THREE.FlowCamera.prototype = {
                     GAME.flowCamera.destination.z = this.groundHookedCoords.z - curCoords.z + this.cameraHookedCoords.z;
                     GAME.flowCamera.destination.x = this.groundHookedCoords.x - curCoords.x + this.cameraHookedCoords.x;
 
-                    if (GAME.flowCamera.destination.z > this.sceneSize.bottomRight.y){
+                    if (GAME.flowCamera.destination.z > this.sceneSize.bottomRight.y) {
                         GAME.flowCamera.destination.z = this.sceneSize.bottomRight.y;
-                    } else if (GAME.flowCamera.destination.z < this.sceneSize.topLeft.y){
+                    } else if (GAME.flowCamera.destination.z < this.sceneSize.topLeft.y) {
                         GAME.flowCamera.destination.z = this.sceneSize.topLeft.y;
                     }
 
-                    if (GAME.flowCamera.destination.x > this.sceneSize.bottomRight.x){
+                    if (GAME.flowCamera.destination.x > this.sceneSize.bottomRight.x) {
                         GAME.flowCamera.destination.x = this.sceneSize.bottomRight.x;
-                    } else if (GAME.flowCamera.destination.x < this.sceneSize.topLeft.x){
+                    } else if (GAME.flowCamera.destination.x < this.sceneSize.topLeft.x) {
                         GAME.flowCamera.destination.x = this.sceneSize.topLeft.x;
                     }
                 }
@@ -378,7 +387,7 @@ THREE.FlowCamera.prototype = {
         event.preventDefault();
         event.stopPropagation();
         if (this.enabled) {
-            if (event.ctrlKey){
+            if (event.ctrlKey) {
                 var deltaY = this.camera.position.y;
                 this.camera.position.y += event.deltaY * this.wheelCoef;
                 if (this.camera.position.y < this.heightRestrictions.bottom) {

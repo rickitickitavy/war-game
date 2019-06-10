@@ -3,7 +3,7 @@
  * @constructor
  */
 
-GAME.ArenaWarriorObject = function(playerMetadata, warriorMetadata){
+GAME.ArenaWarriorObject = function (playerMetadata, warriorMetadata) {
     this.playerMetadata = playerMetadata;
     this.warriorMetadata = warriorMetadata;
 
@@ -11,12 +11,15 @@ GAME.ArenaWarriorObject = function(playerMetadata, warriorMetadata){
 
     this.__visible__ = false;
     this.__disposed__ = false;
+    // признак подсвеченности
+    this.__highLighted__ = false;
 
     this.classMetadata = GAME.gameMetadata.findWarriorBaseClassByName(warriorMetadata.warriorBaseClass);
     this.object3D = GAME.gameMetadata.createWarriorObject3DByWarriorClassName(warriorMetadata.warriorBaseClass);
 
     this.wayController = new GAME.WayController();
     this.object3DPositionEmulator = new GAME.ArenaWarriorObject3D(this);
+
 };
 
 GAME.ArenaWarriorObject.prototype = {
@@ -25,7 +28,7 @@ GAME.ArenaWarriorObject.prototype = {
     /**
      * анимация различных эффектов и передвижение воина
      */
-    animate: function(){
+    animate: function () {
         // работа контроллера перемещения
         this.wayController.animate();
     },
@@ -34,7 +37,7 @@ GAME.ArenaWarriorObject.prototype = {
     /**
      * Удалить объект воина со сцены
      */
-    dispose: function(){
+    dispose: function () {
         if (!this.__disposed__) {
             this.__removeFromScene__();
 
@@ -55,8 +58,8 @@ GAME.ArenaWarriorObject.prototype = {
     /**
      * Удалить объект воина со сцены
      */
-    __removeFromScene__: function(){
-        if (this.__visible__ && ! this.__disposed__){
+    __removeFromScene__: function () {
+        if (this.__visible__ && !this.__disposed__) {
             GAME.scene.remove(this.object3D);
             this.__visible__ = false;
         }
@@ -66,8 +69,8 @@ GAME.ArenaWarriorObject.prototype = {
     /**
      * Вставить воина в сцену
      */
-    __appendToScene__: function(){
-        if (!this.__visible__ && ! this.__disposed__){
+    __appendToScene__: function () {
+        if (!this.__visible__ && !this.__disposed__) {
             const coords = GAME.arena.translateGameCoordsToMap(this.warriorMetadata.coords);
             this.object3D.position.set(coords.x, coords.y, coords.z);
             GAME.scene.add(this.object3D);
@@ -77,12 +80,46 @@ GAME.ArenaWarriorObject.prototype = {
     },
     //===============================================================================
 
-    set visible(value){
+    set visible(value) {
         if (value) {
             this.__appendToScene__();
         } else {
             this.__removeFromScene__();
         }
-    }
+    },
+    //===============================================================================
 
+    get visible() {
+        return this.__visible__;
+    },
+    //===============================================================================
+
+    set highLighted(value) {
+        if (this.__highLighted__ != value) {
+
+            var emissiveIntensity = 1;
+            var emissiveR = 0;
+            var emissiveG = 0;
+            var emissiveB = 0;
+
+            if (value) {
+                if (GAME.arena.user == this.playerMetadata.userName){
+                    emissiveG = 0x03;
+                    emissiveB = 0x03;
+                } else {
+                    emissiveR = 0x04;
+                }
+                emissiveIntensity = 0.1;
+            }
+            GAME.Utils.highLightObject(this.object3D, emissiveR, emissiveG, emissiveB, emissiveIntensity);
+
+            this.__highLighted__ = value;
+        }
+    },
+    //===============================================================================
+
+    get highLighted() {
+        return this.__highLighted__;
+    },
+    //===============================================================================
 };

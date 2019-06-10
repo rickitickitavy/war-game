@@ -94,6 +94,7 @@
 <script src="js/tavern/ChatForm.js"></script>
 
 <script src="js/core/UserSettingsKeeper.js"></script>
+<script src="js/arena/ArenaWarriorObject3D.js"></script>
 <script src="js/arena/ArenaWarriorObject.js"></script>
 <script src="js/arena/ArenaScene.js"></script>
 <script src="js/arena/ArenaDecorator.js"></script>

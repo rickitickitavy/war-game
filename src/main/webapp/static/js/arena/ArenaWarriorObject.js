@@ -16,6 +16,7 @@ GAME.ArenaWarriorObject = function(playerMetadata, warriorMetadata){
     this.object3D = GAME.gameMetadata.createWarriorObject3DByWarriorClassName(warriorMetadata.warriorBaseClass);
 
     this.wayController = new GAME.WayController();
+    this.object3DPositionEmulator = new GAME.ArenaWarriorObject3D(this);
 };
 
 GAME.ArenaWarriorObject.prototype = {

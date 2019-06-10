@@ -307,7 +307,7 @@ GAME.Arena.prototype = {
         const mapOldCoords = this.translateGameCoordsToMap(warrior.coords);
         const mapNewCoords = this.translateGameCoordsToMap(newCoords);
         warrior.warriorObject.wayController.addWayPoints([ mapOldCoords, mapNewCoords]);
-        warrior.warriorObject.wayController.moveTo(-1, warrior.warriorObject.object3D);
+        warrior.warriorObject.wayController.moveTo(-1, warrior.warriorObject.object3DPositionEmulator);
         warrior.coords.x = newCoords.x;
         warrior.coords.y = newCoords.z;
         warrior.originalCoords.x = msg.params.warrior.originalCoords.x;

@@ -209,7 +209,7 @@ GAME.ArenaScene.prototype = {
             GAME.arena.contextMetadata.context.players.forEach(function (player) {
                 player.warriors.forEach(function (warrior) {
                     if (warrior.warriorObject) {
-                        warrior.warriorObject.wayController.animate();
+                        warrior.warriorObject.animate();
                     }
                 }.bind(this));
             }.bind(this));

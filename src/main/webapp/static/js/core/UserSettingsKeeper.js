@@ -18,6 +18,10 @@ GAME.UserSettingsKeeper = function () {
         antialias: true,
     };
 
+    this.arena = {
+        scale: 0.3,
+        wheelCoef: 0.05,
+    };
 };
 
 GAME.UserSettingsKeeper.prototype = {

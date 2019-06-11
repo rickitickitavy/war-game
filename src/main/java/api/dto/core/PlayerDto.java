@@ -3,6 +3,7 @@ package api.dto.core;
 import api.dto.artifact.ArtifactDto;
 import api.dto.warrior.WarriorDto;
 import api.game.map.Player;
+import api.geo.Rectangle;
 
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -15,6 +16,7 @@ public class PlayerDto {
   private Set<WarriorDto> warriors;
   private Set<ArtifactDto> artifacts;
   private Set<String> spellsUsedAtThisTurn;
+  private Rectangle startZone;
 
   public String getUserName() {
     return userName;
@@ -22,6 +24,15 @@ public class PlayerDto {
 
   public PlayerDto setUserName(String userName) {
     this.userName = userName;
+    return this;
+  }
+
+  public Rectangle getStartZone() {
+    return startZone;
+  }
+
+  public PlayerDto setStartZone(Rectangle startZone) {
+    this.startZone = startZone;
     return this;
   }
 
@@ -91,6 +102,7 @@ public class PlayerDto {
     if (!shortDto) {
       playerDto
               .setManna(player.getManna())
+              .setStartZone(player.getStartZone())
               .setArtifactWasDroppedOrTakenAtThisRound(player.isArtifactWasDroppedOrTakenAtThisRound())
               .setWarriors(player.getWarriors().stream()
                       .map(warrior -> WarriorDto.fromEntity(warrior))

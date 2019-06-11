@@ -137,6 +137,11 @@ public class EventLogger {
                 , event.getSource(Warrior.class).getOwner().getTitle()
                 , event.getSource(Warrior.class).getWarriorBaseClass().getTitle()));
 
+        simpMessagingTemplate.convertAndSend(TOPIC_PREFIX + CONTEXT_PRIVATE_MESSAGES_CHANNEL + event.getSourceContext().getContextId()
+                , new ContextEventMessage(event, null)
+                        .addParameter(PLAYER_PARAM, event.getSource(Warrior.class).getOwner().getId())
+                        .addParameter(WARRIOR_PARAM, WarriorDto.fromEntity(event.getSource(Warrior.class)))
+        );
         break;
       }
       case WARRIOR_MOVED: {
@@ -149,6 +154,11 @@ public class EventLogger {
                 , event.getSource(Warrior.class).getTitle()
                 , event.getSource(Warrior.class).getId()
                 , event.getSource(Warrior.class).getCoords().toString()));
+        simpMessagingTemplate.convertAndSend(TOPIC_PREFIX + CONTEXT_PRIVATE_MESSAGES_CHANNEL + event.getSourceContext().getContextId()
+                , new ContextEventMessage(event, null)
+                        .addParameter(PLAYER_PARAM, event.getSource(Warrior.class).getOwner().getId())
+                        .addParameter(WARRIOR_PARAM, WarriorDto.fromEntity(event.getSource(Warrior.class)))
+        );
         break;
       }
       case WARRIOR_MOVE_ROLLEDBACK: {
@@ -161,6 +171,11 @@ public class EventLogger {
                 , event.getSource(Warrior.class).getTitle()
                 , event.getSource(Warrior.class).getId()
                 , event.getSource(Warrior.class).getCoords().toString()));
+        simpMessagingTemplate.convertAndSend(TOPIC_PREFIX + CONTEXT_PRIVATE_MESSAGES_CHANNEL + event.getSourceContext().getContextId()
+                , new ContextEventMessage(event, null)
+                        .addParameter(PLAYER_PARAM, event.getSource(Warrior.class).getOwner().getId())
+                        .addParameter(WARRIOR_PARAM, WarriorDto.fromEntity(event.getSource(Warrior.class)))
+        );
         break;
       }
       case WARRIOR_REMOVED: {

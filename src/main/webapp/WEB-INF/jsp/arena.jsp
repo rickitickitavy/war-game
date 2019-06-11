@@ -30,6 +30,7 @@
 </head>
 <body onload="new GAME.Arena('<%=SecurityContextHolder.getContext().getAuthentication().getName()%>'
         , '<%=WebSocketsController.CONTEXT_PRIVATE_MESSAGES_CHANNEL%>'
+        , '<%=WebSocketsController.CONTEXT_PUBLIC_MESSAGES_CHANNEL%>'
         , '<%=WebSocketsController.TAVERN_PRIVATE_MESSAGES_CHANNEL%>'
         , '<%=WebSocketsController.ARENA_PUBLIC_MESSAGES_CHANNEL%>'
         , '<%=WebSocketsController.ARENA_PRIVATE_MESSAGES_CHANNEL%>').start();">
@@ -89,10 +90,12 @@
 <script src="js/api/ApiRestClient.js"></script>
 <script src="js/api/GameMetadata.js"></script>
 <script src="js/api/ModelsLibrary.js"></script>
-<script src="js/effect/animator/WayPath.js"></script>
+<script src="js/effect/animator/WayController.js"></script>
 <script src="js/tavern/ChatForm.js"></script>
 
 <script src="js/core/UserSettingsKeeper.js"></script>
+<script src="js/arena/ArenaWarriorObject3D.js"></script>
+<script src="js/arena/ArenaWarriorObject.js"></script>
 <script src="js/arena/ArenaScene.js"></script>
 <script src="js/arena/ArenaDecorator.js"></script>
 <script src="js/arena/Arena.js"></script>

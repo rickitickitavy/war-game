@@ -1,7 +1,11 @@
 package web.socket.controller;
 
+import api.core.Context;
 import api.core.Core;
+import api.game.map.Player;
 import core.game.CoreImpl;
+import core.system.event.EventImpl;
+import core.system.log.messages.ContextEventMessage;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Profile;
 import org.springframework.messaging.handler.annotation.MessageMapping;
@@ -15,6 +19,9 @@ import web.socket.message.ChatMessage;
 import java.security.Principal;
 import java.util.Arrays;
 
+import static api.enums.EventType.PLAY_PLAYER_ENTERED_TO_MAP;
+import static core.system.log.EventLogger.PLAYER_PARAM;
+
 @Controller
 @Profile("!test")
 public class WebSocketsController {
@@ -24,8 +31,8 @@ public class WebSocketsController {
   public static final String TAVERN_PUBLIC_MESSAGES_CHANNEL = "tavernChat";
   public static final String TAVERN_PRIVATE_MESSAGES_CHANNEL = TAVERN_PUBLIC_MESSAGES_CHANNEL + WHISPER_SUFFIX;
 
-  public static final String CONTEXT_PUBLIC_MESSAGES_CHANNEL = "context/global";
-  public static final String CONTEXT_PRIVATE_MESSAGES_CHANNEL = "context/context";
+  public static final String CONTEXT_PUBLIC_MESSAGES_CHANNEL = "contextInfo";
+  public static final String CONTEXT_PRIVATE_MESSAGES_CHANNEL = CONTEXT_PUBLIC_MESSAGES_CHANNEL + WHISPER_SUFFIX;
 
   public static final String ARENA_PUBLIC_MESSAGES_CHANNEL = "arenaChat";
   public static final String ARENA_PRIVATE_MESSAGES_CHANNEL = ARENA_PUBLIC_MESSAGES_CHANNEL + WHISPER_SUFFIX;
@@ -66,9 +73,10 @@ public class WebSocketsController {
   @SendTo(TOPIC_PREFIX + TAVERN_PUBLIC_MESSAGES_CHANNEL)
   public ChatMessage arenaGreeting(@Payload ChatMessage message
           , Principal user) throws Exception {
-    Thread.sleep(300); // simulated delay
 
-    String contextId = core.findUserByName(user.getName()).getResult().getContext().getContextId();
+    Context context = core.findUserByName(user.getName()).getResult().getContext();
+
+    String contextId = context.getContextId();
 
     ((CoreImpl) core).addActiveUser(user.getName(), TOPIC_PREFIX + ARENA_PUBLIC_MESSAGES_CHANNEL + contextId);
 
@@ -79,6 +87,10 @@ public class WebSocketsController {
     simpMessagingTemplate.convertAndSend(TOPIC_PREFIX + ARENA_PUBLIC_MESSAGES_CHANNEL + contextId
             , new ChatMessage(user.getName(), "<span style=\"color: green\">На арене появляется " + user.getName() + "</span> !")
                     .setConnected(true));
+
+    simpMessagingTemplate.convertAndSend(TOPIC_PREFIX + CONTEXT_PRIVATE_MESSAGES_CHANNEL + contextId
+            , new ContextEventMessage(new EventImpl(context, null, PLAY_PLAYER_ENTERED_TO_MAP, null, null), null)
+                    .addParameter(PLAYER_PARAM, user.getName()));
     return null;
   }
 

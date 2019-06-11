@@ -60,7 +60,11 @@ GAME.ModelsLibrary = function (anisotropy, loadGauge, loadProgressCallback) {
         guiAddEquipVariantMaterial: new THREE.MeshPhongMaterial({color: 0xffffff, transparent: true,}),
         guiAnonymousIconLargeMaterial: new THREE.MeshPhongMaterial({color: 0xffffff, transparent: true,}),
         guiLightCircleMaterial: new THREE.MeshPhongMaterial({color: 0xffffff, transparent: true, emissive: 0xffffff, }),
+        guiSelectedWarriorCircleMaterial: new THREE.MeshPhongMaterial({color: 0xffffff, transparent: true, emissive: 0xffffff, }),
 
+        cursorTargetDistanceMaterial: new THREE.MeshPhongMaterial({color: 0xffffff, transparent: true, emissive: 0xffffff, }),
+        cursorTargetMoveGreenMaterial: new THREE.MeshPhongMaterial({color: 0x88ffff, transparent: true, emissive: 0x55ffff, }),
+        cursorTargetMoveRedMaterial: new THREE.MeshPhongMaterial({color: 0xff5555, transparent: true, emissive: 0xff5555}),
     };
 
     this.weapons = {
@@ -77,7 +81,11 @@ GAME.ModelsLibrary = function (anisotropy, loadGauge, loadProgressCallback) {
     this.loadMethodsList.push(this.__loadGuiFormTexture__);
     this.loadMethodsList.push(this.__loadEffectsPortal_0__);
     this.loadMethodsList.push(this.__loadEffectsPortal_1__);
+    this.loadMethodsList.push(this.__loadEffectsPortal_2__);
     this.loadMethodsList.push(this.__loadEffectsLightCircle__);
+
+    this.loadMethodsList.push(this.__loadCursorTargetDistance__);
+    this.loadMethodsList.push(this.__loadCursorTargetMove__);
 
     this.loadMethodsList.push(this.__loadGuiOkButtonTexture__);
     this.loadMethodsList.push(this.__loadGuiCancelButtonTexture__);
@@ -367,7 +375,7 @@ GAME.ModelsLibrary.prototype = {
     __loadGroundTexture__: function () {
         this.__LoadTexture__("models/textures/grass/grasslight-big.jpg", function (texture) {
             texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-            texture.repeat.set(10, 10);
+            texture.repeat.set(40, 40);
             texture.center.set(0.5, 0.5);
             this.textures.grass = texture;
             this.materials.groundMaterial.map = texture;
@@ -458,6 +466,34 @@ GAME.ModelsLibrary.prototype = {
         this.__LoadTexture__(this.effectsModelFilesPath + "portal2.png", function (texture) {
             texture.center.set(0.5, 0.5);
             this.textures.portals.push(texture);
+        }.bind(this));
+
+    },
+
+    __loadEffectsPortal_2__: function () {
+        this.__LoadTexture__(this.effectsModelFilesPath + "portal3.png", function (texture) {
+            texture.center.set(0.5, 0.5);
+            this.textures.portals.push(texture);
+            this.materials.guiSelectedWarriorCircleMaterial.map = texture;
+        }.bind(this));
+
+    },
+    //================================================================================================
+
+    __loadCursorTargetDistance__: function () {
+        this.__LoadTexture__(this.effectsModelFilesPath + "targetDistance.png", function (texture) {
+            texture.center.set(0.5, 0.5);
+            this.materials.cursorTargetDistanceMaterial.map = texture;
+        }.bind(this));
+
+    },
+    //================================================================================================
+
+    __loadCursorTargetMove__: function () {
+        this.__LoadTexture__(this.effectsModelFilesPath + "targetMove.png", function (texture) {
+            texture.center.set(0.5, 0.5);
+            this.materials.cursorTargetMoveGreenMaterial.map = texture;
+            this.materials.cursorTargetMoveRedMaterial.map = texture;
         }.bind(this));
 
     },

@@ -325,4 +325,16 @@ public interface Player extends Owner {
    * @return
    */
   int getManna();
+
+  /**
+   * Вернуть индекс зоны расстановки воинов
+   * @return
+   */
+  int getStartZoneIndex();
+
+  /**
+   * Установить индекс зоны расстановки воинов
+   * @return
+   */
+  Player setStartZoneIndex(int index);
 }

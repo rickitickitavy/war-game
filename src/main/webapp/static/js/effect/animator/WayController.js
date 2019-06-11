@@ -2,12 +2,12 @@
  * Класс, содержащий схему пути из одной точки, в другую
  * @constructor
  */
-GAME.WayPath = function () {
+GAME.WayController = function () {
     /**
      *  скорость поворота. Рад / сек
      * @type {number}
      */
-    this.rotationSpeed = Math.PI;
+    this.rotationSpeed = Math.PI * 3;
 
     /**
      * скорость перемещения. ед / сек
@@ -82,8 +82,8 @@ GAME.WayPath = function () {
         });
 };
 
-GAME.WayPath.prototype = {
-    constructor: GAME.WayPath,
+GAME.WayController.prototype = {
+    constructor: GAME.WayController,
     //=========================================================================================
 
     animate: function () {
@@ -150,12 +150,12 @@ GAME.WayPath.prototype = {
         // Найти ближайшую точку пути к конечной точке
         for (var index = 0; index < this.wayPoints.length; index++) {
             var wayPoint = this.wayPoints[index];
-            var distane = (object3D.position.x - wayPoint.x) * (object3D.position.x - wayPoint.x)
+            var distance = (object3D.position.x - wayPoint.x) * (object3D.position.x - wayPoint.x)
                 + (object3D.position.y - wayPoint.y) * (object3D.position.y - wayPoint.y)
                 + (object3D.position.z - wayPoint.z) * (object3D.position.z - wayPoint.z);
 
-            if (distane < minimalDistance) {
-                minimalDistance = distane;
+            if (distance < minimalDistance) {
+                minimalDistance = distance;
                 closestIndex = index;
             }
         }
@@ -185,7 +185,7 @@ GAME.WayPath.prototype = {
 
     addWayPoints: function (newWayPoints) {
         newWayPoints.forEach(function(newWayPoint){
-            this.__addWayPoint__(newWayPoint, false)
+            this.__addWayPoint__(newWayPoint, false);
         }.bind(this));
         return this;
     },
@@ -272,16 +272,6 @@ GAME.WayPath.prototype = {
     //=========================================================================================
 
     /**
-     * Оборачивает угол из прямого для движения в обратный для движения в обратном направлении
-     * @param angle
-     * @private
-     */
-    __revertAngle__: function (angle) {
-
-    },
-    //=========================================================================================
-
-    /**
      * Указывает активно ли сейчас движение по этому пути
      * @returns {boolean}
      */
@@ -289,5 +279,10 @@ GAME.WayPath.prototype = {
         return this.active;
     }
     ,
+    //=========================================================================================
+
+    clear: function () {
+        this.wayPoints = [];
+    }
     //=========================================================================================
 };

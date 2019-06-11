@@ -63,7 +63,8 @@ GAME.ModelsLibrary = function (anisotropy, loadGauge, loadProgressCallback) {
         guiSelectedWarriorCircleMaterial: new THREE.MeshPhongMaterial({color: 0xffffff, transparent: true, emissive: 0xffffff, }),
 
         cursorTargetDistanceMaterial: new THREE.MeshPhongMaterial({color: 0xffffff, transparent: true, emissive: 0xffffff, }),
-        cursorTargetMoveMaterial: new THREE.MeshPhongMaterial({color: 0xffffff, transparent: true, emissive: 0xffffff, }),
+        cursorTargetMoveGreenMaterial: new THREE.MeshPhongMaterial({color: 0x88ffff, transparent: true, emissive: 0x55ffff, }),
+        cursorTargetMoveRedMaterial: new THREE.MeshPhongMaterial({color: 0xff5555, transparent: true, emissive: 0xff5555}),
     };
 
     this.weapons = {
@@ -491,7 +492,8 @@ GAME.ModelsLibrary.prototype = {
     __loadCursorTargetMove__: function () {
         this.__LoadTexture__(this.effectsModelFilesPath + "targetMove.png", function (texture) {
             texture.center.set(0.5, 0.5);
-            this.materials.cursorTargetMoveMaterial.map = texture;
+            this.materials.cursorTargetMoveGreenMaterial.map = texture;
+            this.materials.cursorTargetMoveRedMaterial.map = texture;
         }.bind(this));
 
     },

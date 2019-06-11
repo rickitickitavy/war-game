@@ -125,11 +125,29 @@ GAME.Arena.prototype = {
     translateMapCoordsToGame: function (coords) {
         const cellSize = GAME.arena.contextMetadata.context.mapMetadata.simpleUnitSize;
         return {
-            x: (coords.x / GAME.userSettingsKeeper.arena.scale + this.contextMetadata.context.mapMetadata.width / 2) * cellSize,
-            y: (coords.z / GAME.userSettingsKeeper.arena.scale + this.contextMetadata.context.mapMetadata.height / 2) * cellSize,
+            x: ((coords.x / GAME.userSettingsKeeper.arena.scale + this.contextMetadata.context.mapMetadata.width / 2) * cellSize).toFixed(0),
+            y: ((coords.z / GAME.userSettingsKeeper.arena.scale + this.contextMetadata.context.mapMetadata.height / 2) * cellSize).toFixed(0),
         }
     },
     //===============================================================================
+
+    /**
+     * Проверка допустимости движения в указанные координаты
+     * @param groundCoords
+     * @private
+     */
+    canMoveTo: function(groundCoords, warriorMetadata){
+        const powOfMinDistance = GAME.arena.contextMetadata.context.gameRules.warriorSize * GAME.arena.contextMetadata.context.gameRules.warriorSize;
+        return GAME.arena.contextMetadata.context.players.find(
+            player => player.warriors.find(
+                warrior =>
+                    warrior != warriorMetadata
+                    && (Math.pow(groundCoords.x - warrior.coords.x, 2) + Math.pow(groundCoords.y - warrior.coords.y, 2)) <= powOfMinDistance
+            )
+        )
+            ? false : true;
+    },
+    //============================================================================================
 
     /**
      * Рассполагает на сцене зоны расстановки войск своих и вражеских
@@ -281,7 +299,9 @@ GAME.Arena.prototype = {
             if (this.selectedWarrior && this.selectedWarrior.warriorObject.playerMetadata.userName == this.user) {
                 const mapCoords = GAME.flowCamera.unprojectScreePositionToVector3(GAME.flowCamera.mousePosition);
                 const coords = this.translateMapCoordsToGame(mapCoords);
-                GAME.apiRestClient.moveWarriorTo(this.selectedWarrior.id, coords.x.toFixed(0), coords.y.toFixed(0));
+                if (GAME.arena.canMoveTo(coords, this.selectedWarrior)) {
+                    GAME.apiRestClient.moveWarriorTo(this.selectedWarrior.id, coords.x, coords.y);
+                }
             }
         }
     },

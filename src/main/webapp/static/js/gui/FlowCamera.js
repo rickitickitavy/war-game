@@ -398,15 +398,16 @@ THREE.FlowCamera.prototype = {
         event.stopPropagation();
         if (this.enabled) {
             if (event.ctrlKey) {
-                var deltaY = this.camera.position.y;
-                this.camera.position.y += event.deltaY * this.wheelCoef;
-                if (this.camera.position.y < this.heightRestrictions.bottom) {
-                    this.camera.position.y = this.heightRestrictions.bottom;
-                } else if (this.camera.position.y > this.heightRestrictions.top) {
-                    this.camera.position.y = this.heightRestrictions.top;
-                }
-                deltaY -= this.camera.position.y;
-                this.target.y -= deltaY;
+                // var deltaY = this.camera.position.y;
+                // this.camera.position.y += event.deltaY * this.wheelCoef;
+                // if (this.camera.position.y < this.heightRestrictions.bottom) {
+                //     this.camera.position.y = this.heightRestrictions.bottom;
+                // } else if (this.camera.position.y > this.heightRestrictions.top) {
+                //     this.camera.position.y = this.heightRestrictions.top;
+                // }
+                // deltaY -= this.camera.position.y;
+                this.target.y -= event.deltaY * this.wheelCoef;
+                GAME.camera.lookAt(this.cameraPosition.x - this.delta.x, this.target.y, this.cameraPosition.z - this.delta.z);
             } else {
                 this.destination.y += event.deltaY * this.wheelCoef;
                 if (this.destination.y < this.heightRestrictions.bottom) {

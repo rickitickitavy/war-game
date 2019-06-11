@@ -28,7 +28,8 @@ GAME.ArenaScene = function () {
     this.warriorSelectorRingOwner = null;
 
     // объект курсора для перемещения
-    this.targetMovePointer = null;
+    this.targetMovePointerGreen = null;
+    this.targetMovePointerRed = null;
     this.destinationAtackRangedPointer = null;
 
     // Текущий курсор
@@ -86,7 +87,7 @@ GAME.ArenaScene.prototype = {
                     if (GAME.arena.hoveredWarrior) {
                         // мышь над воином. Если это тот воин, что отмечен, то кусор движения
                         if (GAME.arena.hoveredWarrior == this.selectedWarrior) {
-                            cursor = this.targetMovePointer;
+                            cursor = this.targetMovePointerGreen;
                         } else
                         // Если это вражеский воин, то курсор атаки. Пока одинаковый для всех
                         if (GAME.arena.hoveredWarrior.warriorObject.playerMetadata.userName != GAME.arena.user) {
@@ -94,11 +95,16 @@ GAME.ArenaScene.prototype = {
                             cursor = this.destinationAtackRangedPointer;
                         } else {
                             // свой воин. Курсор движения, но заблокированный
-                            cursor = this.targetMovePointer;
+                            cursor = this.targetMovePointerRed;
                         }
                     } else {
                         // свободное место. Просчитаем, что можно двигать сюда
-                        cursor = this.targetMovePointer;
+                        const gameCoords = GAME.arena.translateMapCoordsToGame(GAME.flowCamera.groundCoords);
+                        if (GAME.arena.canMoveTo(gameCoords, this.selectedWarrior)){
+                            cursor = this.targetMovePointerGreen;
+                        } else {
+                            cursor = this.targetMovePointerRed;
+                        }
                     }
                 }
             }
@@ -243,9 +249,24 @@ GAME.ArenaScene.prototype = {
      * Создание курсора перемещения
      * @private
      */
-    __createCursorTargetMove__: function(){
+    __createCursorTargetMoveGreen__: function(){
         const geo = new THREE.PlaneBufferGeometry(0.6, 0.6, 1, 1);
-        const mat = GAME.modelsLibrary.materials.cursorTargetMoveMaterial.clone();
+        const mat = GAME.modelsLibrary.materials.cursorTargetMoveGreenMaterial.clone();
+        // mat.emissiveMap = null;
+        const obj = new THREE.Mesh(geo, mat);
+        obj.rotation.x = - Math.PI / 2;
+
+        return obj;
+    },
+    //=================================================================================
+
+    /**
+     * Создание курсора перемещения
+     * @private
+     */
+    __createCursorTargetMoveRed__: function(){
+        const geo = new THREE.PlaneBufferGeometry(0.6, 0.6, 1, 1);
+        const mat = GAME.modelsLibrary.materials.cursorTargetMoveRedMaterial.clone();
         // mat.emissiveMap = null;
         const obj = new THREE.Mesh(geo, mat);
         obj.rotation.x = - Math.PI / 2;
@@ -293,7 +314,8 @@ GAME.ArenaScene.prototype = {
         this.warriorSelectorRing = this.__createWarriorSelectorRing__();
 
         this.destinationAtackRangedPointer = this.__createCursorAttackRanged__();
-        this.targetMovePointer = this.__createCursorTargetMove__();
+        this.targetMovePointerGreen = this.__createCursorTargetMoveGreen__();
+        this.targetMovePointerRed = this.__createCursorTargetMoveRed__();
 
         // Установим новый курсор запроса к серверу и метод вывода ошибки на экран
         GAME.apiRestClient.lockCursor = GAME.guiFormManager.modalCursor;

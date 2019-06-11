@@ -7,7 +7,7 @@ GAME.WayController = function () {
      *  скорость поворота. Рад / сек
      * @type {number}
      */
-    this.rotationSpeed = Math.PI;
+    this.rotationSpeed = Math.PI * 3;
 
     /**
      * скорость перемещения. ед / сек

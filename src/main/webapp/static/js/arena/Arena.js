@@ -24,6 +24,8 @@ GAME.Arena = function (user, privateContextTopic, publicContextTopic, tavernPubl
     document.getElementById("sendButtonCell").style.width = "10px";
     // this.chatContainer.style.height = "150px";
 
+    this.menuButtonsPlace = document.getElementById("menuButtonsPlace");
+
     this.showError = this.__htmlShowMessage__.bind(this);
 
     // Воин, над которым находится мышь
@@ -65,6 +67,8 @@ GAME.Arena.prototype = {
                 GAME.apiRestClient.gameContextUUID = contextMetadata.context.contextId;
                 GAME.apiRestClient.getGameFullData(function (result) {
                         this.contextMetadata = {context: JSON.parse(result.result)};
+
+                        this.__createTopMenu__();
 
                         this.__initWebSockAndChat_();
 
@@ -136,7 +140,7 @@ GAME.Arena.prototype = {
      * @param groundCoords
      * @private
      */
-    canMoveTo: function(groundCoords, warriorMetadata){
+    canMoveTo: function (groundCoords, warriorMetadata) {
         const powOfMinDistance = GAME.arena.contextMetadata.context.gameRules.warriorSize * GAME.arena.contextMetadata.context.gameRules.warriorSize;
         return GAME.arena.contextMetadata.context.players.find(
             player => player.warriors.find(
@@ -189,8 +193,8 @@ GAME.Arena.prototype = {
                         , player.userName == this.user
                             ? thisPlayerPlaceZoneMaterial
                             : otherPlayerPlaceZoneMaterial);
-                    mesh.position.set(0, 0, -geoSize.y / 2 );
-                    mesh.rotation.x = -Math.PI /2;
+                    mesh.position.set(0, 0, -geoSize.y / 2);
+                    mesh.rotation.x = -Math.PI / 2;
                     object3D.add(mesh);
 
                     geo = new THREE.PlaneBufferGeometry(geoSize.x
@@ -200,8 +204,8 @@ GAME.Arena.prototype = {
                         , player.userName == this.user
                             ? thisPlayerPlaceZoneMaterial
                             : otherPlayerPlaceZoneMaterial);
-                    mesh.position.set(0, 0, geoSize.y / 2 );
-                    mesh.rotation.x = -Math.PI /2;
+                    mesh.position.set(0, 0, geoSize.y / 2);
+                    mesh.rotation.x = -Math.PI / 2;
                     object3D.add(mesh);
 
                     geo = new THREE.PlaneBufferGeometry(lineWeight
@@ -211,8 +215,8 @@ GAME.Arena.prototype = {
                         , player.userName == this.user
                             ? thisPlayerPlaceZoneMaterial
                             : otherPlayerPlaceZoneMaterial);
-                    mesh.position.set(- geoSize.x / 2, 0, 0 );
-                    mesh.rotation.x = -Math.PI /2;
+                    mesh.position.set(-geoSize.x / 2, 0, 0);
+                    mesh.rotation.x = -Math.PI / 2;
                     object3D.add(mesh);
 
                     geo = new THREE.PlaneBufferGeometry(lineWeight
@@ -222,8 +226,8 @@ GAME.Arena.prototype = {
                         , player.userName == this.user
                             ? thisPlayerPlaceZoneMaterial
                             : otherPlayerPlaceZoneMaterial);
-                    mesh.position.set(geoSize.x / 2, 0, 0 );
-                    mesh.rotation.x = -Math.PI /2;
+                    mesh.position.set(geoSize.x / 2, 0, 0);
+                    mesh.rotation.x = -Math.PI / 2;
                     object3D.add(mesh);
 
 
@@ -266,13 +270,13 @@ GAME.Arena.prototype = {
 
         // если есть выделенный воин, то проведем черту от него
 
-        if (warrior != this.hoveredWarrior){
+        if (warrior != this.hoveredWarrior) {
             // что-то изменилось
-            if (this.hoveredWarrior){
+            if (this.hoveredWarrior) {
                 this.hoveredWarrior.warriorObject.highLighted = false;
             }
 
-            if (warrior){
+            if (warrior) {
                 warrior.warriorObject.highLighted = true;
             }
             this.hoveredWarrior = warrior;
@@ -289,13 +293,13 @@ GAME.Arena.prototype = {
      * @param event
      * @private
      */
-    __mouseDownHandler__: function(event){
+    __mouseDownHandler__: function (event) {
         if (event.button == 0) {
             if (this.hoveredWarrior != this.selectedWarrior) {
                 GAME.arenaScene.selectWarrior(this.hoveredWarrior);
                 this.selectedWarrior = this.hoveredWarrior;
             }
-        } else if (event.button == 2){
+        } else if (event.button == 2) {
             if (this.selectedWarrior && this.selectedWarrior.warriorObject.playerMetadata.userName == this.user) {
                 const mapCoords = GAME.flowCamera.unprojectScreePositionToVector3(GAME.flowCamera.mousePosition);
                 const coords = this.translateMapCoordsToGame(mapCoords);
@@ -316,6 +320,8 @@ GAME.Arena.prototype = {
         this.contextMetadata.context.players.forEach(function (player) {
             this.__createPlayerObjects__(player);
         }.bind(this));
+
+        this.__fillPlayerMenuPlates__();
 
         this.showError = GAME.apiRestClient.externalShowErrorMethod.bind(this);
 
@@ -416,6 +422,12 @@ GAME.Arena.prototype = {
                 this.__disconnectPlayerFromGame__(msg);
                 break;
 
+            // отключение пользователя от игры.
+            case "PLAYER_CONNECTED":
+                // обработка отключения пользователя
+                this.__fillPlayerMenuPlates__(msg.context.players.find(player => player.userName == msg.params.player));
+                break;
+
             case "GAME_CONTEXT_REMOVED":
                 // контекста игры более нет
                 this.showError("Создатель игры покинул ее навсегда. Бой отменен", function () {
@@ -437,6 +449,7 @@ GAME.Arena.prototype = {
         const newCoords = msg.params.warrior.coords;
 
         const mapOldCoords = this.translateGameCoordsToMap(warrior.coords);
+        mapOldCoords.w = warrior.warriorObject.object3DPositionEmulator.rotation.y;
         const mapNewCoords = this.translateGameCoordsToMap(newCoords);
 
         warrior.warriorObject.wayController.clear();
@@ -464,7 +477,7 @@ GAME.Arena.prototype = {
 
             var index = -1;
             const players = this.contextMetadata.context.players;
-            for (i = 0; players.length; i++) {
+            for (i = 0; i< players.length; i++) {
                 if (players[i].userName == msg.params.player) {
                     index = i;
                     break;
@@ -480,6 +493,7 @@ GAME.Arena.prototype = {
             // выдать на экран уведомление, что пользователь отключился. Владельцу предложить вариант завершить турнир,
             // а остальным покинуть или завершить. При этом идет ожидание возвращения игрока
         }
+        this.__fillPlayerMenuPlates__();
     },
     //============================================================================================
 
@@ -579,8 +593,9 @@ GAME.Arena.prototype = {
     __removePlayerFromArena__: function (player) {
         if (player.startZoneObject3D) {
             GAME.scene.remove(player.startZoneObject3D);
-            player.startZoneObject3D.geometry.dispose();
-            player.startZoneObject3D.material.dispose();
+
+            player.startZoneObject3D.children.forEach(child => child.geometry.dispose());
+            player.startZoneObject3D.children[0].material.dispose();
 
             // Удаление воинов
             player.warriors.forEach(function (warrior) {
@@ -600,6 +615,60 @@ GAME.Arena.prototype = {
      */
     __appendWarriorToArena__: function (msg) {
 
+    },
+    //============================================================================================
+
+    /**
+     * Создание верхнего меню
+     * @private
+     */
+    __createTopMenu__: function () {
+        this.topMenu = {
+            playerPlates: [],
+
+        };
+
+        for (i = 0; i < this.contextMetadata.context.mapMetadata.maxPlayersCount; i++) {
+            const playerMenuPlate = document.createElement("div");
+            this.topMenu.playerPlates.push(playerMenuPlate);
+            playerMenuPlate.setAttribute("class", "arenaMenuPlayerPlate");
+            playerMenuPlate.setAttribute("style", "background-color: #770000");
+            this.menuButtonsPlace.appendChild(playerMenuPlate);
+            playerMenuPlate.playerMetadata = null;
+        }
+        // this.menuButtonsPlace
+    },
+    //============================================================================================
+
+    /**
+     * Зполняет текст и статус плашек игроков
+     * @private
+     */
+    __fillPlayerMenuPlates__: function (additionalPlayer) {
+
+        const setPlateStatus = function (player, index) {
+            this.topMenu.playerPlates[index].playerMetadata = player;
+            this.topMenu.playerPlates[index].innerHTML = this.topMenu.playerPlates[index].playerMetadata.userName;
+
+            this.topMenu.playerPlates[index].setAttribute("style", "background-color: " +
+                (this.topMenu.playerPlates[index].playerMetadata.readyToPlay
+                    ? "007700"
+                    : "#777700"));
+        }.bind(this);
+
+        for (i = 0; i < this.topMenu.playerPlates.length; i++) {
+            this.topMenu.playerPlates[i].playerMetadata = null;
+            this.topMenu.playerPlates[i].innerHTML = "ОЖИДАНИЕ";
+            this.topMenu.playerPlates[i].setAttribute("style", "background-color: #770000");
+        }
+
+        for (j = 0; j < this.contextMetadata.context.players.length; j++) {
+            setPlateStatus( this.contextMetadata.context.players[j], j);
+        }
+
+        if (additionalPlayer){
+            setPlateStatus(additionalPlayer, j);
+        }
     },
     //============================================================================================
 };

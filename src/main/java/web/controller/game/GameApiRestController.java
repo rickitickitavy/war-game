@@ -61,6 +61,7 @@ public class GameApiRestController extends AbstractRestService {
 
   public static final String SAVE_WARRIOR_AMMUNITION_METHOD = "saveWarriorAmmunition";
   public static final String RENAME_WARRIOR_AMMUNITION_METHOD = "renameWarriorAmmunition";
+  public static final String SET_READY_TO_PLAY_STATUS_METHOD = "playerReadyToPlay";
   public static final String REMOVE_WARRIOR_AMMUNITION_METHOD = "removeWarriorAmmunition";
 
   public static final String GET_PLAYER_WARRIORS_METHOD = "getPlayerWarriors";
@@ -137,6 +138,23 @@ public class GameApiRestController extends AbstractRestService {
     return contextResult.isFail()
             ? ResultResponse.failedAsJson(GIVE_ARTIFACT_TO_PLAYER_METHOD, contextResult.getError())
             : ResultResponse.succeedAsJson(GIVE_ARTIFACT_TO_PLAYER_METHOD, contextResult.getResult().getId());
+  }
+  //===================================================================================
+
+  /**
+   * Задать готовность игрока к бою
+   *
+   * @return
+   */
+  @RequestMapping(method = GET, path = {"/" + SET_READY_TO_PLAY_STATUS_METHOD}, produces = "application/json; charset=utf-8")
+  @ResponseBody
+  public String playerReadyToPlay(
+          @RequestParam(value = "readyToPlay") Boolean readyToPlay) {
+    Result<Player> result = getLoggedinUserName()
+            .map(userName -> gameWrapper.playerReadyToPlay(userName, readyToPlay));
+    return result.isFail()
+            ? ResultResponse.failedAsJson(SET_READY_TO_PLAY_STATUS_METHOD, result.getError())
+            : ResultResponse.succeedAsJson(SET_READY_TO_PLAY_STATUS_METHOD, result.getResult().isReadyToPlay());
   }
   //===================================================================================
 

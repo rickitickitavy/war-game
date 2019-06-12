@@ -58,7 +58,6 @@ GAME.Arena.prototype = {
                     this.__cantLoadArenaError__("У вас нет активной игры");
                     return;
                 }
-                //
 
                 this.arenaPublicChatTopic += contextMetadata.context.contextId;
                 this.privateContextTopic += contextMetadata.context.contextId;
@@ -422,10 +421,20 @@ GAME.Arena.prototype = {
                 this.__disconnectPlayerFromGame__(msg);
                 break;
 
+                // готовность игрока к игре. расстановка окончена
+            case "PLAYER_CHANGED_ITS_READY_TO_PLAY_STATUS":
+                this.__readyToPlayEventHandler__(msg);
+                break;
+
             // отключение пользователя от игры.
             case "PLAYER_CONNECTED":
                 // обработка отключения пользователя
                 this.__fillPlayerMenuPlates__(msg.context.players.find(player => player.userName == msg.params.player));
+                break;
+
+                // Начало игры
+            case "GAME_CONTEXT_GAME_HAS_BEGAN":
+                this.__gameHasBeganEventHandler__(msg);
                 break;
 
             case "GAME_CONTEXT_REMOVED":
@@ -434,6 +443,19 @@ GAME.Arena.prototype = {
                     window.location = "tavern";
                 }.bind(this));
                 break;
+        }
+    },
+    //============================================================================================
+
+    __gameHasBeganEventHandler__: function(msg){
+        // убрать периметры
+        this.contextMetadata.context.players.forEach(function (player){
+            this.__removePlayerStartZone__(player);
+        }.bind(this));
+
+        // убрать кнопку готовности
+        if (this.topMenu.buttonReadyToPlay){
+            this.menuButtonsPlace.removeChild(this.topMenu.buttonReadyToPlay);
         }
     },
     //============================================================================================
@@ -462,6 +484,16 @@ GAME.Arena.prototype = {
         warrior.originalCoords.x = msg.params.warrior.originalCoords.x;
         warrior.originalCoords.y = msg.params.warrior.originalCoords.y;
 
+        warrior.moveLocked = msg.params.warrior.moveLocked;
+        warrior.rollbackAvailable = msg.params.warrior.rollbackAvailable;
+        warrior.touchedAtThisTurn = msg.params.warrior.touchedAtThisTurn;
+        warrior.treatedActionPointsForMove = msg.params.warrior.treatedActionPointsForMove;
+        warrior.actionPoints = msg.params.warrior.actionPoints;
+
+        if (this.contextMetadata.context.gameRan){
+            // Надо поставить к началу координат хода воина метку и проложить линию от нее до текущей координаты воина
+            warrior.warriorObject.showStartPointer();
+        }
     },
     //============================================================================================
 
@@ -477,7 +509,7 @@ GAME.Arena.prototype = {
 
             var index = -1;
             const players = this.contextMetadata.context.players;
-            for (i = 0; i< players.length; i++) {
+            for (i = 0; i < players.length; i++) {
                 if (players[i].userName == msg.params.player) {
                     index = i;
                     break;
@@ -585,6 +617,14 @@ GAME.Arena.prototype = {
     },
     //============================================================================================
 
+    __removePlayerStartZone__: function(player){
+        GAME.scene.remove(player.startZoneObject3D);
+
+        player.startZoneObject3D.children.forEach(child => child.geometry.dispose());
+        player.startZoneObject3D.children[0].material.dispose();
+    },
+    //============================================================================================
+
     /**
      * Удалить воинов игрока, локации, данные и освободить память
      * @param userName
@@ -592,10 +632,7 @@ GAME.Arena.prototype = {
      */
     __removePlayerFromArena__: function (player) {
         if (player.startZoneObject3D) {
-            GAME.scene.remove(player.startZoneObject3D);
-
-            player.startZoneObject3D.children.forEach(child => child.geometry.dispose());
-            player.startZoneObject3D.children[0].material.dispose();
+            this.__removePlayerStartZone__(player);
 
             // Удаление воинов
             player.warriors.forEach(function (warrior) {
@@ -618,6 +655,14 @@ GAME.Arena.prototype = {
     },
     //============================================================================================
 
+    __createMenuPlate__: function () {
+        const playerMenuPlate = document.createElement("div");
+        playerMenuPlate.setAttribute("class", "arenaMenuPlate");
+        this.menuButtonsPlace.appendChild(playerMenuPlate);
+        return playerMenuPlate;
+    },
+    //============================================================================================
+
     /**
      * Создание верхнего меню
      * @private
@@ -625,18 +670,41 @@ GAME.Arena.prototype = {
     __createTopMenu__: function () {
         this.topMenu = {
             playerPlates: [],
-
+            buttonReadyToPlay: null,
         };
 
         for (i = 0; i < this.contextMetadata.context.mapMetadata.maxPlayersCount; i++) {
-            const playerMenuPlate = document.createElement("div");
+            const playerMenuPlate = this.__createMenuPlate__();
             this.topMenu.playerPlates.push(playerMenuPlate);
-            playerMenuPlate.setAttribute("class", "arenaMenuPlayerPlate");
             playerMenuPlate.setAttribute("style", "background-color: #770000");
-            this.menuButtonsPlace.appendChild(playerMenuPlate);
             playerMenuPlate.playerMetadata = null;
         }
-        // this.menuButtonsPlace
+
+        if (!this.contextMetadata.context.gameRan) {
+            this.topMenu.buttonReadyToPlay = this.__createMenuPlate__();
+            this.topMenu.buttonReadyToPlay.innerHTML = "Готов";
+
+            this.topMenu.buttonReadyToPlay.onclick = this.__readyToPlayButtonPressed__.bind(this);
+
+            const player = this.contextMetadata.context.players.find(player => player.userName == this.user);
+            this.topMenu.buttonReadyToPlay.setAttribute("style", "background-color: " + (
+                player.readyToPlay
+                    ? "#55ff55"
+                    : "#888888"
+            ));
+        }
+
+
+    },
+    //============================================================================================
+
+    /**
+     * Реакция на нажатие кнопки готовности к игре
+     * @private
+     */
+    __readyToPlayButtonPressed__: function(){
+        const player = this.contextMetadata.context.players.find(player => player.userName == GAME.arena.user);
+        GAME.apiRestClient.playerReadyToPlay(!player.readyToPlay);
     },
     //============================================================================================
 
@@ -663,12 +731,30 @@ GAME.Arena.prototype = {
         }
 
         for (j = 0; j < this.contextMetadata.context.players.length; j++) {
-            setPlateStatus( this.contextMetadata.context.players[j], j);
+            setPlateStatus(this.contextMetadata.context.players[j], j);
         }
 
-        if (additionalPlayer){
+        if (additionalPlayer) {
             setPlateStatus(additionalPlayer, j);
         }
+    },
+    //============================================================================================
+
+    __readyToPlayEventHandler__: function(msg){
+        const newPlayer = msg.context.players.find(player => player.userName == msg.params.player);
+        const player = this.contextMetadata.context.players.find(player => player.userName == msg.params.player);
+        player.readyToPlay = newPlayer.readyToPlay;
+
+        // Если это я сам, то надо еще и кнопку поправить
+        if (newPlayer.userName == this.user){
+            this.topMenu.buttonReadyToPlay.setAttribute("style", "background-color: " + (
+                player.readyToPlay
+                    ? "#55ff55"
+                    : "#888888"
+            ));
+        }
+
+        this.__fillPlayerMenuPlates__();
     },
     //============================================================================================
 };

@@ -1,5 +1,7 @@
-GAME.GameMetadata = function(externalShowErrorMethod, gameApiUrl){
+GAME.GameMetadata = function(externalShowErrorMethod, gameApiUrl, loadHeroes){
     GAME.gameMetadata = this;
+
+    this.loadHeroes = loadHeroes;
 
     /**
      * Методо тображения ошибки
@@ -64,7 +66,10 @@ GAME.GameMetadata.prototype = {
         this.loadMethodsList.push(this.__loadPlayerSpells__.bind(this));
         this.loadMethodsList.push(this.__loadWarriorArtifacts__.bind(this));
         this.loadMethodsList.push(this.__loadPlayerArtifacts__.bind(this));
-        this.loadMethodsList.push(this.__loadHeroes__.bind(this));
+
+        if (this.loadHeroes) {
+            this.loadMethodsList.push(this.__loadHeroes__.bind(this));
+        }
 
 
         this.loadMethodsList.push(loadMetadataIsDoneCallback);

@@ -82,8 +82,8 @@ public class DefenceTest extends AbstractMapTest {
     Assert.isTrue(warriorResult.getResult().getCoords().equals(800, 520), "Неверные координаты воина 2 игрока 2");
 
     // Игроки готовы
-    assertSuccess(gameWrapper.playerReady(player1, true));
-    assertSuccess(gameWrapper.playerReady(player2, true));
+    assertSuccess(gameWrapper.playerReadyToPlay(player1, true));
+    assertSuccess(gameWrapper.playerReadyToPlay(player2, true));
 
     // если первым ходитигрок 2, то передаем ход игроку 1
     gameWrapper.getPlayerOwnsTheRound(gameContext)

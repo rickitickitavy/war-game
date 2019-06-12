@@ -108,10 +108,10 @@ public class WeaponsTest extends AbstractMapTest {
     Assert.isTrue(attackResult.isFail(CONTEXT_GAME_NOT_STARTED), "Атака при не начатой игре удалась");
 
     // Игрок 1 готов
-    assertSuccess(gameWrapper.playerReady(player1, true));
+    assertSuccess(gameWrapper.playerReadyToPlay(player1, true));
 
     // Игрок 2 готов
-    assertSuccess(gameWrapper.playerReady(player2, true));
+    assertSuccess(gameWrapper.playerReadyToPlay(player2, true));
 
     // если первым ходитигрок 2, то передаем ход игроку 1
     gameWrapper.getPlayerOwnsTheRound(gameContext)

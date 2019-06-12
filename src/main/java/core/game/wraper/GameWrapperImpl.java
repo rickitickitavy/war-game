@@ -299,7 +299,7 @@ public class GameWrapperImpl implements GameWrapper {
 //===================================================================================================
 
   @Override
-  public Result<Player> playerReady(String userName, boolean readyToPlay) {
+  public Result<Player> playerReadyToPlay(String userName, boolean readyToPlay) {
     return core.findUserByName(userName)
             .mapSafe(foundPlayer -> foundPlayer.findContext()
                     .map(foundContext -> foundContext.setPlayerReadyToGameState(foundPlayer, readyToPlay)))

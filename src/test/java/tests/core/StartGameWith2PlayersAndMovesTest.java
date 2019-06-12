@@ -85,7 +85,7 @@ public class StartGameWith2PlayersAndMovesTest extends AbstractMapTest {
     Assert.isTrue(warriorResult.getResult().getCoords().equals(new Coords(200, 400)), extractError(warriorResult));
 
     // игрок 1 готов
-    Result<Player> playerResult = gameWrapper.playerReady(player1, true);
+    Result<Player> playerResult = gameWrapper.playerReadyToPlay(player1, true);
     assertSuccess(playerResult);
     Result r = gameWrapper.getCore().findGameContextByUID(gameContext)
             .map(context -> context.findUserByName(player1)
@@ -96,7 +96,7 @@ public class StartGameWith2PlayersAndMovesTest extends AbstractMapTest {
     assertSuccess(r);
 
     // игрок 2 готов
-    playerResult = gameWrapper.playerReady(player2, true);
+    playerResult = gameWrapper.playerReadyToPlay(player2, true);
     assertSuccess(playerResult);
     assertSuccess(gameWrapper.getCore().findGameContextByUID(gameContext)
             .map(context -> context.findUserByName(player2)

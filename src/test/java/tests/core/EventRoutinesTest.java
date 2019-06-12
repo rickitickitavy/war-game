@@ -42,7 +42,7 @@ public class EventRoutinesTest extends AbstractMapTest {
     AtomicBoolean eventDone = new AtomicBoolean(false);
     String subId = gameWrapper.getCore().findGameContextByUID(gameContext).getResult().subscribeEvent(event -> eventDone.set(true), EventType.PLAYER_CHANGED_ITS_READY_TO_PLAY_STATUS);
     // игрок 1 готов
-    Result<Player> playerResult = gameWrapper.playerReady(player1, true);
+    Result<Player> playerResult = gameWrapper.playerReadyToPlay(player1, true);
     assertSuccess(playerResult);
     Assert.isTrue(eventDone.get(), "события не было");
 
@@ -50,14 +50,14 @@ public class EventRoutinesTest extends AbstractMapTest {
     gameWrapper.getCore().findGameContextByUID(gameContext).getResult().unsubscribeEvent(subId, EventType.PLAYER_CHANGED_ITS_READY_TO_PLAY_STATUS);
     eventDone.set(false);
     // игрок 1 НЕ готов
-    playerResult = gameWrapper.playerReady(player1, false);
+    playerResult = gameWrapper.playerReadyToPlay(player1, false);
     assertSuccess(playerResult);
     Assert.isTrue(!eventDone.get(), "события было");
 
     // опять подпишемся на это событие
     subId = gameWrapper.getCore().findGameContextByUID(gameContext).getResult().subscribeEvent(event -> eventDone.set(true), EventType.PLAYER_CHANGED_ITS_READY_TO_PLAY_STATUS);
     // игрок 1 готов
-    playerResult = gameWrapper.playerReady(player1, true);
+    playerResult = gameWrapper.playerReadyToPlay(player1, true);
     assertSuccess(playerResult);
     Assert.isTrue(eventDone.get(), "события не было");
 
@@ -65,7 +65,7 @@ public class EventRoutinesTest extends AbstractMapTest {
     gameWrapper.getCore().findGameContextByUID(gameContext).getResult().unsubscribeEvent(subId);
     eventDone.set(false);
     // игрок 1 НЕ готов
-    playerResult = gameWrapper.playerReady(player1, false);
+    playerResult = gameWrapper.playerReadyToPlay(player1, false);
     assertSuccess(playerResult);
     Assert.isTrue(!eventDone.get(), "события было");
 

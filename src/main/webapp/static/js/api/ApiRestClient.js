@@ -528,6 +528,22 @@ GAME.ApiRestClient.prototype = {
     //=============================================================================================
 
     /**
+     * Запросить список карт
+     * @param callback
+     */
+    playerReadyToPlay: function (readyToPlay, callback, errorCallback) {
+        this.lockCursor.show();
+        $.ajax({
+            url: this.gameApiUrl + "playerReadyToPlay",
+            data: "readyToPlay=" + readyToPlay,
+            success: this.__parseSuccessResponse__.bind(this, callback, errorCallback),
+            error: this.__responseFailed__.bind(this, errorCallback),
+            dataType: "json"
+        });
+    },
+    //=============================================================================================
+
+    /**
      * Разбор нормального ответа от вызванного сервиса. В нем может быть ошибка
      */
     __parseSuccessResponse__: function (callback, errorCallback, response) {

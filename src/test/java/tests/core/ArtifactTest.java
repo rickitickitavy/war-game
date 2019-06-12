@@ -90,10 +90,10 @@ public class ArtifactTest extends AbstractMapTest {
     assertSuccess(gameWrapper.dropArtifactByPlayer(gameContext, player1, artifact2Id));
 
     // Игрок 1 готов
-    assertSuccess(gameWrapper.playerReady(player1, true));
+    assertSuccess(gameWrapper.playerReadyToPlay(player1, true));
 
     // Игрок 2 готов
-    assertSuccess(gameWrapper.playerReady(player2, true));
+    assertSuccess(gameWrapper.playerReadyToPlay(player2, true));
 
     // проверим, что артефакт еще работает. должно быть 6 базовых, 10 - способность персонажа и 20 - артефакт
     Assert.isTrue(warriorImpl1p1.getAttributes().getLuckRangeAtack() == 36, "Добавленный артефакт после старта игры перестал действовать");

@@ -78,8 +78,8 @@ GAME.ArenaScene.prototype = {
         var cursor = null;
 
         if (GAME.flowCamera.groundCoords) {
-
-            if (this.selectedWarrior) {
+            const player = GAME.arena.contextMetadata.context.players.find(player => player.userName == GAME.arena.user);
+            if (this.selectedWarrior && !player.readyToPlay) {
                 if (this.selectedWarrior.warriorObject.playerMetadata.userName != GAME.arena.user) {
                     // Это не свой воин. Не может быть никакого курсора
                 } else {
@@ -175,7 +175,7 @@ GAME.ArenaScene.prototype = {
 
         //загрузим объекты
         // объект загрузки метаданных игры
-        this.gameMetadata = new GAME.GameMetadata(this.showError, this.apiUrl);
+        this.gameMetadata = new GAME.GameMetadata(this.showError, this.apiUrl, !GAME.arena.contextMetadata.context.gameRan);
 
         new THREE.FlowCamera(this.camera, new THREE.Vector3(0, 8, 14), new THREE.Vector3(0, 0, -10)
             , {

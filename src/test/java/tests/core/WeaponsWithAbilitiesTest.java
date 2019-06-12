@@ -88,10 +88,10 @@ public class WeaponsWithAbilitiesTest extends AbstractMapTest {
     Warrior warriorImpl2p2 = warriorResult.getResult();
 
     // Игрок 1 готов
-    assertSuccess(gameWrapper.playerReady(player1, true));
+    assertSuccess(gameWrapper.playerReadyToPlay(player1, true));
 
     // Игрок 2 готов
-    assertSuccess(gameWrapper.playerReady(player2, true));
+    assertSuccess(gameWrapper.playerReadyToPlay(player2, true));
 
     // проверим значение удачи в стрельбу у воина 1 игрока 1. Базовое значение 6. Благодаря способности удачи
     // оно должно вырасти до 16

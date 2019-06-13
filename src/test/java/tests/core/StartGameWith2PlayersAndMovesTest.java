@@ -77,7 +77,8 @@ public class StartGameWith2PlayersAndMovesTest extends AbstractMapTest {
     // Двигаем воина 1 игрока 1 на воина 1 игрока 2. Упремся в периметр идалее него не уйдет. Перемещение успешно ДО периметра
     warriorResult = gameWrapper.moveWarriorTo(gameContext, player1, warrior1p1, new Coords(210, 610));
     assertSuccess(warriorResult);
-    Assert.isTrue(warriorResult.getResult().getCoords().equals(new Coords(324, 490)), extractError(warriorResult));
+    Assert.isTrue(warriorResult.getResult().getCoords().equals(new Coords(315, 499)), extractError(warriorResult));
+//    Assert.isTrue(warriorResult.getResult().getCoords().equals(new Coords(324, 490)), extractError(warriorResult));
 
     // ставим воина в исходную позицию
     warriorResult = gameWrapper.moveWarriorTo(gameContext, player1, warrior1p1, new Coords(200, 400));

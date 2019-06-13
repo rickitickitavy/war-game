@@ -33,6 +33,9 @@ GAME.Arena = function (user, privateContextTopic, publicContextTopic, tavernPubl
 
     // Выранный выоин
     this.selectedWarrior = null;
+
+    // игрок, которому принадлежит ход
+    this.playerOwnsThisTurn = null;
 };
 
 GAME.Arena.prototype = {
@@ -89,6 +92,61 @@ GAME.Arena.prototype = {
     //============================================================================================
 
     /**
+     * Возвращает метаданные этого игрока
+     */
+    getThisPlayer: function () {
+        return this.contextMetadata.context.players.find(player => player.userName == this.user)
+    },
+    //============================================================================================
+
+    /**
+     * Получить игрока, которому сейчас принадлежит ход
+     * @returns {null}
+     */
+    getPlayerOwnsThisTurn: function () {
+        return this.playerOwnsThisTurn;
+    },
+    //============================================================================================
+
+    /**
+     * Обработка события установки хода игрока
+     * @param msg
+     * @private
+     */
+    __playerOwnedThisTurnEventHandler__: function (msg) {
+        this.__setPlayerOwnsThisTurn__(msg);
+    },
+    //============================================================================================
+
+    __setPlayerOwnsThisTurn__: function (msg) {
+        userName = msg
+            ? msg.context.playerOwnsThisTurn
+            : this.contextMetadata.context.playerOwnsThisTurn;
+
+        if (this.playerOwnsThisTurn && this.playerOwnsThisTurn.userName == this.user) {
+            // это я сам. до этого ходил я и надо скрыть все элементы управления на воинах
+            this.playerOwnsThisTurn.warriors.forEach(warrior => warrior.warriorObject.hideStartPointer());
+        }
+
+        this.__copyContextFromContext__(msg);
+
+        this.playerOwnsThisTurn = this.contextMetadata.context.players.find(player => player.userName == userName);
+        if (this.playerOwnsThisTurn) {
+            // показать, где есть линии движения
+            this.playerOwnsThisTurn.warriors.forEach(function (warrior) {
+                if (warrior.touchedAtThisTurn) {
+                    warrior.warriorObject.showStartPointer();
+                }
+            }.bind(this));
+        }
+
+        // внешний вид плашек игроков
+
+        // кнопка перехода хода
+    },
+    //============================================================================================
+
+    /**
      * Преобразовывает координаты
      * @param x
      * @param y
@@ -141,11 +199,12 @@ GAME.Arena.prototype = {
      */
     canMoveTo: function (groundCoords, warriorMetadata) {
         const powOfMinDistance = GAME.arena.contextMetadata.context.gameRules.warriorSize * GAME.arena.contextMetadata.context.gameRules.warriorSize;
+        const gameRan = this.contextMetadata.context.gameRan;
         return GAME.arena.contextMetadata.context.players.find(
             player => player.warriors.find(
                 warrior =>
                     warrior != warriorMetadata
-                    && (Math.pow(groundCoords.x - warrior.coords.x, 2) + Math.pow(groundCoords.y - warrior.coords.y, 2)) <= powOfMinDistance
+                    && (Math.pow(groundCoords.x - (gameRan ? warrior.originalCoords.x : warrior.coords.x), 2) + Math.pow(groundCoords.y - (gameRan ? warrior.originalCoords.y : warrior.coords.y), 2)) <= powOfMinDistance
             )
         )
             ? false : true;
@@ -320,7 +379,8 @@ GAME.Arena.prototype = {
             this.__createPlayerObjects__(player);
         }.bind(this));
 
-        this.__fillPlayerMenuPlates__();
+        this.playerOwnsThisTurn = this.contextMetadata.context.players.find(player => player.userName == this.contextMetadata.context.playerOwnsThisTurn);
+        this.__updatePlayerMenuPlates__();
 
         this.showError = GAME.apiRestClient.externalShowErrorMethod.bind(this);
 
@@ -421,7 +481,7 @@ GAME.Arena.prototype = {
                 this.__disconnectPlayerFromGame__(msg);
                 break;
 
-                // готовность игрока к игре. расстановка окончена
+            // готовность игрока к игре. расстановка окончена
             case "PLAYER_CHANGED_ITS_READY_TO_PLAY_STATUS":
                 this.__readyToPlayEventHandler__(msg);
                 break;
@@ -429,12 +489,17 @@ GAME.Arena.prototype = {
             // отключение пользователя от игры.
             case "PLAYER_CONNECTED":
                 // обработка отключения пользователя
-                this.__fillPlayerMenuPlates__(msg.context.players.find(player => player.userName == msg.params.player));
+                this.__updatePlayerMenuPlates__(msg.context.players.find(player => player.userName == msg.params.player));
                 break;
 
-                // Начало игры
+            // Начало игры
             case "GAME_CONTEXT_GAME_HAS_BEGAN":
                 this.__gameHasBeganEventHandler__(msg);
+                break;
+
+            // смена хода
+            case "PLAYER_TAKES_TURN":
+                this.__playerOwnedThisTurnEventHandler__(msg);
                 break;
 
             case "GAME_CONTEXT_REMOVED":
@@ -447,16 +512,81 @@ GAME.Arena.prototype = {
     },
     //============================================================================================
 
-    __gameHasBeganEventHandler__: function(msg){
+    __gameHasBeganEventHandler__: function (msg) {
         // убрать периметры
-        this.contextMetadata.context.players.forEach(function (player){
+        this.contextMetadata.context.players.forEach(function (player) {
             this.__removePlayerStartZone__(player);
         }.bind(this));
 
         // убрать кнопку готовности
-        if (this.topMenu.buttonReadyToPlay){
+        if (this.topMenu.buttonReadyToPlay) {
             this.menuButtonsPlace.removeChild(this.topMenu.buttonReadyToPlay);
         }
+
+        this.__copyContextFromContext__(msg);
+    },
+    //============================================================================================
+
+    __copyContextFromContext__(msg) {
+        if (msg) {
+            this.contextMetadata.context.gameRan = msg.context.gameRan;
+            if (msg.context.playerOwnsThisTurn) {
+                this.contextMetadata.context.playerOwnsThisTurn = msg.context.playerOwnsThisTurn;
+            } else {
+                this.contextMetadata.context.playerOwnsThisTurn = null;
+            }
+            if (msg.context.players) {
+                msg.context.players.forEach(function (player) {
+                    this.__copyPlayerFromContext__(player)
+                }.bind(this));
+            }
+        }
+    },
+    //============================================================================================
+
+    __copyPlayerFromContext__: function (msgPlayer) {
+
+        const player = this.contextMetadata.context.players.find(player => player.userName == msgPlayer.userName);
+        if (!player){
+            console.error("player " + msgPlayer.userName + " doesn't exists in context.");
+            return;
+        }
+        player.readyToPlay = msgPlayer.readyToPlay;
+        player.manna = msgPlayer.manna;
+
+        if (player.warriors){
+            player.warriors.forEach(function (warrior){
+                this.__copyWarriorFromContext__(warrior, player);
+            }.bind(this));
+        }
+
+    },
+    //============================================================================================
+
+    __copyWarriorFromContext__: function (msgWarrior, destPlayer) {
+        const warrior = destPlayer.warriors.find(warrior => warrior.id == msgWarrior.id);
+        if (!player){
+            console.error("player " + destPlayer.userName + " doesn't have warrior id " + msgWarrior.id + " in its context.");
+            return;
+        }
+
+        warrior.abilityActionPoints = msgWarrior.abilityActionPoints;
+        warrior.actionPoints = msgWarrior.actionPoints;
+        warrior.armor = msgWarrior.armor;
+        warrior.contrattackUsedAtThisTurn = msgWarrior.contrattackUsedAtThisTurn;
+        warrior.coords = msgWarrior.coords;
+        warrior.dead = msgWarrior.dead;
+        warrior.helath = msgWarrior.helath;
+        warrior.luckDefense = msgWarrior.luckDefense;
+        warrior.luckMeleeAtack = msgWarrior.luckMeleeAtack;
+        warrior.luckRangeAtack = msgWarrior.luckRangeAtack;
+        warrior.manna = msgWarrior.manna;
+        warrior.moveCost = msgWarrior.moveCost;
+        warrior.moveLocked = msgWarrior.moveLocked;
+        warrior.originalCoords = msgWarrior.originalCoords;
+        warrior.rollbackAvailable = msgWarrior.rollbackAvailable;
+        warrior.summoned = msgWarrior.summoned;
+        warrior.touchedAtThisTurn = msgWarrior.touchedAtThisTurn;
     },
     //============================================================================================
 
@@ -490,7 +620,7 @@ GAME.Arena.prototype = {
         warrior.treatedActionPointsForMove = msg.params.warrior.treatedActionPointsForMove;
         warrior.actionPoints = msg.params.warrior.actionPoints;
 
-        if (this.contextMetadata.context.gameRan){
+        if (this.contextMetadata.context.gameRan) {
             // Надо поставить к началу координат хода воина метку и проложить линию от нее до текущей координаты воина
             warrior.warriorObject.showStartPointer();
         }
@@ -525,7 +655,7 @@ GAME.Arena.prototype = {
             // выдать на экран уведомление, что пользователь отключился. Владельцу предложить вариант завершить турнир,
             // а остальным покинуть или завершить. При этом идет ожидание возвращения игрока
         }
-        this.__fillPlayerMenuPlates__();
+        this.__updatePlayerMenuPlates__();
     },
     //============================================================================================
 
@@ -617,7 +747,7 @@ GAME.Arena.prototype = {
     },
     //============================================================================================
 
-    __removePlayerStartZone__: function(player){
+    __removePlayerStartZone__: function (player) {
         GAME.scene.remove(player.startZoneObject3D);
 
         player.startZoneObject3D.children.forEach(child => child.geometry.dispose());
@@ -702,7 +832,7 @@ GAME.Arena.prototype = {
      * Реакция на нажатие кнопки готовности к игре
      * @private
      */
-    __readyToPlayButtonPressed__: function(){
+    __readyToPlayButtonPressed__: function () {
         const player = this.contextMetadata.context.players.find(player => player.userName == GAME.arena.user);
         GAME.apiRestClient.playerReadyToPlay(!player.readyToPlay);
     },
@@ -712,16 +842,18 @@ GAME.Arena.prototype = {
      * Зполняет текст и статус плашек игроков
      * @private
      */
-    __fillPlayerMenuPlates__: function (additionalPlayer) {
+    __updatePlayerMenuPlates__: function (additionalPlayer) {
 
         const setPlateStatus = function (player, index) {
             this.topMenu.playerPlates[index].playerMetadata = player;
             this.topMenu.playerPlates[index].innerHTML = this.topMenu.playerPlates[index].playerMetadata.userName;
 
             this.topMenu.playerPlates[index].setAttribute("style", "background-color: " +
-                (this.topMenu.playerPlates[index].playerMetadata.readyToPlay
-                    ? "007700"
-                    : "#777700"));
+                (this.playerOwnsThisTurn && this.playerOwnsThisTurn.userName == player.userName
+                    ? "#008800"
+                    : (this.topMenu.playerPlates[index].playerMetadata.readyToPlay
+                        ? ""
+                        : "#777700")));
         }.bind(this);
 
         for (i = 0; i < this.topMenu.playerPlates.length; i++) {
@@ -740,13 +872,13 @@ GAME.Arena.prototype = {
     },
     //============================================================================================
 
-    __readyToPlayEventHandler__: function(msg){
+    __readyToPlayEventHandler__: function (msg) {
         const newPlayer = msg.context.players.find(player => player.userName == msg.params.player);
         const player = this.contextMetadata.context.players.find(player => player.userName == msg.params.player);
         player.readyToPlay = newPlayer.readyToPlay;
 
         // Если это я сам, то надо еще и кнопку поправить
-        if (newPlayer.userName == this.user){
+        if (newPlayer.userName == this.user) {
             this.topMenu.buttonReadyToPlay.setAttribute("style", "background-color: " + (
                 player.readyToPlay
                     ? "#55ff55"
@@ -754,7 +886,9 @@ GAME.Arena.prototype = {
             ));
         }
 
-        this.__fillPlayerMenuPlates__();
+        this.__copyContextFromContext__(msg);
+
+        this.__updatePlayerMenuPlates__();
     },
     //============================================================================================
 };

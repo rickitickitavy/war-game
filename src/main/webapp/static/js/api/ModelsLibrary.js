@@ -67,6 +67,7 @@ GAME.ModelsLibrary = function (anisotropy, loadGauge, loadProgressCallback) {
         cursorTargetMoveRedMaterial: new THREE.MeshPhongMaterial({color: 0xff5555, transparent: true, emissive: 0xff5555}),
 
         whiteMaterial: new THREE.MeshPhongMaterial({color: 0xffffff, emissive: 0xffffff}),
+        whiteLineMaterial: new THREE.LineBasicMaterial({color: 0xffffff, emissive: 0xffffff}),
     };
 
     this.weapons = {

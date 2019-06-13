@@ -24,6 +24,7 @@ GAME.ArenaWarriorObject = function (playerMetadata, warriorMetadata) {
 
     this.startCoordsPointerVisible = false;
     this.startCoordsPointer = this.__createStartPositionPointer__();
+    this.startCoordLine = null;
 };
 
 GAME.ArenaWarriorObject.prototype = {
@@ -86,6 +87,40 @@ GAME.ArenaWarriorObject.prototype = {
     //===============================================================================
 
     /**
+     * Скрыть линию между начальной координатой воина и воином
+     * @private
+     */
+    __hideStartCoordPointerLine__: function(){
+        if (this.startCoordLine){
+            GAME.scene.remove(this.startCoordLine);
+            this.startCoordLine.geometry.dispose();
+            this.startCoordLine = null;
+        }
+    },
+    //===============================================================================
+
+    /**
+     * Создать и отобразить линию между начальными координатами воина и текущими
+     * @private
+     */
+    __createStartCoordsLine__: function(){
+        const fromCoords = GAME.arena.translateGameCoordsToMap(this.warriorMetadata.originalCoords);
+        const toCoords = GAME.arena.translateGameCoordsToMap(this.warriorMetadata.coords);
+        const lineGeo = new THREE.Path();
+        lineGeo.autoClose = true;
+        lineGeo.moveTo(fromCoords.x, fromCoords.z);
+        lineGeo.lineTo(toCoords.x, toCoords.z);
+
+        const geoPoints = new THREE.BufferGeometry().setFromPoints( lineGeo.getPoints());
+        this.startCoordLine = new THREE.Line(geoPoints, GAME.modelsLibrary.materials.whiteLineMaterial);
+        this.startCoordLine.position.set(0, 0.001, 0);
+        this.startCoordLine.rotation.x = Math.PI / 2;
+        GAME.scene.add(this.startCoordLine);
+
+    },
+    //===============================================================================
+
+    /**
      * Показать указатель координат в начале хода
      * @private
      */
@@ -96,6 +131,10 @@ GAME.ArenaWarriorObject.prototype = {
         }
         const mapCoords = GAME.arena.translateGameCoordsToMap(this.warriorMetadata.originalCoords);
         this.startCoordsPointer.position.set(mapCoords.x, 0.5, mapCoords.z);
+
+        // Если есть предыдущая линия, то удалить ее
+        this.__hideStartCoordPointerLine__();
+        this.__createStartCoordsLine__();
     },
     //===============================================================================
 

@@ -81,6 +81,7 @@ GAME.ArenaWarriorObject.prototype = {
     hideStartPointer: function(){
         if (this.startCoordsPointerVisible) {
             GAME.scene.remove(this.startCoordsPointer);
+            this.__hideStartCoordPointerLine__();
             this.startCoordsPointerVisible = false;
         }
     },

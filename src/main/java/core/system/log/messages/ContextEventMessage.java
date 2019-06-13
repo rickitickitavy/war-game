@@ -60,11 +60,17 @@ public class ContextEventMessage {
   }
 
   public ContextEventMessage(Event event
-          , Map<String, Object> params) {
-    this.context = ContextDto.fromEntity(event.getSourceContext(), true);
+          , Map<String, Object> params
+          , Boolean shortDto) {
+    this.context = ContextDto.fromEntity(event.getSourceContext(), shortDto);
     this.users = event.getSourceContext().getLevelMap().getPlayers().stream().map(player -> player.getId()).collect(Collectors.toList());
     this.eventType = event.getEventType();
     this.params = params;
+  }
+
+  public ContextEventMessage(Event event
+          , Map<String, Object> params) {
+    this(event, params, true);
   }
 
 

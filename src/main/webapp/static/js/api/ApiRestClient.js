@@ -496,6 +496,22 @@ GAME.ApiRestClient.prototype = {
     //=============================================================================================
 
     /**
+     * УЗавершить ход и передать следующему игроку
+     * @param callback
+     */
+    endTurn: function (callback, errorCallback) {
+        this.lockCursor.show();
+        $.ajax({
+            url: this.gameApiUrl + "endTurn",
+            data: "contextId=" + this.gameContextUUID,
+            success: this.__parseSuccessResponse__.bind(this, callback, errorCallback),
+            error: this.__responseFailed__.bind(this, errorCallback),
+            dataType: "json"
+        });
+    },
+    //=============================================================================================
+
+    /**
      * Запросить список активных пользователей чата
      * @param callback
      */
@@ -528,7 +544,7 @@ GAME.ApiRestClient.prototype = {
     //=============================================================================================
 
     /**
-     * Запросить список карт
+     * Сообщить о готовности или НЕ готовности игрока к сражению
      * @param callback
      */
     playerReadyToPlay: function (readyToPlay, callback, errorCallback) {

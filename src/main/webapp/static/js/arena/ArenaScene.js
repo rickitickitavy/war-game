@@ -78,9 +78,10 @@ GAME.ArenaScene.prototype = {
         var cursor = null;
 
         if (GAME.flowCamera.groundCoords) {
-
-            if (this.selectedWarrior) {
-                if (this.selectedWarrior.warriorObject.playerMetadata.userName != GAME.arena.user) {
+            const player = GAME.arena.getThisPlayer();
+            const playerOwnsTurn = GAME.arena.getPlayerOwnsThisTurn();
+            if (this.selectedWarrior && !player.readyToPlay) {
+                if (this.selectedWarrior.warriorObject.playerMetadata.userName != player.userName) {
                     // Это не свой воин. Не может быть никакого курсора
                 } else {
                     // Свой воин.
@@ -90,9 +91,8 @@ GAME.ArenaScene.prototype = {
                             cursor = this.targetMovePointerGreen;
                         } else
                         // Если это вражеский воин, то курсор атаки. Пока одинаковый для всех
-                        if (GAME.arena.hoveredWarrior.warriorObject.playerMetadata.userName != GAME.arena.user) {
+                        if (GAME.arena.hoveredWarrior.warriorObject.playerMetadata.userName != player.userName) {
                             // вражеский воин
-                            cursor = this.destinationAtackRangedPointer;
                         } else {
                             // свой воин. Курсор движения, но заблокированный
                             cursor = this.targetMovePointerRed;
@@ -106,6 +106,42 @@ GAME.ArenaScene.prototype = {
                             cursor = this.targetMovePointerRed;
                         }
                     }
+                }
+            } else if (GAME.arena.contextMetadata.context.gameRan){
+                // игра уже идет
+                if (player.getName == playerOwnsTurn.getName){
+                    // я владею ходом
+
+                    if (!this.selectedWarrior || this.selectedWarrior.warriorObject.playerMetadata.userName != player.userName) {
+                        // Это не свой воин. Не может быть никакого курсора
+                    } else {
+                        // Свой воин.
+                        if (GAME.arena.hoveredWarrior) {
+                            // мышь над воином. Если это тот воин, что отмечен, то кусор движения
+                            if (GAME.arena.hoveredWarrior == this.selectedWarrior) {
+                                cursor = this.targetMovePointerGreen;
+                            } else
+                            // Если это вражеский воин, то курсор атаки. Пока одинаковый для всех
+                            if (GAME.arena.hoveredWarrior.warriorObject.playerMetadata.userName != player.userName) {
+                                // вражеский воин
+                                cursor = this.destinationAtackRangedPointer;
+                            } else {
+                                // свой воин. Курсор движения, но заблокированный
+                                cursor = this.targetMovePointerRed;
+                            }
+                        } else {
+                            // свободное место. Просчитаем, что можно двигать сюда
+                            const gameCoords = GAME.arena.translateMapCoordsToGame(GAME.flowCamera.groundCoords);
+                            if (GAME.arena.canMoveTo(gameCoords, this.selectedWarrior)){
+                                cursor = this.targetMovePointerGreen;
+                            } else {
+                                cursor = this.targetMovePointerRed;
+                            }
+                        }
+                    }
+
+                } else {
+                    // нет курсора
                 }
             }
         }
@@ -175,7 +211,7 @@ GAME.ArenaScene.prototype = {
 
         //загрузим объекты
         // объект загрузки метаданных игры
-        this.gameMetadata = new GAME.GameMetadata(this.showError, this.apiUrl);
+        this.gameMetadata = new GAME.GameMetadata(this.showError, this.apiUrl, !GAME.arena.contextMetadata.context.gameRan);
 
         new THREE.FlowCamera(this.camera, new THREE.Vector3(0, 8, 14), new THREE.Vector3(0, 0, -10)
             , {

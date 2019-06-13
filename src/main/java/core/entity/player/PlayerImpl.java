@@ -448,7 +448,7 @@ public class PlayerImpl extends AbstractOwnerImpl implements Player {
     // Отправим сообщение о завершении хода
     getContext().fireGameEvent(null, PLAYER_TAKES_TURN, new EventDataContainer(this), null);
 
-    return ResultImpl.success(true);
+    return ResultImpl.success(this);
   }
   //===================================================================================================
 

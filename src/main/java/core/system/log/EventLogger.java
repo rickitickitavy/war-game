@@ -120,6 +120,9 @@ public class EventLogger {
                 event.getSource(Player.class).getTitle()
                 , event.getSourceContext().getGameName()
                 , event.getSourceContext().getContextId()));
+        simpMessagingTemplate.convertAndSend(TOPIC_PREFIX + CONTEXT_PRIVATE_MESSAGES_CHANNEL + event.getSourceContext().getContextId()
+                , new ContextEventMessage(event, null, false)
+                        .addParameter(PLAYER_PARAM, event.getSource(Player.class).getId()));
         break;
       case PLAYER_LOOSE_THE_MATCH:
         // "В игре %s игрок %s потерял всех бойцов, и выбыл из игры"

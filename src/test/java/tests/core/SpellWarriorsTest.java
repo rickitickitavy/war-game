@@ -77,8 +77,8 @@ public class SpellWarriorsTest extends AbstractMapTest {
     Assert.isTrue(castResult.isFail(GameErrors.CONTEXT_GAME_NOT_STARTED), "Заклинание наложено до начала игры");
 
     // Игроки готовы
-    assertSuccess(gameWrapper.playerReady(player1, true));
-    assertSuccess(gameWrapper.playerReady(player2, true));
+    assertSuccess(gameWrapper.playerReadyToPlay(player1, true));
+    assertSuccess(gameWrapper.playerReadyToPlay(player2, true));
 
     // если первым ходитигрок 2, то передаем ход игроку 1
     gameWrapper.getPlayerOwnsTheRound(gameContext)

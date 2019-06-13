@@ -60,9 +60,9 @@ public class WeaponsWithLongEnfluencersTest extends AbstractMapTest {
             .findWarriorById(warrior1p2).getResult();
 
     // Игрок 1 готов
-    assertSuccess(gameWrapper.playerReady(player1, true));
+    assertSuccess(gameWrapper.playerReadyToPlay(player1, true));
     // Игрок 2 готов
-    assertSuccess(gameWrapper.playerReady(player2, true));
+    assertSuccess(gameWrapper.playerReadyToPlay(player2, true));
 
     // если первым ходитигрок 2, то передаем ход игроку 1
     gameWrapper.getPlayerOwnsTheRound(gameContext)

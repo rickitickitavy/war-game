@@ -247,7 +247,7 @@ public interface GameWrapper {
    * @param userName
    * @return
    */
-  Result<Player> playerReady(String userName, boolean readyToPlay);
+  Result<Player> playerReadyToPlay(String userName, boolean readyToPlay);
 
   /**
    * Возвращает игрока, которому сейчас принадлежит ход

@@ -14,7 +14,7 @@ GAME.Army = function () {
     this.gameContextUUID = undefined;
 
     // объект загрузки метаданных игры
-    this.gameMetadata = new GAME.GameMetadata(this.showError, this.apiUrl);
+    this.gameMetadata = new GAME.GameMetadata(this.showError, this.apiUrl, true);
 
     this.apiRestClient = new GAME.ApiRestClient(this.gameContextUUID, new GAME.HtmlLockScreenCursor(), function (message, callback) {
         alert("Ошибка обращения к серверу " + message);

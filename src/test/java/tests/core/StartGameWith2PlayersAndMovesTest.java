@@ -77,7 +77,8 @@ public class StartGameWith2PlayersAndMovesTest extends AbstractMapTest {
     // Двигаем воина 1 игрока 1 на воина 1 игрока 2. Упремся в периметр идалее него не уйдет. Перемещение успешно ДО периметра
     warriorResult = gameWrapper.moveWarriorTo(gameContext, player1, warrior1p1, new Coords(210, 610));
     assertSuccess(warriorResult);
-    Assert.isTrue(warriorResult.getResult().getCoords().equals(new Coords(324, 490)), extractError(warriorResult));
+    Assert.isTrue(warriorResult.getResult().getCoords().equals(new Coords(315, 499)), extractError(warriorResult));
+//    Assert.isTrue(warriorResult.getResult().getCoords().equals(new Coords(324, 490)), extractError(warriorResult));
 
     // ставим воина в исходную позицию
     warriorResult = gameWrapper.moveWarriorTo(gameContext, player1, warrior1p1, new Coords(200, 400));
@@ -85,7 +86,7 @@ public class StartGameWith2PlayersAndMovesTest extends AbstractMapTest {
     Assert.isTrue(warriorResult.getResult().getCoords().equals(new Coords(200, 400)), extractError(warriorResult));
 
     // игрок 1 готов
-    Result<Player> playerResult = gameWrapper.playerReady(player1, true);
+    Result<Player> playerResult = gameWrapper.playerReadyToPlay(player1, true);
     assertSuccess(playerResult);
     Result r = gameWrapper.getCore().findGameContextByUID(gameContext)
             .map(context -> context.findUserByName(player1)
@@ -96,7 +97,7 @@ public class StartGameWith2PlayersAndMovesTest extends AbstractMapTest {
     assertSuccess(r);
 
     // игрок 2 готов
-    playerResult = gameWrapper.playerReady(player2, true);
+    playerResult = gameWrapper.playerReadyToPlay(player2, true);
     assertSuccess(playerResult);
     assertSuccess(gameWrapper.getCore().findGameContextByUID(gameContext)
             .map(context -> context.findUserByName(player2)

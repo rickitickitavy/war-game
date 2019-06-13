@@ -1,6 +1,7 @@
 package api.dto.core;
 
 import api.core.Context;
+import api.game.map.Player;
 import api.game.map.metadata.GameRules;
 import api.game.map.metadata.xml.LevelMapMetaDataXml;
 
@@ -24,6 +25,8 @@ public class ContextDto {
 
   private LevelMapMetaDataXml mapMetadata;
   private GameRules gameRules;
+
+  private String playerOwnsThisTurn;
 
   public Set<PlayerDto> getPlayers() {
     return players;
@@ -152,13 +155,24 @@ public class ContextDto {
     return this;
   }
 
+  public String getPlayerOwnsThisTurn() {
+    return playerOwnsThisTurn;
+  }
+
+  public ContextDto setPlayerOwnsThisTurn(String playerOwnsThisTurn) {
+    this.playerOwnsThisTurn = playerOwnsThisTurn;
+    return this;
+  }
+
   public static ContextDto fromEntity(Context context, boolean shortDto) {
+    Player resultTurnOwner = context.getLevelMap().getPlayerOwnsThisTurn().getResult();
     ContextDto contextDto = new ContextDto()
             .setMapMetadata(context.getLevelMap().getMapMetadata())
             .setGameRules(context.getGameRules())
             .setContextId(context.getContextId())
             .setGameName(context.getGameName())
             .setHidden(context.isHidden())
+            .setPlayerOwnsThisTurn(resultTurnOwner != null ? resultTurnOwner.getId() : null)
             .setOwnedByUser(context.getContextCreator().getId())
             .setGameRan(context.isGameRan())
             .setTechnical(context.isTechnical())

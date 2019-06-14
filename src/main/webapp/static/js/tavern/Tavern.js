@@ -65,6 +65,10 @@ GAME.Tavern = function (user, publicContextTopic, privateContextTopic, topicPref
     this.buttonChallengeToFight = document.getElementById("buttonChallengeToFight");
     this.buttonChallengeToFight.onclick = this.__openChallengeToFightForm__.bind(this);
 
+    // Кнопка перехода на арену с формы ожидания присоединения игроков к игре
+    this.buttonWaitForJoinGoToArena = document.getElementById("buttonWaitForJoinGoToArena");
+    this.buttonWaitForJoinGoToArena.onclick = this.__goToArena__.bind(this);
+
     // Выпадающий список с картами
     this.mapSelectorField = document.getElementById("mapSelector");
     this.mapSelectorField.onchange = this.__newMapSelected__.bind(this);
@@ -161,6 +165,10 @@ GAME.Tavern.prototype = {
                     // контекст действующий, игровой.
                     if (existingContext.gameRan) {
                         // TODO предложить перейти в текущую игру
+                        document.getElementById("buttonChallengeToFightImg").setAttribute("class", "miniIcon iconArena buttonChallengeToFightImg");
+                        document.getElementById("buttonChallengeToFightText").innerHTML = "Продолжить бой";
+                        this.buttonChallengeToFight.onclick = this.__goToArena__.bind(this);
+
                     } else {
                         // игра еще не начата
                         GAME.apiRestClient.gameContextUUID = existingContext.contextId;
@@ -594,15 +602,15 @@ GAME.Tavern.prototype = {
     /**
      * Создать на форме ожидания плашки подключенных пользователей согласно метеданным игры
      */
-    __recreateJoinedUserPlates__: function(metadata){
+    __recreateJoinedUserPlates__: function (metadata) {
         this.joinedPlayersList.innerHTML = "";
 
         if (metadata) {
             // Создать плашки
             this.__createJoinedPlayerPlate__(metadata.context.ownedByUser);
 
-            metadata.context.players.forEach(function(player){
-                if (player.userName != metadata.context.ownedByUser){
+            metadata.context.players.forEach(function (player) {
+                if (player.userName != metadata.context.ownedByUser) {
                     this.__createJoinedPlayerPlate__(player.userName);
                 }
             }.bind(this));
@@ -953,7 +961,7 @@ GAME.Tavern.prototype = {
                         }.bind(this))
                     } else {
                         // если это я сам и был источнико сообщения, то тихо закроем форму
-                       // this.__hideWaitForJoinForm__();
+                        // this.__hideWaitForJoinForm__();
                     }
                 }.bind(this));
             }
@@ -1007,7 +1015,7 @@ GAME.Tavern.prototype = {
     },
     //=========================================================================================
 
-    __createJoinedPlayerPlate__: function(userName){
+    __createJoinedPlayerPlate__: function (userName) {
         const joinedPlayerPlate = document.createElement("div");
         joinedPlayerPlate.setAttribute("class", "joinedPlayerPlate");
         joinedPlayerPlate.innerHTML = userName;

@@ -18,12 +18,12 @@ GAME.Army = function () {
 
     this.apiRestClient = new GAME.ApiRestClient(this.gameContextUUID, new GAME.HtmlLockScreenCursor(), function (message, callback) {
         alert("Ошибка обращения к серверу " + message);
-        if (callback){
+        if (callback) {
             callback();
         }
     }.bind(this));
 
-    GAME.apiRestClient.createTechnicalContext(this.__receiveCreateContextResult__.bind(this));
+    this.__tryToFindOldContext__();
 };
 
 GAME.Army.prototype = {
@@ -36,6 +36,28 @@ GAME.Army.prototype = {
     showError: function (errorMessage) {
         alert(errorMessage);
     },
+
+
+    __tryToFindOldContext__: function () {
+        GAME.apiRestClient.getExistingGameContext(function (result) {
+            var existingContext = null;
+            if (result.result != "" && result.result != "null") {
+                existingContext = JSON.parse(result.result);
+                if (!existingContext.technical) {
+                    // проверим, что этот контекст не имеет других игроков
+                    if (existingContext.players.length > 1) {
+                        // в игре есть еще игроки. Нельзя уходить из такой игры
+                        alert("Негоже покидать свой отряд на арене, оставляя его противнику");
+                        window.location = "tavern";
+                        return;
+                    }
+                }
+            }
+            GAME.apiRestClient.createTechnicalContext(this.__receiveCreateContextResult__.bind(this));
+        }.bind(this));
+
+    },
+    //=============================================================================
 
 
     /**

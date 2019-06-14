@@ -375,13 +375,6 @@ GAME.ArenaScene.prototype = {
      */
     __mouseDownEventListener__: function(event){
         if (event.button == 0) {
-            // режим арены. Перемещение по захвату
-            // GAME.flowCamera.rayCaster.setFromCamera(GAME.flowCamera.mousePosition, this.camera);
-            // var intersects = GAME.flowCamera.rayCaster.intersectObjects([GAME.arenaDecorator.ground], true);
-            // if (intersects.length > 0) {
-            //     this.groundPosition.set(intersects[0].point.x, intersects[0].point.z);
-            //     return true;
-            // }
             return false;
         }
     },

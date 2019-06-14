@@ -60,6 +60,7 @@ public class GameApiRestController extends AbstractRestService {
   public static final String GIVE_WEAPON_TO_WARRIOR_METHOD = "giveWeaponToWarrior";
   public static final String DROP_WEAPON_BY_WARRIOR_METHOD = "dropWeaponByWarrior";
   public static final String MOVE_WARRIOR_METHOD = "moveWarriorTo";
+  public static final String ROLLBACK_MOVE_METHOD = "rollbackMove";
 
   public static final String SAVE_WARRIOR_AMMUNITION_METHOD = "saveWarriorAmmunition";
   public static final String RENAME_WARRIOR_AMMUNITION_METHOD = "renameWarriorAmmunition";
@@ -429,6 +430,26 @@ public class GameApiRestController extends AbstractRestService {
     return removeWarriorResult.isFail()
             ? ResultResponse.failedAsJson(REMOVE_WARRIOR_METHOD, removeWarriorResult.getError())
             : ResultResponse.succeedAsJson(REMOVE_WARRIOR_METHOD, removeWarriorResult.getResult().getId());
+  }
+  //============================================================================================================
+
+  /**
+   * Удаление воина с карте
+   *
+   * @param contextId
+   * @param warriorId
+   * @return
+   */
+  @RequestMapping(method = GET, path = {"/" + ROLLBACK_MOVE_METHOD}, produces = "application/json; charset=utf-8")
+  @ResponseBody
+  public String rollbackMove(@RequestParam(value = "contextId") String contextId
+          , @RequestParam(value = "warriorId") String warriorId) {
+    Result<Warrior> removeWarriorResult = getLoggedinUserName()
+            .map(userName -> gameWrapper.rollbackMove(contextId, userName, warriorId));
+
+    return removeWarriorResult.isFail()
+            ? ResultResponse.failedAsJson(ROLLBACK_MOVE_METHOD, removeWarriorResult.getError())
+            : ResultResponse.succeedAsJson(ROLLBACK_MOVE_METHOD, removeWarriorResult.getResult().getCoords());
   }
   //============================================================================================================
 

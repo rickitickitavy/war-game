@@ -5,6 +5,11 @@
 GAME.Arena = function (user, privateContextTopic, publicContextTopic, tavernPublicChatTopic, arenaPublicChatTopic) {
     GAME.arena = this;
 
+    this.yellow = "#888800";
+    this.green = "#008800";
+    this.red = "#880000";
+    this.gray = "#666666";
+
     this.user = user;
     this.privateContextTopic = privateContextTopic;
     this.publicContextTopic = publicContextTopic;
@@ -32,7 +37,7 @@ GAME.Arena = function (user, privateContextTopic, publicContextTopic, tavernPubl
     this.hoveredWarrior = null;
 
     // Выранный выоин
-    this.selectedWarrior = null;
+    this._selectedWarrior_ = null;
 
     // игрок, которому принадлежит ход
     this.playerOwnsThisTurn = null;
@@ -115,6 +120,7 @@ GAME.Arena.prototype = {
      */
     __playerOwnedThisTurnEventHandler__: function (msg) {
         this.__setPlayerOwnsThisTurn__(msg);
+        this.__updateWarriorButtonsState__();
     },
     //============================================================================================
 
@@ -123,9 +129,9 @@ GAME.Arena.prototype = {
             ? msg.context.playerOwnsThisTurn
             : this.contextMetadata.context.playerOwnsThisTurn;
 
-        if (this.playerOwnsThisTurn ) {
+        if (this.playerOwnsThisTurn) {
             // надо скрыть все элементы управления на воинах
-            this.playerOwnsThisTurn.warriors.forEach(function(warrior){
+            this.playerOwnsThisTurn.warriors.forEach(function (warrior) {
                 warrior.warriorObject.hideStartPointer();
                 warrior.touchedAtThisTurn = false;
             }.bind(this));
@@ -202,13 +208,13 @@ GAME.Arena.prototype = {
      * @private
      */
     canMoveTo: function (groundCoords, warriorMetadata) {
-        if (this.contextMetadata.context.gameRan){
+        if (this.contextMetadata.context.gameRan) {
             if (this.playerOwnsThisTurn.userName != this.user) {
                 return false;
             }
 
             if (!warriorMetadata.touchedAtThisTurn
-            && this.playerOwnsThisTurn.warriors.filter(warrior => warrior.touchedAtThisTurn).length >= this.contextMetadata.context.gameRules.movesCountPerTurnForEachPlayer){
+                && this.playerOwnsThisTurn.warriors.filter(warrior => warrior.touchedAtThisTurn).length >= this.contextMetadata.context.gameRules.movesCountPerTurnForEachPlayer) {
                 return false;
             }
         }
@@ -223,6 +229,35 @@ GAME.Arena.prototype = {
             )
         )
             ? false : true;
+    },
+    //============================================================================================
+
+    /**
+     * Поиск метаданных пользователя в контексте по имени пользователя
+     * @param userName
+     */
+    findPlayerByName: function (userName) {
+        return this.contextMetadata.context.players.find(player => player.userName == userName);
+    },
+    //============================================================================================
+
+    /**
+     * Найти воина по его коду
+     * @param warriorId
+     * @param player - опционально. Если указан, то поиск идет только среди воинов этого игрока
+     */
+    findWarriorById: function (warriorId, player) {
+        if (player) {
+            return player.warriors.find(warrior => warrior.id == warriorId);
+        } else {
+            for (i = 0; i < this.contextMetadata.context.players; i++) {
+                const warrior = this.findWarriorById(warriorId, this.contextMetadata.context.players[i]);
+                if (warrior) {
+                    return warrior;
+                }
+            }
+            return null;
+        }
     },
     //============================================================================================
 
@@ -368,10 +403,12 @@ GAME.Arena.prototype = {
      */
     __mouseDownHandler__: function (event) {
         if (event.button == 0) {
-            if (this.hoveredWarrior != this.selectedWarrior) {
+            if (GAME.flowCamera.groundCoords
+                && this.hoveredWarrior != this.selectedWarrior) {
                 GAME.arenaScene.selectWarrior(this.hoveredWarrior);
                 this.selectedWarrior = this.hoveredWarrior;
             }
+
         } else if (event.button == 2) {
             if (this.selectedWarrior && this.selectedWarrior.warriorObject.playerMetadata.userName == this.user) {
                 const mapCoords = GAME.flowCamera.unprojectScreePositionToVector3(GAME.flowCamera.mousePosition);
@@ -490,6 +527,11 @@ GAME.Arena.prototype = {
                 this.__moveWarrior__(msg);
                 break;
 
+            // Отмена перемещения воина
+            case "WARRIOR_MOVE_ROLLEDBACK":
+                this.__moveWarriorRolledBackEventHandler__(msg);
+                break;
+
             // отключение пользователя от игры.
             case "PLAYER_DISCONNECTED":
                 // обработка отключения пользователя
@@ -527,6 +569,24 @@ GAME.Arena.prototype = {
     },
     //============================================================================================
 
+    __moveWarriorRolledBackEventHandler__: function (msg) {
+        const player = this.findPlayerByName(msg.params.player);
+        if (!player) {
+            console.error("Player " + msg.params.player + " not found in context");
+        } else {
+            const warrior = this.findWarriorById(msg.params.warrior.id, player);
+            if (!warrior) {
+                console.error("Player " + msg.params.player + " doesn't have warrior id " + msg.params.warrior.id);
+            } else {
+                this.__moveWarrior__(msg);
+                warrior.warriorObject.hideStartPointer();
+
+            }
+
+        }
+    },
+    //============================================================================================
+
     __gameHasBeganEventHandler__: function (msg) {
         // убрать периметры
         this.contextMetadata.context.players.forEach(function (player) {
@@ -539,6 +599,7 @@ GAME.Arena.prototype = {
         }
 
         this.__copyContextFromContext__(msg);
+        this.__updateWarriorButtonsState__();
     },
     //============================================================================================
 
@@ -562,15 +623,15 @@ GAME.Arena.prototype = {
     __copyPlayerFromContext__: function (msgPlayer) {
 
         const player = this.contextMetadata.context.players.find(player => player.userName == msgPlayer.userName);
-        if (!player){
+        if (!player) {
             console.error("player " + msgPlayer.userName + " doesn't exists in context.");
             return;
         }
         player.readyToPlay = msgPlayer.readyToPlay;
         player.manna = msgPlayer.manna;
 
-        if (player.warriors){
-            player.warriors.forEach(function (warrior){
+        if (player.warriors) {
+            player.warriors.forEach(function (warrior) {
                 this.__copyWarriorFromContext__(warrior, player);
             }.bind(this));
         }
@@ -580,7 +641,7 @@ GAME.Arena.prototype = {
 
     __copyWarriorFromContext__: function (msgWarrior, destPlayer) {
         const warrior = destPlayer.warriors.find(warrior => warrior.id == msgWarrior.id);
-        if (!warrior){
+        if (!warrior) {
             console.error("player " + destPlayer.userName + " doesn't have warrior id " + msgWarrior.id + " in its context.");
             return;
         }
@@ -626,20 +687,13 @@ GAME.Arena.prototype = {
             warrior.warriorObject.wayController.moveTo(-1, warrior.warriorObject.object3DPositionEmulator);
         }
 
-        warrior.coords.x = newCoords.x;
-        warrior.coords.y = newCoords.y;
-        warrior.originalCoords.x = msg.params.warrior.originalCoords.x;
-        warrior.originalCoords.y = msg.params.warrior.originalCoords.y;
-
-        warrior.moveLocked = msg.params.warrior.moveLocked;
-        warrior.rollbackAvailable = msg.params.warrior.rollbackAvailable;
-        warrior.touchedAtThisTurn = msg.params.warrior.touchedAtThisTurn;
-        warrior.treatedActionPointsForMove = msg.params.warrior.treatedActionPointsForMove;
-        warrior.actionPoints = msg.params.warrior.actionPoints;
+        this.__copyWarriorFromContext__(msg.params.warrior, player);
 
         if (this.contextMetadata.context.gameRan) {
             // Надо поставить к началу координат хода воина метку и проложить линию от нее до текущей координаты воина
             warrior.warriorObject.showStartPointer();
+
+            this.__updateWarriorButtonsState__();
         }
     },
     //============================================================================================
@@ -798,7 +852,7 @@ GAME.Arena.prototype = {
      * @private
      */
     __appendWarriorToArena__: function (msg) {
-
+        this.__updateWarriorButtonsState__();
     },
     //============================================================================================
 
@@ -819,12 +873,15 @@ GAME.Arena.prototype = {
             playerPlates: [],
             buttonReadyToPlay: null,
             buttonFinishTurn: null,
+
+            buttonRollBackMove: null,
+            buttonRollBackMoveEnabled: false,
         };
 
         for (i = 0; i < this.contextMetadata.context.mapMetadata.maxPlayersCount; i++) {
             const playerMenuPlate = this.__createMenuPlate__();
             this.topMenu.playerPlates.push(playerMenuPlate);
-            playerMenuPlate.setAttribute("style", "background-color: #770000");
+            playerMenuPlate.setAttribute("style", "background-color: " + this.red);
             playerMenuPlate.playerMetadata = null;
         }
 
@@ -846,6 +903,33 @@ GAME.Arena.prototype = {
         this.topMenu.buttonFinishTurn.onclick = this.__endTurnButtonPressed__.bind(this);
         this.topMenu.buttonFinishTurn.innerHTML = "Завершить ход";
 
+        this.topMenu.buttonRollBackMove = this.__createMenuPlate__();
+        this.topMenu.buttonRollBackMove.innerHTML = "Откат хода";
+        this.topMenu.buttonRollBackMove.onclick = this.__rollbackWarriorMovePressed__.bind(this);
+
+        // инитим статусы кнопок воинов
+        this.__updateWarriorButtonsState__();
+
+    },
+    //============================================================================================
+
+    /**
+     * Проапдейтить статусы кнопок действий с воином
+     * @private
+     */
+    __updateWarriorButtonsState__: function () {
+        this.topMenu.buttonRollBackMoveEnabled = this.contextMetadata
+            && this.selectedWarrior
+            && this.selectedWarrior.warriorObject
+            && this.selectedWarrior.warriorObject.playerMetadata.userName == this.user
+            && this.selectedWarrior.warriorObject.playerMetadata.userName == this.playerOwnsThisTurn.userName
+            && this.selectedWarrior.touchedAtThisTurn
+            && this.selectedWarrior.rollbackAvailable;
+        this.topMenu.buttonRollBackMove.setAttribute("style", "background-color: " + (
+            this.topMenu.buttonRollBackMoveEnabled
+                ? this.green
+                : this.gray
+        ));
     },
     //============================================================================================
 
@@ -861,16 +945,16 @@ GAME.Arena.prototype = {
 
             this.topMenu.playerPlates[index].setAttribute("style", "background-color: " +
                 (this.playerOwnsThisTurn && this.playerOwnsThisTurn.userName == player.userName
-                    ? "#008800"
+                    ? this.green
                     : (this.topMenu.playerPlates[index].playerMetadata.readyToPlay
                         ? ""
-                        : "#777700")));
+                        : this.yellow)));
         }.bind(this);
 
         for (i = 0; i < this.topMenu.playerPlates.length; i++) {
             this.topMenu.playerPlates[i].playerMetadata = null;
             this.topMenu.playerPlates[i].innerHTML = "ОЖИДАНИЕ";
-            this.topMenu.playerPlates[i].setAttribute("style", "background-color: #770000");
+            this.topMenu.playerPlates[i].setAttribute("style", "background-color: " + this.red);
         }
 
         for (j = 0; j < this.contextMetadata.context.players.length; j++) {
@@ -881,11 +965,20 @@ GAME.Arena.prototype = {
             setPlateStatus(additionalPlayer, j);
         }
 
-        // if (this.contextMetadata.context.gameRan){
-            // кнопка перехода хода
-            var style = "background-color: " + (this.contextMetadata.context.gameRan && this.getPlayerOwnsThisTurn().userName == this.user ? "#009900" : "#666666");
-            this.topMenu.buttonFinishTurn.setAttribute("style", style);
-        // }
+        // кнопка перехода хода
+        var style = "background-color: " + (this.contextMetadata.context.gameRan && this.getPlayerOwnsThisTurn().userName == this.user ? this.green : this.gray);
+        this.topMenu.buttonFinishTurn.setAttribute("style", style);
+    },
+    //============================================================================================
+
+    /**
+     * Обработка кнопки отката перемещения воина
+     * @private
+     */
+    __rollbackWarriorMovePressed__: function () {
+        if (this.topMenu.buttonRollBackMoveEnabled) {
+            GAME.apiRestClient.rollbackMove(this.selectedWarrior.id);
+        }
     },
     //============================================================================================
 
@@ -893,7 +986,7 @@ GAME.Arena.prototype = {
      * Завершить ход и передать следующему игроку
      * @private
      */
-    __endTurnButtonPressed__: function(){
+    __endTurnButtonPressed__: function () {
         if (this.contextMetadata.context.gameRan && this.playerOwnsThisTurn.userName == this.user) {
             GAME.apiRestClient.endTurn();
         }
@@ -910,6 +1003,11 @@ GAME.Arena.prototype = {
     },
     //============================================================================================
 
+    /**
+     * Обраьотка события изменения готовности к игре одного из игроков
+     * @param msg
+     * @private
+     */
     __readyToPlayEventHandler__: function (msg) {
         const newPlayer = msg.context.players.find(player => player.userName == msg.params.player);
         const player = this.contextMetadata.context.players.find(player => player.userName == msg.params.player);
@@ -919,14 +1017,24 @@ GAME.Arena.prototype = {
         if (newPlayer.userName == this.user) {
             this.topMenu.buttonReadyToPlay.setAttribute("style", "background-color: " + (
                 player.readyToPlay
-                    ? "#55ff55"
-                    : "#888888"
+                    ? this.green
+                    : this.gray
             ));
         }
 
         this.__copyContextFromContext__(msg);
 
         this.__updatePlayerMenuStatus__();
+    },
+    //============================================================================================
+
+    set selectedWarrior(value) {
+        this._selectedWarrior_ = value;
+        this.__updateWarriorButtonsState__();
+    },
+
+    get selectedWarrior() {
+        return this._selectedWarrior_;
     },
     //============================================================================================
 };

@@ -285,9 +285,10 @@ GAME.ApiRestClient.prototype = {
     //=============================================================================================
 
     /**
-     * Переместить воина воина оружие
+     * Переместить воина
      * @param warriorId
-     * @param weaponId
+     * @param x
+     * @param y
      * @param callback
      * @param errorCallback
      */
@@ -299,6 +300,26 @@ GAME.ApiRestClient.prototype = {
             + "&warriorId=" + warriorId
             + "&x=" + x
             + "&y=" + y
+            ,
+            success: this.__parseSuccessResponse__.bind(this, callback, errorCallback),
+            error: this.__responseFailed__.bind(this, errorCallback),
+            dataType: "json"
+        });
+    },
+    //=============================================================================================
+
+    /**
+     * Отмена перемещения воина
+     * @param warriorId
+     * @param callback
+     * @param errorCallback
+     */
+    rollbackMove: function (warriorId, callback, errorCallback) {
+        this.lockCursor.show();
+        $.ajax({
+            url: this.gameApiUrl + "rollbackMove",
+            data: "contextId=" + this.gameContextUUID
+            + "&warriorId=" + warriorId
             ,
             success: this.__parseSuccessResponse__.bind(this, callback, errorCallback),
             error: this.__responseFailed__.bind(this, errorCallback),

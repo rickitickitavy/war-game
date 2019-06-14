@@ -62,8 +62,8 @@
                         <td>
                             <div class="buttonsChallengesToFightContainer">
                                 <div id="buttonChallengeToFight" class="buttonChallengeToFight">
-                                    <img src="models/textures/gui/buttons/crossedOverSwords.png" width="32" height="32"
-                                         alt="Бросить вызов"/> Бросить вызов
+                                    <div id="buttonChallengeToFightImg" class="miniIcon iconCrossedOverSword" style="left: 0; float: left; margin-right: 10px; margin-bottom: -4px; margin-bottom: 7px;"></div>
+                                    <span id="buttonChallengeToFightText">Бросить вызов</span>
                                 </div>
                             </div>
                         </td>

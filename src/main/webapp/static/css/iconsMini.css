@@ -7,6 +7,12 @@
     width: 26px;
 }
 
+.iconCrossedOverSword{
+    background-image: url("../models/textures/gui/buttons/crossedOverSwords.png");
+    background-position: -0px -0px;
+    background-size: contain;
+}
+
 .iconHelm {
     background-position: -0px -0px;
 }

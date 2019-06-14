@@ -419,4 +419,12 @@ public interface GameWrapper {
    */
   Result<List<ContextDto>> getActiveGameList(String userName);
 
+  /**
+   * Бегство отряда игрока с арены
+   * @param contextId
+   * @param userName
+   * @return
+   */
+  Result<Player> decampFromTheArena(String contextId, String userName);
+
 }

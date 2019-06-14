@@ -258,6 +258,26 @@ public class LevelMapImpl implements LevelMap {
   @Override
   public void kickOffPlayer(Player player) {
     players.remove(player.getId());
+
+    // если ходом владеет удаляемый игрок, то передадим ход далее
+    boolean turnWasOwnsByRemovedPlayer = gameProcessData.frozenListOfPlayers.get(gameProcessData.indexOfPlayerOwnsTheTurn.get()) == player;
+    if (turnWasOwnsByRemovedPlayer){
+      switchToNextPlayerTurn();
+    }
+
+    // сформируем новый список игроков
+    Map<Integer, Player> oldList = new HashMap<>(gameProcessData.frozenListOfPlayers);
+    gameProcessData.frozenListOfPlayers.clear();
+    for (int index = 0; index < oldList.size(); index++){
+      if (oldList.get(index) != player){
+        gameProcessData.frozenListOfPlayers.put(gameProcessData.frozenListOfPlayers.size(), oldList.get(index));
+      }
+    }
+
+    // если удаленный игрок был по счеты ДО того, который ходит, то надо исправить счетчик ходящего игрока в мапе игроков
+    if (turnWasOwnsByRemovedPlayer && gameProcessData.indexOfPlayerOwnsTheTurn.get() != 0){
+      gameProcessData.indexOfPlayerOwnsTheTurn.decrementAndGet();
+    }
   }
   //===================================================================================================
 

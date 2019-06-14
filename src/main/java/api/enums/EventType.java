@@ -26,6 +26,7 @@ public enum EventType {
   , PLAYER_TAKES_TURN("Игрок '%s' в игре %s (контекст '%s') получил ход")
   , PLAYER_LOOSE_THE_MATCH("В игре %s игрок %s потерял всех бойцов, и выбыл из игры")
   , PLAYER_WINS_THE_MATCH("В игре %s игрок %s  победил всех соперников и выиграл матч")
+  , PLAYER_DECAMPED_FROM_ARENA("В игре %s игрок %s сдался, и выбыл из игры")
 
   , WARRIOR_ADDED("В игре '%s' (контекст '%s') игроком '%s' добавлен воин '%s'")
   , WARRIOR_SUMMONED("В игре '%s' (контекст '%s') игроком '%s' призван воин '%s' с '%s' очками жизни")

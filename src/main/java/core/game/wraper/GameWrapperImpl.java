@@ -541,4 +541,13 @@ public class GameWrapperImpl implements GameWrapper {
   }
   //===================================================================================================
 
+  @Override
+  public Result<Player> decampFromTheArena(String contextId, String userName) {
+    return core.findUserByName(userName)
+            .mapSafe(player -> player.findContext()
+                    .map(context -> context.decampFromTheArena(userName)))
+            .logIfError(logger);
+  }
+  //===================================================================================================
+
 }

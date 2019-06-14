@@ -291,13 +291,39 @@ public class ContextImpl implements Context {
   }
   //===================================================================================================
 
+  @Override
+  public Result<Player> decampFromTheArena(String userName) {
+    return findUserByName(userName)
+            .map(player -> {
+              player.replaceContextSilent(null);
+              levelMap.kickOffPlayer(player);
+              // если владелец контекста удаляемый игрок, то сделаем владельцем контекста первого из оставшихся игроков
+              if (player == contextCreator) {
+                contextCreator = levelMap.getPlayers().get(0);
+              }
+
+              fireGameEvent(null, PLAYER_DECAMPED_FROM_ARENA, new EventDataContainer(player), null);
+
+              // Проверим сколько игроков осталось.
+              if (levelMap.getPlayers().size() == 1) {
+                // остался победитель.
+                gameRan.set(false);
+                // отправим сообщение
+                fireGameEvent(null, PLAYER_WINS_THE_MATCH, new EventDataContainer(levelMap.getPlayers().get(0)), null);
+              }
+
+              return success(player);
+            });
+  }
+  //===================================================================================================
+
   /**
    * Проверяет есть ли у игрока, потерявшего воина еще воины. Если нет, то выводит игрока из игры как проигравшего
    * Если после этого в игре остаетсятолько один игрок, то он считается победителем
    *
    * @param event
    */
-  private void checkPlayerLooseTheMatch(Event event) {
+  public void checkPlayerLooseTheMatch(Event event) {
     InfluenceResult result = event.getSource(InfluenceResult.class);
     // проверим, что есть еще юниты
     if (result.getTargetPlayer().getWarriors().size() == 0) {

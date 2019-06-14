@@ -9,6 +9,7 @@ GAME.Arena = function (user, privateContextTopic, publicContextTopic, tavernPubl
     this.green = "#008800";
     this.red = "#880000";
     this.gray = "#666666";
+    this.maroon = "#332020";
 
     this.user = user;
     this.privateContextTopic = privateContextTopic;
@@ -271,7 +272,7 @@ GAME.Arena.prototype = {
             const otherPlayerPlaceZoneMaterial = new THREE.MeshPhongMaterial({
                 color: 0xff0000,
                 // transparent: true,
-                // opacity: 1
+                // opacifty: 1
             });
             const thisPlayerPlaceZoneMaterial = new THREE.MeshPhongMaterial({
                 color: 0xffffff,
@@ -554,6 +555,10 @@ GAME.Arena.prototype = {
                 this.__gameHasBeganEventHandler__(msg);
                 break;
 
+            case "PLAYER_DECAMPED_FROM_ARENA":
+                this.__playerDecampedFromArenaEventHandler__(msg);
+                break;
+
             // смена хода
             case "PLAYER_TAKES_TURN":
                 this.__playerOwnedThisTurnEventHandler__(msg);
@@ -565,6 +570,25 @@ GAME.Arena.prototype = {
                     window.location = "tavern";
                 }.bind(this));
                 break;
+        }
+    },
+    //============================================================================================
+
+    /**
+     * Реакция на событие бегства игрока
+     * @param msg
+     * @private
+     */
+    __playerDecampedFromArenaEventHandler__: function (msg) {
+        if (msg.params.player == this.user) {
+            // Вау!!! это сбежал я сам
+            window.location = "tavern";
+            return;
+        } else {
+            this.findPlayerByName(msg.params.player).absent = true;
+            this.__copyContextFromContext__(msg);
+            this.__updatePlayerMenuStatus__();
+            this.__updateWarriorButtonsState__();
         }
     },
     //============================================================================================
@@ -705,6 +729,8 @@ GAME.Arena.prototype = {
     __disconnectPlayerFromGame__: function (msg) {
         // если игра еще не начата, то смело забиваем на игрока и удаляем все по нему
         if (!this.contextMetadata.context.gameRan) {
+
+            this.__copyContextFromContext__(msg);
 
             // проверить не владелец ли игры ее покинул
 
@@ -873,9 +899,9 @@ GAME.Arena.prototype = {
             playerPlates: [],
             buttonReadyToPlay: null,
             buttonFinishTurn: null,
+            buttonDecampment: null,
 
             buttonRollBackMove: null,
-            buttonRollBackMoveEnabled: false,
         };
 
         for (i = 0; i < this.contextMetadata.context.mapMetadata.maxPlayersCount; i++) {
@@ -907,6 +933,10 @@ GAME.Arena.prototype = {
         this.topMenu.buttonRollBackMove.innerHTML = "Откат хода";
         this.topMenu.buttonRollBackMove.onclick = this.__rollbackWarriorMovePressed__.bind(this);
 
+        this.topMenu.buttonDecampment = this.__createMenuPlate__();
+        this.topMenu.buttonDecampment.innerHTML = "БЕЖАТЬ";
+        this.topMenu.buttonDecampment.onclick = this.__decampmentPressed__.bind(this);
+
         // инитим статусы кнопок воинов
         this.__updateWarriorButtonsState__();
 
@@ -918,7 +948,7 @@ GAME.Arena.prototype = {
      * @private
      */
     __updateWarriorButtonsState__: function () {
-        this.topMenu.buttonRollBackMoveEnabled = this.contextMetadata
+        this.topMenu.buttonRollBackMove.enabled = this.contextMetadata
             && this.selectedWarrior
             && this.selectedWarrior.warriorObject
             && this.selectedWarrior.warriorObject.playerMetadata.userName == this.user
@@ -926,7 +956,7 @@ GAME.Arena.prototype = {
             && this.selectedWarrior.touchedAtThisTurn
             && this.selectedWarrior.rollbackAvailable;
         this.topMenu.buttonRollBackMove.setAttribute("style", "background-color: " + (
-            this.topMenu.buttonRollBackMoveEnabled
+            this.topMenu.buttonRollBackMove.enabled
                 ? this.green
                 : this.gray
         ));
@@ -945,10 +975,15 @@ GAME.Arena.prototype = {
 
             this.topMenu.playerPlates[index].setAttribute("style", "background-color: " +
                 (this.playerOwnsThisTurn && this.playerOwnsThisTurn.userName == player.userName
-                    ? this.green
-                    : (this.topMenu.playerPlates[index].playerMetadata.readyToPlay
-                        ? ""
-                        : this.yellow)));
+                        ? this.green
+                        : (this.topMenu.playerPlates[index].playerMetadata.absent
+                                ? this.maroon
+                                : (this.topMenu.playerPlates[index].playerMetadata.readyToPlay
+                                    ? ""
+                                    : this.yellow)
+                        )
+                )
+            );
         }.bind(this);
 
         for (i = 0; i < this.topMenu.playerPlates.length; i++) {
@@ -968,6 +1003,30 @@ GAME.Arena.prototype = {
         // кнопка перехода хода
         var style = "background-color: " + (this.contextMetadata.context.gameRan && this.getPlayerOwnsThisTurn().userName == this.user ? this.green : this.gray);
         this.topMenu.buttonFinishTurn.setAttribute("style", style);
+
+        this.topMenu.buttonDecampment.enabled = this.contextMetadata.context.gameRan;
+        this.topMenu.buttonDecampment.setAttribute("style", "background-color: " + (
+            this.topMenu.buttonDecampment.enabled
+                ? this.green
+                : this.gray
+        ));
+    },
+    //============================================================================================
+
+    /**
+     * Нажатие кнопки ПОБЕГ
+     * @private
+     */
+    __decampmentPressed__: function () {
+        if (this.topMenu.buttonDecampment.enabled) {
+            GAME.guiFormManager.showQuestion("Побег с поля боя"
+                , "При побеге все ставки и выплаты будут потеряны. Вы хотите сбежать с отрядом с поля боя?"
+                , null
+                , function () {
+
+                    GAME.apiRestClient.createTechnicalContext()
+                }.bind(this));
+        }
     },
     //============================================================================================
 
@@ -976,7 +1035,7 @@ GAME.Arena.prototype = {
      * @private
      */
     __rollbackWarriorMovePressed__: function () {
-        if (this.topMenu.buttonRollBackMoveEnabled) {
+        if (this.topMenu.buttonRollBackMove.enabled) {
             GAME.apiRestClient.rollbackMove(this.selectedWarrior.id);
         }
     },

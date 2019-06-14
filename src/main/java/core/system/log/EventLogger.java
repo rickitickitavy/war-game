@@ -132,6 +132,18 @@ public class EventLogger {
                 event.getSourceContext().getGameName()
                 , event.getSource(Player.class).getTitle()));
         break;
+
+      case PLAYER_DECAMPED_FROM_ARENA:
+      // "В игре %s игрок %s сдался, и выбыл из игры"
+      logger.info(event.getEventType().getFormattedMessage(
+              event.getSourceContext().getGameName()
+              , event.getSource(Player.class).getId()));
+        simpMessagingTemplate.convertAndSend(TOPIC_PREFIX + CONTEXT_PRIVATE_MESSAGES_CHANNEL + event.getSourceContext().getContextId()
+                , new ContextEventMessage(event, null, false)
+                        .addParameter(PLAYER_PARAM, event.getSource(Player.class).getId()));
+        break;
+
+
       case WARRIOR_ADDED: {
         // "В игре '%s' (контекст '%s') игроком '%s' добавлен воин '%s'"
         logger.info(event.getEventType().getFormattedMessage(

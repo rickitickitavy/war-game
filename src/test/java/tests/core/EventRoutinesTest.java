@@ -36,7 +36,7 @@ public class EventRoutinesTest extends AbstractMapTest {
   }
 
   public void innerDoTest(){
-    initMap(gameWrapper, "EventRoutinesTest_user1", "EventRoutinesTest_User2");
+    initMapForTwoPlayers(gameWrapper, "EventRoutinesTest_user1", "EventRoutinesTest_User2");
 
     // Проверка отработки события готовности к игре
     AtomicBoolean eventDone = new AtomicBoolean(false);

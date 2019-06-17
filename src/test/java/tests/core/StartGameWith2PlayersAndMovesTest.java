@@ -43,7 +43,7 @@ public class StartGameWith2PlayersAndMovesTest extends AbstractMapTest {
   }
 
   public void innerDoTest() {
-    initMap(gameWrapper, "SGW2PlAMT_User1", "SGW2PlAMT_User2");
+    initMapForTwoPlayers(gameWrapper, "SGW2PlAMT_User1", "SGW2PlAMT_User2");
 
     // Двигаем воина 1 у игрока 1
     Result<Warrior> warriorResult = gameWrapper.moveWarriorTo(gameContext, player1, warrior1p1, new Coords(400, 400));

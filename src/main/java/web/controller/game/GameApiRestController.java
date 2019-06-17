@@ -35,6 +35,7 @@ import static org.springframework.web.bind.annotation.RequestMethod.GET;
 public class GameApiRestController extends AbstractRestService {
   public static final String CREATE_TECHNICAL_CONTEXT_METHOD = "createTechnicalContext";
   public static final String CREATE_CONTEXT_METHOD = "createGame";
+  public static final String DECAMP_FROM_THE_ARENA_METHOD = "decampFromTheArena";
   public static final String CONNECT_TO_GAME_METHOD = "connectToGame";
   public static final String SET_GAME_VISIBILITY_METHOD = "setGameVisibility";
   public static final String GET_EXISTING_GAME_CONTEXT_METHOD = "getExistingGameContext";
@@ -122,6 +123,24 @@ public class GameApiRestController extends AbstractRestService {
     return result.isFail()
             ? ResultResponse.failedAsJson(CONNECT_TO_GAME_METHOD, result.getError())
             : ResultResponse.succeedAsJson(CONNECT_TO_GAME_METHOD, new GsonBuilder().create().toJson(ContextDto.fromEntity(result.getResult().getContext(), true)));
+  }
+  //===================================================================================
+
+  /**
+   * Подключиться к игре
+   *
+   * @return
+   */
+  @RequestMapping(method = GET, path = {"/" + DECAMP_FROM_THE_ARENA_METHOD}, produces = "application/json; charset=utf-8")
+  @ResponseBody
+  public String decampFromTheArena(
+          @RequestParam(value = "contextId") String contextId
+  ) {
+    Result<Player> result = getLoggedinUserName()
+            .map(userName -> gameWrapper.decampFromTheArena(contextId, userName));
+    return result.isFail()
+            ? ResultResponse.failedAsJson(DECAMP_FROM_THE_ARENA_METHOD, result.getError())
+            : ResultResponse.succeedAsJson(DECAMP_FROM_THE_ARENA_METHOD, result.getResult().getId());
   }
   //===================================================================================
 

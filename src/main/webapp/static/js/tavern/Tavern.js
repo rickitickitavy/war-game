@@ -938,6 +938,16 @@ GAME.Tavern.prototype = {
     //=========================================================================================
 
     /**
+     * Реакция на закрытие контекста
+     * @param gameMetadata
+     * @private
+     */
+    __gameContextCloseEventHandler__: function(gameMetadata){
+        this.__removeGamePlate__(gameMetadata);
+    },
+    //=========================================================================================
+
+    /**
      * Удалить плашку игры из списка, если отключился владелец
      * @private
      */
@@ -1072,6 +1082,12 @@ GAME.Tavern.prototype = {
             case "PLAYER_DISCONNECTED" :
                 if (!messageObject.context.hidden) {
                     this.__removeGamePlateIfOwnerDisconnected__(messageObject);
+                }
+                break;
+
+            case "GAME_CONTEXT_REMOVED":
+                if (!messageObject.context.hidden) {
+                    this.__gameContextCloseEventHandler__(messageObject);
                 }
                 break;
 

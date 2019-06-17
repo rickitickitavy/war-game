@@ -179,7 +179,9 @@ public class ContextImpl implements Context {
 
   @Override
   public Result connectPlayer(Player player) {
-    if (levelMap != null) {
+    if (gameRan.get() && levelMap.getPlayer(player.getId()) == null){
+      return fail(USER_CONNECT_GAME_CLOSED_FOR_NEW_USERS.getError(gameName));
+    } else if (levelMap != null) {
       return levelMap.connectPlayer(player);
     } else {
       return ResultImpl.fail(MAP_IS_NOT_LOADED.getError());
@@ -189,11 +191,14 @@ public class ContextImpl implements Context {
 
   @Override
   public Result disconnectPlayer(Player player) {
-    if (levelMap != null) {
-      return levelMap.disconnectPlayer(player);
-    } else {
-      return ResultImpl.fail(MAP_IS_NOT_LOADED.getError());
-    }
+    return ifGameRan(false)
+            .map(context -> {
+              if (levelMap != null) {
+                return levelMap.disconnectPlayer(player);
+              } else {
+                return ResultImpl.fail(MAP_IS_NOT_LOADED.getError());
+              }
+            });
   }
   //===================================================================================================
 
@@ -291,13 +296,45 @@ public class ContextImpl implements Context {
   }
   //===================================================================================================
 
+  @Override
+  public Result<Player> decampFromTheArena(String userName) {
+    return findUserByName(userName)
+            .map(player -> {
+              levelMap.kickOffPlayer(player);
+              player.replaceContextSilent(null);
+              // если владелец контекста удаляемый игрок, то сделаем владельцем контекста первого из оставшихся игроков
+              if (player == contextCreator) {
+                contextCreator = levelMap.getPlayers().get(0);
+              }
+
+              fireGameEvent(null, PLAYER_DECAMPED_FROM_ARENA, new EventDataContainer(player), null);
+
+              fireGameEvent(null, PLAYER_DISCONNECTED, new EventDataContainer(player, success(player)), null);
+
+              // Проверим сколько игроков осталось.
+              if (levelMap.getPlayers().size() == 1) {
+                // остался победитель.
+                gameRan.set(false);
+                // отправим сообщение
+                fireGameEvent(null, PLAYER_WINS_THE_MATCH, new EventDataContainer(levelMap.getPlayers().get(0)), null);
+
+                // удалим игру
+//                disconnectPlayer(levelMap.getPlayers().get(0));
+                getCore().removeGameContext(getContextId());
+              }
+
+              return success(player);
+            });
+  }
+  //===================================================================================================
+
   /**
    * Проверяет есть ли у игрока, потерявшего воина еще воины. Если нет, то выводит игрока из игры как проигравшего
    * Если после этого в игре остаетсятолько один игрок, то он считается победителем
    *
    * @param event
    */
-  private void checkPlayerLooseTheMatch(Event event) {
+  public void checkPlayerLooseTheMatch(Event event) {
     InfluenceResult result = event.getSource(InfluenceResult.class);
     // проверим, что есть еще юниты
     if (result.getTargetPlayer().getWarriors().size() == 0) {

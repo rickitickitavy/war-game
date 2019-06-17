@@ -63,6 +63,7 @@ public enum GameErrors {
   , USER_NOT_CONNECTED_TO_ANY_GAME("U-5", "Пользователь %s не подключен ни к одной игре")
   , USER_NOT_CONNECTED_TO_THIS_GAME("U-6", "Пользователь %s не подключен к игре %s (id %s)")
   , USER_IS_READY_TO_PLAY("U-7", "Пользователь %s в к игре %s (id %s) завершил приготовления и не может ни чего менять")
+  , USER_CONNECT_GAME_CLOSED_FOR_NEW_USERS("U-8", "Игра \"%s\" уже идет и недоступна для подключения новых игроков")
   , USER_UNKNOWN_ID("U-80", "Пользователь с UID %s не найден.")
   , USER_UNKNOWN_NAME("U-81", "Пользователь с именем %s не найден.")
 

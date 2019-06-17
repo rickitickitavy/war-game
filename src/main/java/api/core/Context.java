@@ -180,6 +180,12 @@ public interface Context {
   Result connectPlayer(Player player);
 
   /**
+   * Сбежать с поля боя
+   * @return
+   */
+  Result<Player> decampFromTheArena(String userName);
+
+  /**
    * Отключить пользователя от игры.
    *
    * @param player

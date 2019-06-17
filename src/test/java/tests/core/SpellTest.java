@@ -49,7 +49,7 @@ public class SpellTest extends AbstractMapTest {
   }
 
   public void innerDoTest() {
-    initMap(gameWrapper, "SpellTest_user1", "SpellTest_User2",
+    initMapForTwoPlayers(gameWrapper, "SpellTest_user1", "SpellTest_User2",
             new String[]{TestUnluckyVityaz.classInfo.getName()
                     , TestUnluckyVityaz.classInfo.getName()
                     , TestArmoredVityaz.classInfo.getName()

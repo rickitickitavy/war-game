@@ -62,6 +62,23 @@ GAME.ApiRestClient.prototype = {
     //=============================================================================================
 
     /**
+     * Подключиться к игре
+     * @param isTechical
+     */
+    decampFromTheArena: function (callback, errorCallback) {
+        this.lockCursor.show();
+        // контекст технический
+        $.ajax({
+            url: this.gameApiUrl + "decampFromTheArena",
+            data: "contextId=" + this.gameContextUUID,
+            success: this.__parseSuccessResponse__.bind(this, callback, errorCallback),
+            error: this.__responseFailed__.bind(this, errorCallback),
+            dataType: "json"
+        });
+    },
+    //=============================================================================================
+
+    /**
      * Загрузить базовые классы воинов
      * @param heroName
      * @param callback

@@ -87,8 +87,8 @@ public class RestLoadArmyTest extends AbstractRegistratorTest {
     Assert.isTrue(rr != null, "Ответ на запрос списка карт не является объектом");
     Assert.isTrue(!rr.isFailed(), rr.getErrorMessage());
     LevelMapMetaDataXml maps[] = new GsonBuilder().create().fromJson(rr.getResult(), LevelMapMetaDataXml[].class);
-    Assert.isTrue(maps.length == 1, "Неверное количество карт в доступных картах");
-    Assert.isTrue(maps[0].name.equals("2players") && maps[0].description.equals("Карта для 2-х игроков")
+    Assert.isTrue(maps.length == 2, "Неверное количество карт в доступных картах");
+    Assert.isTrue(Arrays.stream(maps).anyMatch(levelMapMetaDataXml -> levelMapMetaDataXml.name.equals("2players") && levelMapMetaDataXml.description.equals("Карта для 2-х игроков"))
             , "Не верные данные доступных картах");
 
     // создадим технический контекст

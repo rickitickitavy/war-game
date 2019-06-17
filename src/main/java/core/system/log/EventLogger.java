@@ -131,6 +131,9 @@ public class EventLogger {
         logger.info(event.getEventType().getFormattedMessage(
                 event.getSourceContext().getGameName()
                 , event.getSource(Player.class).getTitle()));
+        simpMessagingTemplate.convertAndSend(TOPIC_PREFIX + CONTEXT_PUBLIC_MESSAGES_CHANNEL
+                , new ContextEventMessage(event, null)
+                        .addParameter(PLAYER_PARAM, event.getSource(Player.class).getId()));
         break;
 
       case PLAYER_DECAMPED_FROM_ARENA:
@@ -409,8 +412,10 @@ public class EventLogger {
                 , event.getSource(Context.class).getContextCreator().getTitle()
                 , event.getSource(Result.class).toString()));
         if (!event.getSourceContext().isTechnical()) {
-          simpMessagingTemplate.convertAndSend(TOPIC_PREFIX + CONTEXT_PRIVATE_MESSAGES_CHANNEL + event.getSourceContext().getContextId()
+          simpMessagingTemplate.convertAndSend(TOPIC_PREFIX + CONTEXT_PUBLIC_MESSAGES_CHANNEL
                   , new ContextEventMessage(event, null));
+//          simpMessagingTemplate.convertAndSend(TOPIC_PREFIX + CONTEXT_PRIVATE_MESSAGES_CHANNEL + event.getSourceContext().getContextId()
+//                  , new ContextEventMessage(event, null));
         }
         break;
       }

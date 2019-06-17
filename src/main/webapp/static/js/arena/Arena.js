@@ -568,7 +568,9 @@ GAME.Arena.prototype = {
 
             case "GAME_CONTEXT_REMOVED":
                 // контекста игры более нет
-                this.showError("Создатель игры покинул ее навсегда. Бой отменен", this.__goToTavern.bind(this));
+                if (!this.winner) {
+                    this.showError("Создатель игры покинул ее навсегда. Бой отменен", this.__goToTavern.bind(this));
+                }
                 break;
         }
     },
@@ -580,11 +582,12 @@ GAME.Arena.prototype = {
      * @private
      */
     __playerWinsTheMachEventHandler__: function (msg) {
+        this.winner = true;
         this.__copyContextFromContext__(msg);
         if (msg.params.player == this.user) {
             GAME.guiFormManager.showMessage("Бой завершен"
-                , "Поздравляем с хорошей победо. Ваши соперник повержены!"
-                ,             this.__goToTavern.bind(this));
+                , "Поздравляем с хорошей победой. Ваши соперники повержены!"
+                , this.__goToTavern.bind(this));
         }
     },
     //============================================================================================

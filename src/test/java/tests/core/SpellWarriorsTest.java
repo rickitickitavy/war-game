@@ -56,7 +56,7 @@ public class SpellWarriorsTest extends AbstractMapTest {
   }
 
   public void innerDoTest() {
-    initMap(gameWrapper, "SpellWarriorTest_user1", "SpellWarriorTest_User2",
+    initMapForTwoPlayers(gameWrapper, "SpellWarriorTest_user1", "SpellWarriorTest_User2",
             new String[]{TestVerwolfShaman.classInfo.getName()
                     , TestUnluckyVityaz.classInfo.getName()
                     , TestArmoredVityaz.classInfo.getName()

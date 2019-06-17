@@ -87,9 +87,7 @@ GAME.Arena.prototype = {
                     }.bind(this)
 
                     // что-то пошло не так
-                    , function () {
-                        window.location = "tavern";
-                    }.bind(this));
+                    , this.__goToTavern.bind(this));
 
             }
         }.bind(this));
@@ -465,9 +463,7 @@ GAME.Arena.prototype = {
     //============================================================================================
 
     __cantLoadArenaError__: function (message) {
-        this.__htmlShowMessage__(message, function () {
-            window.location = "tavern";
-        }.bind(this));
+        this.__htmlShowMessage__(message, this.__goToTavern.bind(this));
     },
     //============================================================================================
 
@@ -555,8 +551,14 @@ GAME.Arena.prototype = {
                 this.__gameHasBeganEventHandler__(msg);
                 break;
 
+            // Побег
             case "PLAYER_DECAMPED_FROM_ARENA":
                 this.__playerDecampedFromArenaEventHandler__(msg);
+                break;
+
+            // Проигрыш
+            case "PLAYER_WINS_THE_MATCH":
+                this.__playerWinsTheMachEventHandler__(msg);
                 break;
 
             // смена хода
@@ -566,10 +568,23 @@ GAME.Arena.prototype = {
 
             case "GAME_CONTEXT_REMOVED":
                 // контекста игры более нет
-                this.showError("Создатель игры покинул ее навсегда. Бой отменен", function () {
-                    window.location = "tavern";
-                }.bind(this));
+                this.showError("Создатель игры покинул ее навсегда. Бой отменен", this.__goToTavern.bind(this));
                 break;
+        }
+    },
+    //============================================================================================
+
+    /**
+     * Обработчик события выигрыша в игре
+     * @param msg
+     * @private
+     */
+    __playerWinsTheMachEventHandler__: function (msg) {
+        this.__copyContextFromContext__(msg);
+        if (msg.params.player == this.user) {
+            GAME.guiFormManager.showMessage("Бой завершен"
+                , "Поздравляем с хорошей победо. Ваши соперник повержены!"
+                ,             this.__goToTavern.bind(this));
         }
     },
     //============================================================================================
@@ -582,14 +597,24 @@ GAME.Arena.prototype = {
     __playerDecampedFromArenaEventHandler__: function (msg) {
         if (msg.params.player == this.user) {
             // Вау!!! это сбежал я сам
-            window.location = "tavern";
+            this.__goToTavern();
             return;
         } else {
             this.findPlayerByName(msg.params.player).absent = true;
+            this.__removePlayerFromArena__(this.findPlayerByName(msg.params.player));
             this.__copyContextFromContext__(msg);
             this.__updatePlayerMenuStatus__();
             this.__updateWarriorButtonsState__();
         }
+    },
+    //============================================================================================
+
+    /**
+     * Переход к таверне
+     * @private
+     */
+    __goToTavern: function () {
+        window.location = "tavern";
     },
     //============================================================================================
 
@@ -604,9 +629,7 @@ GAME.Arena.prototype = {
             } else {
                 this.__moveWarrior__(msg);
                 warrior.warriorObject.hideStartPointer();
-
             }
-
         }
     },
     //============================================================================================
@@ -772,9 +795,7 @@ GAME.Arena.prototype = {
                 }.bind(this)
                 ,
                 // при сбое
-                function (result) {
-                    window.location = "tavern";
-                }.bind(this));
+                this.__goToTavern.bind(this));
         }
     },
     //============================================================================================
@@ -828,9 +849,7 @@ GAME.Arena.prototype = {
                             , zCoord
                             , putNextWarrior
                             // сбой
-                            , function () {
-                                window.location = "tavern";
-                            }.bind(this));
+                            , this.__goToTavern.bind(this));
                     } else {
                         // все завершено. вызовем расстановку воинов
                         // createWarriors();
@@ -1023,8 +1042,7 @@ GAME.Arena.prototype = {
                 , "При побеге все ставки и выплаты будут потеряны. Вы хотите сбежать с отрядом с поля боя?"
                 , null
                 , function () {
-
-                    GAME.apiRestClient.createTechnicalContext()
+                    GAME.apiRestClient.decampFromTheArena();
                 }.bind(this));
         }
     },

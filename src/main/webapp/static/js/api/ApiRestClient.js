@@ -70,7 +70,7 @@ GAME.ApiRestClient.prototype = {
         // контекст технический
         $.ajax({
             url: this.gameApiUrl + "decampFromTheArena",
-            data: "contextId=" + contextId,
+            data: "contextId=" + this.gameContextUUID,
             success: this.__parseSuccessResponse__.bind(this, callback, errorCallback),
             error: this.__responseFailed__.bind(this, errorCallback),
             dataType: "json"

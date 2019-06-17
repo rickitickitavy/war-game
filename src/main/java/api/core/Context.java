@@ -181,7 +181,6 @@ public interface Context {
 
   /**
    * Сбежать с поля боя
-   * @param player
    * @return
    */
   Result<Player> decampFromTheArena(String userName);

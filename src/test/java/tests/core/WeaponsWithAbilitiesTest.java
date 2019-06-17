@@ -41,7 +41,7 @@ public class WeaponsWithAbilitiesTest extends AbstractMapTest {
   }
 
   public void innerDoTest() {
-    initMap(gameWrapper, "WeaponsWATest_user1", "WeaponsWATest_User2");
+    initMapForTwoPlayers(gameWrapper, "WeaponsWATest_user1", "WeaponsWATest_User2");
     Context context = gameWrapper.getCore().findGameContextByUID(gameContext).getResult();
 
 

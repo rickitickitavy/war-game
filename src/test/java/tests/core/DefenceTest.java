@@ -45,7 +45,7 @@ public class DefenceTest extends AbstractMapTest {
   }
 
   public void innerDoTest() {
-    initMap(gameWrapper, "DefenceTest_user1", "DefenceTest_User2",
+    initMapForTwoPlayers(gameWrapper, "DefenceTest_user1", "DefenceTest_User2",
             new String[]{TestUnluckyVityaz.classInfo.getName()
                     , TestUnluckyVityaz.classInfo.getName()
                     , TestArmoredVityaz.classInfo.getName()

@@ -42,7 +42,7 @@ public class ArtifactTest extends AbstractMapTest {
   }
 
   public void innerDoTest() {
-    initMap(gameWrapper, "ArtifactTest_user1", "ArtifactTest_User2");
+    initMapForTwoPlayers(gameWrapper, "ArtifactTest_user1", "ArtifactTest_User2");
     Context context = gameWrapper.getCore().findGameContextByUID(gameContext).getResult();
 
     Warrior warriorImpl1p1 = gameWrapper.getCore().findGameContextByUID(gameContext).getResult()

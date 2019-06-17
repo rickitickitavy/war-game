@@ -40,7 +40,7 @@ public class WeaponsWithLongEnfluencersTest extends AbstractMapTest {
   }
 
   public void innerDoTest() {
-    initMap(gameWrapper, "WeaponsWLETest_user1", "WeaponsWLETest_User2");
+    initMapForTwoPlayers(gameWrapper, "WeaponsWLETest_user1", "WeaponsWLETest_User2");
     Context context = gameWrapper.getCore().findGameContextByUID(gameContext).getResult();
 
 

@@ -358,6 +358,13 @@ public interface GameWrapper {
    */
   Result<String> getPlayerSpellsAsJson(String contextId);
 
+  /**
+   * Получить список заклинаний воинов
+   * @param contextId
+   * @return
+   */
+  Result<String> getWarriorSpellsAsJson(String contextId);
+
 /**
    * Получить список артефактов воина
    * @param contextId

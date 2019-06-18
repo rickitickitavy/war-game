@@ -6,6 +6,8 @@
  */
 GAME.Tavern = function (user, publicContextTopic, privateContextTopic, topicPrefix) {
 
+    GAME.tavern = this;
+
     this.EVENT_FLAGS = {
         ROW: 1,
         EQUIP_SELECTOR: 2,

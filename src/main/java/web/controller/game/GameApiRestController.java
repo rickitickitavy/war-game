@@ -53,6 +53,7 @@ public class GameApiRestController extends AbstractRestService {
   public static final String GET_BASE_WARRIOR_CLASSES_METHOD = "getBaseWarriorClasses";
   public static final String GET_WEAPON_CLASSES_METHOD = "getWeaponClasses";
   public static final String GET_PLAYER_SPELL_METHOD = "getPlayerSpells";
+  public static final String GET_WARRIOR_SPELL_METHOD = "getWarriorSpells";
   public static final String GET_PLAYER_ARTIFACTS_METHOD = "getPlayerArtifacts";
   public static final String GET_WARRIOR_ARTIFACTS_METHOD = "getWarriorArtifacts";
 
@@ -380,6 +381,17 @@ public class GameApiRestController extends AbstractRestService {
     return playerSpellsResult.isFail()
             ? ResultResponse.failedAsJson(GET_PLAYER_SPELL_METHOD, playerSpellsResult.getError())
             : ResultResponse.succeedAsJson(GET_PLAYER_SPELL_METHOD, playerSpellsResult.getResult());
+  }
+  //===================================================================================
+
+  @RequestMapping(method = GET, path = {"/" + GET_WARRIOR_SPELL_METHOD}, produces = "application/json; charset=utf-8")
+  @ResponseBody
+  public String getWarriorSpells(@RequestParam(value = "contextId") String contextId) {
+    Result<String> warriorSpellsResult = getLoggedinUserName()
+            .map(userName -> gameWrapper.getWarriorSpellsAsJson(contextId));
+    return warriorSpellsResult.isFail()
+            ? ResultResponse.failedAsJson(GET_WARRIOR_SPELL_METHOD, warriorSpellsResult.getError())
+            : ResultResponse.succeedAsJson(GET_WARRIOR_SPELL_METHOD, warriorSpellsResult.getResult());
   }
   //===================================================================================
 

@@ -164,6 +164,23 @@ GAME.ApiRestClient.prototype = {
     //=============================================================================================
 
     /**
+     * Загрузка заклинаний игрока
+     * @param callback
+     * @param errorCallback
+     */
+    getWarriorSpells: function (callback, errorCallback) {
+        this.lockCursor.show();
+        $.ajax({
+            url: this.gameApiUrl + "getWarriorSpells",
+            data: "contextId=" + this.gameContextUUID,
+            success: this.__parseSuccessResponse__.bind(this, callback, errorCallback),
+            error: this.__responseFailed__.bind(this, errorCallback),
+            dataType: "json"
+        });
+    },
+    //=============================================================================================
+
+    /**
      * Загрузить параметры героя и все варианты аммуниции
      * @param heroName
      * @param callback

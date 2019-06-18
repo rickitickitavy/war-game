@@ -194,6 +194,12 @@ public interface Core {
   Result<List<SpellInfo>> getSpellsForPlayer();
 
   /**
+   * Возвращает список звклинаний игрока
+   * @return
+   */
+  Result<List<SpellInfo>> getSpellsForWarrior();
+
+  /**
    * Ищет базовый класс заклинания для воина по его названию
    * @param spellName
    * @return

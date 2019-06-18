@@ -31,6 +31,11 @@ GAME.GameMetadata = function(externalShowErrorMethod, gameApiUrl, loadHeroes){
     this.playerSpells;
 
     /**
+     * Заклинания воинов
+     */
+    this.warriorSpells;
+
+    /**
      * Артефакты для игроков
      */
     this.playerArtifacts;
@@ -64,6 +69,7 @@ GAME.GameMetadata.prototype = {
         this.loadMethodsList.push(this.__loadWarriorBaseClasses__.bind(this));
         this.loadMethodsList.push(this.__loadWeaponClasses__.bind(this));
         this.loadMethodsList.push(this.__loadPlayerSpells__.bind(this));
+        this.loadMethodsList.push(this.__loadWarriorSpells__.bind(this));
         this.loadMethodsList.push(this.__loadWarriorArtifacts__.bind(this));
         this.loadMethodsList.push(this.__loadPlayerArtifacts__.bind(this));
 
@@ -121,6 +127,24 @@ GAME.GameMetadata.prototype = {
     //=========================================================================================
 
     /**
+     * Найти оружие по названию
+     * @param weaponName
+     */
+    findWeaponByName: function(weaponName){
+          return this.weaponClasses.find(weaponClass => weaponClass.title == weaponName);
+    },
+    //=========================================================================================
+
+    /**
+     * Найти заклинание по названию
+     * @param weaponName
+     */
+    findSpellByName: function(spellName){
+          return this.warriorSpells.find(spellClass => spellClass.title == spellName);
+    },
+    //=========================================================================================
+
+    /**
      * Загрузка базовых классов воинов
      */
     __loadWarriorBaseClasses__: function(callback){
@@ -150,6 +174,17 @@ GAME.GameMetadata.prototype = {
             this.loadMethodsList.push(callback);
         }
         GAME.apiRestClient.getPlayerSpells(this.__resultReceived__.bind(this));
+    },
+    //=========================================================================================
+
+    /**
+     * Загрузка заклинаний игрока
+     */
+    __loadWarriorSpells__: function(callback){
+        if (callback != undefined){
+            this.loadMethodsList.push(callback);
+        }
+        GAME.apiRestClient.getWarriorSpells(this.__resultReceived__.bind(this));
     },
     //=========================================================================================
 
@@ -209,6 +244,10 @@ GAME.GameMetadata.prototype = {
                     }
                     case "getPlayerSpells" : {
                         this.playerSpells = JSON.parse(response.result);
+                        break;
+                    }
+                    case "getWarriorSpells" : {
+                        this.warriorSpells = JSON.parse(response.result);
                         break;
                     }
                     case "getWarriorArtifacts" : {

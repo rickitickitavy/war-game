@@ -3,9 +3,10 @@
  * @constructor
  */
 
-GAME.ArenaWarriorObject = function (playerMetadata, warriorMetadata) {
+GAME.ArenaWarriorObject = function (playerMetadata, warriorMetadata, weaponRangeIndicator) {
     this.playerMetadata = playerMetadata;
     this.warriorMetadata = warriorMetadata;
+    this.weaponRangeIndicator = weaponRangeIndicator;
 
     warriorMetadata.warriorObject = this;
 
@@ -57,6 +58,12 @@ GAME.ArenaWarriorObject.prototype = {
 
             this.__disposed__ = true;
 
+            if (this.weaponRangeIndicator.warrior == this.warriorMetadata) {
+                // индикатор был на этом воине. Скрыть его
+                this.weaponRangeIndicator.hide();
+            }
+
+            // удалить объект билборда
             this.billboardObject3D.children.forEach(function (child) {
                 child.traverse(function (subChild) {
                     if (subChild.material) {
@@ -78,7 +85,7 @@ GAME.ArenaWarriorObject.prototype = {
      * Скрыть указатель координат в начале хода
      * @private
      */
-    hideStartPointer: function(){
+    hideStartPointer: function () {
         if (this.startCoordsPointerVisible) {
             GAME.scene.remove(this.startCoordsPointer);
             this.__hideStartCoordPointerLine__();
@@ -91,8 +98,8 @@ GAME.ArenaWarriorObject.prototype = {
      * Скрыть линию между начальной координатой воина и воином
      * @private
      */
-    __hideStartCoordPointerLine__: function(){
-        if (this.startCoordLine){
+    __hideStartCoordPointerLine__: function () {
+        if (this.startCoordLine) {
             GAME.scene.remove(this.startCoordLine);
             this.startCoordLine.geometry.dispose();
             this.startCoordLine = null;
@@ -104,7 +111,7 @@ GAME.ArenaWarriorObject.prototype = {
      * Создать и отобразить линию между начальными координатами воина и текущими
      * @private
      */
-    __createStartCoordsLine__: function(){
+    __createStartCoordsLine__: function () {
         const fromCoords = GAME.arena.translateGameCoordsToMap(this.warriorMetadata.originalCoords);
         const toCoords = GAME.arena.translateGameCoordsToMap(this.warriorMetadata.coords);
         const lineGeo = new THREE.Path();
@@ -112,7 +119,7 @@ GAME.ArenaWarriorObject.prototype = {
         lineGeo.moveTo(fromCoords.x, fromCoords.z);
         lineGeo.lineTo(toCoords.x, toCoords.z);
 
-        const geoPoints = new THREE.BufferGeometry().setFromPoints( lineGeo.getPoints());
+        const geoPoints = new THREE.BufferGeometry().setFromPoints(lineGeo.getPoints());
         this.startCoordLine = new THREE.Line(geoPoints, GAME.modelsLibrary.materials.whiteLineMaterial);
         this.startCoordLine.position.set(0, 0.001, 0);
         this.startCoordLine.rotation.x = Math.PI / 2;
@@ -125,7 +132,7 @@ GAME.ArenaWarriorObject.prototype = {
      * Показать указатель координат в начале хода
      * @private
      */
-    showStartPointer: function(){
+    showStartPointer: function () {
         if (!this.startCoordsPointerVisible) {
             GAME.scene.add(this.startCoordsPointer);
             this.startCoordsPointerVisible = true;
@@ -143,7 +150,7 @@ GAME.ArenaWarriorObject.prototype = {
      * Создать объект визуализации начальной координаты воина в данном ходе
      * @private
      */
-    __createStartPositionPointer__: function(){
+    __createStartPositionPointer__: function () {
         const geo = new THREE.CylinderBufferGeometry(0.02, 0.02, 1, 3, 1);
         const mesh = new THREE.Mesh(geo, GAME.modelsLibrary.materials.whiteMaterial);
         mesh.castShadow = true;
@@ -175,7 +182,7 @@ GAME.ArenaWarriorObject.prototype = {
             // this.billboardObject3D.position.set(coords.x, coords.y + 0.00001, coords.z);
             GAME.scene.add(this.object3D);
             GAME.scene.add(this.billboardObject3D);
-            if (GAME.arena.contextMetadata.context.gameRan && this.warriorMetadata.touchedAtThisTurn){
+            if (GAME.arena.contextMetadata.context.gameRan && this.warriorMetadata.touchedAtThisTurn) {
                 this.showStartPointer();
             }
             this.__visible__ = true;

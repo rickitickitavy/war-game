@@ -431,6 +431,7 @@ GAME.Arena.prototype = {
         }.bind(this));
 
         this.playerOwnsThisTurn = this.contextMetadata.context.players.find(player => player.userName == this.contextMetadata.context.playerOwnsThisTurn);
+        this.weaponRangeIndicator = new GAME.WeaponRangeIndicator();
         this.__updatePlayerMenuStatus__();
 
         this.showError = GAME.apiRestClient.externalShowErrorMethod.bind(this);
@@ -812,7 +813,7 @@ GAME.Arena.prototype = {
         this.__createPlaceZones__(player.userName);
 
         player.warriors.forEach(function (warrior) {
-            const warriorObject = new GAME.ArenaWarriorObject(player, warrior);
+            const warriorObject = new GAME.ArenaWarriorObject(player, warrior, this.weaponRangeIndicator);
             warrior.warriorObject.visible = true;
         }.bind(this));
 
@@ -924,6 +925,8 @@ GAME.Arena.prototype = {
             buttonDecampment: null,
 
             buttonRollBackMove: null,
+
+            weaponSelector: null,
         };
 
         for (i = 0; i < this.contextMetadata.context.mapMetadata.maxPlayersCount; i++) {
@@ -955,13 +958,31 @@ GAME.Arena.prototype = {
         this.topMenu.buttonRollBackMove.innerHTML = "Откат хода";
         this.topMenu.buttonRollBackMove.onclick = this.__rollbackWarriorMovePressed__.bind(this);
 
-        this.topMenu.buttonDecampment = this.__createMenuPlate__();
+        const weaponSelectorContainer = this.__createMenuPlate__("weaponSelectorContainer");
+        this.topMenu.weaponSelector = document.createElement("select");
+        this.topMenu.weaponSelector.setAttribute("class", "weaponSelector");
+        weaponSelectorContainer.appendChild(this.topMenu.weaponSelector);
+        this.topMenu.weaponSelector.onchange = this.__weaponChanged__.bind(this);
+
+        this.topMenu.buttonDecampment = this.__createMenuPlate__("decampingButton");
         this.topMenu.buttonDecampment.innerHTML = "БЕЖАТЬ";
         this.topMenu.buttonDecampment.onclick = this.__decampmentPressed__.bind(this);
 
         // инитим статусы кнопок воинов
         this.__updateWarriorButtonsState__();
 
+    },
+    //============================================================================================
+
+    /**
+     * Реакция на смену оружия воина
+     * @private
+     */
+    __weaponChanged__: function () {
+        if (this._selectedWarrior_){
+            this._selectedWarrior_.selectedWeapon = this.topMenu.weaponSelector.value;
+        }
+        this.__updateWeaponangeIndicator__();
     },
     //============================================================================================
 
@@ -974,6 +995,7 @@ GAME.Arena.prototype = {
             && this.selectedWarrior
             && this.selectedWarrior.warriorObject
             && this.selectedWarrior.warriorObject.playerMetadata.userName == this.user
+            && this.playerOwnsThisTurn
             && this.selectedWarrior.warriorObject.playerMetadata.userName == this.playerOwnsThisTurn.userName
             && this.selectedWarrior.touchedAtThisTurn
             && this.selectedWarrior.rollbackAvailable;
@@ -982,6 +1004,42 @@ GAME.Arena.prototype = {
                 ? this.green
                 : this.gray
         ));
+
+        // выбор оружия
+        if (this.topMenu.weaponSelector.oldSelectedWarrior != this.selectedWarrior) {
+            this.topMenu.weaponSelector.innerHTML = "";
+            this.topMenu.weaponSelector.disabled = !this.selectedWarrior
+                // || this.selectedWarrior.warriorObject.playerMetadata.userName != this.user
+                || this.selectedWarrior.dead;
+
+            this.topMenu.weaponSelector.setAttribute("style", 'background-color: ' + (
+                this.topMenu.weaponSelector.disabled
+                    ? this.gray
+                    : this.green
+            ));
+            // автовыбор оружия
+            if (!this.topMenu.weaponSelector.disabled) {
+                // заполним список
+                this.selectedWarrior.weapons.forEach(function (weapon) {
+                    const option_ = document.createElement("option");
+                    option_.innerHTML = weapon.title;
+                    option_.setAttribute("value", weapon.id);
+                    this.topMenu.weaponSelector.appendChild(option_);
+                }.bind(this));
+
+                if (!this.selectedWarrior.selectedWeapon
+                    && this.selectedWarrior.weapons.length > 0){
+                    this.selectedWarrior.selectedWeapon = this.selectedWarrior.weapons[0].id;
+                }
+
+                if (this.selectedWarrior.selectedWeapon) {
+                    this.topMenu.weaponSelector.value = this.selectedWarrior.selectedWeapon;
+                }
+            }
+
+            // запомним текущего воина, чтобы в следующий раз не выполнять эти действия впустую
+            this.topMenu.weaponSelector.oldSelectedWarrior = this.selectedWarrior;
+        }
     },
     //============================================================================================
 
@@ -1108,9 +1166,29 @@ GAME.Arena.prototype = {
     },
     //============================================================================================
 
+    /**
+     * Обновляет индикатор дальности оружия
+     * @private
+     */
+    __updateWeaponangeIndicator__: function(){
+        // индикатор дальности действия выбранного оружия или заклинания
+        if (this.weaponRangeIndicator.warrior != this._selectedWarrior_) {
+            if (!this._selectedWarrior_ || !this._selectedWarrior_.selectedWeapon) {
+                // Нет отмеченного воина. Скрыть индикатор
+                this.weaponRangeIndicator.hide();
+            } else {
+                this.weaponRangeIndicator.show(this._selectedWarrior_, this._selectedWarrior_.selectedWeapon);
+            }
+        }
+
+    },
+    //============================================================================================
+
     set selectedWarrior(value) {
         this._selectedWarrior_ = value;
+
         this.__updateWarriorButtonsState__();
+        this.__updateWeaponangeIndicator__();
     },
 
     get selectedWarrior() {

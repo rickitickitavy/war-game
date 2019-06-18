@@ -98,6 +98,7 @@
 <script src="js/arena/ArenaWarriorObject.js"></script>
 <script src="js/arena/ArenaScene.js"></script>
 <script src="js/arena/ArenaDecorator.js"></script>
+<script src="js/arena/WeaponRangeIndicator.js"></script>
 <script src="js/arena/Arena.js"></script>
 </body>
 

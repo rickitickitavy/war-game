@@ -487,6 +487,17 @@ public class GameWrapperImpl implements GameWrapper {
   //===================================================================================================
 
   @Override
+  public Result<String> getWarriorSpellsAsJson(String contextId) {
+    return core.findGameContextByUID(contextId)
+            .mapSafe(context ->
+                    core.getSpellsForWarrior()
+                            .map(spellInfos -> success(SpellDto.listFromInfos(spellInfos)))
+                            .map(o -> (Result<String>) success(new GsonBuilder().create().toJson(o))))
+            .logIfError(logger);
+  }
+  //===================================================================================================
+
+  @Override
   public Result<String> getWarriorArtifactsAsJson(String contextId) {
     return core.findGameContextByUID(contextId)
             .mapSafe(context ->

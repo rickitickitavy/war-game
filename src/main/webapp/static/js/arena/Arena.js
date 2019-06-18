@@ -1172,7 +1172,8 @@ GAME.Arena.prototype = {
      */
     __updateWeaponangeIndicator__: function(){
         // индикатор дальности действия выбранного оружия или заклинания
-        if (this.weaponRangeIndicator.warrior != this._selectedWarrior_) {
+        if (this.weaponRangeIndicator.warrior != this._selectedWarrior_
+        || (this.weaponRangeIndicator.warrior && this.weaponRangeIndicator.warrior.selectedWeapon != this.weaponRangeIndicator.stuff)) {
             if (!this._selectedWarrior_ || !this._selectedWarrior_.selectedWeapon) {
                 // Нет отмеченного воина. Скрыть индикатор
                 this.weaponRangeIndicator.hide();

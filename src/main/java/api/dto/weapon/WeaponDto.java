@@ -19,6 +19,9 @@ public class WeaponDto {
   private int maxRangeDamage;
   private int maxRangeDistance;
   private int minRangeDistance;
+  private int fadeRangeStart;
+  private int fadeDamagePercentPerLength;
+
   private int chargesCount;
 
   private boolean hasMeleeAttack;
@@ -307,6 +310,28 @@ public class WeaponDto {
     return this;
   }
   //===============================================================================
+
+  public int getFadeRangeStart() {
+    return fadeRangeStart;
+  }
+
+  public WeaponDto setFadeRangeStart(int fadeRangeStart) {
+    this.fadeRangeStart = fadeRangeStart;
+    return this;
+  }
+  //===============================================================================
+
+  public int getFadeDamagePercentPerLength() {
+    return fadeDamagePercentPerLength;
+  }
+
+  public WeaponDto setFadeDamagePercentPerLength(int fadeDamagePercentPerLength) {
+    this.fadeDamagePercentPerLength = fadeDamagePercentPerLength;
+    return this;
+  }
+
+
+  //===============================================================================
   //===============================================================================
 
   public static WeaponDto fromEntity(Weapon weapon){
@@ -320,6 +345,10 @@ public class WeaponDto {
             .setMaxRangeDamage(weapon.getRangedMaxDamage())
             .setMinRangeDistance(weapon.getRangedAttackMinRange())
             .setMaxRangeDistance(weapon.getRangedAttackMaxRange())
+
+            .setFadeRangeStart(weapon.getFadeRangeStart())
+            .setFadeDamagePercentPerLength(weapon.getFadeDamagePercentPerLength())
+
             .setHasMeleeAttack(weapon.isCanDealMelleDamage())
             .setMinMeleeDamage(weapon.getMeleeMinDamage())
             .setMaxMeleeDamage(weapon.getMeleeMaxDamage())

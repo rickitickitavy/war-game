@@ -21,8 +21,8 @@ GAME.WeaponRangeIndicator.prototype = {
      * @param warrior
      * @param staff
      */
-    hide: function(){
-      this.__show__(null, null);
+    hide: function () {
+        this.__show__(null, null);
     },
     //==================================================================
 
@@ -31,7 +31,7 @@ GAME.WeaponRangeIndicator.prototype = {
      * @param warrior
      * @param staff
      */
-    show: function(warrior, stuff){
+    show: function (warrior, stuff) {
         this.__show__(warrior, stuff);
     },
     //==================================================================
@@ -53,7 +53,7 @@ GAME.WeaponRangeIndicator.prototype = {
 
         this.__prepareCircles__();
 
-        if (stuff && warrior){
+        if (stuff && warrior) {
             this.warrior.warriorObject.billboardObject3D.add(this.object3D);
         }
     },
@@ -63,30 +63,65 @@ GAME.WeaponRangeIndicator.prototype = {
      * устанавливает  размер кругов
      * @private
      */
-    __prepareCircles__: function(){
-        var weapon = this.warrior.weapons.find(weapon_ => weapon_.id == this.stuff);
-        var spell = null;
-        if (!weapon){
-            spell = this.warrior.speels.find(spell_ => spell_.id == this.stuff);
-        }
+    __prepareCircles__: function () {
+        if (this.warrior) {
 
-        if (weapon) {
-            weapon = GAME.gameMetadata.findWeaponByName();
-        } else if (spell){
+            var weapon = this.warrior.weapons.find(weapon_ => weapon_.id == this.stuff);
+            var spell = null;
+            if (!weapon) {
+                spell = this.warrior.speels.find(spell_ => spell_.id == this.stuff);
+            }
 
-        }
+            if (weapon) {
+                weapon = GAME.gameMetadata.findWeaponByName(weapon.title);
+            } else if (spell) {
+                spell = GAME.gameMetadata.findSpellByName(spell.title);
+            }
 
-        if (!spell && !weapon){
-            console.error("stuff id " + this.stuff);
-            this.circleRed.scale.set(1.1, 1.1, 1.1);
-            this.circleBlue.scale.set(1.2, 1.2, 1.2);
-            this.circleGreen.scale.set(1.3, 1.3, 1.3);
-            this.circleBlack.scale.set(1.4, 1.4, 1.4);
-        } else {
-            if (weapon){
-
+            if (!spell && !weapon) {
+                console.error("stuff id " + this.stuff);
+                this.circleRed.scale.set(1.1, 1.1, 1.1);
+                this.circleBlue.scale.set(1.2, 1.2, 1.2);
+                this.circleGreen.scale.set(1.3, 1.3, 1.3);
+                this.circleBlack.scale.set(1.4, 1.4, 1.4);
             } else {
+                var scale = 0;
+                if (weapon) {
 
+                    if (weapon.hasMeleeAttack) {
+                        // есть ближняя атака
+                        scale = weapon.maxMeleeRange;
+                    } else {
+                        scale = 0.001;
+                    }
+                    this.circleBlack.scale.set(scale, scale, scale);
+
+                    if (weapon.hasRangeAttack) {
+                        // дистанционная атака
+                        scale = weapon.minRangeDistance;
+                        this.circleGreen.scale.set(scale, scale, scale);
+
+                        if (weapon.fadeRangeStart == weapon.maxRangeDistance) {
+                            scale = 0.001;
+                        } else {
+                            scale = weapon.fadeRangeStart;
+                        }
+                        this.circleBlue.scale.set(scale, scale, scale);
+
+                        scale = weapon.maxRangeDistance;
+                        this.circleRed.scale.set(scale, scale, scale);
+
+                    } else {
+                        scale = 0.001;
+                        this.circleGreen.scale.set(scale, scale, scale);
+                        this.circleBlue.scale.set(scale, scale, scale);
+                        this.circleRed.scale.set(scale, scale, scale);
+                    }
+
+
+                } else {
+                    // это заклинание
+                }
             }
         }
     },
@@ -97,9 +132,9 @@ GAME.WeaponRangeIndicator.prototype = {
         circleGeo.autoClose = false;
 
         const circleRadius = 0.5;
-        circleGeo.absarc(0, 0, circleRadius, 0, Math.PI * 2,  true);
-        circleGeo.absarc(0, 0, circleRadius * 0.99, 0, Math.PI * 2,  true);
-        circleGeo.absarc(0, 0, circleRadius * 1.01, 0, Math.PI * 2,  true);
+        circleGeo.absarc(0, 0, circleRadius, 0, Math.PI * 2, true);
+        circleGeo.absarc(0, 0, circleRadius * 0.996, 0, Math.PI * 2, true);
+        circleGeo.absarc(0, 0, circleRadius * 1.004, 0, Math.PI * 2, true);
 
         const geoPoints = new THREE.BufferGeometry().setFromPoints(circleGeo.getPoints());
         const circle = new THREE.Line(geoPoints, material);

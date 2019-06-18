@@ -140,7 +140,7 @@ GAME.GameMetadata.prototype = {
      * @param weaponName
      */
     findSpellByName: function(spellName){
-          return this.warriorSpells.find(weaponClass => weaponClass.title == weaponName);
+          return this.warriorSpells.find(spellClass => spellClass.title == spellName);
     },
     //=========================================================================================
 

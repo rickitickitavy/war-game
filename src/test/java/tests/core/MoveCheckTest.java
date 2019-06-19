@@ -27,7 +27,7 @@ public class MoveCheckTest {
   @Test
   public void testRestrictionPerimeter() {
     LevelMapImpl map = (LevelMapImpl) levelMap;
-    Rectangle perimeter = new Rectangle(new Coords(300, 300), new Coords(500, 500));
+    Rectangle perimeter = new Rectangle(new Coords(300, 300), new Coords(500, 500), "");
     Coords baseCoords = new Coords(400, 400);
     Assert.isTrue(map.tryMoveToWithPerimeter(baseCoords, new Coords(100, 100), perimeter).getResult().equals(300, 300), "1-st failed");
     Assert.isTrue(map.tryMoveToWithPerimeter(baseCoords, new Coords(100, 200), perimeter).getResult().equals(300, 333), "2-st failed");

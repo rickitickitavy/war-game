@@ -8,10 +8,12 @@ import api.geo.Coords;
 public class Rectangle {
   private Coords topLeftConner;
   private Coords bottomRightConner;
+  private String color;
 
-  public Rectangle(Coords topLeftConner, Coords bottomRightConner){
+  public Rectangle(Coords topLeftConner, Coords bottomRightConner, String color){
     this.topLeftConner = topLeftConner;
     this.bottomRightConner = bottomRightConner;
+    this.color = color;
   }
 
   public Coords getTopLeftConner() {
@@ -20,5 +22,9 @@ public class Rectangle {
 
   public Coords getBottomRightConner() {
     return bottomRightConner;
+  }
+
+  public String getColor(){
+    return color;
   }
 }

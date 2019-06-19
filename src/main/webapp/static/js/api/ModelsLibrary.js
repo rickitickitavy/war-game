@@ -72,6 +72,9 @@ GAME.ModelsLibrary = function (anisotropy, loadGauge, loadProgressCallback) {
         redBoldLineMaterial: new THREE.LineBasicMaterial({color: 0xff5555, size: 3}),
         greenBoldLineMaterial: new THREE.LineBasicMaterial({color: 0x55ff55, size: 3}),
         blueBoldLineMaterial: new THREE.LineBasicMaterial({color: 0x5555ff, size: 3}),
+
+        brownBaseMaterial: new THREE.MeshPhongMaterial({color: 0x664126}),
+
     };
 
     this.weapons = {

@@ -26,6 +26,9 @@ GAME.ArenaWarriorObject = function (playerMetadata, warriorMetadata, weaponRange
     this.startCoordsPointerVisible = false;
     this.startCoordsPointer = this.__createStartPositionPointer__();
     this.startCoordLine = null;
+
+    this.flag = new GAME.WarriorFlag(playerMetadata.startZone.color);
+    this.object3D.add(this.flag.object3D);
 };
 
 GAME.ArenaWarriorObject.prototype = {

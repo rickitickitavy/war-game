@@ -61,7 +61,7 @@ public class WarriorDto {
   /**
    * Здоровье
    */
-  private int helath;
+  private int health;
 
   /**
    * запас магии
@@ -244,12 +244,12 @@ public class WarriorDto {
     return this;
   }
 
-  public int getHelath() {
-    return helath;
+  public int getHealth() {
+    return health;
   }
 
-  public WarriorDto setHelath(int helath) {
-    this.helath = helath;
+  public WarriorDto setHealth(int health) {
+    this.health = health;
     return this;
   }
 
@@ -420,7 +420,7 @@ public class WarriorDto {
             .setMoveCost(warrior.getWarriorSMoveCost())
             .setActionPoints(warrior.getAttributes().getActionPoints())
             .setAbilityActionPoints(warrior.getAttributes().getAbilityActionPoints())
-            .setHelath(warrior.getAttributes().getHealth())
+            .setHealth(warrior.getAttributes().getHealth())
             .setManna(warrior.getAttributes().getManna())
             .setLuckDefense(warrior.getAttributes().getLuckDefense())
             .setLuckMeleeAtack(warrior.getAttributes().getLuckMeleeAtack())

@@ -436,6 +436,8 @@ public class EventLogger {
                 , String.valueOf(event.getSourceContext().getLevelMap().getPlayers().size())));
         simpMessagingTemplate.convertAndSend(TOPIC_PREFIX + CONTEXT_PUBLIC_MESSAGES_CHANNEL
                 , new ContextEventMessage(event, null));
+        simpMessagingTemplate.convertAndSend(TOPIC_PREFIX + CONTEXT_PRIVATE_MESSAGES_CHANNEL + event.getSourceContext().getContextId()
+                , new ContextEventMessage(event, null, false));
 //        simpMessagingTemplate.convertAndSend(TOPIC_PREFIX + CONTEXT_PRIVATE_MESSAGES_CHANNEL + event.getSourceContext().getContextId()
 //                , new ContextEventMessage(event, null));
         break;

@@ -7,7 +7,7 @@ import javax.xml.bind.annotation.*;
 /**
  * Прямоугольник
  */
-@XmlType(propOrder = {"topLeftConner", "bottomRightConner"})
+@XmlType(propOrder = {"topLeftConner", "bottomRightConner", "color"})
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlRootElement(name = "reqtangle")
 public class RectangleXml {
@@ -17,4 +17,7 @@ public class RectangleXml {
 
   @XmlElement(name = "bottomRightConner")
   public CoordsXml bottomRightConner;
+
+  @XmlElement(name = "color")
+  public String color;
 }

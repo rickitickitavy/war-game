@@ -17,6 +17,7 @@
                 <x>199</x>
                 <y>199</y>
             </bottomRightConner>
+            <color>0xff4444</color>
         </startZone>
     </playerStartZones>
     <artifactRules>

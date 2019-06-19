@@ -99,6 +99,7 @@
 <script src="js/arena/ArenaScene.js"></script>
 <script src="js/arena/ArenaDecorator.js"></script>
 <script src="js/arena/WarriorInfoPanel.js"></script>
+<script src="js/arena/WarriorFlag.js"></script>
 <script src="js/arena/WeaponRangeIndicator.js"></script>
 <script src="js/arena/Arena.js"></script>
 </body>

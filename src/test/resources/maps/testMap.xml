@@ -17,6 +17,7 @@
                 <x>99</x>
                 <y>49</y>
             </bottomRightConner>
+            <color>0xff4444</color>
         </startZone>
         <startZone>
             <topLeftConner>
@@ -27,6 +28,7 @@
                 <x>99</x>
                 <y>99</y>
             </bottomRightConner>
+            <color>0xff4444</color>
         </startZone>
     </playerStartZones>
     <artifactRules>

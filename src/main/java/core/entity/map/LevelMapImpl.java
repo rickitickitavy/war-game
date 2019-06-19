@@ -88,7 +88,7 @@ public class LevelMapImpl implements LevelMap {
   @Override
   public void beginGame() {
     // границы движения - вся карта
-    mapBorder = new Rectangle(new Coords(5, 5), new Coords(width - 5, height - 5));
+    mapBorder = new Rectangle(new Coords(5, 5), new Coords(width - 5, height - 5), "");
 
     // сохраним список пользователей, начавших игру
     getPlayers().stream()
@@ -148,7 +148,8 @@ public class LevelMapImpl implements LevelMap {
 
     levelMapMetaData.playerStartZones.stream().forEach(rectangle ->
             playerStartZones.add(new Rectangle(new Coords(rectangle.topLeftConner.x * mapCellSize, rectangle.topLeftConner.y * mapCellSize)
-                    , new Coords((rectangle.bottomRightConner.x + 1) * mapCellSize - 1, (rectangle.bottomRightConner.y + 1) * mapCellSize - 1)))
+                    , new Coords((rectangle.bottomRightConner.x + 1) * mapCellSize - 1, (rectangle.bottomRightConner.y + 1) * mapCellSize - 1)
+            , rectangle.color))
     );
 
     players = new ConcurrentHashMap<>(maxPlayersCount);

@@ -69,6 +69,8 @@ THREE.FlowCamera = function (camera, position, target, sceneSize, ground) {
 
     this.mousePosition = new THREE.Vector2(0, 0);
 
+    this.mouseClient = new THREE.Vector2(0, 0);
+
     // Ускорение (коэффициент для SMA)
     this.speedAcceleration = 10.0;
 
@@ -302,6 +304,10 @@ THREE.FlowCamera.prototype = {
 
     __flowCameraMouseMove__: function (event) {
         event.preventDefault();
+
+        this.mouseClient.x = event.clientX;
+        this.mouseClient.y = event.clientY;
+
         this.mousePosition.x = ( event.clientX / window.innerWidth ) * 2 - 1;
         this.mousePosition.y = -( event.clientY / window.innerHeight ) * 2 + 1;
 

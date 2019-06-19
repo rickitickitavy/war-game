@@ -124,7 +124,7 @@ GAME.Arena.prototype = {
     //============================================================================================
 
     __setPlayerOwnsThisTurn__: function (msg) {
-        userName = msg
+        const userName = msg
             ? msg.context.playerOwnsThisTurn
             : this.contextMetadata.context.playerOwnsThisTurn;
 
@@ -387,6 +387,7 @@ GAME.Arena.prototype = {
                 warrior.warriorObject.highLighted = true;
             }
             this.hoveredWarrior = warrior;
+            this.warriorInfoPanel.show(this.hoveredWarrior);
 
             return true;
         } else {
@@ -432,6 +433,7 @@ GAME.Arena.prototype = {
 
         this.playerOwnsThisTurn = this.contextMetadata.context.players.find(player => player.userName == this.contextMetadata.context.playerOwnsThisTurn);
         this.weaponRangeIndicator = new GAME.WeaponRangeIndicator();
+        this.warriorInfoPanel = new GAME.WarriorInfoPanel();
         this.__updatePlayerMenuStatus__();
 
         this.showError = GAME.apiRestClient.externalShowErrorMethod.bind(this);
@@ -549,7 +551,10 @@ GAME.Arena.prototype = {
 
             // Начало игры
             case "GAME_CONTEXT_GAME_HAS_BEGAN":
-                this.__gameHasBeganEventHandler__(msg);
+                // реагировать только на сообщение с полным контекстом
+                if (msg.context.players[0].warriors) {
+                    this.__gameHasBeganEventHandler__(msg);
+                }
                 break;
 
             // Побег
@@ -678,11 +683,12 @@ GAME.Arena.prototype = {
             console.error("player " + msgPlayer.userName + " doesn't exists in context.");
             return;
         }
+
         player.readyToPlay = msgPlayer.readyToPlay;
         player.manna = msgPlayer.manna;
 
-        if (player.warriors) {
-            player.warriors.forEach(function (warrior) {
+        if (msgPlayer.warriors) {
+            msgPlayer.warriors.forEach(function (warrior) {
                 this.__copyWarriorFromContext__(warrior, player);
             }.bind(this));
         }
@@ -703,7 +709,7 @@ GAME.Arena.prototype = {
         warrior.contrattackUsedAtThisTurn = msgWarrior.contrattackUsedAtThisTurn;
         warrior.coords = msgWarrior.coords;
         warrior.dead = msgWarrior.dead;
-        warrior.helath = msgWarrior.helath;
+        warrior.health = msgWarrior.health;
         warrior.luckDefense = msgWarrior.luckDefense;
         warrior.luckMeleeAtack = msgWarrior.luckMeleeAtack;
         warrior.luckRangeAtack = msgWarrior.luckRangeAtack;
@@ -714,6 +720,7 @@ GAME.Arena.prototype = {
         warrior.rollbackAvailable = msgWarrior.rollbackAvailable;
         warrior.summoned = msgWarrior.summoned;
         warrior.touchedAtThisTurn = msgWarrior.touchedAtThisTurn;
+        warrior.treatedActionPointsForMove = msgWarrior.treatedActionPointsForMove;
     },
     //============================================================================================
 

@@ -183,7 +183,7 @@ GAME.ArenaScene.prototype = {
         this.renderer = new THREE.WebGLRenderer({
             antialias: GAME.userSettingsKeeper.render.antialias,
         });
-        GAME.render = this.render;
+        GAME.renderer = this.renderer;
 
         this.renderer.setSize(window.innerWidth, window.innerHeight);
         this.renderer.shadowMap.enabled = true;

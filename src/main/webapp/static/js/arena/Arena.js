@@ -224,7 +224,10 @@ GAME.Arena.prototype = {
             player => player.warriors.find(
                 warrior =>
                     warrior != warriorMetadata
-                    && (Math.pow(groundCoords.x - (gameRan ? warrior.originalCoords.x : warrior.coords.x), 2) + Math.pow(groundCoords.y - (gameRan ? warrior.originalCoords.y : warrior.coords.y), 2)) <= powOfMinDistance
+                    && (((Math.pow(groundCoords.x - warrior.coords.x, 2)
+                      + Math.pow(groundCoords.y - warrior.coords.y, 2)) <= powOfMinDistance)
+                || ((gameRan) && (warrior.touchedAtThisTurn) && ((Math.pow(groundCoords.x - warrior.originalCoords.x, 2)
+                        + Math.pow(groundCoords.y - warrior.originalCoords.y, 2)) <= powOfMinDistance)))
             )
         )
             ? false : true;
@@ -986,7 +989,7 @@ GAME.Arena.prototype = {
      * @private
      */
     __weaponChanged__: function () {
-        if (this._selectedWarrior_){
+        if (this._selectedWarrior_) {
             this._selectedWarrior_.selectedWeapon = this.topMenu.weaponSelector.value;
         }
         this.__updateWeaponangeIndicator__();
@@ -1035,7 +1038,7 @@ GAME.Arena.prototype = {
                 }.bind(this));
 
                 if (!this.selectedWarrior.selectedWeapon
-                    && this.selectedWarrior.weapons.length > 0){
+                    && this.selectedWarrior.weapons.length > 0) {
                     this.selectedWarrior.selectedWeapon = this.selectedWarrior.weapons[0].id;
                 }
 
@@ -1177,10 +1180,10 @@ GAME.Arena.prototype = {
      * Обновляет индикатор дальности оружия
      * @private
      */
-    __updateWeaponangeIndicator__: function(){
+    __updateWeaponangeIndicator__: function () {
         // индикатор дальности действия выбранного оружия или заклинания
         if (this.weaponRangeIndicator.warrior != this._selectedWarrior_
-        || (this.weaponRangeIndicator.warrior && this.weaponRangeIndicator.warrior.selectedWeapon != this.weaponRangeIndicator.stuff)) {
+            || (this.weaponRangeIndicator.warrior && this.weaponRangeIndicator.warrior.selectedWeapon != this.weaponRangeIndicator.stuff)) {
             if (!this._selectedWarrior_ || !this._selectedWarrior_.selectedWeapon) {
                 // Нет отмеченного воина. Скрыть индикатор
                 this.weaponRangeIndicator.hide();

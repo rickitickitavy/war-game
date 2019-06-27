@@ -123,6 +123,11 @@ GAME.Arena.prototype = {
     },
     //============================================================================================
 
+    /**
+     * Установка игрока, владеющего в данный момент ходом. На основе контекста, полученного в сообщении.
+     * @param msg
+     * @private
+     */
     __setPlayerOwnsThisTurn__: function (msg) {
         const userName = msg
             ? msg.context.playerOwnsThisTurn
@@ -156,7 +161,7 @@ GAME.Arena.prototype = {
     //============================================================================================
 
     /**
-     * Преобразовывает координаты
+     * Преобразовывает размер объекта на карте в размер объекта на клиенте
      * @param x
      * @param y
      * @private
@@ -171,7 +176,7 @@ GAME.Arena.prototype = {
     //===============================================================================
 
     /**
-     * Преобразовывает координаты
+     * Преобразовывает игровые в визуальные на карте
      * @param x
      * @param y
      * @private
@@ -487,12 +492,22 @@ GAME.Arena.prototype = {
     },
     //============================================================================================
 
+    /**
+     * Обработка события получения сообщения в приватный канал
+     * @param message
+     * @private
+     */
     __receivePrivateEvent__: function (message) {
         const msg = JSON.parse(message.body);
         this.__consumeGameEvent__(msg);
     },
     //============================================================================================
 
+    /**
+     * Обработка события получения сообщения в общий канал
+     * @param message
+     * @private
+     */
     __receivePublicEvent__: function (message) {
         const msg = JSON.parse(message.body);
         if (msg.context.contextId == this.contextMetadata.context.contextId) {
@@ -630,6 +645,11 @@ GAME.Arena.prototype = {
     },
     //============================================================================================
 
+    /**
+     * Обработка события перемещения воина
+     * @param msg
+     * @private
+     */
     __moveWarriorRolledBackEventHandler__: function (msg) {
         const player = this.findPlayerByName(msg.params.player);
         if (!player) {
@@ -646,6 +666,11 @@ GAME.Arena.prototype = {
     },
     //============================================================================================
 
+    /**
+     * Обработка события начала игры
+     * @param msg
+     * @private
+     */
     __gameHasBeganEventHandler__: function (msg) {
         // убрать периметры
         this.contextMetadata.context.players.forEach(function (player) {
@@ -662,6 +687,12 @@ GAME.Arena.prototype = {
     },
     //============================================================================================
 
+    /**
+     * Копирование контекста, пришедшего с сообщением в текущий контекст. Копируются те данные, что удается
+     * "вынуть" из пришедшего контекста
+     * @param msg
+     * @private
+     */
     __copyContextFromContext__(msg) {
         if (msg) {
             this.contextMetadata.context.gameRan = msg.context.gameRan;
@@ -679,6 +710,11 @@ GAME.Arena.prototype = {
     },
     //============================================================================================
 
+    /**
+     * Копирование данных игрока из пришедшего контекста
+     * @param msgPlayer
+     * @private
+     */
     __copyPlayerFromContext__: function (msgPlayer) {
 
         const player = this.contextMetadata.context.players.find(player => player.userName == msgPlayer.userName);
@@ -699,6 +735,12 @@ GAME.Arena.prototype = {
     },
     //============================================================================================
 
+    /**
+     *
+     * @param msgWarrior
+     * @param destPlayer
+     * @private
+     */
     __copyWarriorFromContext__: function (msgWarrior, destPlayer) {
         const warrior = destPlayer.warriors.find(warrior => warrior.id == msgWarrior.id);
         if (!warrior) {
@@ -815,6 +857,19 @@ GAME.Arena.prototype = {
     //============================================================================================
 
     /**
+     * Выполняет инициализацию дополнителных объектов структуры воина игрока
+     * @param player
+     * @param warrior
+     * @private
+     */
+    __prepareWarrior__: function(player, warrior){
+        new GAME.ArenaWarriorObject(player, warrior, this.weaponRangeIndicator);
+        warrior.baseClassMetadata = GAME.gameMetadata.findWarriorBaseClassByName(warrior.warriorBaseClass);
+        warrior.warriorObject.visible = true;
+    },
+    //============================================================================================
+
+    /**
      * Создает объекты игрока
      * @param player
      * @private
@@ -823,8 +878,7 @@ GAME.Arena.prototype = {
         this.__createPlaceZones__(player.userName);
 
         player.warriors.forEach(function (warrior) {
-            const warriorObject = new GAME.ArenaWarriorObject(player, warrior, this.weaponRangeIndicator);
-            warrior.warriorObject.visible = true;
+            this.__prepareWarrior__(player, warrior);
         }.bind(this));
 
         // это первое подключение к арене
@@ -915,6 +969,12 @@ GAME.Arena.prototype = {
     },
     //============================================================================================
 
+    /**
+     * Создание плашки на панели меню
+     * @param additionalStyles
+     * @returns {Element}
+     * @private
+     */
     __createMenuPlate__: function (additionalStyles) {
         const playerMenuPlate = document.createElement("div");
         playerMenuPlate.setAttribute("class", "arenaMenuPlate" + (additionalStyles ? " " + additionalStyles : ""));
@@ -992,7 +1052,7 @@ GAME.Arena.prototype = {
         if (this._selectedWarrior_) {
             this._selectedWarrior_.selectedWeapon = this.topMenu.weaponSelector.value;
         }
-        this.__updateWeaponangeIndicator__();
+        this.__updateWeaponRangeIndicator__();
     },
     //============================================================================================
 
@@ -1027,14 +1087,24 @@ GAME.Arena.prototype = {
                     ? this.gray
                     : this.green
             ));
+
+            const createWeaponOption = function(title, id){
+                const option_ = document.createElement("option");
+                option_.innerHTML = title;
+                option_.setAttribute("value", id);
+                this.topMenu.weaponSelector.appendChild(option_);
+            }.bind(this);
+
             // автовыбор оружия
             if (!this.topMenu.weaponSelector.disabled) {
-                // заполним список
+                // заполним список оружием
                 this.selectedWarrior.weapons.forEach(function (weapon) {
-                    const option_ = document.createElement("option");
-                    option_.innerHTML = weapon.title;
-                    option_.setAttribute("value", weapon.id);
-                    this.topMenu.weaponSelector.appendChild(option_);
+                    createWeaponOption(weapon.title, weapon.id);
+                }.bind(this));
+
+                // заполним список заклинаниями
+                this.selectedWarrior.baseClassMetadata.spells.forEach(function(spell){
+                    createWeaponOption(spell.title, spell.title);
                 }.bind(this));
 
                 if (!this.selectedWarrior.selectedWeapon
@@ -1180,7 +1250,7 @@ GAME.Arena.prototype = {
      * Обновляет индикатор дальности оружия
      * @private
      */
-    __updateWeaponangeIndicator__: function () {
+    __updateWeaponRangeIndicator__: function () {
         // индикатор дальности действия выбранного оружия или заклинания
         if (this.weaponRangeIndicator.warrior != this._selectedWarrior_
             || (this.weaponRangeIndicator.warrior && this.weaponRangeIndicator.warrior.selectedWeapon != this.weaponRangeIndicator.stuff)) {
@@ -1199,7 +1269,7 @@ GAME.Arena.prototype = {
         this._selectedWarrior_ = value;
 
         this.__updateWarriorButtonsState__();
-        this.__updateWeaponangeIndicator__();
+        this.__updateWeaponRangeIndicator__();
     },
 
     get selectedWarrior() {

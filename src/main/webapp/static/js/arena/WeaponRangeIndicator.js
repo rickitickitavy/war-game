@@ -69,13 +69,11 @@ GAME.WeaponRangeIndicator.prototype = {
             var weapon = this.warrior.weapons.find(weapon_ => weapon_.id == this.stuff);
             var spell = null;
             if (!weapon) {
-                spell = this.warrior.speels.find(spell_ => spell_.id == this.stuff);
+                spell = this.warrior.baseClassMetadata.spells.find(spell_ => spell_.title == this.stuff);
             }
 
             if (weapon) {
                 weapon = GAME.gameMetadata.findWeaponByName(weapon.title);
-            } else if (spell) {
-                spell = GAME.gameMetadata.findSpellByName(spell.title);
             }
 
             if (!spell && !weapon) {
@@ -87,6 +85,9 @@ GAME.WeaponRangeIndicator.prototype = {
             } else {
                 var scale = 0;
                 if (weapon) {
+
+                    // прикопаем в оружие его метаданные, чтобы в последствии быстрее их добывать
+                    this.stuff.weaponMetadata = weapon;
 
                     if (weapon.hasMeleeAttack) {
                         // есть ближняя атака
@@ -121,6 +122,19 @@ GAME.WeaponRangeIndicator.prototype = {
 
                 } else {
                     // это заклинание
+                    scale = 0.001;
+                    this.circleBlack.scale.set(scale, scale, scale);
+                    this.circleGreen.scale.set(scale, scale, scale);
+                    this.circleRed.scale.set(scale, scale, scale);
+
+                    // если у заклинания есть дистанция, то очертим ее
+                    const distanceParameter = spell.additionalParameters.find(parameter => parameter.distanceMax && !parameter.middleCoords);
+                    if (distanceParameter){
+                        scale = distanceParameter.distanceMax / 10.0;
+                    }
+
+                    this.circleBlue.scale.set(scale, scale, scale);
+
                 }
             }
         }

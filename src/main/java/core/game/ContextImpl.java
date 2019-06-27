@@ -574,6 +574,13 @@ public class ContextImpl implements Context {
   //===================================================================================================
 
   @Override
+  public int calcDistanceMm(Coords from, Coords to) {
+    return (int) Math.round(Math.sqrt((double) ((from.getX() - to.getX()) * (from.getX() - to.getX())
+            + (from.getY() - to.getY()) * (from.getY() - to.getY()))) / (double)levelMap.getMapMetadata().simpleUnitSize * 10.0D);
+  }
+  //===================================================================================================
+
+  @Override
   public Result<Warrior> saveWarriorAmmunition(String userName, String warriorId, String ammunitionName) {
     return ifGameDeleting(false)
             .map(contextX -> ifTechnicalStatusIs(true))

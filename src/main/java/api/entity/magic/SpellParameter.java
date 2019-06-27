@@ -28,14 +28,14 @@ public interface SpellParameter {
    * получить ограничения для числового параметра
    * @return Pair\<min, max>
    */
-  Pair<Integer, Integer> getIntegerLimitations();
+  Pair<Integer, Integer> getIntegerRestrictions();
 
   /**
    * получить ограничения для точки на карте или любого воина. Указывается центр круга и его радиус в котором надо
    * выбрать объект либо точку на курте
    * @return Pair\<min, max>
    */
-  Pair<Coords, Integer> getCoordsLimitations();
+  Pair<Coords, Integer> getCoordsRestrictions();
 
   /**
    * Установить числовое значение параметра

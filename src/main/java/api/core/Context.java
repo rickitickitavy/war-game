@@ -396,6 +396,14 @@ public interface Context {
   int calcDistance(Coords from, Coords to);
 
   /**
+   * Получить расстояние в "1/10" игровой клетки от координаты FROM до  координаты TO.
+   * @param from
+   * @param to
+   * @return
+   */
+  int calcDistanceMm(Coords from, Coords to);
+
+  /**
    * Вернуть кол-во кругов игры. Сколько раз по кругу сходили все игроки
    * @return
    */

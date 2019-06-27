@@ -1,5 +1,7 @@
 package api.entity.magic;
 
+import java.util.Map;
+
 /**
  *
  */
@@ -36,6 +38,12 @@ public interface SpellInfo {
    * @return
    */
   int getMannaCost();
+
+  /**
+   * Возвращает список дополнительных параметров
+   * @return
+   */
+  Map<Integer, SpellParameter> getRequiredAdditionalParams();
 
   /**
    * Класс заклинания

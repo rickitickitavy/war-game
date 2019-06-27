@@ -1,6 +1,7 @@
 package tests.core.entity.magic;
 
 import api.entity.magic.SpellInfo;
+import api.entity.magic.SpellParameter;
 import api.enums.SignOfInfluenceEnum;
 import api.enums.SpellParameterEnum;
 import api.game.map.Player;
@@ -15,6 +16,9 @@ import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import java.util.Arrays;
+import java.util.stream.Collectors;
+
 /**
  * Тестовое заклинание теста параметров
  */
@@ -26,43 +30,46 @@ public class TestSpellCheckParameters extends AbstractSpellImpl<Player> {
           "Тест мультипараметров"
           , "Проверяет заполнение многих параметров параметров"
           , 10
-          , TestSpellCheckParameters.class);
+          , TestSpellCheckParameters.class
+  , Arrays.stream(new SpellParameter[]{
+          SpellParameterImpl.spellParameter(
+                  "Выберете координату"
+                  , SpellParameterEnum.MAP_POINT
+                  , null)
+
+          , SpellParameterImpl.spellParameter(
+          "координату в пайоне центра"
+          , SpellParameterEnum.MAP_POINT
+          , new Pair<>(new Coords(500,500), 100))
+
+          , SpellParameterImpl.spellParameter(
+          "число"
+          , SpellParameterEnum.INTEGER
+          , 0
+          , new Pair(1, 100))
+
+          ,SpellParameterImpl.spellParameter(
+          "Выберете координату"
+          , SpellParameterEnum.ALLIED_WARRIOR
+          , new Pair(new Coords(200, 350), 100))
+
+          , SpellParameterImpl.spellParameter(
+          "Выберете координату"
+          , SpellParameterEnum.ENEMY_WARRIOR
+          , new Pair(new Coords(800, 550), 100))
+
+          , SpellParameterImpl.spellParameter(
+          "Игрок"
+          , SpellParameterEnum.PLAYER
+          , null)
+  }).collect(Collectors.toList()));
 
   @Autowired
   BeanFactory beanFactory;
 
   public TestSpellCheckParameters(Player owner) {
     super(owner, SignOfInfluenceEnum.NEGATIVE, spellinfo.getMannaCost(),"SpellLgt_", spellinfo.getName(), spellinfo.getDescription());
-    this.requiredParams.put(0, SpellParameterImpl.spellParameter(
-            "Выберете координату"
-            , SpellParameterEnum.MAP_POINT
-            , null));
-
-    this.requiredParams.put(1, SpellParameterImpl.spellParameter(
-            "координату в пайоне центра"
-            , SpellParameterEnum.MAP_POINT
-            , new Pair<>(new Coords(500,500), 100)));
-
-    this.requiredParams.put(2, SpellParameterImpl.spellParameter(
-            "число"
-            , SpellParameterEnum.INTEGER
-            , 0
-            , new Pair(1, 100)));
-
-    this.requiredParams.put(3, SpellParameterImpl.spellParameter(
-            "Выберете координату"
-            , SpellParameterEnum.ALLIED_WARRIOR
-            , new Pair(new Coords(200, 350), 100)));
-
-    this.requiredParams.put(4, SpellParameterImpl.spellParameter(
-            "Выберете координату"
-            , SpellParameterEnum.ENEMY_WARRIOR
-            , new Pair(new Coords(800, 550), 100)));
-
-    this.requiredParams.put(5, SpellParameterImpl.spellParameter(
-            "Игрок"
-            , SpellParameterEnum.PLAYER
-            , null));
+    this.requiredParams.putAll(spellinfo.getRequiredAdditionalParams());
 
   }
 }

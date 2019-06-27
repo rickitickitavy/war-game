@@ -37,6 +37,15 @@ public class ModelsGraphicInfo {
                           .setScale(0.9F)
                           .setFloorLevel(0.65F));
 
+  public static final GraphicsInfo VERWOLF_SHAMAN_CLASS = new GraphicsInfo()
+          .setBaseViewModel(
+                  new ModelInfo()
+                          .setMaterialsFile("models/mercenaries/skeleton/baseview/skeleton.mtl")
+                          .setModelFile("models/mercenaries/skeleton/baseview/skeleton.obj")
+                          .setModelType(OBJ)
+                          .setScale(0.9F)
+                          .setFloorLevel(0.65F));
+
 
   public static final GraphicsInfo CLAYMORE = new GraphicsInfo()
           .setBaseViewModel(

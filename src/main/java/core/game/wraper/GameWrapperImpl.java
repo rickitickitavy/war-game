@@ -28,6 +28,7 @@ import core.entity.artifact.player.ArtifactForeCloverForPlayer;
 import core.entity.artifact.player.ArtifactHealingFialForPlayer;
 import core.entity.map.GameRulesImpl;
 import core.entity.warrior.Skeleton;
+import core.entity.warrior.VerwolfShaman;
 import core.entity.warrior.Viking;
 import core.entity.warrior.Vityaz;
 import core.entity.weapon.*;
@@ -64,6 +65,7 @@ public class GameWrapperImpl implements GameWrapper {
     core.registerWarriorBaseClass(Skeleton.class);
     core.registerWarriorBaseClass(Viking.class);
     core.registerWarriorBaseClass(Vityaz.class);
+    core.registerWarriorBaseClass(VerwolfShaman.class);
 
     core.registerWeaponClass(Bow.classInfo);
     core.registerWeaponClass(ShortSword.classInfo);

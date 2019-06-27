@@ -1,6 +1,7 @@
 package tests.core.entity.magic;
 
 import api.entity.magic.SpellInfo;
+import api.entity.magic.SpellParameter;
 import api.enums.SignOfInfluenceEnum;
 import api.enums.SpellParameterEnum;
 import api.game.map.Player;
@@ -15,6 +16,8 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.PostConstruct;
+import java.util.Arrays;
+import java.util.stream.Collectors;
 
 /**
  * Заклинание 2-х ходовового лечения
@@ -27,7 +30,13 @@ public class TestSpellHealingForPlayer extends AbstractSpellImpl<Player> {
           "Прилив жизни"
           , "Лечит в течение 2-х ходов"
           , 10
-          , TestSpellHealingForPlayer.class);
+          , TestSpellHealingForPlayer.class
+  , Arrays.stream(new SpellParameter[]{
+          SpellParameterImpl.spellParameter(
+                  "Выберете своего воина"
+                  , SpellParameterEnum.ALLIED_WARRIOR
+                  , null)
+  }).collect(Collectors.toList()));
 
   @Autowired
   BeanFactory beanFactory;
@@ -39,9 +48,6 @@ public class TestSpellHealingForPlayer extends AbstractSpellImpl<Player> {
 
   public TestSpellHealingForPlayer(Player owner) {
     super(owner, SignOfInfluenceEnum.POSITIVE, spellinfo.getMannaCost(), "SpellHealing_", spellinfo.getName(), spellinfo.getDescription());
-    this.requiredParams.put(0, SpellParameterImpl.spellParameter(
-            "Выберете своего воина"
-            , SpellParameterEnum.ALLIED_WARRIOR
-            , null));
+    this.requiredParams.putAll(spellinfo.getRequiredAdditionalParams());
   }
 }

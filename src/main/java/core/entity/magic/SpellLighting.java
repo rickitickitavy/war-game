@@ -1,6 +1,7 @@
 package core.entity.magic;
 
 import api.entity.magic.SpellInfo;
+import api.entity.magic.SpellParameter;
 import api.enums.SignOfInfluenceEnum;
 import api.enums.SpellParameterEnum;
 import api.game.map.Player;
@@ -8,6 +9,7 @@ import core.entity.ability.lighting.AbilityLightingForSpell;
 import core.entity.magic.base.AbstractSpellImpl;
 import core.entity.magic.base.SpellInfoImpl;
 import core.entity.magic.base.SpellParameterImpl;
+import javafx.util.Pair;
 import org.springframework.beans.factory.BeanFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
@@ -15,6 +17,8 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.PostConstruct;
+import java.util.Arrays;
+import java.util.stream.Collectors;
 
 /**
  * Заклинание молнии
@@ -29,7 +33,13 @@ public class SpellLighting extends AbstractSpellImpl<Player> {
           , 0
           , 0
           , 10
-          , SpellLighting.class);
+          , SpellLighting.class
+  , Arrays.stream(new SpellParameter[]{
+          SpellParameterImpl.spellParameter(
+                  "Выберете вражеского воина"
+                  , SpellParameterEnum.ENEMY_WARRIOR
+                  , null)
+  }).collect(Collectors.toList()));
 
   @Autowired
   BeanFactory beanFactory;
@@ -41,9 +51,7 @@ public class SpellLighting extends AbstractSpellImpl<Player> {
 
   public SpellLighting(Player owner) {
     super(owner, SignOfInfluenceEnum.NEGATIVE, spellinfo.getMannaCost(), "SpellLgt_", spellinfo.getName(), spellinfo.getDescription());
-    this.requiredParams.put(0, SpellParameterImpl.spellParameter(
-            "Выберете вражеского воина"
-            , SpellParameterEnum.ENEMY_WARRIOR
-            , null));
+    this.requiredParams.putAll(spellinfo.getRequiredAdditionalParams());
   }
 }
+

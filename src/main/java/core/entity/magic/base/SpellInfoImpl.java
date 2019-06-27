@@ -2,6 +2,11 @@ package core.entity.magic.base;
 
 import api.entity.magic.Spell;
 import api.entity.magic.SpellInfo;
+import api.entity.magic.SpellParameter;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * Класс информации о заклинании
@@ -13,18 +18,28 @@ public class SpellInfoImpl implements SpellInfo{
   private final int actionPointsCost;
   private final int abilityActionPointsCost;
   private final Class <? extends Spell> spellClass;
+  private final Map<Integer, SpellParameter> requiredAdditionalParams = new HashMap<>();
 
-  public SpellInfoImpl(String name, String description, int actionPointsCost, int abilityActionPointsCost, int mannaCost, Class<? extends Spell> spellClass){
+  public SpellInfoImpl(String name
+          , String description
+          , int actionPointsCost
+          , int abilityActionPointsCost
+          , int mannaCost
+          , Class<? extends Spell> spellClass
+          , List<SpellParameter> requiredAdditionalParams){
     this.name = name;
     this.description = description;
     this.actionPointsCost = actionPointsCost;
     this.mannaCost= mannaCost;
     this.spellClass = spellClass;
     this.abilityActionPointsCost = abilityActionPointsCost;
+    if (requiredAdditionalParams != null){
+      requiredAdditionalParams.forEach(spellParameter -> this.requiredAdditionalParams.put(this.requiredAdditionalParams.size(), spellParameter));
+    }
   }
 
-  public SpellInfoImpl(String name, String description, int mannaCost, Class<? extends Spell> spellClass){
-    this(name, description, 0, 0, mannaCost, spellClass);
+  public SpellInfoImpl(String name, String description, int mannaCost, Class<? extends Spell> spellClass, List<SpellParameter> requiredAdditionalParams){
+    this(name, description, 0, 0, mannaCost, spellClass, requiredAdditionalParams);
   }
 
   @Override
@@ -55,5 +70,10 @@ public class SpellInfoImpl implements SpellInfo{
   @Override
   public Class<? extends Spell> getSpellClass() {
     return spellClass;
+  }
+
+  @Override
+  public Map<Integer, SpellParameter> getRequiredAdditionalParams(){
+    return this.requiredAdditionalParams;
   }
 }

@@ -14,12 +14,15 @@ public class SpellDto {
   private int magicCost;
   private int actionPoints;
 
+  private List<SpellParameterDto> additionalParameters;
+
   //===============================================================================
   //===============================================================================
 
 
   /**
    * Название
+   *
    * @return
    */
   public String getTitle() {
@@ -34,6 +37,7 @@ public class SpellDto {
 
   /**
    * Описание
+   *
    * @return
    */
   public String getDescription() {
@@ -48,6 +52,7 @@ public class SpellDto {
 
   /**
    * Стоимость в единицах магии
+   *
    * @return
    */
   public int getMagicCost() {
@@ -62,6 +67,7 @@ public class SpellDto {
 
   /**
    * стоимость в единицах действия
+   *
    * @return
    */
   public int getActionPoints() {
@@ -73,18 +79,33 @@ public class SpellDto {
     return this;
   }
   //===============================================================================
+
+  public List<SpellParameterDto> getAdditionalParameters() {
+    return additionalParameters;
+  }
+
+  public SpellDto setAdditionalParameters(List<SpellParameterDto> additionalParameters) {
+    this.additionalParameters = additionalParameters;
+    return this;
+  }
+
+
+  //===============================================================================
   //===============================================================================
 
-  public static SpellDto fromInfo(SpellInfo spell){
+  public static SpellDto fromInfo(SpellInfo spell) {
     return new SpellDto()
             .setTitle(spell.getName())
             .setDescription(spell.getDescription())
             .setActionPoints(spell.getActionPointsCost())
-            .setMagicCost(spell.getMannaCost());
+            .setMagicCost(spell.getMannaCost())
+            .setAdditionalParameters(spell.getRequiredAdditionalParams().values().stream()
+                    .map(spellParameter -> SpellParameterDto.fromSpellParameter(spellParameter))
+                    .collect(Collectors.toList()));
   }
   //===============================================================================
 
-  public static List<SpellDto> listFromInfos(List<SpellInfo> spells){
+  public static List<SpellDto> listFromInfos(List<SpellInfo> spells) {
     return spells.stream()
             .map(spell -> SpellDto.fromInfo(spell))
             .collect(Collectors.toList());

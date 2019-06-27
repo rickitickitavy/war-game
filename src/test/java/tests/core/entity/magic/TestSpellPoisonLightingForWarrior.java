@@ -1,6 +1,7 @@
 package tests.core.entity.magic;
 
 import api.entity.magic.SpellInfo;
+import api.entity.magic.SpellParameter;
 import api.entity.warrior.Warrior;
 import api.enums.SignOfInfluenceEnum;
 import api.enums.SpellParameterEnum;
@@ -17,6 +18,8 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.PostConstruct;
+import java.util.Arrays;
+import java.util.stream.Collectors;
 
 /**
  * Заклинание молнии и 3-х ходовой ядовитой стрелы для воина
@@ -31,7 +34,13 @@ public class TestSpellPoisonLightingForWarrior extends AbstractSpellImpl<Warrior
           , 120
           , 0
           , 10
-          , TestSpellPoisonLightingForWarrior.class);
+          , TestSpellPoisonLightingForWarrior.class
+  , Arrays.stream(new SpellParameter[]{
+          SpellParameterImpl.spellParameter(
+                  "Выберете вражеского воина"
+                  , SpellParameterEnum.ENEMY_WARRIOR
+                  , new Pair<>(null, 290))
+  }).collect(Collectors.toList()));
 
   @Autowired
   BeanFactory beanFactory;
@@ -44,9 +53,6 @@ public class TestSpellPoisonLightingForWarrior extends AbstractSpellImpl<Warrior
 
   public TestSpellPoisonLightingForWarrior(Warrior owner) {
     super(owner, SignOfInfluenceEnum.NEGATIVE, spellinfo.getMannaCost(), "SpellLgt_", spellinfo.getName(), spellinfo.getDescription());
-    this.requiredParams.put(0, SpellParameterImpl.spellParameter(
-            "Выберете вражеского воина"
-            , SpellParameterEnum.ENEMY_WARRIOR
-            , new Pair<>(null, 290)));
+    this.requiredParams.putAll(spellinfo.getRequiredAdditionalParams());
   }
 }

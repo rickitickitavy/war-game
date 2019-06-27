@@ -32,7 +32,8 @@ public class TestSpellCheckNoParameters extends AbstractSpellImpl<Player> {
           "Тест массовое лечение"
           , "Лечит всех дружественных воинов"
           , 10
-          , TestSpellCheckNoParameters.class);
+          , TestSpellCheckNoParameters.class
+  , null);
 
   @Autowired
   BeanFactory beanFactory;

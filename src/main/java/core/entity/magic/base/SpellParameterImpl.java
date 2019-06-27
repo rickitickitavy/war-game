@@ -26,8 +26,8 @@ public class SpellParameterImpl implements SpellParameter {
   private Warrior warriorValue = null;
   private Player playerValue = null;
   private Coords coordsValue;
-  private Pair<Integer, Integer> integerLimitations = null;
-  private Pair<Coords, Integer> coordsLimitations = null;
+  private Pair<Integer, Integer> integerRestrictions = null;
+  private Pair<Coords, Integer> coordsRestrictions = null;
 
   @Override
   public String getTitle() {
@@ -42,20 +42,20 @@ public class SpellParameterImpl implements SpellParameter {
   //===================================================================================
 
   @Override
-  public Pair<Integer, Integer> getIntegerLimitations() {
-    return integerLimitations == null ? null : new Pair<>(integerLimitations.getKey(), integerLimitations.getValue());
+  public Pair<Integer, Integer> getIntegerRestrictions() {
+    return integerRestrictions == null ? null : new Pair<>(integerRestrictions.getKey(), integerRestrictions.getValue());
   }
   //===================================================================================
 
   @Override
-  public Pair<Coords, Integer> getCoordsLimitations() {
-    return coordsLimitations == null
+  public Pair<Coords, Integer> getCoordsRestrictions() {
+    return coordsRestrictions == null
             ? null
             : new Pair<>(
-            coordsLimitations.getKey() != null
-                    ? new Coords(coordsLimitations.getKey())
+            coordsRestrictions.getKey() != null
+                    ? new Coords(coordsRestrictions.getKey())
                     : null
-            , coordsLimitations.getValue());
+            , coordsRestrictions.getValue());
   }
   //===================================================================================
 
@@ -140,9 +140,9 @@ public class SpellParameterImpl implements SpellParameter {
 
   private SpellParameter setIntegerLimitations(Pair<Integer, Integer> integerLimitations) {
     if (integerLimitations == null) {
-      this.integerLimitations = integerLimitations;
+      this.integerRestrictions = integerLimitations;
     } else {
-      this.integerLimitations = new Pair<>(integerLimitations.getKey(), integerLimitations.getValue());
+      this.integerRestrictions = new Pair<>(integerLimitations.getKey(), integerLimitations.getValue());
     }
     return this;
   }
@@ -150,9 +150,9 @@ public class SpellParameterImpl implements SpellParameter {
 
   private SpellParameter setCoordsLimitations(Pair<Coords, Integer> coordsLimitations) {
     if (coordsLimitations == null) {
-      this.coordsLimitations = coordsLimitations;
+      this.coordsRestrictions = coordsLimitations;
     } else {
-      this.coordsLimitations = new Pair<>(coordsLimitations.getKey(), coordsLimitations.getValue());
+      this.coordsRestrictions = new Pair<>(coordsLimitations.getKey(), coordsLimitations.getValue());
     }
     return this;
   }
@@ -183,15 +183,15 @@ public class SpellParameterImpl implements SpellParameter {
     clon.warriorValue = this.warriorValue;
     clon.playerValue = this.playerValue;
 
-    clon.integerLimitations = integerLimitations != null
-            ? new Pair<>(this.integerLimitations.getKey(), this.integerLimitations.getValue())
+    clon.integerRestrictions = integerRestrictions != null
+            ? new Pair<>(this.integerRestrictions.getKey(), this.integerRestrictions.getValue())
             : null;
-    clon.coordsLimitations = coordsLimitations != null
+    clon.coordsRestrictions = coordsRestrictions != null
             ? new Pair<>(
-            this.coordsLimitations.getKey() == null
+            this.coordsRestrictions.getKey() == null
                     ? null
-                    : new Coords(this.coordsLimitations.getKey())
-            , this.coordsLimitations.getValue())
+                    : new Coords(this.coordsRestrictions.getKey())
+            , this.coordsRestrictions.getValue())
             : null;
 
     return clon;
@@ -200,13 +200,13 @@ public class SpellParameterImpl implements SpellParameter {
 
   private void checkAndPrepareCoordsLimitations(Spell theSpell) {
     // если есть ограничения координат
-    if (getCoordsLimitations() != null
+    if (getCoordsRestrictions() != null
             // и центр ограничивающей окружности не задан
-            && coordsLimitations.getKey() == null
+            && coordsRestrictions.getKey() == null
             // и владелец заклинания воин
             && theSpell.getThisOwnerType().equals(OwnerTypeEnum.WARRIOR)) {
       // зададим координаты текущей позицией воина. Фактическими, а не приведенными
-      coordsLimitations = new Pair<>(((Warrior) theSpell.getOwner()).getCoords(), coordsLimitations.getValue());
+      coordsRestrictions = new Pair<>(((Warrior) theSpell.getOwner()).getCoords(), coordsRestrictions.getValue());
     }
   }
   //===================================================================================
@@ -242,9 +242,9 @@ public class SpellParameterImpl implements SpellParameter {
                           , warrior.getWarriorBaseClass().getTitle()
                           , warrior.getTitle()))
 
-                          : (getCoordsLimitations() == null
+                          : (getCoordsRestrictions() == null
                           // или расстояние меньше или равно разрешенному
-                          || theSpell.getContext().calcDistance(getCoordsLimitations().getKey(), warrior.getCoords()) <= getCoordsLimitations().getValue()
+                          || theSpell.getContext().calcDistance(getCoordsRestrictions().getKey(), warrior.getCoords()) <= getCoordsRestrictions().getValue()
                           ? success(true)
 
                           // "в игре %s  %s пробовал применить заклинание '%s' но цель '%s %s' выходят за границы."
@@ -274,9 +274,9 @@ public class SpellParameterImpl implements SpellParameter {
                           , warrior.getWarriorBaseClass().getTitle()
                           , warrior.getTitle()))
 
-                          : (getCoordsLimitations() == null
+                          : (getCoordsRestrictions() == null
                           // или расстояние меньше или равно разрешенному
-                          || theSpell.getContext().calcDistance(getCoordsLimitations().getKey(), warrior.getCoords()) <= getCoordsLimitations().getValue()
+                          || theSpell.getContext().calcDistance(getCoordsRestrictions().getKey(), warrior.getCoords()) <= getCoordsRestrictions().getValue()
                           ? success(true)
 
                           // "в игре %s  %s пробовал применить заклинание '%s' но цель '%s %s' выходят за границы."
@@ -301,9 +301,9 @@ public class SpellParameterImpl implements SpellParameter {
                   , givenParameter));
         } else {
           // нет ограничений по дальности
-          result = getCoordsLimitations() == null
+          result = getCoordsRestrictions() == null
                   // или расстояние меньше или равно разрешенному
-                  || theSpell.getContext().calcDistance(getCoordsLimitations().getKey(), coords) <= getCoordsLimitations().getValue()
+                  || theSpell.getContext().calcDistanceMm(getCoordsRestrictions().getKey(), coords) <= getCoordsRestrictions().getValue()
                   // тогда успех
                   ? success(true)
                   //"в игре %s игрок %s пробовал применить заклинание '%s', но координаты '%s' выходят за границы."
@@ -318,8 +318,8 @@ public class SpellParameterImpl implements SpellParameter {
         // число
         Integer val = Integer.parseInt(givenParameter);
         setIntegerValue(val);
-        result = (getIntegerLimitations() == null
-                || (val >= getIntegerLimitations().getKey() && val <= getIntegerLimitations().getValue()))
+        result = (getIntegerRestrictions() == null
+                || (val >= getIntegerRestrictions().getKey() && val <= getIntegerRestrictions().getValue()))
                 ? success(true)
                 //"в игре %s игрок %s пробовал применить заклинание '%s', но число '%s' выходят за границы."
                 : fail(GameErrors.SPELL_INTEGER_OUT_OF_RANGE.getError(

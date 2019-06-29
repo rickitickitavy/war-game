@@ -136,10 +136,10 @@ GAME.GameMetadata.prototype = {
     //=========================================================================================
 
     /**
-     * Найти заклинание по названию
+     * Найти заклинание воина по названию
      * @param weaponName
      */
-    findSpellByName: function(spellName){
+    findWarriorsSpellByName: function(spellName){
           return this.warriorSpells.find(spellClass => spellClass.title == spellName);
     },
     //=========================================================================================

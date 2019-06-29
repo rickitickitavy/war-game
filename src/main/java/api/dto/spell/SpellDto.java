@@ -1,6 +1,7 @@
 package api.dto.spell;
 
 import api.entity.magic.SpellInfo;
+import api.enums.SignOfInfluenceEnum;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -13,7 +14,8 @@ public class SpellDto {
   private String description;
   private int magicCost;
   private int actionPoints;
-
+  private SignOfInfluenceEnum spellSign;
+  private Integer influenceRadius;
   private List<SpellParameterDto> additionalParameters;
 
   //===============================================================================
@@ -91,6 +93,26 @@ public class SpellDto {
 
 
   //===============================================================================
+
+  public SignOfInfluenceEnum getSpellSign() {
+    return spellSign;
+  }
+
+  public SpellDto setSpellSign(SignOfInfluenceEnum spellSign) {
+    this.spellSign = spellSign;
+    return this;
+  }
+  //===============================================================================
+
+  public Integer getInfluenceRadius() {
+    return influenceRadius;
+  }
+
+  public SpellDto setInfluenceRadius(Integer influenceRadius) {
+    this.influenceRadius = influenceRadius;
+    return this;
+  }
+  //===============================================================================
   //===============================================================================
 
   public static SpellDto fromInfo(SpellInfo spell) {
@@ -99,6 +121,8 @@ public class SpellDto {
             .setDescription(spell.getDescription())
             .setActionPoints(spell.getActionPointsCost())
             .setMagicCost(spell.getMannaCost())
+            .setSpellSign(spell.getSpellSign())
+            .setInfluenceRadius(spell.getInfluenceRadius())
             .setAdditionalParameters(spell.getRequiredAdditionalParams().values().stream()
                     .map(spellParameter -> SpellParameterDto.fromSpellParameter(spellParameter))
                     .collect(Collectors.toList()));

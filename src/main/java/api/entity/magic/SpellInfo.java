@@ -1,5 +1,7 @@
 package api.entity.magic;
 
+import api.enums.SignOfInfluenceEnum;
+
 import java.util.Map;
 
 /**
@@ -44,6 +46,18 @@ public interface SpellInfo {
    * @return
    */
   Map<Integer, SpellParameter> getRequiredAdditionalParams();
+
+  /**
+   * Получить знак эффекта заклинания
+   * @return
+   */
+  SignOfInfluenceEnum getSpellSign();
+
+  /**
+   * Получить радиус вияния заклинания, если оно действует на более, чем одну цель
+   * @return
+   */
+  Integer getInfluenceRadius();
 
   /**
    * Класс заклинания

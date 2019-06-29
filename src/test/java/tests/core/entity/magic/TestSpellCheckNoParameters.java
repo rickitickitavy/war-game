@@ -31,6 +31,7 @@ public class TestSpellCheckNoParameters extends AbstractSpellImpl<Player> {
   public static final SpellInfo spellinfo = new SpellInfoImpl(
           "Тест массовое лечение"
           , "Лечит всех дружественных воинов"
+          , SignOfInfluenceEnum.POSITIVE
           , 10
           , TestSpellCheckNoParameters.class
   , null);
@@ -44,7 +45,7 @@ public class TestSpellCheckNoParameters extends AbstractSpellImpl<Player> {
   }
 
   public TestSpellCheckNoParameters(Player owner) {
-    super(owner, SignOfInfluenceEnum.POSITIVE, spellinfo.getMannaCost(), "SpellHelgAll_", spellinfo.getName(), spellinfo.getDescription());
+    super(owner, spellinfo.getSpellSign(), spellinfo.getMannaCost(), "SpellHelgAll_", spellinfo.getName(), spellinfo.getDescription());
   }
 
   @Override

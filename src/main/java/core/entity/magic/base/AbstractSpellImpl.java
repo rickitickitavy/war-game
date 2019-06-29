@@ -47,6 +47,9 @@ public abstract class AbstractSpellImpl<S extends Owner> extends AbstractOwnerIm
   // Тип влияния
   protected final SignOfInfluenceEnum spellSign;
 
+  //радиус влияния от точки применения.
+  private final Integer influenceRadius;
+
   /**
    * @param owner       - Владелец заклинания. Игрок или воин
    * @param spellSign   -
@@ -54,19 +57,30 @@ public abstract class AbstractSpellImpl<S extends Owner> extends AbstractOwnerIm
    * @param title
    * @param description
    */
-  public AbstractSpellImpl(S owner, SignOfInfluenceEnum spellSign, int magicCost, String idPrefix, String title, String description) {
+  public AbstractSpellImpl(S owner, SignOfInfluenceEnum spellSign, int magicCost, String idPrefix, String title, String description, Integer influenceRadius) {
     super(owner, detectOwnerType(owner)
             , StringUtils.isEmpty(idPrefix) ? "spell_" : idPrefix
             , title
             , description);
     this.spellSign = spellSign;
     this.magicCost = magicCost;
+    this.influenceRadius = influenceRadius;
+  }
+  //===============================================================
+
+  public AbstractSpellImpl(S owner, SignOfInfluenceEnum spellSign, int magicCost, String idPrefix, String title, String description) {
+    this(owner, spellSign, magicCost, idPrefix, title, description, null);
+  }
+  //===============================================================
+
+  public AbstractSpellImpl(S owner, SignOfInfluenceEnum spellSign, int magicCost, int actionPointsCost, String idPrefix, String title, String description, Integer influenceRadius) {
+    this(owner, spellSign, magicCost, idPrefix, title, description, influenceRadius);
+    this.actionPointsCost = actionPointsCost;
   }
   //===============================================================
 
   public AbstractSpellImpl(S owner, SignOfInfluenceEnum spellSign, int magicCost, int actionPointsCost, String idPrefix, String title, String description) {
-    this(owner, spellSign, magicCost, idPrefix, title, description);
-    this.actionPointsCost = actionPointsCost;
+    this(owner, spellSign, magicCost, actionPointsCost, idPrefix, title, description, null);
   }
   //===============================================================
 

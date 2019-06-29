@@ -31,6 +31,7 @@ public class TestSpellPoisonLightingForPlayer extends AbstractSpellImpl<Player> 
   public static final SpellInfo spellinfo = new SpellInfoImpl(
           "Ядовитая молния"
           , "Наносит уром молнией и, в течение 3-х ходов, ядом"
+          , SignOfInfluenceEnum.NEGATIVE
           , 10
           , TestSpellPoisonLightingForPlayer.class
   , Arrays.stream(new SpellParameter[]{
@@ -50,7 +51,7 @@ public class TestSpellPoisonLightingForPlayer extends AbstractSpellImpl<Player> 
   }
 
   public TestSpellPoisonLightingForPlayer(Player owner) {
-    super(owner, SignOfInfluenceEnum.NEGATIVE, spellinfo.getMannaCost(), "SpellLgt_", spellinfo.getName(), spellinfo.getDescription());
+    super(owner, spellinfo.getSpellSign(), spellinfo.getMannaCost(), "SpellLgt_", spellinfo.getName(), spellinfo.getDescription());
     this.requiredParams.putAll(spellinfo.getRequiredAdditionalParams());
   }
 }

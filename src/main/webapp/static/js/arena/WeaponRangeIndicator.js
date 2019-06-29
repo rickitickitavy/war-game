@@ -12,6 +12,24 @@ GAME.WeaponRangeIndicator = function () {
 
 };
 
+GAME.WeaponRangeIndicator.__createCircle__ = function (material) {
+    const circleGeo = new THREE.Path();
+    circleGeo.autoClose = false;
+
+    const circleRadius = 1.0;
+    circleGeo.absarc(0, 0, circleRadius, 0, Math.PI * 2, true);
+    circleGeo.absarc(0, 0, circleRadius * 0.996, 0, Math.PI * 2, true);
+    circleGeo.absarc(0, 0, circleRadius * 1.004, 0, Math.PI * 2, true);
+
+    const geoPoints = new THREE.BufferGeometry().setFromPoints(circleGeo.getPoints());
+    const circle = new THREE.Line(geoPoints, material);
+    circle.position.set(0, 0.001, 0);
+    circle.rotation.x = Math.PI / 2;
+
+    return circle;
+};
+
+
 GAME.WeaponRangeIndicator.prototype = {
     constructor: GAME.WeaponRangeIndicator,
     //==================================================================
@@ -91,7 +109,7 @@ GAME.WeaponRangeIndicator.prototype = {
 
                     if (weapon.hasMeleeAttack) {
                         // есть ближняя атака
-                        scale = weapon.maxMeleeRange;
+                        scale = weapon.maxMeleeRange * GAME.userSettingsKeeper.arena.scale;
                     } else {
                         scale = 0.001;
                     }
@@ -99,17 +117,17 @@ GAME.WeaponRangeIndicator.prototype = {
 
                     if (weapon.hasRangeAttack) {
                         // дистанционная атака
-                        scale = weapon.minRangeDistance;
+                        scale = weapon.minRangeDistance * GAME.userSettingsKeeper.arena.scale;
                         this.circleGreen.scale.set(scale, scale, scale);
 
                         if (weapon.fadeRangeStart == weapon.maxRangeDistance) {
                             scale = 0.001;
                         } else {
-                            scale = weapon.fadeRangeStart;
+                            scale = weapon.fadeRangeStart * GAME.userSettingsKeeper.arena.scale;
                         }
                         this.circleBlue.scale.set(scale, scale, scale);
 
-                        scale = weapon.maxRangeDistance;
+                        scale = weapon.maxRangeDistance * GAME.userSettingsKeeper.arena.scale;
                         this.circleRed.scale.set(scale, scale, scale);
 
                     } else {
@@ -130,7 +148,7 @@ GAME.WeaponRangeIndicator.prototype = {
                     // если у заклинания есть дистанция, то очертим ее
                     const distanceParameter = spell.additionalParameters.find(parameter => parameter.distanceMax && !parameter.middleCoords);
                     if (distanceParameter){
-                        scale = distanceParameter.distanceMax / 10.0;
+                        scale = distanceParameter.distanceMax / 10.0 * GAME.userSettingsKeeper.arena.scale;
                     }
 
                     this.circleBlue.scale.set(scale, scale, scale);
@@ -141,40 +159,22 @@ GAME.WeaponRangeIndicator.prototype = {
     },
     //==================================================================
 
-    __createCircle__: function (material) {
-        const circleGeo = new THREE.Path();
-        circleGeo.autoClose = false;
-
-        const circleRadius = 0.5;
-        circleGeo.absarc(0, 0, circleRadius, 0, Math.PI * 2, true);
-        circleGeo.absarc(0, 0, circleRadius * 0.996, 0, Math.PI * 2, true);
-        circleGeo.absarc(0, 0, circleRadius * 1.004, 0, Math.PI * 2, true);
-
-        const geoPoints = new THREE.BufferGeometry().setFromPoints(circleGeo.getPoints());
-        const circle = new THREE.Line(geoPoints, material);
-        circle.position.set(0, 0.001, 0);
-        circle.rotation.x = Math.PI / 2;
-
-        return circle;
-    },
-    //==================================================================
-
     __createCircles__: function () {
 
         this.object3D = new THREE.Group();
 
-        this.circleBlack = this.__createCircle__(GAME.modelsLibrary.materials.blackBoldLineMaterial);
+        this.circleBlack = GAME.WeaponRangeIndicator.__createCircle__(GAME.modelsLibrary.materials.blackBoldLineMaterial);
         this.object3D.add(this.circleBlack);
 
-        this.circleBlue = this.__createCircle__(GAME.modelsLibrary.materials.blueBoldLineMaterial);
+        this.circleBlue = GAME.WeaponRangeIndicator.__createCircle__(GAME.modelsLibrary.materials.blueBoldLineMaterial);
         this.circleBlue.scale.set(2, 2, 2);
         this.object3D.add(this.circleBlue);
 
-        this.circleGreen = this.__createCircle__(GAME.modelsLibrary.materials.greenBoldLineMaterial);
+        this.circleGreen = GAME.WeaponRangeIndicator.__createCircle__(GAME.modelsLibrary.materials.greenBoldLineMaterial);
         this.circleGreen.scale.set(3, 3, 3);
         this.object3D.add(this.circleGreen);
 
-        this.circleRed = this.__createCircle__(GAME.modelsLibrary.materials.redBoldLineMaterial);
+        this.circleRed = GAME.WeaponRangeIndicator.__createCircle__(GAME.modelsLibrary.materials.redBoldLineMaterial);
         this.circleRed.scale.set(4, 4, 4);
         this.object3D.add(this.circleRed);
     },

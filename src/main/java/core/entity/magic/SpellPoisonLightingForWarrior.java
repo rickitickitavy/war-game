@@ -31,6 +31,7 @@ public class SpellPoisonLightingForWarrior extends AbstractSpellImpl<Warrior> {
   public static final SpellInfo spellinfo = new SpellInfoImpl(
           "Ядовитая молния шамана"
           , "Наносит уром молнией и, в течение 3-х ходов, ядом"
+          , SignOfInfluenceEnum.NEGATIVE
           , 120
           , 0
           , 10
@@ -52,7 +53,7 @@ public class SpellPoisonLightingForWarrior extends AbstractSpellImpl<Warrior> {
   }
 
   public SpellPoisonLightingForWarrior(Warrior owner) {
-    super(owner, SignOfInfluenceEnum.NEGATIVE, spellinfo.getMannaCost(), "SpellLgt_", spellinfo.getName(), spellinfo.getDescription());
+    super(owner, spellinfo.getSpellSign(), spellinfo.getMannaCost(), "SpellLgt_", spellinfo.getName(), spellinfo.getDescription());
     this.requiredParams.putAll(spellinfo.getRequiredAdditionalParams());
   }
 }

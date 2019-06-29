@@ -30,6 +30,7 @@ public class SpellLighting extends AbstractSpellImpl<Player> {
   public static final SpellInfo spellinfo = new SpellInfoImpl(
           "Молния"
           , "Наносит уром молнией воину"
+          , SignOfInfluenceEnum.NEGATIVE
           , 0
           , 0
           , 10
@@ -50,7 +51,7 @@ public class SpellLighting extends AbstractSpellImpl<Player> {
   }
 
   public SpellLighting(Player owner) {
-    super(owner, SignOfInfluenceEnum.NEGATIVE, spellinfo.getMannaCost(), "SpellLgt_", spellinfo.getName(), spellinfo.getDescription());
+    super(owner, spellinfo.getSpellSign(), spellinfo.getMannaCost(), "SpellLgt_", spellinfo.getName(), spellinfo.getDescription());
     this.requiredParams.putAll(spellinfo.getRequiredAdditionalParams());
   }
 }

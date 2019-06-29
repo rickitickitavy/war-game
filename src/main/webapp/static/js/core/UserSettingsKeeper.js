@@ -21,6 +21,7 @@ GAME.UserSettingsKeeper = function () {
     this.arena = {
         scale: 0.3,
         wheelCoef: 0.05,
+        activeBorders: false,
     };
 };
 

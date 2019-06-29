@@ -31,6 +31,7 @@ public class TestSpellAbilityPointsForWarrior extends AbstractSpellImpl<Warrior>
   public static final SpellInfo spellinfo = new SpellInfoImpl(
           "Тест очков способностей"
           , "Тест очков способностей"
+          , SignOfInfluenceEnum.NEGATIVE
           , 120
           , 3
           , 0
@@ -52,7 +53,7 @@ public class TestSpellAbilityPointsForWarrior extends AbstractSpellImpl<Warrior>
   }
 
   public TestSpellAbilityPointsForWarrior(Warrior owner) {
-    super(owner, SignOfInfluenceEnum.NEGATIVE, spellinfo.getMannaCost(), "SpellLgt_", spellinfo.getName(), spellinfo.getDescription());
+    super(owner, spellinfo.getSpellSign(), spellinfo.getMannaCost(), "SpellLgt_", spellinfo.getName(), spellinfo.getDescription());
     this.requiredParams.putAll(spellinfo.getRequiredAdditionalParams());
   }
 }

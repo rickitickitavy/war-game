@@ -4,6 +4,7 @@ import api.core.Result;
 import api.entity.warrior.WarriorBaseClassInfo;
 import api.enums.ArmorClassEnum;
 import api.game.action.InfluenceResult;
+import core.entity.magic.SpellFireRainForWarrior;
 import core.entity.magic.SpellPoisonLightingForWarrior;
 import core.entity.warrior.base.AbstractWarriorBaseClass;
 import core.entity.warrior.base.WarriorBaseClassInfoImpl;
@@ -33,7 +34,7 @@ public class VerwolfShaman extends AbstractWarriorBaseClass {
           , "Воин-маг. Оборотень"
           , VerwolfShaman.class
           , Stream.of(
-          SpellPoisonLightingForWarrior.spellinfo)
+          SpellPoisonLightingForWarrior.spellinfo, SpellFireRainForWarrior.spellinfo)
           .collect(
                   Collectors.toList()
           )

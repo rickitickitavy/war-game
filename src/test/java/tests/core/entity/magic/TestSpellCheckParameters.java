@@ -29,6 +29,7 @@ public class TestSpellCheckParameters extends AbstractSpellImpl<Player> {
   public static final SpellInfo spellinfo = new SpellInfoImpl(
           "Тест мультипараметров"
           , "Проверяет заполнение многих параметров параметров"
+          , SignOfInfluenceEnum.NEGATIVE
           , 10
           , TestSpellCheckParameters.class
   , Arrays.stream(new SpellParameter[]{
@@ -68,7 +69,7 @@ public class TestSpellCheckParameters extends AbstractSpellImpl<Player> {
   BeanFactory beanFactory;
 
   public TestSpellCheckParameters(Player owner) {
-    super(owner, SignOfInfluenceEnum.NEGATIVE, spellinfo.getMannaCost(),"SpellLgt_", spellinfo.getName(), spellinfo.getDescription());
+    super(owner, spellinfo.getSpellSign(), spellinfo.getMannaCost(),"SpellLgt_", spellinfo.getName(), spellinfo.getDescription());
     this.requiredParams.putAll(spellinfo.getRequiredAdditionalParams());
 
   }

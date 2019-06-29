@@ -156,6 +156,10 @@ GAME.Arena.prototype = {
         // внешний вид плашек игроков
         this.__updatePlayerMenuStatus__();
 
+        if (this.user == userName) {
+            // мы получили ход . Надо отобразить сообщение
+            GAME.guiFormManager.showMessage("Получен ход", "Ваш ход. Маневрируйте, наступайте, атакуйте!");
+        }
         // кнопка перехода хода
     },
     //============================================================================================
@@ -230,8 +234,8 @@ GAME.Arena.prototype = {
                 warrior =>
                     warrior != warriorMetadata
                     && (((Math.pow(groundCoords.x - warrior.coords.x, 2)
-                      + Math.pow(groundCoords.y - warrior.coords.y, 2)) <= powOfMinDistance)
-                || ((gameRan) && (warrior.touchedAtThisTurn) && ((Math.pow(groundCoords.x - warrior.originalCoords.x, 2)
+                    + Math.pow(groundCoords.y - warrior.coords.y, 2)) <= powOfMinDistance)
+                    || ((gameRan) && (warrior.touchedAtThisTurn) && ((Math.pow(groundCoords.x - warrior.originalCoords.x, 2)
                         + Math.pow(groundCoords.y - warrior.originalCoords.y, 2)) <= powOfMinDistance)))
             )
         )
@@ -265,6 +269,31 @@ GAME.Arena.prototype = {
             }
             return null;
         }
+    },
+    //============================================================================================
+
+    /**
+     * Проверяет не выбрано ли у отмеченного воина в качестве оружия заклинание, которое требует в
+     * качестве парамнтра координаты на карте. Если да, то возвращает метеданные заклинания. В противном
+     * случае null
+     */
+    getSelectedWeaponAsSpellRequiresCoords: function () {
+        const spell = this.getSelectedWeaponAsSpell();
+        return spell && spell.additionalParameters.find(parameter => parameter.type == "MAP_POINT")
+            ? spell
+            : null;
+    },
+    //============================================================================================
+
+    /**
+     * Проверяет является ли выбранное текущее оружие выбранного воина заклинаниемБ если да, то возвращает
+     * метаданные заклинания. в противном случае null
+     */
+    getSelectedWeaponAsSpell: function () {
+        return (this._selectedWarrior_
+            && this._selectedWarrior_.selectedWeapon)
+            ? GAME.gameMetadata.findWarriorsSpellByName(this._selectedWarrior_.selectedWeapon)
+            : null;
     },
     //============================================================================================
 
@@ -862,7 +891,7 @@ GAME.Arena.prototype = {
      * @param warrior
      * @private
      */
-    __prepareWarrior__: function(player, warrior){
+    __prepareWarrior__: function (player, warrior) {
         new GAME.ArenaWarriorObject(player, warrior, this.weaponRangeIndicator);
         warrior.baseClassMetadata = GAME.gameMetadata.findWarriorBaseClassByName(warrior.warriorBaseClass);
         warrior.warriorObject.visible = true;
@@ -1002,7 +1031,7 @@ GAME.Arena.prototype = {
         for (i = 0; i < this.contextMetadata.context.mapMetadata.maxPlayersCount; i++) {
             const playerMenuPlate = this.__createMenuPlate__();
             this.topMenu.playerPlates.push(playerMenuPlate);
-            playerMenuPlate.setAttribute("style", "background-color: " + this.red);
+            // playerMenuPlate.setAttribute("style", "border: solid 3px " + this.topMenu.playerPlates[index].playerMetadata.startZone.color.replace("0x", "#") + ";background-color: " + this.red);
             playerMenuPlate.playerMetadata = null;
         }
 
@@ -1015,8 +1044,8 @@ GAME.Arena.prototype = {
             const player = this.contextMetadata.context.players.find(player => player.userName == this.user);
             this.topMenu.buttonReadyToPlay.setAttribute("style", "background-color: " + (
                 player.readyToPlay
-                    ? "#55ff55"
-                    : "#888888"
+                    ? this.green
+                    : this.gray
             ));
         }
 
@@ -1027,6 +1056,7 @@ GAME.Arena.prototype = {
         this.topMenu.buttonRollBackMove = this.__createMenuPlate__();
         this.topMenu.buttonRollBackMove.innerHTML = "Откат хода";
         this.topMenu.buttonRollBackMove.onclick = this.__rollbackWarriorMovePressed__.bind(this);
+
 
         const weaponSelectorContainer = this.__createMenuPlate__("weaponSelectorContainer");
         this.topMenu.weaponSelector = document.createElement("select");
@@ -1088,7 +1118,7 @@ GAME.Arena.prototype = {
                     : this.green
             ));
 
-            const createWeaponOption = function(title, id){
+            const createWeaponOption = function (title, id) {
                 const option_ = document.createElement("option");
                 option_.innerHTML = title;
                 option_.setAttribute("value", id);
@@ -1103,7 +1133,7 @@ GAME.Arena.prototype = {
                 }.bind(this));
 
                 // заполним список заклинаниями
-                this.selectedWarrior.baseClassMetadata.spells.forEach(function(spell){
+                this.selectedWarrior.baseClassMetadata.spells.forEach(function (spell) {
                     createWeaponOption(spell.title, spell.title);
                 }.bind(this));
 
@@ -1133,7 +1163,7 @@ GAME.Arena.prototype = {
             this.topMenu.playerPlates[index].playerMetadata = player;
             this.topMenu.playerPlates[index].innerHTML = this.topMenu.playerPlates[index].playerMetadata.userName;
 
-            this.topMenu.playerPlates[index].setAttribute("style", "background-color: " +
+            this.topMenu.playerPlates[index].setAttribute("style", "border: solid 3px " + this.topMenu.playerPlates[index].playerMetadata.startZone.color.replace("0x", "#") + "; background-color: " +
                 (this.playerOwnsThisTurn && this.playerOwnsThisTurn.userName == player.userName
                         ? this.green
                         : (this.topMenu.playerPlates[index].playerMetadata.absent

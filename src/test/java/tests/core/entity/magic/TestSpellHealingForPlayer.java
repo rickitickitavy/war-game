@@ -29,6 +29,7 @@ public class TestSpellHealingForPlayer extends AbstractSpellImpl<Player> {
   public static final SpellInfo spellinfo = new SpellInfoImpl(
           "Прилив жизни"
           , "Лечит в течение 2-х ходов"
+          , SignOfInfluenceEnum.POSITIVE
           , 10
           , TestSpellHealingForPlayer.class
   , Arrays.stream(new SpellParameter[]{
@@ -47,7 +48,7 @@ public class TestSpellHealingForPlayer extends AbstractSpellImpl<Player> {
   }
 
   public TestSpellHealingForPlayer(Player owner) {
-    super(owner, SignOfInfluenceEnum.POSITIVE, spellinfo.getMannaCost(), "SpellHealing_", spellinfo.getName(), spellinfo.getDescription());
+    super(owner, spellinfo.getSpellSign(), spellinfo.getMannaCost(), "SpellHealing_", spellinfo.getName(), spellinfo.getDescription());
     this.requiredParams.putAll(spellinfo.getRequiredAdditionalParams());
   }
 }

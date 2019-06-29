@@ -113,9 +113,15 @@ GAME.ArenaScene.prototype = {
                     // я владею ходом
 
                     if (!this.selectedWarrior || this.selectedWarrior.warriorObject.playerMetadata.userName != player.userName) {
-                        // Это не свой воин. Не может быть никакого курсора
+                        // Выделен не свой воин. Не может быть никакого курсора
                     } else {
                         // Свой воин.
+                        // если мышь находится над воином, то надо разобраться на чьим и что сейчас выбрано - оружие
+                        // или заклинание
+
+                        this.destinationAtackRangedPointer.activeRedRadiusIndicator.scale.set(0.001, 0.001, 0.001);
+                        this.destinationAtackRangedPointer.activeGreenRadiusIndicator.scale.set(0.001, 0.001, 0.001);
+
                         if (GAME.arena.hoveredWarrior) {
                             // мышь над воином. Если это тот воин, что отмечен, то кусор движения
                             if (GAME.arena.hoveredWarrior == this.selectedWarrior) {
@@ -130,12 +136,47 @@ GAME.ArenaScene.prototype = {
                                 cursor = this.targetMovePointerRed;
                             }
                         } else {
-                            // свободное место. Просчитаем, что можно двигать сюда
-                            const gameCoords = GAME.arena.translateMapCoordsToGame(GAME.flowCamera.groundCoords);
-                            if (GAME.arena.canMoveTo(gameCoords, this.selectedWarrior)){
-                                cursor = this.targetMovePointerGreen;
+                            // если сейчас выбрано заклинание, еоторое в качастве параметра получает координаты на карте
+                            // то разрешаем курсор в любом случае.
+                            const spell = GAME.arena.getSelectedWeaponAsSpellRequiresCoords();
+                            if (spell){
+                                // Это заклиание, которое требует координат на карте
+                                const maxQuadDistance = Math.pow(spell.additionalParameters.find(parameter => parameter.type = "MAP_POINT").distanceMax, 2);
+                                const cursorGameCoords = GAME.arena.translateMapCoordsToGame(GAME.flowCamera.groundCoords);
+
+                                cursorGameCoords.x -= this.selectedWarrior.coords.x;
+                                cursorGameCoords.y -= this.selectedWarrior.coords.y;
+
+                                // преобразуем к 1 / 10 долям клетки, как используется в заклинаниях
+                                const cellSize = GAME.arena.contextMetadata.context.mapMetadata.simpleUnitSize;
+                                cursorGameCoords.x = (cursorGameCoords.x * 10 / cellSize).toFixed(0);
+                                cursorGameCoords.y = (cursorGameCoords.y * 10 / cellSize).toFixed(0);
+                                const quadDistance = cursorGameCoords.y * cursorGameCoords.y + cursorGameCoords.x * cursorGameCoords.x;
+
+                                if (quadDistance > maxQuadDistance){
+                                    // точка на карте выходит за пределы дальности наложения заклинания
+                                    cursor = this.targetMovePointerGreen;
+                                } else {
+                                    // Не выходит за пределы
+                                    cursor = this.destinationAtackRangedPointer;
+                                    const scale = spell.influenceRadius / 10  * GAME.userSettingsKeeper.arena.scale;
+                                    if (spell.spellSign == "NEGATIVE") {
+                                        cursor.activeRedRadiusIndicator.scale.set(scale, scale, scale);
+                                        cursor.activeGreenRadiusIndicator.scale.set(0.001, 0.001, 0.001);
+                                    } else {
+                                        cursor.activeGreenRadiusIndicator.scale.set(scale, scale, scale);
+                                        cursor.activeRedRadiusIndicator.scale.set(0.001, 0.001, 0.001);
+                                    }
+                                }
                             } else {
-                                cursor = this.targetMovePointerRed;
+                                // обычная проверка. Нет никаких заклинаний
+                                // свободное место. Просчитаем, что можно двигать сюда
+                                const gameCoords = GAME.arena.translateMapCoordsToGame(GAME.flowCamera.groundCoords);
+                                if (GAME.arena.canMoveTo(gameCoords, this.selectedWarrior)){
+                                    cursor = this.targetMovePointerGreen;
+                                } else {
+                                    cursor = this.targetMovePointerRed;
+                                }
                             }
                         }
                     }
@@ -271,13 +312,25 @@ GAME.ArenaScene.prototype = {
      * @private
      */
     __createCursorAttackRanged__: function(){
+        const cursor = new THREE.Group();
+
         const geo = new THREE.PlaneBufferGeometry(1.5, 1.5, 1, 1);
         const mat = GAME.modelsLibrary.materials.cursorTargetDistanceMaterial.clone();
         // mat.emissiveMap = null;
         const obj = new THREE.Mesh(geo, mat);
         obj.rotation.x = - Math.PI / 2;
 
-        return obj;
+        const activeGreenRadiusIndicator = GAME.WeaponRangeIndicator.__createCircle__(GAME.modelsLibrary.materials.greenBoldLineMaterial);
+        const activeRedRadiusIndicator = GAME.WeaponRangeIndicator.__createCircle__(GAME.modelsLibrary.materials.redBoldLineMaterial);
+
+        cursor.add(obj);
+        cursor.add(activeGreenRadiusIndicator);
+        cursor.add(activeRedRadiusIndicator);
+
+        cursor.activeRedRadiusIndicator = activeRedRadiusIndicator;
+        cursor.activeGreenRadiusIndicator = activeGreenRadiusIndicator;
+
+        return cursor;
     },
     //=================================================================================
 

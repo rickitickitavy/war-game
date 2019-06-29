@@ -334,7 +334,7 @@ THREE.FlowCamera.prototype = {
                     }
                 }
 
-            } else {
+            } else if (GAME.userSettingsKeeper.arena.activeBorders) {
                 if (this.mousePosition.y > 0.95) {
                     window.setTimeout(this.__scrollUp__.bind(this));
                 } else if (this.mousePosition.y < -0.95) {
